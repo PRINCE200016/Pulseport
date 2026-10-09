@@ -5,6 +5,7 @@ import org.springframework.http.HttpStatus;
 public enum ErrorCode {
     INVALID_CREDENTIALS(HttpStatus.UNAUTHORIZED, "Invalid email, phone or password"),
     TOKEN_EXPIRED(HttpStatus.UNAUTHORIZED, "Token has expired"),
+    TOKEN_INVALID(HttpStatus.UNAUTHORIZED, "Token is invalid or has been revoked"),
     ACCOUNT_PENDING(HttpStatus.FORBIDDEN, "Account approval pending"),
     ACCOUNT_REJECTED(HttpStatus.FORBIDDEN, "Account registration was rejected"),
     ACCOUNT_INACTIVE(HttpStatus.FORBIDDEN, "Account is inactive"),
