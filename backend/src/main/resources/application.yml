@@ -48,6 +48,9 @@ management:
         include: health,info
 
 app:
+  bootstrap:
+    admin-email: ${PLATFORM_ADMIN_EMAIL:admin@pulseport.com}
+    admin-password: ${PLATFORM_ADMIN_INITIAL_PASSWORD:Admin@PulsePort2026!}
   cron:
     secret: ${CRON_SECRET:default-local-cron-secret-32-chars-min}
   cors:

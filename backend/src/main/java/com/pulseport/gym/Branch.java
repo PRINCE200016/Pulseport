@@ -1,0 +1,53 @@
+package com.pulseport.gym;
+
+import jakarta.persistence.*;
+import lombok.*;
+
+import java.time.Instant;
+
+@Entity
+@Table(name = "branches")
+@Getter
+@Setter
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class Branch {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(name = "gym_id", nullable = false)
+    private Long gymId;
+
+    @Column(name = "branch_code", unique = true, length = 16)
+    private String branchCode;
+
+    @Column(name = "name", nullable = false, length = 120)
+    private String name;
+
+    @Column(name = "address", length = 255)
+    private String address;
+
+    @Column(name = "city", length = 100)
+    private String city;
+
+    @Column(name = "phone", length = 20)
+    private String phone;
+
+    @Column(name = "status", nullable = false, length = 10)
+    @Builder.Default
+    private String status = "ACTIVE"; // ACTIVE, INACTIVE
+
+    @Column(name = "member_qr_token", nullable = false, unique = true, length = 64)
+    private String memberQrToken;
+
+    @Column(name = "attendance_enabled", nullable = false)
+    @Builder.Default
+    private Boolean attendanceEnabled = false;
+
+    @Column(name = "created_at", nullable = false)
+    @Builder.Default
+    private Instant createdAt = Instant.now();
+}

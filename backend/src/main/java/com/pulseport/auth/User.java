@@ -1,0 +1,72 @@
+package com.pulseport.auth;
+
+import jakarta.persistence.*;
+import lombok.*;
+
+import java.time.Instant;
+
+@Entity
+@Table(name = "users")
+@Getter
+@Setter
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class User {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(name = "gym_id")
+    private Long gymId;
+
+    @Column(name = "branch_id")
+    private Long branchId;
+
+    @Column(name = "role", nullable = false, length = 16)
+    private String role; // PLATFORM_ADMIN, GYM_OWNER, BRANCH_ADMIN, MEMBER
+
+    @Column(name = "user_code", unique = true, length = 20)
+    private String userCode;
+
+    @Column(name = "full_name", nullable = false, length = 120)
+    private String fullName;
+
+    @Column(name = "email", nullable = false, length = 160)
+    private String email;
+
+    @Column(name = "phone", length = 20)
+    private String phone;
+
+    @Column(name = "password_hash", nullable = false, length = 100)
+    private String passwordHash;
+
+    @Column(name = "status", nullable = false, length = 10)
+    @Builder.Default
+    private String status = "PENDING"; // PENDING, ACTIVE, REJECTED, INACTIVE
+
+    @Column(name = "must_change_password", nullable = false)
+    @Builder.Default
+    private Boolean mustChangePassword = false;
+
+    @Column(name = "approved_by")
+    private Long approvedBy;
+
+    @Column(name = "approved_at")
+    private Instant approvedAt;
+
+    @Column(name = "rejection_reason", columnDefinition = "TEXT")
+    private String rejectionReason;
+
+    @Column(name = "ui_language", length = 10)
+    @Builder.Default
+    private String uiLanguage = "en";
+
+    @Column(name = "last_login_at")
+    private Instant lastLoginAt;
+
+    @Column(name = "created_at", nullable = false)
+    @Builder.Default
+    private Instant createdAt = Instant.now();
+}
