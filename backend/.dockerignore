@@ -1,0 +1,19 @@
+# Maven build output
+target/
+
+# IDE and OS files
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Spring Boot DevTools restart trigger
+.reloadtrigger
+
+# Test logs
+*.log
+
+# env files (never bake secrets into image)
+.env
+.env.local
+.env.*.local
