@@ -62,8 +62,8 @@ public class RefreshTokenService {
     /**
      * Rotates an existing valid refresh token.
      *
-     * <p>If the supplied token has already been revoked, <strong>all</strong> tokens
-     * for that user are deleted (theft detection) and {@code TOKEN_INVALID} is thrown.</p>
+     * <p>If the supplied token has already been revoked, <strong>all</strong> active tokens
+     * for that user are revoked (theft detection) and {@code TOKEN_INVALID} is thrown.</p>
      *
      * @param rawToken the raw token from the HttpOnly cookie
      * @return a fresh raw token
@@ -109,14 +109,14 @@ public class RefreshTokenService {
         Instant now = Instant.now(clock);
 
         if (token.isRevoked()) {
-            // Reuse of a revoked token → theft detection: nuke all sessions
-            repo.deleteByUserId(token.getUserId());
+            // Reuse of a revoked token → theft detection: revoke all active tokens (keep for audit)
+            repo.revokeAllActiveByUserId(token.getUserId(), now);
             throw new BusinessException(ErrorCode.TOKEN_INVALID,
                     "Refresh token was already revoked – all sessions terminated");
         }
 
-        if (token.isExpired() || token.getExpiresAt().isBefore(now)) {
-            throw new BusinessException(ErrorCode.TOKEN_EXPIRED, "Refresh token expired");
+        if (token.getExpiresAt().isBefore(now)) {
+            throw new BusinessException(ErrorCode.TOKEN_INVALID, "Refresh token expired");
         }
 
         return token;

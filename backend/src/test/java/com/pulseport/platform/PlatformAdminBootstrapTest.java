@@ -2,6 +2,7 @@ package com.pulseport.platform;
 
 import com.pulseport.auth.User;
 import com.pulseport.auth.UserRepository;
+import com.pulseport.security.Role;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,7 +31,7 @@ class PlatformAdminBootstrapTest {
         assertThat(adminOpt).isPresent();
 
         User admin = adminOpt.get();
-        assertThat(admin.getRole()).isEqualTo("PLATFORM_ADMIN");
+        assertThat(admin.getRole()).isEqualTo(Role.PLATFORM_ADMIN);
         assertThat(admin.getStatus()).isEqualTo("ACTIVE");
         assertThat(admin.getMustChangePassword()).isTrue();
         assertThat(admin.getUserCode()).isEqualTo("ADMIN0001");

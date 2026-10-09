@@ -6,11 +6,14 @@ import io.jsonwebtoken.*;
 import io.jsonwebtoken.security.Keys;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
 import java.time.Clock;
 import java.time.Instant;
+import java.util.Arrays;
 import java.util.Base64;
 import java.util.Date;
 
@@ -25,17 +28,38 @@ import java.util.Date;
  * <p>Refresh tokens are <em>not</em> JWTs – see {@link RefreshTokenService}.</p>
  */
 @Service
-@RequiredArgsConstructor
 public class JwtService {
+
+    public static final String DEV_DEFAULT_SECRET = "bG9jYWwtZGV2LW9ubHktcHVsc2Vwb3J0LWp3dC1zZWNyZXQta2V5LTQ4Ynl0ZXM=";
 
     private final JwtProperties properties;
     private final Clock clock;
+    private final Environment environment;
 
     private SecretKey signingKey;
 
-    /** Validate and decode the Base64 secret; fail fast if too short. */
+    @Autowired
+    public JwtService(JwtProperties properties, Clock clock, Environment environment) {
+        this.properties = properties;
+        this.clock = clock;
+        this.environment = environment;
+    }
+
+    public JwtService(JwtProperties properties, Clock clock) {
+        this(properties, clock, null);
+    }
+
+    /** Validate and decode the Base64 secret; fail fast if prod has dev default or secret is too short. */
     @PostConstruct
     void init() {
+        if (environment != null && Arrays.asList(environment.getActiveProfiles()).contains("prod")) {
+            if (properties.secret() == null || properties.secret().isBlank() || DEV_DEFAULT_SECRET.equals(properties.secret().trim())) {
+                throw new IllegalStateException(
+                        "Startup failed: Active profile is 'prod' but pulseport.jwt.secret is missing, blank, or equals the insecure dev default secret. "
+                                + "A secure JWT_SECRET environment variable must be provided in production.");
+            }
+        }
+
         byte[] decoded = Base64.getDecoder().decode(properties.secret());
         if (decoded.length < 32) {
             throw new IllegalStateException(
@@ -101,6 +125,7 @@ public class JwtService {
     public AccessTokenClaims parseAccessToken(String token) {
         try {
             Jws<Claims> jws = Jwts.parser()
+                    .clock(() -> Date.from(clock.instant()))
                     .verifyWith(signingKey)
                     .requireIssuer("pulseport")
                     .clockSkewSeconds(30)

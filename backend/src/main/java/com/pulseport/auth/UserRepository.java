@@ -1,5 +1,6 @@
 package com.pulseport.auth;
 
+import com.pulseport.security.Role;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -18,7 +19,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     boolean existsByEmailIgnoreCase(String email);
 
-    boolean existsByRole(String role);
+    boolean existsByRole(Role role);
 
-    Optional<User> findByGymIdAndRole(Long gymId, String role);
+    Optional<User> findByGymIdAndRole(Long gymId, Role role);
 }

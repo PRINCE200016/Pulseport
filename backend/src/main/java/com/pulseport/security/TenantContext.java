@@ -7,7 +7,7 @@ public final class TenantContext {
     private TenantContext() {
     }
 
-    public static void set(Long userId, String role, Long gymId, Long branchId) {
+    public static void set(Long userId, Role role, Long gymId, Long branchId) {
         CURRENT_TENANT.set(new TenantData(userId, role, gymId, branchId));
     }
 
@@ -24,7 +24,7 @@ public final class TenantContext {
         return data != null ? data.userId() : null;
     }
 
-    public static String getRole() {
+    public static Role getRole() {
         TenantData data = CURRENT_TENANT.get();
         return data != null ? data.role() : null;
     }
@@ -43,6 +43,6 @@ public final class TenantContext {
         CURRENT_TENANT.remove();
     }
 
-    public record TenantData(Long userId, String role, Long gymId, Long branchId) {
+    public record TenantData(Long userId, Role role, Long gymId, Long branchId) {
     }
 }

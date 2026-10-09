@@ -2,6 +2,7 @@ package com.pulseport.platform;
 
 import com.pulseport.auth.User;
 import com.pulseport.auth.UserRepository;
+import com.pulseport.security.Role;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -40,7 +41,7 @@ public class PlatformAdminBootstrap implements ApplicationRunner {
             return;
         }
 
-        boolean adminExists = userRepository.existsByRole("PLATFORM_ADMIN");
+        boolean adminExists = userRepository.existsByRole(Role.PLATFORM_ADMIN);
         if (adminExists) {
             log.info("PLATFORM_ADMIN account already exists. Bootstrap check complete.");
             return;
@@ -49,7 +50,7 @@ public class PlatformAdminBootstrap implements ApplicationRunner {
         log.info("No PLATFORM_ADMIN found. Bootstrapping initial platform admin: {}", adminEmail);
 
         User adminUser = User.builder()
-                .role("PLATFORM_ADMIN")
+                .role(Role.PLATFORM_ADMIN)
                 .email(adminEmail.trim().toLowerCase())
                 .fullName("Platform Administrator")
                 .userCode("ADMIN0001")

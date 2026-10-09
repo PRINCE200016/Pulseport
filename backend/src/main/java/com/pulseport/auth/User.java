@@ -1,5 +1,6 @@
 package com.pulseport.auth;
 
+import com.pulseport.security.Role;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -24,8 +25,9 @@ public class User {
     @Column(name = "branch_id")
     private Long branchId;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "role", nullable = false, length = 16)
-    private String role; // PLATFORM_ADMIN, GYM_OWNER, BRANCH_ADMIN, MEMBER
+    private Role role; // PLATFORM_ADMIN, GYM_OWNER, BRANCH_ADMIN, MEMBER
 
     @Column(name = "user_code", unique = true, length = 20)
     private String userCode;

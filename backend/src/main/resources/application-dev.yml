@@ -10,3 +10,7 @@ logging:
   level:
     com.pulseport: DEBUG
     org.springframework.security: INFO
+
+pulseport:
+  jwt:
+    secret: ${JWT_SECRET:bG9jYWwtZGV2LW9ubHktcHVsc2Vwb3J0LWp3dC1zZWNyZXQta2V5LTQ4Ynl0ZXM=}

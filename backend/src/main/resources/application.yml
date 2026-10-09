@@ -62,7 +62,6 @@ app:
 # JWT / refresh-token settings (bound by JwtProperties)
 pulseport:
   jwt:
-    # Default is a Base64 string that decodes to 48 bytes - safe for local dev only
-    secret: ${JWT_SECRET:bG9jYWwtZGV2LW9ubHktcHVsc2Vwb3J0LWp3dC1zZWNyZXQta2V5LTQ4Ynl0ZXM=}
+    secret: ${JWT_SECRET}
     access-ttl-min: ${JWT_ACCESS_TTL_MIN:15}
     refresh-ttl-days: ${JWT_REFRESH_TTL_DAYS:30}

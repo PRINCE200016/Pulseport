@@ -26,3 +26,10 @@ app:
     secret: test-jwt-secret-very-long-string-for-testing-only-32-chars
     access-ttl-min: 15
     refresh-ttl-days: 30
+
+pulseport:
+  jwt:
+    secret: dGVzdC1qd3Qtc2VjcmV0LXZlcnktbG9uZy1zdHJpbmctZm9yLXRlc3Rpbmctb25seS0zMmNoYXJz
+    access-ttl-min: 15
+    refresh-ttl-days: 30
+

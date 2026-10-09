@@ -81,20 +81,14 @@ class JwtServiceTest {
         @Test
         @DisplayName("expired token → TOKEN_EXPIRED")
         void expiredToken() {
-            // Build a token whose exp is already 1 minute in the past.
-            // JJWT's parser uses the real wall clock, so we set exp directly.
-            var key  = Keys.hmacShaKeyFor(Base64.getDecoder().decode(properties.secret()));
-            Date past = Date.from(Instant.now().minusSeconds(60));
-            String token = Jwts.builder()
-                    .subject("2")
-                    .claim("role", Role.GYM_OWNER.name())
-                    .issuer("pulseport")
-                    .issuedAt(Date.from(Instant.now().minusSeconds(70)))
-                    .expiration(past)
-                    .signWith(key)
-                    .compact();
+            String token = jwtService.createAccessToken(2L, Role.GYM_OWNER, null, null);
 
-            assertThatThrownBy(() -> jwtService.parseAccessToken(token))
+            // Advance clock past TTL (10 min) + 30 sec clock skew -> 11 minutes later
+            Clock laterClock = Clock.offset(fixedClock, Duration.ofMinutes(11));
+            JwtService verifyingService = new JwtService(properties, laterClock);
+            verifyingService.init();
+
+            assertThatThrownBy(() -> verifyingService.parseAccessToken(token))
                     .isInstanceOf(BusinessException.class)
                     .satisfies(ex -> assertThat(((BusinessException) ex).getErrorCode())
                             .isEqualTo(ErrorCode.TOKEN_EXPIRED));
@@ -139,6 +133,19 @@ class JwtServiceTest {
                     .isInstanceOf(IllegalStateException.class)
                     .hasMessageContaining("at least 32 bytes");
         }
+
+        @Test
+        @DisplayName("prod profile with dev default secret → fails startup")
+        void prodProfileWithDevDefaultSecretFailsStartup() {
+            org.springframework.mock.env.MockEnvironment env = new org.springframework.mock.env.MockEnvironment();
+            env.setActiveProfiles("prod");
+            JwtProperties devProps = new JwtProperties(JwtService.DEV_DEFAULT_SECRET, 10L, 30L);
+            JwtService svc = new JwtService(devProps, fixedClock, env);
+
+            assertThatThrownBy(svc::init)
+                    .isInstanceOf(IllegalStateException.class)
+                    .hasMessageContaining("insecure dev default secret");
+        }
     }
 
     // =========================================================================
@@ -178,8 +185,8 @@ class JwtServiceTest {
         }
 
         @Test
-        @DisplayName("reuse of a revoked token → all user tokens deleted + TOKEN_INVALID")
-        void revokedTokenReuseDeletesAll() {
+        @DisplayName("reuse of a revoked token → all active user tokens revoked + TOKEN_INVALID")
+        void revokedTokenReuseRevokesAllActive() {
             String rawToken  = "already-revoked-token";
             String hash      = RefreshTokenService.sha256Hex(rawToken);
             Instant now      = Instant.now(fixedClock);
@@ -200,8 +207,8 @@ class JwtServiceTest {
                     .satisfies(ex -> assertThat(((BusinessException) ex).getErrorCode())
                             .isEqualTo(ErrorCode.TOKEN_INVALID));
 
-            // All tokens for that user must have been deleted (theft detection)
-            verify(refreshRepo).deleteByUserId(99L);
+            // All active tokens for that user must have been revoked (for auditing)
+            verify(refreshRepo).revokeAllActiveByUserId(eq(99L), any(Instant.class));
         }
     }
 }
