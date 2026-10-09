@@ -1,0 +1,49 @@
+{
+  "common": {
+    "appName": "PulsePort",
+    "tagline": "Scan. Join. Track. Thrive.",
+    "loading": "Loading...",
+    "save": "Save",
+    "cancel": "Cancel",
+    "submit": "Submit",
+    "logout": "Logout",
+    "back": "Back",
+    "wakingUp": "Waking up the server, just a few seconds...",
+    "retry": "Retry",
+    "language": "Language",
+    "theme": "Theme",
+    "light": "Light",
+    "dark": "Dark"
+  },
+  "nav": {
+    "home": "Home",
+    "log": "Log",
+    "buddy": "Pulse Buddy",
+    "progress": "Progress",
+    "profile": "Profile",
+    "dashboard": "Dashboard",
+    "gyms": "Gyms",
+    "requests": "Requests",
+    "branches": "Branches",
+    "plans": "Plans",
+    "members": "Members",
+    "reports": "Reports",
+    "settings": "Settings",
+    "auditLog": "Audit Log"
+  },
+  "status": {
+    "graceWarning": "Your gym subscription is in the grace period. Please contact support or renew soon to avoid service interruption."
+  },
+  "auth": {
+    "login": "Login",
+    "emailOrPhone": "Email or Mobile Number",
+    "password": "Password",
+    "forgotPassword": "Forgot Password?",
+    "accessDenied": "Access Denied",
+    "accessDeniedMessage": "You do not have permission to view this page.",
+    "approvalPending": "Approval Pending",
+    "approvalPendingMessage": "Your registration has been submitted and is awaiting administrator review.",
+    "serviceUnavailable": "Service Unavailable",
+    "serviceUnavailableMessage": "The service is temporarily unavailable or your gym subscription has expired."
+  }
+}
