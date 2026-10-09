@@ -1,0 +1,28 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:pulseport_test;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH
+    username: sa
+    password: ""
+    driver-class-name: org.h2.Driver
+    hikari:
+      minimum-idle: 0
+      maximum-pool-size: 5
+      idle-timeout: 30000
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    properties:
+      hibernate:
+        format_sql: false
+  flyway:
+    enabled: false
+
+app:
+  cron:
+    secret: test-cron-secret-12345678901234567890
+  cors:
+    frontend-origin: http://localhost:5173
+  jwt:
+    secret: test-jwt-secret-very-long-string-for-testing-only-32-chars
+    access-ttl-min: 15
+    refresh-ttl-days: 30

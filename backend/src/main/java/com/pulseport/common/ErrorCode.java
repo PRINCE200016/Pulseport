@@ -1,0 +1,41 @@
+package com.pulseport.common;
+
+import org.springframework.http.HttpStatus;
+
+public enum ErrorCode {
+    INVALID_CREDENTIALS(HttpStatus.UNAUTHORIZED, "Invalid email, phone or password"),
+    TOKEN_EXPIRED(HttpStatus.UNAUTHORIZED, "Token has expired"),
+    ACCOUNT_PENDING(HttpStatus.FORBIDDEN, "Account approval pending"),
+    ACCOUNT_REJECTED(HttpStatus.FORBIDDEN, "Account registration was rejected"),
+    ACCOUNT_INACTIVE(HttpStatus.FORBIDDEN, "Account is inactive"),
+    GYM_BLOCKED(HttpStatus.FORBIDDEN, "Gym service is blocked"),
+    GYM_ON_HOLD(HttpStatus.FORBIDDEN, "Gym service is currently on hold"),
+    GYM_PENDING_DELETION(HttpStatus.FORBIDDEN, "Gym service is scheduled for deletion"),
+    BRANCH_INACTIVE(HttpStatus.FORBIDDEN, "Branch is currently inactive"),
+    FORBIDDEN(HttpStatus.FORBIDDEN, "Access denied"),
+    NOT_FOUND(HttpStatus.NOT_FOUND, "Resource not found"),
+    VALIDATION_ERROR(HttpStatus.BAD_REQUEST, "Validation failed"),
+    DUPLICATE(HttpStatus.CONFLICT, "Resource already exists"),
+    PLAN_LIMIT_REACHED(HttpStatus.UNPROCESSABLE_ENTITY, "Plan limit reached"),
+    CONSENT_REQUIRED(HttpStatus.UNPROCESSABLE_ENTITY, "Consent required"),
+    AI_DISABLED(HttpStatus.FORBIDDEN, "AI feature is disabled"),
+    AI_LIMIT_REACHED(HttpStatus.TOO_MANY_REQUESTS, "Daily AI limit reached"),
+    RATE_LIMITED(HttpStatus.TOO_MANY_REQUESTS, "Too many requests. Please try again later"),
+    INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "An unexpected internal error occurred");
+
+    private final HttpStatus httpStatus;
+    private final String defaultMessage;
+
+    ErrorCode(HttpStatus httpStatus, String defaultMessage) {
+        this.httpStatus = httpStatus;
+        this.defaultMessage = defaultMessage;
+    }
+
+    public HttpStatus getHttpStatus() {
+        return httpStatus;
+    }
+
+    public String getDefaultMessage() {
+        return defaultMessage;
+    }
+}
