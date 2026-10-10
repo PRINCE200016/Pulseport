@@ -10,7 +10,7 @@ See `docs/MASTER_PLAN.md` for milestone scope. Statuses: TODO, IN_PROGRESS, WAIT
 | M1.2-FIX  | DONE   | 2026-10-10 | 98     | D8 TOKEN_INVALID; tenant filters on REQUIRES_NEW and async; coverage table in docs/AUTH_TEST_COVERAGE.md |
 | M1.3a     | DONE   | 2026-10-10 | 221    | V4 migration; audit (@Audited); GymStatusService; public gym registration; approve/reject |
 | M1.3b     | DONE   | 2026-10-10 | 271    | Hold/block/activate; plan management; subscription history and renewals; renewals due |
-| M1.3c     | WAITING_APPROVAL | 2026-10-10 | 305    | Dashboard; gym list/detail; settings; registration QR (PNG/PDF, bilingual, embedded Noto fonts per D20); audit log search; owner subscription with receipts; CI fixed |
+| M1.3c     | DONE   | 2026-10-10 | 305    | Dashboard; gym list/detail; settings; registration QR (PNG/PDF, bilingual, embedded Noto fonts per D20); audit log search; owner subscription with receipts; CI fixed |
 | M1.4      | TODO   |      |               |       |
 | M1.5      | TODO   |      |               |       |
 | M2.1      | TODO   |      |               |       |
