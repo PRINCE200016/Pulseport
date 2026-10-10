@@ -24,6 +24,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      mailhog:
+        condition: service_started
     environment:
       SPRING_PROFILES_ACTIVE: dev
       DATABASE_URL: jdbc:postgresql://db:5432/pulseport
@@ -39,11 +41,16 @@ services:
       PUBLIC_BASE_URL: http://localhost:5173
       PLATFORM_ADMIN_EMAIL: admin@pulseport.com
       PLATFORM_ADMIN_INITIAL_PASSWORD: Admin@PulsePort2026!
+      # SMTP is for local testing only (MailHog web UI on http://localhost:8025); staging/prod use BREVO (D21)
+      MAIL_PROVIDER: SMTP
       MAIL_HOST: mailhog
       MAIL_PORT: 1025
       MAIL_USERNAME: ""
       MAIL_PASSWORD: ""
+      MAIL_SMTP_AUTH: "false"
+      MAIL_SMTP_STARTTLS: "false"
       MAIL_FROM: noreply@pulseport.com
+      MAIL_FROM_NAME: PulsePort
       JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=75.0 -Xss512k
     ports:
       - "8080:8080"
