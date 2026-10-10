@@ -29,7 +29,9 @@ services:
       DATABASE_URL: jdbc:postgresql://db:5432/pulseport
       DATABASE_USERNAME: postgres
       DATABASE_PASSWORD: postgres
-      JWT_SECRET: local-docker-dev-jwt-secret-key-minimum-32-chars
+      # Base64 (JwtService decodes it); local development values only
+      JWT_SECRET: bG9jYWwtZG9ja2VyLWRldi1wdWxzZXBvcnQtand0LXNlY3JldC1rZXktNDhieXRlcw==
+      OTP_SECRET: bG9jYWwtZG9ja2VyLWRldi1wdWxzZXBvcnQtb3RwLXNlY3JldC1rZXktNDhieXRlcw==
       JWT_ACCESS_TTL_MIN: 15
       JWT_REFRESH_TTL_DAYS: 30
       CRON_SECRET: local-docker-dev-cron-secret-minimum-32c

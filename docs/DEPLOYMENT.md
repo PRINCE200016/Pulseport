@@ -45,14 +45,15 @@ npm run dev
 | `DATABASE_URL`              | `jdbc:postgresql://<neon-host>/pulseport?sslmode=require` |
 | `DATABASE_USERNAME`         | Neon user                                      |
 | `DATABASE_PASSWORD`         | Neon password                                  |
-| `JWT_SECRET`                | 64-char random string                          |
+| `JWT_SECRET`                | Base64, at least 32 bytes decoded: `openssl rand -base64 48` (required) |
+| `OTP_SECRET`                | Random secret for OTP hashing: `openssl rand -base64 48` (required) |
 | `JWT_ACCESS_TTL_MIN`        | `15`                                           |
 | `JWT_REFRESH_TTL_DAYS`      | `30`                                           |
-| `CRON_SECRET`               | 64-char random string                          |
+| `CRON_SECRET`               | 64-char random string (required; no default outside dev) |
 | `FRONTEND_ORIGIN`           | `https://pulseport.vercel.app`                 |
 | `PUBLIC_BASE_URL`           | `https://pulseport.vercel.app`                 |
 | `PLATFORM_ADMIN_EMAIL`      | `admin@pulseport.com`                          |
-| `PLATFORM_ADMIN_INITIAL_PASSWORD` | Strong password                         |
+| `PLATFORM_ADMIN_INITIAL_PASSWORD` | Strong password; required on the first start (startup fails if no admin exists and it is missing) |
 | `MAIL_HOST`                 | SMTP host (e.g. smtp.resend.com)               |
 | `MAIL_PORT`                 | `587`                                          |
 | `MAIL_USERNAME`             | SMTP username                                  |
