@@ -18,6 +18,8 @@ spring:
     enabled: false
 
 app:
+  bootstrap:
+    admin-password: Test-Bootstrap-Pass-1
   cron:
     secret: test-cron-secret-12345678901234567890
   cors:
