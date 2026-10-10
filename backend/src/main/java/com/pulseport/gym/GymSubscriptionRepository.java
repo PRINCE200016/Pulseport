@@ -1,5 +1,7 @@
 package com.pulseport.gym;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -13,6 +15,8 @@ import java.util.Optional;
 public interface GymSubscriptionRepository extends JpaRepository<GymSubscription, Long> {
 
     List<GymSubscription> findByGymIdOrderByCreatedAtDesc(Long gymId);
+
+    Page<GymSubscription> findByGymId(Long gymId, Pageable pageable);
 
     /** Subscription history, newest period first. */
     List<GymSubscription> findByGymIdOrderByStartDateDescIdDesc(Long gymId);
