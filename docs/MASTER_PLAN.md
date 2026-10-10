@@ -1,0 +1,511 @@
+# PulsePort – Master Development Plan (for the AI coding agent)
+
+> Place this file at `docs/MASTER_PLAN.md`. It works together with `CLAUDE.md` (project rules)
+> and `docs/PulsePort_Spec_v1.0.pdf` (full specification). If anything here conflicts with the
+> spec, THIS FILE wins, because it contains decisions made after the spec was written.
+
+---
+
+## 0. How you (the agent) must work
+
+### 0.1 Session start checklist (every new session)
+1. Read `CLAUDE.md`, this file, and `docs/PROGRESS.md`.
+2. Run `java -version` and `docker info`. Java must be 21 and Docker must be running.
+   If not, STOP and tell the user exactly what to fix. Do NOT downgrade versions and do NOT
+   silently set JAVA_HOME inside commands without saying so in your report.
+3. Run the full backend test suite (`.\mvnw.cmd test` on Windows) to confirm a green baseline.
+   If it is red, report it before doing anything else.
+4. Continue with the first milestone in `docs/PROGRESS.md` whose status is not DONE.
+
+### 0.2 The milestone loop
+For every milestone:
+1. **Plan** – write a short plan: files to create/change, migrations, endpoints, tests.
+2. **Implement** – small commits with clear messages (`feat(m2.3): ...`, `fix(m1.2): ...`).
+3. **Self-review** – go through the Definition of Done (section 0.5) and the milestone's
+   acceptance list. Fix anything missing.
+4. **Verify** – run the full test suite. Fix failures. Re-run until green.
+5. **Update** `docs/PROGRESS.md` (status, date, test count, notes).
+6. **Report** using the template in section 0.6.
+7. **STOP and wait.** Do not start the next milestone until the user replies with
+   "approved", "continue" or similar. If the user asks for changes, make them, re-verify,
+   report again, and wait again.
+
+### 0.3 Hard gates (never skip)
+- **GATE F0 – Frontend design gate.** Before writing ANY frontend UI code (pages, components,
+  styles, layouts), STOP and follow section 6.0. The user will provide their own design.
+  Frontend infrastructure that already exists from Phase 0 may stay, but do not build screens.
+- **Mini design gate** before frontend work in Phase 5 and Phase 6 (new screens): show the
+  screen list and ask whether the user has designs for them.
+- **Open decision gate.** When a milestone needs an open decision (section 8), ask before
+  implementing that part.
+- **Destructive actions.** Never drop tables, delete migrations, rewrite git history,
+  `flyway repair`, or delete/disable existing tests without asking first.
+
+### 0.4 Honesty and verification rules
+- Never claim tests pass without running them in this session. Paste the real Maven/Vitest
+  summary lines in the report.
+- If a test is failing, skipped or deleted, say so explicitly with the reason.
+- Never delete or weaken a failing test to get a green build. Fix the code or ask.
+- If something in the existing code is broken (even outside the current milestone), report it
+  in "Problems found" and propose a fix; fix it only if it blocks the current milestone.
+- If the spec is unclear, ask. Do not invent business rules.
+- Every bug you fix gets a regression test.
+
+### 0.5 Definition of Done (backend milestone)
+- Flyway migration added for every schema change (never edit an applied migration).
+- DTOs only in controllers; Bean Validation on every request DTO.
+- `@PreAuthorize` on every endpoint; roles exactly as specified.
+- Tenant scope enforced centrally; out-of-scope access returns 404.
+- Every state-changing admin action is audited (`@Audited`).
+- Standard response envelope and error codes (spec 9.2 + additions in section 7).
+- Swagger annotations on new endpoints.
+- Tests: unit tests for business logic, Testcontainers integration tests for endpoints,
+  role matrix test, tenant isolation test (section 5.2).
+- Full suite green; app starts on a fresh database (`docker compose down -v` then up).
+- `docs/PROGRESS.md` updated.
+
+### 0.6 Report template (use exactly this structure)
+```
+## Milestone <id> – <name>: REPORT
+Status: COMPLETE | PARTIAL (explain)
+1. What was built (short bullets)
+2. Endpoints added/changed (method + path + roles)
+3. Migrations added
+4. Problems found in existing code (and what you did)
+5. Decisions you made that need my confirmation
+6. Test results (paste the real summary lines) – total, new tests, failures
+7. Acceptance checklist (each item: ✅ / ❌ with reason)
+8. New/changed/deleted files
+9. Next milestone and anything you need from me
+STOPPED – waiting for approval.
+```
+
+### 0.7 Environment notes
+- Developer machine is Windows. Use `.\mvnw.cmd`, PowerShell syntax, and Docker Desktop.
+- CI runs on Linux (GitHub Actions). Never commit Windows-only test settings.
+- Local DB: docker compose Postgres 16. Staging/prod: Neon (pooled URL).
+
+---
+
+## 1. Decisions log (already decided – follow these)
+
+| # | Decision |
+|---|----------|
+| D1 | QR codes (platform and branch) are fixed and never expire. Every registration needs approval. |
+| D2 | Gym statuses: PENDING, ACTIVE, REJECTED, GRACE, ON_HOLD, BLOCKED, DELETION_SCHEDULED, DELETED. |
+| D3 | Users of BLOCKED / DELETION_SCHEDULED gyms cannot log in (GYM_BLOCKED / GYM_PENDING_DELETION). ON_HOLD users can log in but see only the hold state. GRACE works normally with header `X-Gym-Status: GRACE`. |
+| D4 | Members get only the gym filter (not the branch filter); member endpoints always filter by the member's own user id. |
+| D5 | Member-owned data (health logs, workouts, weights, memberships, attendance) is shown to a Branch Admin based on the member's CURRENT branch (`users.branch_id`), not the branch stored on each old record. So a transferred member's full history is visible to the new branch. |
+| D6 | Login: password checked first, then status. Phone login works only if exactly one user has that phone, else `PHONE_LOGIN_AMBIGUOUS`. |
+| D7 | Rate limits: login 5/15 min per account and 30/15 min per IP; forgot-password 3/hour per email; registrations 5/hour per IP. |
+| D8 | Missing/invalid bearer token on a protected endpoint → 401 `TOKEN_INVALID`; expired → `TOKEN_EXPIRED`. |
+| D9 | Refresh tokens: random, hashed, HttpOnly cookie, rotated, revoked (never deleted) on theft detection. |
+| D10 | Gym status changes only through `GymStatusService` with the transition table in M1.3a. |
+| D11 | Subscription end: MONTHLY = start + 1 month − 1 day; YEARLY = start + 1 year − 1 day; grace_end = end + grace days. Early renewal starts the day after the current end. |
+| D12 | Daily job triggered only by `POST /api/v1/internal/jobs/daily` (cron-job.org). No `@Scheduled`. Idempotent per day. |
+| D13 | Calories are always calculated, never entered. MET formula (spec 8.4). |
+| D14 | Detailed sleep times are private to the member; admins see averages only. |
+| D15 | Defaults: grace 7 days, deletion retention 90 days, chat retention 30 days, auto-block after grace = YES. |
+| D16 | Member codes `GYM0007-M0001` via `gyms.last_member_no`; branch codes `GYM0007-B01` via `gyms.last_branch_no` (UPDATE … RETURNING). |
+| D17 | Health logging requires `health_data_consent = true`; Buddy requires separate AI consent. |
+| D18 | Members can edit logs for the last 7 days only. |
+| D19 | No images or binary files in the database. |
+
+---
+
+## 2. Overall order of work
+
+```
+PHASE 1 (backend)  M1.2-FIX → M1.3a → M1.3b → M1.3c → M1.4 → M1.5
+PHASE 2 (backend)  M2.1 → M2.2 → M2.3 → M2.4 → M2.5
+PHASE 3 (backend)  M3.1 → M3.2 → M3.3
+PHASE 4 (backend)  M4.1 → M4.2 → M4.3 → M4.4        (backend MVP complete)
+GATE F0            Design intake and approval  ◄── STOP, user provides design
+FRONTEND MVP       F1 → F2 → F3 → F4 → F5           (MVP complete → pilot with 2–3 gyms)
+PHASE 5            M5.1 → M5.2 → M5.3 → M5.4 → M5.5 → mini gate → F6
+PHASE 6            M6.1 → M6.2 → M6.3 → mini gate → F7 → M6.4
+```
+The user may change this order at any STOP. Always follow the latest instruction.
+
+---
+
+## 3. PHASE 1 – Auth, Gym Onboarding, Subscriptions (backend)
+
+**Already done:** Phase 0 foundation; M1.1 (V1, V2 migrations, bootstrap); M1.2 auth endpoints,
+refresh tokens, OTP, filters, tenant filter, subscription guard (73 tests).
+
+### M1.2-FIX – Final auth fixes
+1. Missing/absent bearer token → 401 `TOKEN_INVALID` (D8).
+2. Tenant filters must apply to EVERY Hibernate session, including `REQUIRES_NEW` transactions
+   and `@Async` threads. Propagate `TenantContext` to async tasks with a `TaskDecorator`.
+   Test: a query inside a `REQUIRES_NEW` method is still tenant-filtered.
+3. Produce a table mapping each required auth test (login success / wrong password / each
+   status / rate limit / refresh rotation / logout / OTP wrong-expired-6th attempt /
+   must-change-password / cross-gym 404 / BLOCKED / GRACE header / expired token) to the test
+   method covering it. Add any missing.
+4. Commit.
+
+### M1.3a – Audit, gym registration, approval
+1. V4: add `REJECTED` to `gyms.status` CHECK.
+2. `audit` package: `AuditLog` entity (existing table), `@Audited(action=…)`, `AuditAspect`.
+   Actor from `TenantContext`, or `SYSTEM` for jobs. Store `target_type`, `target_id`,
+   small JSON `details`.
+3. `GymStatusService` – the only place that changes `gyms.status`. Transition table:
+   - PENDING → ACTIVE (approve) | REJECTED (reject)
+   - ACTIVE, GRACE → ON_HOLD (hold) | BLOCKED (block)
+   - ON_HOLD → BLOCKED (block)
+   - GRACE, ON_HOLD, BLOCKED → ACTIVE (activate or renewal)
+   - ACTIVE → GRACE, GRACE → BLOCKED (daily job only)
+   - BLOCKED → DELETION_SCHEDULED, DELETION_SCHEDULED → BLOCKED (cancel), DELETION_SCHEDULED → DELETED (Phase 6)
+   - anything else → 422 `INVALID_STATUS_TRANSITION`.
+   Sets lifecycle timestamps, evicts `GymStatusCache`, writes audit.
+4. Public: `GET/POST /public/gym-registration/{token}`, `GET /public/subscription-plans`.
+   POST creates gym (PENDING) + first branch (`member_qr_token` = 32 random bytes hex) +
+   GYM_OWNER (PENDING) in one transaction. Validation: 10-digit Indian phone, email, password
+   ≥ 8, duplicate email → `DUPLICATE`. Rate limit D7.
+5. `PATCH /platform/gyms/{id}/approve {planId, startDate}` → gym_code, branch code (D16),
+   activate gym/branch/owner, create subscription (D11), async approval email.
+6. `PATCH /platform/gyms/{id}/reject {reason}` → gym + owner REJECTED, email.
+
+**Acceptance tests:** register → approve end-to-end; reject flow; approve non-PENDING → 422;
+invalid token → 404; unique codes under concurrent approvals; audit rows written.
+
+### M1.3b – Status actions, plans, subscriptions
+1. `PATCH /platform/gyms/{id}/hold|block|activate` (reason required for hold/block).
+2. Plans: `GET/POST /platform/subscription-plans`, `PUT /{id}`, `PATCH /{id}/status`.
+   Inactive plans cannot be assigned.
+3. `GET /platform/gyms/{id}/subscriptions`; `POST /platform/gyms/{id}/subscriptions
+   {planId, startDate?, amountPaid, paymentNote}` using D11; gym → ACTIVE via GymStatusService;
+   downgrade below current active branch count → 422 `PLAN_LIMIT_REACHED`.
+4. `GET /platform/renewals-due?days=15`.
+
+**Acceptance tests:** each transition allowed/blocked per table; early renewal dates; renewal
+from BLOCKED restores login immediately (cache evicted); downgrade limit; inactive plan rejected.
+
+### M1.3c – Platform dashboard, settings, QR, audit list, owner subscription
+1. `GET /platform/dashboard` – counts by status, revenue this month/year, expiring in 15 days.
+2. `GET /platform/gyms` (status, city, search, paginated); `GET /platform/gyms/{id}`.
+3. `GET/PUT /platform/settings` with range validation.
+4. `GET /platform/settings/registration-qr?format=png|pdf` – ZXing QR of
+   `PUBLIC_BASE_URL + /register-gym/{token}`; OpenPDF poster.
+5. `GET /platform/audit-logs` (gymId, action, date range, paginated).
+6. `GET /owner/subscription` – plan, dates, status, branches used/max, members used/max.
+
+**Acceptance tests:** owner cannot call `/platform/**` (403); QR is a valid PNG and PDF;
+filters and pagination; dashboard numbers correct on seeded data.
+
+### M1.4 – Subscription engine (daily job)
+Extend `POST /internal/jobs/daily` (idempotent via `job_runs`, each step in its own transaction):
+1. ACTIVE gyms whose current subscription `end_date < today` → GRACE.
+2. GRACE gyms whose `grace_end_date < today` → BLOCKED.
+3. Old subscriptions → EXPIRED.
+4. Return a summary (counts per step). Audit actor SYSTEM.
+
+**Acceptance tests (fixed `Clock`):** correct dates; running twice changes nothing; renewal on
+the last grace day prevents blocking; a failure in one step does not roll back the others.
+
+### M1.5 – Phase 1 hardening and staging deploy
+1. OpenAPI complete for all Phase 1 endpoints.
+2. CI green on GitHub (Linux) – backend tests with Testcontainers.
+3. Docker image builds and starts with `prod` profile using env vars only.
+4. `docs/DEPLOYMENT.md` updated; a `scripts/smoke-test.ps1` (and `.sh`) that calls health,
+   login, platform dashboard against a given base URL.
+5. Report what the USER must do to deploy to Neon staging + Render staging, then STOP.
+   (The user performs the deployment; you guide.)
+
+---
+
+## 4. PHASE 2 – Branches and Members (backend)
+
+### M2.1 – Gym profile, branches, branch admins
+1. `GET/PUT /owner/gym`.
+2. Branches: `GET/POST /owner/branches` (enforce `max_branches`, D16 code, random
+   `member_qr_token`), `GET/PUT /owner/branches/{id}`, `PATCH /{id}/status`,
+   `PATCH /{id}/settings` (attendance_enabled).
+3. Branch admins: `GET/POST /owner/branch-admins`, `PUT /{id}` (incl. branch change),
+   `PATCH /{id}/status`, `POST /{id}/reset-password`. New admin gets a temporary password by
+   email with `must_change_password = true`.
+4. `GET /manage/branches/{id}/qr` (PNG) and `/qr-poster` (PDF with gym + branch name).
+
+**Acceptance:** branch limit; deactivated branch → its users get `BRANCH_INACTIVE`;
+owner of gym A cannot touch gym B (404); branch admin cannot call `/owner/**` (403).
+
+### M2.2 – Membership plans and member data model
+1. Migration: `member_profiles`, `membership_plans`, `member_memberships` (spec 7.4/7.5),
+   plus a `set_password_tokens` table (hashed token, expiry 72 h, used_at).
+2. `GET/POST /owner/membership-plans`, `PUT /{id}`, `PATCH /{id}/status`
+   (SINGLE_BRANCH needs branch_id; ALL_BRANCHES has branch_id NULL).
+3. `GET /manage/membership-plans` (read-only; branch admin sees own-branch + all-branch plans).
+4. `POST /auth/set-password {token, password}` (used by imported members and new staff).
+
+**Acceptance:** plan validation; branch admin cannot create plans; set-password token single
+use and expiry.
+
+### M2.3 – Member registration and approvals
+1. `GET /public/join/{branchQrToken}` (gym name, branch name, status);
+   `POST /public/join/{branchQrToken}` → MEMBER (PENDING) + `member_profiles` with
+   `health_data_consent` (required true) and `consent_at`. Inactive branch / non-ACTIVE gym
+   → clear error. Rate limit D7.
+2. `GET /manage/approvals`; `PATCH /manage/approvals/{memberId}/approve {planId, startDate}`
+   → member code (D16), ACTIVE, membership created; `max_members` enforced.
+   `PATCH /manage/approvals/{memberId}/reject {reason}`.
+
+**Acceptance:** full scan → register → approve → login; owner sees approvals of all branches,
+branch admin only own; member limit; duplicate email.
+
+### M2.4 – Member management
+1. `GET /manage/members` (status, branchId for owner, membership status, search, paginated);
+   `GET/PUT /manage/members/{id}`; `PATCH /manage/members/{id}/status`.
+2. `GET/POST /manage/members/{id}/memberships` (assign/renew; renewal starts after current end),
+   `PATCH /manage/memberships/{id}/cancel`.
+3. `GET /manage/renewals-due?days=7`.
+4. Scope rules: owner sees all branches (optional `branchId`), branch admin only own branch,
+   always forced server-side regardless of parameters (D5 for member-owned data).
+
+**Acceptance:** role/tenant matrix for every endpoint; renewal date logic; branch admin passing
+another `branchId` still sees only own branch.
+
+### M2.5 – Bulk import
+1. `GET /manage/members/import/template` (xlsx, columns per spec Appendix D).
+2. `POST /manage/members/import` (multipart, max 2 MB, max 1000 rows): validate every row,
+   import valid rows as ACTIVE members with codes and memberships, return
+   `{imported, rejected, errorFileId}`; `GET /manage/members/import/errors/{id}` returns the
+   error xlsx (keep in memory/temp for 1 hour, not in DB). Send set-password emails async.
+3. Audit `MEMBERS_IMPORTED` with counts.
+
+**Acceptance:** mixed valid/invalid file; duplicates inside file and against DB; plan name not
+found; member limit respected; formula injection sanitised (cells starting with `=`, `+`, `-`, `@`).
+
+---
+
+## 5. PHASE 3 – Health tracking (backend)
+
+### M3.1 – Health data model
+1. Migration: `daily_health_logs`, `workout_types` (+ seed from spec Appendix A),
+   `workout_logs`, `weight_logs`; goal and streak columns in `member_profiles` if not present.
+2. Platform: `GET/POST/PUT /platform/workout-types`.
+
+### M3.2 – Member APIs and engines
+1. `CalorieEngine` (spec 8.4) and recalculation of the daily total on every change.
+2. `GET/PUT /me/profile`, `PUT /me/settings` (ui language, buddy language, buddy name,
+   consents), `GET/PUT /me/goals`.
+3. `GET /me/logs/daily?date=`, `PUT /me/logs/daily/{date}` (upsert; D17 consent; D18 window;
+   value ranges: steps 0–100000, sleep 0–1440 min, water 0–30).
+4. `POST /me/workouts`, `PUT/DELETE /me/workouts/{id}`; `GET/POST /me/weights`.
+5. `GET /me/progress?range=week|month|3months`, `GET /me/workout-types`, `GET /me/membership`.
+6. `GET /me/home` – single call: today's log, goals, membership alert, unread count
+   (streak and Buddy message fields return null until Phase 5).
+
+**Acceptance:** calorie values for known inputs; 7-day window; consent required; member A can
+never read member B (404); progress aggregates correct.
+
+### M3.3 – Admin health view
+1. `GET /manage/members/{id}/health?from=&to=` – activity series, averages, recent workouts,
+   weight trend; sleep as averages only (D14); scope per D5.
+
+**Acceptance:** branch admin of the member's current branch sees full history after transfer
+simulation; other branch → 404; no raw sleep times in the response.
+
+---
+
+## 6. PHASE 4 – Notifications, renewals, dashboards (backend)
+
+### M4.1 – Notifications
+1. Migration `notifications` (with `ref_key` unique per user).
+2. `NotificationService` (in-app + async email, dedupe by `ref_key`).
+3. `GET /notifications`, `GET /notifications/unread-count`, `PATCH /notifications/{id}/read`,
+   `PATCH /notifications/read-all`.
+4. Emit notifications for: gym approved/rejected, member approved/rejected,
+   new registration (to branch admin and owner), gym status changed.
+
+### M4.2 – Daily job extension
+Add steps: subscription expiry reminders (15/7/1 days), membership transitions to EXPIRED,
+membership reminders (7/3/1 days) to member and branch. All idempotent via `ref_key`.
+
+**Acceptance (fixed Clock):** each reminder sent once; job run twice = no duplicates.
+
+### M4.3 – Dashboards
+1. `GET /manage/dashboard?branchId=` – active members, pending approvals, renewals due today
+   and this week, expired this month, simple activity trend (logs per day, last 14 days);
+   owner gets per-branch comparison rows.
+2. Extend platform dashboard with inactive gyms (no logins in 14 days).
+
+### M4.4 – Backend MVP readiness
+1. `scripts/seed-demo` (dev profile only): 2 gyms, 3 branches, plans, 30 members, 30 days of
+   logs – for frontend development and demos. Must refuse to run in prod.
+2. Full regression run, OpenAPI export to `docs/openapi.json`.
+3. Report and STOP. Next is GATE F0.
+
+---
+
+## 6.0 GATE F0 – Frontend design intake (MANDATORY STOP)
+
+Before any frontend screen work:
+1. Ask the user for their design material. Request specifically:
+   - Figma link, images/screenshots, or reference apps/sites
+   - Brand colours, fonts, logo, light/dark preference
+   - Whether to keep Ant Design as the component library or use something else
+   - Any screens they want to look a particular way (especially member Home, Log, Progress)
+2. After receiving it, produce for approval (no code yet):
+   - Design tokens (colours, typography, spacing, radius, shadows) for light and dark
+   - The full screen inventory for MVP (spec section 11.3) mapped to the user's design
+   - Short layout description per screen (header, sections, components, empty/loading/error states)
+   - Navigation map per role
+3. STOP. Start F1 only after the user approves the tokens and the screen list. If the user
+   provides designs later for some screens, build those screens only after their design arrives.
+
+## 7. FRONTEND MVP (only after GATE F0 approval)
+
+General rules (all F milestones): follow approved design tokens exactly; English + Hindi;
+light + dark; works at 360 px; loading/empty/error states on every screen; error codes handled
+per spec 9.2 + D8; access token in memory only; API types generated or hand-written from
+`docs/openapi.json`; Vitest + React Testing Library tests for forms, guards and key components.
+
+### F1 – Frontend foundation
+Theme from tokens, layouts per design, router and role guards, Axios client with refresh
+queue, WakingUpScreen, error pages (pending, unavailable, access denied, not found), i18n,
+PWA manifest, `vercel.json` rewrites.
+
+### F2 – Auth and Platform Admin
+Login (email/phone), forgot/reset (OTP), forced change password, set-password page; landing page;
+gym registration page; platform dashboard, gym requests (approve/reject modals), gyms list and
+detail with actions, plans, renewals due, settings with QR download, audit log.
+
+### F3 – Gym Owner and Branch Admin
+Owner: dashboard with branch comparison, gym profile, branches, branch admins, membership plans,
+my subscription, GRACE banner. Shared: approvals, members list/detail with health charts,
+memberships and renewals, bulk import with error download, QR posters, notifications.
+
+### F4 – Member app
+Member registration via branch QR, approval pending; bottom tabs Home, Log (quick form),
+Progress (charts), Profile (membership, settings, consents, notifications); PWA install prompt.
+(Buddy tab shows "coming soon" until Phase 5.)
+
+### F5 – MVP quality and pilot
+Playwright E2E: QR registration → approval → first log; gym block → service unavailable;
+renewal flow; owner/branch scoping. Accessibility pass (labels, focus, contrast). Production
+build on Vercel staging against Render staging. Report → user runs the pilot with 2–3 gyms.
+
+---
+
+## 8. PHASE 5 – Engagement and Pulse Buddy
+
+### M5.1 – Streaks, badges, weekly summary
+`StreakEngine`, `member_badges` (codes per spec Appendix B), daily job step to reset streaks,
+`GET /me/badges`, streak fields in `/me/home`, weekly summary numbers (no AI).
+
+### M5.2 – Buddy templates and settings
+`buddy_message_templates` (+ seed in Hinglish, Hindi, English for each category),
+`/platform/buddy-templates` CRUD, template selection engine (log reaction, morning message,
+comeback, streak, goal hit), shown in `/me/home` and after logs.
+
+### M5.3 – Pulse Buddy AI
+**Open decision gate:** ask the user for the AI provider and API key setup before starting.
+Spring AI with configurable provider; `ai_messages`, `ai_usage_daily`, `ai_weekly_recaps`;
+`POST /me/buddy/chat` (TEXT or LOG_PROPOSAL JSON, spec 9.9/10.4), `GET /me/buddy/messages`,
+`GET /me/buddy/usage`, `DELETE /me/buddy/messages`; ContextBuilder with anonymised context
+(no name/phone/email); system prompt guardrails (spec 10.4); plan + consent + daily limit
+checks; graceful fallback on provider error; lazy weekly recap `GET /me/weekly-recap`;
+daily job deletes chat older than retention.
+**Tests:** limit reached → `AI_LIMIT_REACHED`; AI disabled → `AI_DISABLED`; provider failure →
+fallback message; proposal values validated; no PII in the prompt (assert on captured request).
+Use a mocked AI client in tests – never call the real provider in CI.
+
+### M5.4 – Retention features
+Inactive member detection (daily job) + comeback notification; announcements
+(`/manage/announcements`, `/me/announcements`); attendance (only when branch flag on:
+`/manage/attendance/*`, `/me/attendance`).
+
+### M5.5 – Branch transfers
+`POST /owner/members/{id}/transfer`, `GET /owner/transfers`, transfer history table, D5 rules,
+SINGLE_BRANCH plan prompt (return a flag telling the UI a new plan is needed).
+
+### Mini gate → F6 – Frontend for Phase 5
+Show the new screen list (Buddy chat, badges, announcements, attendance, transfer dialog);
+ask for designs; build after approval.
+
+---
+
+## 9. PHASE 6 – Reports, data rights, hardening
+
+### M6.1 – Reports
+`GET /owner/reports/{type}?format=xlsx|pdf` (members, renewals, branch-summary, activity);
+platform analytics and AI usage (`/platform/ai-usage`).
+
+### M6.2 – Data rights and gym deletion
+`GET /me/data-export`, `POST /me/delete-request` (+ admin processing); gym export ZIP,
+schedule/cancel deletion, `DELETE /platform/gyms/{id}` with name confirmation, daily job
+hard-delete after retention. Test that hard delete removes rows from EVERY tenant table.
+
+### M6.3 – Gym branding
+**Open decision gate:** ask the user which image storage to use (e.g. Cloudinary free tier).
+Logo upload (size/type limits), URL stored in `gyms`, returned in `/auth/me` for the member header.
+
+### Mini gate → F7 – Frontend for Phase 6
+Reports pages, data rights screens, deletion flows, branding settings.
+
+### M6.4 – Hardening
+Security review checklist (spec 12.2), dependency scan, storage review (Neon size), slow query
+review with realistic seed data (10 gyms × 100 members × 90 days), load smoke test, final docs.
+
+---
+
+## 10. Testing standards (all milestones)
+
+### 10.1 Test types
+| Type | Tool | Rule |
+|------|------|------|
+| Unit | JUnit 5 + Mockito | All business rules, engines, transition tables, date logic |
+| Integration | Spring Boot Test + Testcontainers Postgres | Every endpoint: success, validation error, each business error |
+| Role matrix | Integration | Every endpoint × every role → expected status |
+| Tenant isolation | Integration | See 10.2 – mandatory for every tenant-owned endpoint |
+| Job tests | Integration + fixed `Clock` | Dates, idempotency, partial failure |
+| Frontend unit | Vitest + RTL | Forms, guards, interceptor, key components |
+| E2E | Playwright | Critical flows (F5) |
+
+### 10.2 Tenant isolation matrix (for each new tenant-owned endpoint)
+- Gym Owner of gym A → resource of gym B → 404
+- Branch Admin of branch A1 → resource of branch A2 (same gym) → 404
+- Member X → resource of member Y (same branch) → 404
+- Passing someone else's `branchId`/`gymId` as a parameter never widens the scope
+- List endpoints never include rows from other tenants (assert on seeded data)
+
+### 10.3 Shared test data
+Use a reusable fixture builder: 2 gyms, each with 2 branches, an owner, 1 branch admin per
+branch, 3 members per branch. All integration tests build on it.
+
+### 10.4 Coverage
+Aim for ≥ 80% line coverage on service classes (JaCoCo report in CI). Do not chase coverage
+with meaningless tests.
+
+---
+
+## 11. Additional error codes (beyond spec 9.2)
+`TOKEN_INVALID` (401), `PASSWORD_CHANGE_REQUIRED` (403), `PHONE_LOGIN_AMBIGUOUS` (400),
+`INVALID_STATUS_TRANSITION` (422), `GYM_REJECTED` (403). Add new ones only with a report note.
+
+---
+
+## 12. Open decisions (ask the user when you reach them)
+| Decision | When |
+|----------|------|
+| Production email provider (Gmail SMTP / Brevo / other) | M1.5 |
+| Subscription pricing: per gym or per branch | Before M6.1 reports on revenue, or earlier if the user decides |
+| AI provider, model and API key | M5.3 |
+| Image storage provider for logos | M6.3 |
+| Frontend design | GATE F0 and mini gates |
+
+---
+
+## 13. `docs/PROGRESS.md` format (create it if missing, keep it updated)
+```
+| Milestone | Status | Date | Tests (total) | Notes |
+|-----------|--------|------|---------------|-------|
+| Phase 0   | DONE   |      |               |       |
+| M1.1      | DONE   |      |               |       |
+| M1.2      | DONE   |      | 73            |       |
+| M1.2-FIX  | TODO   |      |               |       |
+| M1.3a     | TODO   |      |               |       |
+...
+```
+Statuses: TODO, IN_PROGRESS, WAITING_APPROVAL, DONE, BLOCKED (with reason).

@@ -1,0 +1,33 @@
+# PulsePort – Progress
+
+See `docs/MASTER_PLAN.md` for milestone scope. Statuses: TODO, IN_PROGRESS, WAITING_APPROVAL, DONE, BLOCKED.
+
+| Milestone | Status | Date | Tests (total) | Notes |
+|-----------|--------|------|---------------|-------|
+| Phase 0   | DONE   |      |               | Foundation (backend skeleton, frontend skeleton, DevOps) |
+| M1.1      | DONE   |      |               | V1, V2 migrations, platform admin bootstrap |
+| M1.2      | DONE   | 2026-10-10 | 73      | Auth endpoints, refresh tokens, OTP, security filters, tenant filter, subscription guard. Not yet committed. |
+| M1.2-FIX  | TODO   |      |               | JAVA_HOME fixed 2026-10-10; baseline green (73 tests) |
+| M1.3a     | TODO   |      |               |       |
+| M1.3b     | TODO   |      |               |       |
+| M1.3c     | TODO   |      |               |       |
+| M1.4      | TODO   |      |               |       |
+| M1.5      | TODO   |      |               |       |
+| M2.1      | TODO   |      |               |       |
+| M2.2      | TODO   |      |               |       |
+| M2.3      | TODO   |      |               |       |
+| M2.4      | TODO   |      |               |       |
+| M2.5      | TODO   |      |               |       |
+| M3.1      | TODO   |      |               |       |
+| M3.2      | TODO   |      |               |       |
+| M3.3      | TODO   |      |               |       |
+| M4.1      | TODO   |      |               |       |
+| M4.2      | TODO   |      |               |       |
+| M4.3      | TODO   |      |               |       |
+| M4.4      | TODO   |      |               |       |
+| GATE F0   | TODO   |      |               | Design intake – user provides design |
+| F1–F5     | TODO   |      |               |       |
+| M5.1–M5.5 | TODO   |      |               |       |
+| F6        | TODO   |      |               |       |
+| M6.1–M6.4 | TODO   |      |               |       |
+| F7        | TODO   |      |               |       |
