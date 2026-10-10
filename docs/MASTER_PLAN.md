@@ -110,6 +110,7 @@ STOPPED – waiting for approval.
 | D17 | Health logging requires `health_data_consent = true`; Buddy requires separate AI consent. |
 | D18 | Members can edit logs for the last 7 days only. |
 | D19 | No images or binary files in the database. |
+| D20 | PulsePort is bilingual (English + Hindi); gym and branch names may be in Devanagari. Every PDF (posters, reports) embeds Noto Sans and Noto Sans Devanagari (SIL OFL, `backend/src/main/resources/fonts`) with per-character font fallback and complex-script shaping (OpenPDF `LayoutProcessor`) so matras and conjuncts render correctly. All PDF text goes through `PdfFonts`. Poster calls to action are bilingual: gym registration "Scan to register your gym" / "अपना जिम रजिस्टर करने के लिए स्कैन करें"; branch posters "Scan to join" / "जुड़ने के लिए स्कैन करें". Tests render Devanagari posters to PNG under `target/poster-preview/` for visual checks and assert the fonts are embedded. |
 
 ---
 
