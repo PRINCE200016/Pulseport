@@ -11,8 +11,14 @@ import com.pulseport.gym.GymRepository;
 import com.pulseport.security.GymStatusCache;
 import com.pulseport.security.RateLimitFilter;
 import com.pulseport.security.Role;
+import com.pulseport.security.TenantGuard;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
@@ -29,6 +35,8 @@ import org.testcontainers.containers.PostgreSQLContainer;
 
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
@@ -39,7 +47,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
  */
 @SpringBootTest
 @AutoConfigureMockMvc
-@Import(IntegrationTestSupport.TenantProbeController.class)
+@Import({IntegrationTestSupport.TenantProbeController.class, IntegrationTestSupport.TenantProbeService.class,
+        IntegrationTestSupport.TenantProbeInnerService.class})
 public abstract class IntegrationTestSupport {
 
     protected static final String PASSWORD = "Correct-Horse-9";
@@ -117,6 +126,26 @@ public abstract class IntegrationTestSupport {
                 .build());
     }
 
+    /** Builds the standard two-gym fixture (plan 10.3); all users ACTIVE with password {@link #PASSWORD}. */
+    protected TenantFixture createTenantFixture() {
+        return new TenantFixture(createFixtureGym(), createFixtureGym());
+    }
+
+    private TenantFixture.GymData createFixtureGym() {
+        Gym gym = createGym("ACTIVE");
+        User owner = createUser(Role.GYM_OWNER, gym.getId(), null, "ACTIVE", null);
+        return new TenantFixture.GymData(gym, owner, createFixtureBranch(gym), createFixtureBranch(gym));
+    }
+
+    private TenantFixture.BranchData createFixtureBranch(Gym gym) {
+        Branch branch = createBranch(gym);
+        User admin = createUser(Role.BRANCH_ADMIN, gym.getId(), branch.getId(), "ACTIVE", null);
+        List<User> members = java.util.stream.IntStream.range(0, 3)
+                .mapToObj(i -> createUser(Role.MEMBER, gym.getId(), branch.getId(), "ACTIVE", null))
+                .toList();
+        return new TenantFixture.BranchData(branch, admin, members);
+    }
+
     protected ResultActions login(String identifier, String password) throws Exception {
         return mockMvc.perform(post("/api/v1/auth/login")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -141,13 +170,76 @@ public abstract class IntegrationTestSupport {
     public static class TenantProbeController {
 
         private final UserRepository userRepository;
+        private final TenantProbeService tenantProbeService;
+        private final TenantGuard tenantGuard;
+        private final Executor mailTaskExecutor;
 
-        public TenantProbeController(UserRepository userRepository) {
+        public TenantProbeController(UserRepository userRepository,
+                                     TenantProbeService tenantProbeService,
+                                     TenantGuard tenantGuard,
+                                     @Qualifier("mailTaskExecutor") Executor mailTaskExecutor) {
             this.userRepository = userRepository;
+            this.tenantProbeService = tenantProbeService;
+            this.tenantGuard = tenantGuard;
+            this.mailTaskExecutor = mailTaskExecutor;
         }
 
         @GetMapping("/api/v1/test/tenant-probe/users")
         public List<Long> visibleUserIds() {
+            return userRepository.findAll().stream().map(User::getId).toList();
+        }
+
+        /** Same query inside a REQUIRES_NEW transaction, which gets its own EntityManager. */
+        @GetMapping("/api/v1/test/tenant-probe/users-requires-new")
+        public List<Long> visibleUserIdsInNewTransaction() {
+            return tenantProbeService.visibleUserIdsInNewTransaction();
+        }
+
+        /** Same query on the async mail executor thread. */
+        @GetMapping("/api/v1/test/tenant-probe/users-async")
+        public List<Long> visibleUserIdsAsync() throws Exception {
+            return CompletableFuture.supplyAsync(
+                    () -> userRepository.findAll().stream().map(User::getId).toList(), mailTaskExecutor).get();
+        }
+
+        /** Find-by-id path: Hibernate filters do not apply to find(), so TenantGuard must return 404. */
+        @GetMapping("/api/v1/test/tenant-probe/users/{id}")
+        public Long userById(@PathVariable Long id) {
+            User user = userRepository.findById(id).orElse(null);
+            return tenantGuard.check(user, User::getGymId, User::getBranchId).getId();
+        }
+    }
+
+    /**
+     * Starts an outer transaction and calls a REQUIRES_NEW method on another bean. The outer
+     * transaction is what forces Spring to suspend the request EntityManager and open a new one.
+     */
+    @Service
+    public static class TenantProbeService {
+
+        private final TenantProbeInnerService inner;
+
+        public TenantProbeService(TenantProbeInnerService inner) {
+            this.inner = inner;
+        }
+
+        @Transactional(readOnly = true)
+        public List<Long> visibleUserIdsInNewTransaction() {
+            return inner.visibleUserIdsRequiresNew();
+        }
+    }
+
+    @Service
+    public static class TenantProbeInnerService {
+
+        private final UserRepository userRepository;
+
+        public TenantProbeInnerService(UserRepository userRepository) {
+            this.userRepository = userRepository;
+        }
+
+        @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = true)
+        public List<Long> visibleUserIdsRequiresNew() {
             return userRepository.findAll().stream().map(User::getId).toList();
         }
     }

@@ -1,5 +1,6 @@
 package com.pulseport.common;
 
+import com.pulseport.security.TenantContextTaskDecorator;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -23,6 +24,8 @@ public class AsyncConfig {
         executor.setMaxPoolSize(2);
         executor.setQueueCapacity(50);
         executor.setThreadNamePrefix("mail-exec-");
+        // Async work stays tenant-filtered and keeps the caller's request id in logs.
+        executor.setTaskDecorator(new TenantContextTaskDecorator());
         executor.setRejectedExecutionHandler((task, pool) ->
                 log.error("Mail executor saturated; dropping email task"));
         executor.initialize();
