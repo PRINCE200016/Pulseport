@@ -41,11 +41,13 @@ public class OwnerSubscriptionService {
             throw new BusinessException(ErrorCode.NOT_FOUND, "Gym not found");
         }
 
-        LocalDate today = LocalDate.now(clock.withZone(ZoneId.of(gym.getTimezone())));
-        List<GymSubscription> active = gymSubscriptionRepository.findByGymIdAndStatus(gymId, SubscriptionStatus.ACTIVE);
+        ZoneId zone = ZoneId.of(gym.getTimezone());
+        LocalDate today = LocalDate.now(clock.withZone(zone));
+        List<GymSubscription> all = gymSubscriptionRepository.findByGymIdOrderByStartDateDescIdDesc(gymId);
+        List<GymSubscription> active = all.stream().filter(s -> s.getStatus() == SubscriptionStatus.ACTIVE).toList();
         SubscriptionCoverage coverage = SubscriptionCoverage.of(active, today);
         Map<Long, SubscriptionPlan> plans = subscriptionPlanRepository
-                .findAllById(active.stream().map(GymSubscription::getPlanId).distinct().toList())
+                .findAllById(all.stream().map(GymSubscription::getPlanId).distinct().toList())
                 .stream().collect(Collectors.toMap(SubscriptionPlan::getId, Function.identity()));
         SubscriptionPlan plan = coverage.current() != null ? plans.get(coverage.current().getPlanId()) : null;
 
@@ -59,16 +61,20 @@ public class OwnerSubscriptionService {
                 plan == null ? null : new OwnerSubscriptionDto.Plan(plan.getName(), plan.getBillingCycle(),
                         plan.getPrice(), plan.getMaxBranches(), plan.getMaxMembers(),
                         Boolean.TRUE.equals(plan.getAiBuddyEnabled()), plan.getAiDailyLimitPerMember()),
-                period(coverage.current(), plans, today), period(coverage.upcoming(), plans, today),
-                coverage.paidUntil(), usage);
+                period(coverage.current(), plans, today, zone), period(coverage.upcoming(), plans, today, zone),
+                coverage.paidUntil(), usage,
+                all.stream().map(s -> period(s, plans, today, zone)).toList());
     }
 
-    private static OwnerSubscriptionDto.Period period(GymSubscription s, Map<Long, SubscriptionPlan> plans, LocalDate today) {
+    /** payment_note is internal to the Platform Admin and deliberately not mapped. */
+    private static OwnerSubscriptionDto.Period period(GymSubscription s, Map<Long, SubscriptionPlan> plans,
+                                                      LocalDate today, ZoneId zone) {
         if (s == null) {
             return null;
         }
         SubscriptionPlan plan = plans.get(s.getPlanId());
-        return new OwnerSubscriptionDto.Period(plan != null ? plan.getName() : null, s.getStartDate(), s.getEndDate(),
-                s.getGraceEndDate(), ChronoUnit.DAYS.between(today, s.getEndDate()));
+        return new OwnerSubscriptionDto.Period(s.getId(), plan != null ? plan.getName() : null, s.getStartDate(),
+                s.getEndDate(), s.getGraceEndDate(), s.getStatus(), ChronoUnit.DAYS.between(today, s.getEndDate()),
+                s.getAmountPaid(), s.getCreatedAt() == null ? null : LocalDate.ofInstant(s.getCreatedAt(), zone));
     }
 }

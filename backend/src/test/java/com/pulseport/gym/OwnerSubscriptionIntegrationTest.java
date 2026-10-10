@@ -23,6 +23,7 @@ class OwnerSubscriptionIntegrationTest extends IntegrationTestSupport {
 
     private static final String MY_SUBSCRIPTION = "/api/v1/owner/subscription";
     private static final LocalDate TODAY = LocalDate.now(ZoneId.of("Asia/Kolkata"));
+    private static final String INTERNAL_NOTE = "Internal: paid late, waived fee";
 
     @Autowired private GymSubscriptionRepository gymSubscriptionRepository;
 
@@ -58,7 +59,13 @@ class OwnerSubscriptionIntegrationTest extends IntegrationTestSupport {
                 .andExpect(jsonPath("$.data.usage.branchesMax").value(3))
                 .andExpect(jsonPath("$.data.usage.membersUsed").value(6))
                 .andExpect(jsonPath("$.data.usage.membersMax").value(200))
-                .andExpect(jsonPath("$.data.current.amountPaid").doesNotExist());
+                .andExpect(jsonPath("$.data.current.amountPaid").value(2499.00))
+                .andExpect(jsonPath("$.data.current.paidOn").value(TODAY.toString()))
+                .andExpect(jsonPath("$.data.subscriptions.length()").value(2))
+                .andExpect(jsonPath("$.data.subscriptions[0].startDate").value(TODAY.plusDays(20).toString()))
+                .andExpect(jsonPath("$.data.subscriptions[0].amountPaid").value(2499.00))
+                .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("paymentNote"))))
+                .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString(INTERNAL_NOTE))));
     }
 
     @Test
@@ -106,6 +113,6 @@ class OwnerSubscriptionIntegrationTest extends IntegrationTestSupport {
     private void subscription(Gym gym, LocalDate start, LocalDate end) {
         gymSubscriptionRepository.save(GymSubscription.builder().gymId(gym.getId()).planId(plan.getId())
                 .startDate(start).endDate(end).graceEndDate(end.plusDays(7)).status(SubscriptionStatus.ACTIVE)
-                .amountPaid(new BigDecimal("2499.00")).build());
+                .amountPaid(new BigDecimal("2499.00")).paymentNote(INTERNAL_NOTE).build());
     }
 }
