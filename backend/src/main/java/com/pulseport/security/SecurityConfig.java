@@ -106,6 +106,11 @@ public class SecurityConfig {
                                 "/actuator/info",
                                 "/error"
                         ).permitAll()
+                        // Role areas are also enforced here, before request binding and validation, so a
+                        // caller without the role gets 403 instead of learning validation rules. Controllers
+                        // repeat the check with @PreAuthorize.
+                        .requestMatchers("/api/v1/platform/**").hasRole(Role.PLATFORM_ADMIN.name())
+                        .requestMatchers("/api/v1/owner/**").hasRole(Role.GYM_OWNER.name())
                         .anyRequest().authenticated()
                 );
 
