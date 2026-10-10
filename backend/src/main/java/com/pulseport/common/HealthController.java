@@ -16,6 +16,7 @@ import java.util.Map;
 public class HealthController {
 
     @GetMapping
+    @org.springframework.security.access.prepost.PreAuthorize("permitAll()")
     @Operation(summary = "Keep-alive health ping", description = "Returns UP status without touching the database to protect free-tier compute hours.")
     public ResponseEntity<Map<String, String>> health() {
         return ResponseEntity.ok(Collections.singletonMap("status", "UP"));

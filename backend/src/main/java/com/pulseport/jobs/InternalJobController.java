@@ -31,6 +31,7 @@ public class InternalJobController {
     }
 
     @PostMapping("/daily")
+    @org.springframework.security.access.prepost.PreAuthorize("permitAll()")
     @Operation(summary = "Execute daily scheduled tasks",
                description = "Triggered daily via external cron service with secret X-Cron-Key header")
     public ResponseEntity<ApiResponse<DailyJobService.DailyJobResult>> triggerDailyJob(

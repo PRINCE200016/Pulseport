@@ -1,7 +1,10 @@
 package com.pulseport.security;
 
+import com.pulseport.common.ErrorCode;
 import com.pulseport.common.RequestIdFilter;
+import jakarta.servlet.Filter;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
@@ -20,17 +23,57 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import java.util.Arrays;
 import java.util.List;
 
+/**
+ * Security filter chain.
+ *
+ * <p><b>Custom filter order.</b> All custom filters run inside the Spring Security chain, before
+ * UsernamePasswordAuthenticationFilter, in exactly this order:</p>
+ * <ol>
+ *   <li>{@link RequestIdFilter}: assigns X-Request-Id; converts any exception escaping a later
+ *       filter into the JSON error envelope.</li>
+ *   <li>{@link RateLimitFilter}: Bucket4j limits on login and forgot-password (RATE_LIMITED, 429).
+ *       Runs before authentication so rejected requests cost no BCrypt or token work.</li>
+ *   <li>{@link JwtAuthFilter}: validates the access token, fills TenantContext and the
+ *       SecurityContext (TOKEN_EXPIRED / TOKEN_INVALID, 401).</li>
+ *   <li>{@link MustChangePasswordFilter}: while the token claim mcp=true, only change-password,
+ *       me and logout are allowed (PASSWORD_CHANGE_REQUIRED, 403).</li>
+ *   <li>{@link TenantFilterEnabler}: binds a per-request EntityManager with the Hibernate
+ *       tenantFilter / branchFilter enabled for the caller's role.</li>
+ *   <li>{@link SubscriptionGuardFilter}: rejects BLOCKED / ON_HOLD / pending-deletion gyms
+ *       (GYM_*, 403) and adds X-Gym-Status: GRACE.</li>
+ * </ol>
+ * <p>Every rejection by these filters, the entry point and the access-denied handler is written by
+ * {@link SecurityResponseUtil} as the standard JSON envelope, never HTML or an empty body.</p>
+ *
+ * <p>The filters are Spring beans, so Boot would also register each one as a servlet filter outside
+ * this chain. {@link #disableServletRegistration} switches that off so each runs exactly once, here.</p>
+ */
 @Configuration
 @EnableWebSecurity
 @EnableMethodSecurity
 public class SecurityConfig {
 
     private final RequestIdFilter requestIdFilter;
+    private final RateLimitFilter rateLimitFilter;
+    private final JwtAuthFilter jwtAuthFilter;
+    private final MustChangePasswordFilter mustChangePasswordFilter;
+    private final TenantFilterEnabler tenantFilterEnabler;
+    private final SubscriptionGuardFilter subscriptionGuardFilter;
     private final String frontendOrigin;
 
     public SecurityConfig(RequestIdFilter requestIdFilter,
+                          RateLimitFilter rateLimitFilter,
+                          JwtAuthFilter jwtAuthFilter,
+                          MustChangePasswordFilter mustChangePasswordFilter,
+                          TenantFilterEnabler tenantFilterEnabler,
+                          SubscriptionGuardFilter subscriptionGuardFilter,
                           @Value("${app.cors.frontend-origin:http://localhost:5173}") String frontendOrigin) {
         this.requestIdFilter = requestIdFilter;
+        this.rateLimitFilter = rateLimitFilter;
+        this.jwtAuthFilter = jwtAuthFilter;
+        this.mustChangePasswordFilter = mustChangePasswordFilter;
+        this.tenantFilterEnabler = tenantFilterEnabler;
+        this.subscriptionGuardFilter = subscriptionGuardFilter;
         this.frontendOrigin = frontendOrigin;
     }
 
@@ -39,7 +82,15 @@ public class SecurityConfig {
         http
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .csrf(AbstractHttpConfigurer::disable)
+                .formLogin(AbstractHttpConfigurer::disable)
+                .httpBasic(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .exceptionHandling(ex -> ex
+                        .authenticationEntryPoint((request, response, authException) ->
+                                SecurityResponseUtil.writeError(response, ErrorCode.INVALID_CREDENTIALS, "Authentication required"))
+                        .accessDeniedHandler((request, response, accessDeniedException) ->
+                                SecurityResponseUtil.writeError(response, ErrorCode.FORBIDDEN, "Access denied"))
+                )
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
                                 "/api/v1/health",
@@ -50,13 +101,59 @@ public class SecurityConfig {
                                 "/swagger-ui.html",
                                 "/v3/api-docs/**",
                                 "/actuator/health",
-                                "/actuator/info"
+                                "/actuator/info",
+                                "/error"
                         ).permitAll()
                         .anyRequest().authenticated()
-                )
-                .addFilterBefore(requestIdFilter, UsernamePasswordAuthenticationFilter.class);
+                );
+
+        // Order: RequestIdFilter -> RateLimitFilter -> JwtAuthFilter -> MustChangePasswordFilter
+        //        -> TenantFilterEnabler -> SubscriptionGuardFilter   (see class Javadoc)
+        http
+                .addFilterBefore(requestIdFilter, UsernamePasswordAuthenticationFilter.class)
+                .addFilterAfter(rateLimitFilter, RequestIdFilter.class)
+                .addFilterAfter(jwtAuthFilter, RateLimitFilter.class)
+                .addFilterAfter(mustChangePasswordFilter, JwtAuthFilter.class)
+                .addFilterAfter(tenantFilterEnabler, MustChangePasswordFilter.class)
+                .addFilterAfter(subscriptionGuardFilter, TenantFilterEnabler.class);
 
         return http.build();
+    }
+
+    @Bean
+    public FilterRegistrationBean<RequestIdFilter> requestIdFilterRegistration() {
+        return disableServletRegistration(requestIdFilter);
+    }
+
+    @Bean
+    public FilterRegistrationBean<RateLimitFilter> rateLimitFilterRegistration() {
+        return disableServletRegistration(rateLimitFilter);
+    }
+
+    @Bean
+    public FilterRegistrationBean<JwtAuthFilter> jwtAuthFilterRegistration() {
+        return disableServletRegistration(jwtAuthFilter);
+    }
+
+    @Bean
+    public FilterRegistrationBean<MustChangePasswordFilter> mustChangePasswordFilterRegistration() {
+        return disableServletRegistration(mustChangePasswordFilter);
+    }
+
+    @Bean
+    public FilterRegistrationBean<TenantFilterEnabler> tenantFilterEnablerRegistration() {
+        return disableServletRegistration(tenantFilterEnabler);
+    }
+
+    @Bean
+    public FilterRegistrationBean<SubscriptionGuardFilter> subscriptionGuardFilterRegistration() {
+        return disableServletRegistration(subscriptionGuardFilter);
+    }
+
+    private static <T extends Filter> FilterRegistrationBean<T> disableServletRegistration(T filter) {
+        FilterRegistrationBean<T> registration = new FilterRegistrationBean<>(filter);
+        registration.setEnabled(false);
+        return registration;
     }
 
     @Bean
