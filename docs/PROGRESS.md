@@ -8,7 +8,7 @@ See `docs/MASTER_PLAN.md` for milestone scope. Statuses: TODO, IN_PROGRESS, WAIT
 | M1.1      | DONE   |      |               | V1, V2 migrations, platform admin bootstrap |
 | M1.2      | DONE   | 2026-10-10 | 73      | Auth endpoints, refresh tokens, OTP, security filters, tenant filter, subscription guard. |
 | M1.2-FIX  | DONE   | 2026-10-10 | 98     | D8 TOKEN_INVALID; tenant filters on REQUIRES_NEW and async; coverage table in docs/AUTH_TEST_COVERAGE.md |
-| M1.3a     | TODO   |      |               |       |
+| M1.3a     | WAITING_APPROVAL | 2026-10-10 | 221    | V4 migration; audit (@Audited); GymStatusService; public gym registration; approve/reject |
 | M1.3b     | TODO   |      |               |       |
 | M1.3c     | TODO   |      |               |       |
 | M1.4      | TODO   |      |               |       |
