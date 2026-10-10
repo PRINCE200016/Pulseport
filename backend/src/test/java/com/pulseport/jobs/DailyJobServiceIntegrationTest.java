@@ -35,14 +35,14 @@ class DailyJobServiceIntegrationTest {
         DailyJobService.DailyJobResult firstResult = dailyJobService.runDailyJob(testDate);
         assertThat(firstResult).isNotNull();
         assertThat(firstResult.alreadyRan()).isFalse();
-        assertThat(firstResult.status()).isEqualTo("SUCCESS");
+        assertThat(firstResult.status()).isEqualTo(JobRunStatus.SUCCESS);
         assertThat(jobRunRepository.count()).isEqualTo(1);
 
         // Second run on same day
         DailyJobService.DailyJobResult secondResult = dailyJobService.runDailyJob(testDate);
         assertThat(secondResult).isNotNull();
         assertThat(secondResult.alreadyRan()).isTrue();
-        assertThat(secondResult.status()).isEqualTo("SUCCESS");
+        assertThat(secondResult.status()).isEqualTo(JobRunStatus.SUCCESS);
 
         // Verify still exactly one record exists in job_runs table
         assertThat(jobRunRepository.count()).isEqualTo(1);

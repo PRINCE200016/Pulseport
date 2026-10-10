@@ -27,8 +27,9 @@ public class JobRun {
     @Column(name = "run_date", nullable = false)
     private LocalDate runDate;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 20)
-    private String status;
+    private JobRunStatus status;
 
     @Column(name = "started_at", nullable = false)
     private Instant startedAt;

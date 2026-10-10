@@ -43,7 +43,9 @@ public class InternalJobController {
         }
 
         DailyJobService.DailyJobResult result = dailyJobService.runDailyJob();
-        String message = result.alreadyRan() ? "Daily job already ran for today" : "Daily job executed successfully";
+        String message = result.alreadyRan()
+                ? "Daily job already ran for " + result.runDate()
+                : result.status() == JobRunStatus.SUCCESS ? "Daily job completed" : "Daily job completed with failures";
         return ResponseEntity.ok(ApiResponse.success(result, message));
     }
 
