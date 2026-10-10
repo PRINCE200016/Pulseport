@@ -9,6 +9,8 @@ import com.pulseport.gym.BranchRepository;
 import com.pulseport.gym.Gym;
 import com.pulseport.gym.GymStatus;
 import com.pulseport.gym.GymRepository;
+import com.pulseport.platform.PlatformSettingsRepository;
+import com.pulseport.platform.SubscriptionPlanRepository;
 import com.pulseport.security.GymStatusCache;
 import com.pulseport.security.RateLimitFilter;
 import com.pulseport.security.Role;
@@ -86,6 +88,8 @@ public abstract class IntegrationTestSupport {
     @Autowired protected PasswordEncoder passwordEncoder;
     @Autowired protected RateLimitFilter rateLimitFilter;
     @Autowired protected GymStatusCache gymStatusCache;
+    @Autowired protected PlatformSettingsRepository platformSettingsRepository;
+    @Autowired protected SubscriptionPlanRepository subscriptionPlanRepository;
 
     @BeforeEach
     void resetSharedState() {
@@ -145,6 +149,29 @@ public abstract class IntegrationTestSupport {
                 .mapToObj(i -> createUser(Role.MEMBER, gym.getId(), branch.getId(), "ACTIVE", null))
                 .toList();
         return new TenantFixture.BranchData(branch, admin, members);
+    }
+
+    protected String registrationToken() {
+        return platformSettingsRepository.findAll().get(0).getGymRegistrationToken();
+    }
+
+    /** JSON body for POST /public/gym-registration/{token}. */
+    protected static String gymRegistrationJson(String gymName, String ownerEmail, String ownerPhone) {
+        return """
+                {
+                  "gym": {"name": "%s", "address": "12 MG Road", "city": "Pune", "state": "Maharashtra"},
+                  "firstBranch": {"name": "Main Branch", "address": "12 MG Road", "city": "Pune", "phone": "9876500001"},
+                  "owner": {"fullName": "Asha Kulkarni", "email": "%s", "phone": "%s", "password": "%s"}
+                }
+                """.formatted(gymName, ownerEmail, ownerPhone, PASSWORD);
+    }
+
+    /** Registers a gym from a unique client IP so the per-IP registration limit never interferes. */
+    protected ResultActions registerGym(String gymName, String ownerEmail) throws Exception {
+        return mockMvc.perform(post("/api/v1/public/gym-registration/{token}", registrationToken())
+                .header("X-Forwarded-For", "198.51.100." + UUID.randomUUID().hashCode())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(gymRegistrationJson(gymName, ownerEmail, "9876543210")));
     }
 
     protected ResultActions login(String identifier, String password) throws Exception {

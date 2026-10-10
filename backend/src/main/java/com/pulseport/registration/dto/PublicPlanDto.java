@@ -1,0 +1,23 @@
+package com.pulseport.registration.dto;
+
+import com.pulseport.platform.SubscriptionPlan;
+
+import java.math.BigDecimal;
+
+/** Subscription plan as shown on the public landing page. */
+public record PublicPlanDto(
+        Long id,
+        String name,
+        String billingCycle,
+        BigDecimal price,
+        Integer maxBranches,
+        Integer maxMembers,
+        boolean aiBuddyEnabled,
+        Integer aiDailyLimitPerMember
+) {
+    public static PublicPlanDto from(SubscriptionPlan plan) {
+        return new PublicPlanDto(plan.getId(), plan.getName(), plan.getBillingCycle(), plan.getPrice(),
+                plan.getMaxBranches(), plan.getMaxMembers(), Boolean.TRUE.equals(plan.getAiBuddyEnabled()),
+                plan.getAiDailyLimitPerMember());
+    }
+}

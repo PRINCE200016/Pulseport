@@ -25,7 +25,8 @@ import java.util.concurrent.TimeUnit;
  * Bucket4j throttling for unauthenticated auth endpoints (spec 8.3):
  * <ul>
  *   <li>login: 5 attempts / 15 min per account, plus a looser per-IP limit;</li>
- *   <li>forgot-password (OTP request): 3 / hour per email.</li>
+ *   <li>forgot-password (OTP request): 3 / hour per email;</li>
+ *   <li>public registration (gym via platform QR, member via branch QR): 5 / hour per IP (D7).</li>
  * </ul>
  * The per-account bucket is keyed on the identifier only, so rotating X-Forwarded-For values
  * cannot reset it. The per-IP bucket is looser because a whole gym often shares one Wi-Fi IP.
@@ -40,12 +41,15 @@ public class RateLimitFilter extends OncePerRequestFilter {
     static final Duration LOGIN_WINDOW = Duration.ofMinutes(15);
     static final int OTP_PER_EMAIL = 3;
     static final Duration OTP_WINDOW = Duration.ofHours(1);
+    static final int REGISTRATIONS_PER_IP = 5;
+    static final Duration REGISTRATION_WINDOW = Duration.ofHours(1);
 
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
 
     private final Cache<String, Bucket> loginAccountBuckets = newCache(LOGIN_WINDOW);
     private final Cache<String, Bucket> loginIpBuckets = newCache(LOGIN_WINDOW);
     private final Cache<String, Bucket> otpBuckets = newCache(OTP_WINDOW);
+    private final Cache<String, Bucket> registrationBuckets = newCache(REGISTRATION_WINDOW);
 
     @Override
     protected void doFilterInternal(HttpServletRequest request,
@@ -84,6 +88,13 @@ public class RateLimitFilter extends OncePerRequestFilter {
             return;
         }
 
+        if (SecurityPaths.isPublicRegistration(path)) {
+            Bucket bucket = registrationBuckets.get(extractClientIp(request), k -> newBucket(REGISTRATIONS_PER_IP, REGISTRATION_WINDOW));
+            if (rejectIfExhausted(bucket, response)) {
+                return;
+            }
+        }
+
         filterChain.doFilter(request, response);
     }
 
@@ -92,6 +103,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
         loginAccountBuckets.invalidateAll();
         loginIpBuckets.invalidateAll();
         otpBuckets.invalidateAll();
+        registrationBuckets.invalidateAll();
     }
 
     private boolean rejectIfExhausted(Bucket bucket, HttpServletResponse response) throws IOException {

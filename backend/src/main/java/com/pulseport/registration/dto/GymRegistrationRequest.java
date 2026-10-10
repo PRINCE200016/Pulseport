@@ -1,0 +1,42 @@
+package com.pulseport.registration.dto;
+
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
+
+/** Body of POST /public/gym-registration/{token}: gym, first branch and owner account (spec 4.1). */
+public record GymRegistrationRequest(
+        @NotNull(message = "Gym details are required") @Valid GymDetails gym,
+        @NotNull(message = "First branch details are required") @Valid BranchDetails firstBranch,
+        @NotNull(message = "Owner details are required") @Valid OwnerDetails owner
+) {
+
+    /** 10-digit Indian mobile number. */
+    public static final String INDIAN_MOBILE = "^[6-9]\\d{9}$";
+    public static final String INDIAN_MOBILE_MESSAGE = "Must be a 10-digit Indian mobile number";
+
+    public record GymDetails(
+            @NotBlank(message = "Gym name is required") @Size(max = 120) String name,
+            @Size(max = 255) String address,
+            @NotBlank(message = "City is required") @Size(max = 100) String city,
+            @NotBlank(message = "State is required") @Size(max = 100) String state
+    ) {}
+
+    public record BranchDetails(
+            @NotBlank(message = "Branch name is required") @Size(max = 120) String name,
+            @Size(max = 255) String address,
+            @NotBlank(message = "City is required") @Size(max = 100) String city,
+            @Pattern(regexp = INDIAN_MOBILE, message = INDIAN_MOBILE_MESSAGE) String phone
+    ) {}
+
+    public record OwnerDetails(
+            @NotBlank(message = "Full name is required") @Size(min = 2, max = 120) String fullName,
+            @NotBlank(message = "Email is required") @Email(message = "Invalid email format") @Size(max = 160) String email,
+            @NotBlank(message = "Phone is required") @Pattern(regexp = INDIAN_MOBILE, message = INDIAN_MOBILE_MESSAGE) String phone,
+            @NotBlank(message = "Password is required")
+            @Size(min = 8, max = 72, message = "Password must be 8 to 72 characters") String password
+    ) {}
+}

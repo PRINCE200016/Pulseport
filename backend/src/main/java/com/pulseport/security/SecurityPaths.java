@@ -36,6 +36,11 @@ public final class SecurityPaths {
         return uri;
     }
 
+    /** POST targets that create accounts from a QR link (gym registration, member join). */
+    public static boolean isPublicRegistration(String path) {
+        return path.startsWith("/api/v1/public/gym-registration/") || path.startsWith("/api/v1/public/join/");
+    }
+
     public static boolean ignoresBearerToken(HttpServletRequest request) {
         String path = path(request);
         return BEARER_IGNORED.contains(path) || BEARER_IGNORED_PREFIXES.stream().anyMatch(path::startsWith);
