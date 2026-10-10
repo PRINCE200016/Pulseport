@@ -14,3 +14,5 @@ logging:
 pulseport:
   jwt:
     secret: ${JWT_SECRET:bG9jYWwtZGV2LW9ubHktcHVsc2Vwb3J0LWp3dC1zZWNyZXQta2V5LTQ4Ynl0ZXM=}
+  otp:
+    secret: ${OTP_SECRET:bG9jYWwtZGV2LW9ubHktcHVsc2Vwb3J0LW90cC1zZWNyZXQta2V5LTQ4Ynl0ZXM=}
