@@ -5,8 +5,11 @@ import lombok.*;
 
 import java.time.Instant;
 
+import org.hibernate.annotations.Filter;
+
 @Entity
 @Table(name = "branches")
+@Filter(name = "tenantFilter", condition = "gym_id = :gymId")
 @Getter
 @Setter
 @Builder

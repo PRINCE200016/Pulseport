@@ -6,8 +6,16 @@ import lombok.*;
 
 import java.time.Instant;
 
+import org.hibernate.annotations.Filter;
+import org.hibernate.annotations.FilterDef;
+import org.hibernate.annotations.ParamDef;
+
 @Entity
 @Table(name = "users")
+@FilterDef(name = "tenantFilter", parameters = @ParamDef(name = "gymId", type = Long.class))
+@FilterDef(name = "branchFilter", parameters = @ParamDef(name = "branchId", type = Long.class))
+@Filter(name = "tenantFilter", condition = "gym_id = :gymId")
+@Filter(name = "branchFilter", condition = "branch_id = :branchId")
 @Getter
 @Setter
 @Builder

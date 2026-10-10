@@ -7,8 +7,11 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 
+import org.hibernate.annotations.Filter;
+
 @Entity
 @Table(name = "gym_subscriptions")
+@Filter(name = "tenantFilter", condition = "gym_id = :gymId")
 @Getter
 @Setter
 @Builder
