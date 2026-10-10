@@ -16,3 +16,5 @@ pulseport:
     secret: ${OTP_SECRET}
   mail:
     provider: ${MAIL_PROVIDER:BREVO}
+    # No default: must be a sender verified in Brevo (startup fails if it is missing)
+    from: ${MAIL_FROM:}
