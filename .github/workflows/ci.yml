@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [main, develop]
+    branches: [master]
   pull_request:
-    branches: [main, develop]
+    branches: [master]
 
 jobs:
   # ──────────────────────────────────────────────
@@ -45,7 +45,9 @@ jobs:
           DATABASE_URL: jdbc:postgresql://localhost:5432/pulseport_test
           DATABASE_USERNAME: postgres
           DATABASE_PASSWORD: postgres
-          JWT_SECRET: ci-jwt-secret-placeholder-32-chars-min
+          # Base64 placeholders (decoded length >= 32 bytes); real secrets live only in the host environment
+          JWT_SECRET: Y2ktb25seS1wdWxzZXBvcnQtand0LXBsYWNlaG9sZGVyLXNlY3JldC0zMmJ5dGVz
+          OTP_SECRET: Y2ktb25seS1wdWxzZXBvcnQtb3RwLXBsYWNlaG9sZGVyLXNlY3JldC0zMmJ5dGVz
           JWT_ACCESS_TTL_MIN: 15
           JWT_REFRESH_TTL_DAYS: 30
           CRON_SECRET: ci-cron-secret-placeholder-32-chars
