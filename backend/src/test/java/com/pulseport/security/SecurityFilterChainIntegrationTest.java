@@ -154,6 +154,25 @@ class SecurityFilterChainIntegrationTest extends IntegrationTestSupport {
     }
 
     @Test
+    @DisplayName("31st login from one IP in 15 min -> 429 even when every attempt uses a different account (D7)")
+    void loginRateLimitPerIp() throws Exception {
+        String ip = "203.0.113." + (System.nanoTime() % 200);
+        for (int i = 0; i < 30; i++) {
+            mockMvc.perform(post("/api/v1/auth/login")
+                            .header("X-Forwarded-For", ip)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"identifier\":\"%s\",\"password\":\"x\"}".formatted(unique("spray") + "@example.com")))
+                    .andExpect(status().isUnauthorized());
+        }
+        mockMvc.perform(post("/api/v1/auth/login")
+                        .header("X-Forwarded-For", ip)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"identifier\":\"%s\",\"password\":\"x\"}".formatted(unique("spray") + "@example.com")))
+                .andExpect(status().isTooManyRequests())
+                .andExpect(jsonPath("$.errorCode").value("RATE_LIMITED"));
+    }
+
+    @Test
     @DisplayName("4th forgot-password for one email in an hour -> 429 RATE_LIMITED")
     void otpRateLimit() throws Exception {
         String body = "{\"email\":\"%s\"}".formatted(unique("otp") + "@example.com");

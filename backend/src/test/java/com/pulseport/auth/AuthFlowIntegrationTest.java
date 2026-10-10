@@ -33,6 +33,60 @@ class AuthFlowIntegrationTest extends IntegrationTestSupport {
     @Autowired
     private PasswordResetOtpRepository otpRepository;
 
+    // ── Login, refresh, logout ────────────────────────────────────────────────────
+
+    @Test
+    @DisplayName("email login returns access token, user summary and an HttpOnly Secure SameSite=Lax refresh cookie")
+    void loginSuccess() throws Exception {
+        User member = activeMember();
+
+        login(member.getEmail(), PASSWORD)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.data.accessToken").isNotEmpty())
+                .andExpect(jsonPath("$.data.user.email").value(member.getEmail()))
+                .andExpect(jsonPath("$.data.mustChangePassword").value(false))
+                .andExpect(cookie().httpOnly("refreshToken", true))
+                .andExpect(cookie().secure("refreshToken", true))
+                .andExpect(cookie().sameSite("refreshToken", "Lax"))
+                .andExpect(cookie().path("refreshToken", "/api/v1/auth"));
+    }
+
+    @Test
+    @DisplayName("refresh rotates the cookie; replaying the old cookie revokes the whole session family (D9)")
+    void refreshRotationAndTheftDetection() throws Exception {
+        User member = activeMember();
+        Cookie first = login(member.getEmail(), PASSWORD).andReturn().getResponse().getCookie("refreshToken");
+
+        Cookie second = mockMvc.perform(post("/api/v1/auth/refresh").cookie(first))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.accessToken").isNotEmpty())
+                .andReturn().getResponse().getCookie("refreshToken");
+        assertThat(second.getValue()).isNotEqualTo(first.getValue());
+
+        // Replay of the rotated-out cookie: rejected, and the current cookie is revoked as well.
+        mockMvc.perform(post("/api/v1/auth/refresh").cookie(first))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.errorCode").value("TOKEN_INVALID"));
+        mockMvc.perform(post("/api/v1/auth/refresh").cookie(second))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.errorCode").value("TOKEN_INVALID"));
+    }
+
+    @Test
+    @DisplayName("after logout the refresh cookie no longer works")
+    void logoutRevokesRefreshToken() throws Exception {
+        User member = activeMember();
+        Cookie refresh = login(member.getEmail(), PASSWORD).andReturn().getResponse().getCookie("refreshToken");
+
+        mockMvc.perform(post("/api/v1/auth/logout").cookie(refresh))
+                .andExpect(status().isOk())
+                .andExpect(cookie().maxAge("refreshToken", 0));
+        mockMvc.perform(post("/api/v1/auth/refresh").cookie(refresh))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.errorCode").value("TOKEN_INVALID"));
+    }
+
     // ── Fix 1: password first, then status ────────────────────────────────────────
 
     @Test
@@ -190,6 +244,25 @@ class AuthFlowIntegrationTest extends IntegrationTestSupport {
         resetPassword(user.getEmail(), otp, "Brand-New-Pass-1")
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.message").value("Too many failed attempts. Please request a new code"));
+    }
+
+    @Test
+    @DisplayName("an expired OTP is refused even when the code is correct")
+    void expiredOtpRefused() throws Exception {
+        User user = activeMember();
+        String otp = requestOtp(user.getEmail());
+
+        PasswordResetOtp stored = otpRepository.findAll().stream()
+                .filter(o -> o.getEmail().equals(user.getEmail()))
+                .findFirst().orElseThrow();
+        stored.setExpiresAt(java.time.Instant.now().minusSeconds(60));
+        otpRepository.save(stored);
+
+        resetPassword(user.getEmail(), otp, "Brand-New-Pass-1")
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.errorCode").value("INVALID_CREDENTIALS"))
+                .andExpect(jsonPath("$.message").value("Reset code has expired"));
+        login(user.getEmail(), PASSWORD).andExpect(status().isOk());
     }
 
     @Test
