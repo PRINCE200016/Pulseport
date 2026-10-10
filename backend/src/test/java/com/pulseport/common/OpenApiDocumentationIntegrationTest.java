@@ -1,0 +1,161 @@
+package com.pulseport.common;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.pulseport.support.IntegrationTestSupport;
+import io.swagger.v3.oas.annotations.Operation;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.web.method.HandlerMethod;
+import org.springframework.web.servlet.mvc.method.RequestMappingInfo;
+import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+/**
+ * Keeps the OpenAPI document complete: every /api/v1 endpoint is documented with a summary and a
+ * tag, carries the right security scheme and documents its error responses. A copy of the spec is
+ * written to target/openapi.json.
+ */
+class OpenApiDocumentationIntegrationTest extends IntegrationTestSupport {
+
+    /** Phase 1 endpoints ("METHOD path"); a new endpoint must be added here deliberately. */
+    private static final Set<String> PHASE_1 = Set.of(
+            "GET /api/v1/health",
+            "POST /api/v1/auth/login",
+            "POST /api/v1/auth/refresh",
+            "POST /api/v1/auth/logout",
+            "POST /api/v1/auth/forgot-password",
+            "POST /api/v1/auth/reset-password",
+            "POST /api/v1/auth/change-password",
+            "GET /api/v1/auth/me",
+            "GET /api/v1/public/gym-registration/{token}",
+            "POST /api/v1/public/gym-registration/{token}",
+            "GET /api/v1/public/subscription-plans",
+            "GET /api/v1/platform/dashboard",
+            "GET /api/v1/platform/gyms",
+            "GET /api/v1/platform/gyms/{gymId}",
+            "PATCH /api/v1/platform/gyms/{gymId}/approve",
+            "PATCH /api/v1/platform/gyms/{gymId}/reject",
+            "PATCH /api/v1/platform/gyms/{gymId}/hold",
+            "PATCH /api/v1/platform/gyms/{gymId}/block",
+            "PATCH /api/v1/platform/gyms/{gymId}/activate",
+            "GET /api/v1/platform/gyms/{gymId}/subscriptions",
+            "POST /api/v1/platform/gyms/{gymId}/subscriptions",
+            "GET /api/v1/platform/renewals-due",
+            "GET /api/v1/platform/settings",
+            "PUT /api/v1/platform/settings",
+            "GET /api/v1/platform/settings/registration-qr",
+            "GET /api/v1/platform/subscription-plans",
+            "POST /api/v1/platform/subscription-plans",
+            "PUT /api/v1/platform/subscription-plans/{id}",
+            "PATCH /api/v1/platform/subscription-plans/{id}/status",
+            "GET /api/v1/platform/audit-logs",
+            "GET /api/v1/owner/subscription",
+            "POST /api/v1/internal/jobs/daily");
+
+    @Autowired
+    @Qualifier("requestMappingHandlerMapping")
+    private RequestMappingHandlerMapping handlerMapping;
+
+    private JsonNode spec() throws Exception {
+        String json = mockMvc.perform(get("/v3/api-docs")).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        Path out = Path.of("target", "openapi.json");
+        Files.createDirectories(out.getParent());
+        Files.writeString(out, json);
+        return new ObjectMapper().readTree(json);
+    }
+
+    private static Map<String, JsonNode> operations(JsonNode spec) {
+        Map<String, JsonNode> operations = new java.util.TreeMap<>();
+        spec.get("paths").fields().forEachRemaining(path -> path.getValue().fields().forEachRemaining(op ->
+                operations.put(op.getKey().toUpperCase() + " " + path.getKey(), op.getValue())));
+        return operations;
+    }
+
+    @Test
+    void documentsExactlyThePhaseOneEndpoints() throws Exception {
+        Set<String> documented = new TreeSet<>(operations(spec()).keySet());
+        documented.removeIf(key -> key.contains("/api/v1/test/"));
+
+        assertThat(documented).containsExactlyInAnyOrderElementsOf(PHASE_1);
+    }
+
+    @Test
+    void everyControllerMethodHasAnOperationAnnotation() {
+        List<String> missing = new ArrayList<>();
+        for (Map.Entry<RequestMappingInfo, HandlerMethod> entry : handlerMapping.getHandlerMethods().entrySet()) {
+            HandlerMethod method = entry.getValue();
+            boolean apiEndpoint = entry.getKey().getPatternValues().stream().anyMatch(p -> p.startsWith("/api/v1/"));
+            boolean testProbe = method.getBeanType().getName().contains("IntegrationTestSupport");
+            if (apiEndpoint && !testProbe && !method.hasMethodAnnotation(Operation.class)) {
+                missing.add(method.toString());
+            }
+        }
+        assertThat(missing).isEmpty();
+    }
+
+    @Test
+    void everyOperationHasASummaryTagAndErrorResponses() throws Exception {
+        operations(spec()).forEach((key, op) -> {
+            if (key.contains("/api/v1/test/")) {
+                return;
+            }
+            assertThat(op.path("summary").asText()).as("summary of %s", key).isNotBlank();
+            assertThat(op.path("tags")).as("tags of %s", key).isNotEmpty();
+            assertThat(op.path("responses").has("default")).as("default error response of %s", key).isTrue();
+            assertThat(op.at("/responses/default/content/application~1json/schema/$ref").asText())
+                    .isEqualTo("#/components/schemas/ErrorResponse");
+        });
+    }
+
+    @Test
+    void appliesTheRightSecuritySchemePerEndpoint() throws Exception {
+        JsonNode spec = spec();
+        assertThat(spec.at("/components/securitySchemes/bearerAuth/scheme").asText()).isEqualTo("bearer");
+        assertThat(spec.at("/components/securitySchemes/cronKey/name").asText()).isEqualTo("X-Cron-Key");
+        assertThat(spec.at("/info/title").asText()).isEqualTo("PulsePort API");
+
+        operations(spec).forEach((key, op) -> {
+            if (key.contains("/api/v1/test/")) {
+                return;
+            }
+            String path = key.substring(key.indexOf(' ') + 1);
+            JsonNode security = op.path("security");
+            switch (OpenApiConfig.access(path)) {
+                case PUBLIC -> assertThat(security).as("security of %s", key).isEmpty();
+                case CRON_KEY -> {
+                    assertThat(security.at("/0").has("cronKey")).as("security of %s", key).isTrue();
+                    assertThat(op.path("responses").has("401")).isTrue();
+                }
+                case BEARER -> {
+                    assertThat(security.at("/0").has("bearerAuth")).as("security of %s", key).isTrue();
+                    assertThat(op.path("responses").has("401")).as("401 of %s", key).isTrue();
+                    assertThat(op.path("responses").has("403")).as("403 of %s", key).isTrue();
+                }
+            }
+        });
+        // Spot checks, so a broken classifier cannot pass silently
+        assertThat(OpenApiConfig.access("/api/v1/auth/me")).isEqualTo(OpenApiConfig.Access.BEARER);
+        assertThat(OpenApiConfig.access("/api/v1/auth/login")).isEqualTo(OpenApiConfig.Access.PUBLIC);
+        assertThat(OpenApiConfig.access("/api/v1/platform/dashboard")).isEqualTo(OpenApiConfig.Access.BEARER);
+    }
+
+    @Test
+    void cronKeyHeaderIsNotDuplicatedAsAParameter() throws Exception {
+        JsonNode daily = spec().at("/paths/~1api~1v1~1internal~1jobs~1daily/post");
+        daily.path("parameters").forEach(p -> assertThat(p.path("name").asText()).isNotEqualTo("X-Cron-Key"));
+    }
+}
