@@ -62,12 +62,47 @@ jobs:
           MAIL_FROM: noreply@pulseport.com
         run: mvn verify -B -q
 
-      - name: Build Docker image (push only on main)
+      - name: Build Docker image
         uses: docker/build-push-action@v6
         with:
           context: backend
           push: false
-          tags: pulseport-backend:${{ github.sha }}
+          load: true
+          tags: pulseport-backend:ci
+
+      # The image must start with the prod profile from environment variables alone. The Brevo key is
+      # a placeholder: the smoke test sends no email, so the real Brevo API is never called.
+      - name: Start the image with the prod profile
+        run: |
+          # A fresh database of its own, so nothing left by the test run can affect the result.
+          # The TCP check passes only after the Postgres image has finished its init scripts.
+          docker run -d --name smoke-db -p 5433:5432 -e POSTGRES_DB=pulseport_smoke \
+            -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=postgres postgres:16-alpine
+          until docker exec smoke-db pg_isready -h 127.0.0.1 -U postgres -d pulseport_smoke; do sleep 1; done
+          docker run -d --name pulseport-ci --network host -m 512m \
+            -e DATABASE_URL=jdbc:postgresql://localhost:5433/pulseport_smoke \
+            -e DATABASE_USERNAME=postgres \
+            -e DATABASE_PASSWORD=postgres \
+            -e JWT_SECRET=Y2ktb25seS1wdWxzZXBvcnQtand0LXBsYWNlaG9sZGVyLXNlY3JldC0zMmJ5dGVz \
+            -e OTP_SECRET=Y2ktb25seS1wdWxzZXBvcnQtb3RwLXBsYWNlaG9sZGVyLXNlY3JldC0zMmJ5dGVz \
+            -e CRON_SECRET=ci-cron-secret-placeholder-32-chars \
+            -e FRONTEND_ORIGIN=http://localhost:5173 \
+            -e PUBLIC_BASE_URL=http://localhost:5173 \
+            -e PLATFORM_ADMIN_EMAIL=admin@pulseport.com \
+            -e PLATFORM_ADMIN_INITIAL_PASSWORD='AdminCi2026!' \
+            -e MAIL_FROM=noreply@pulseport.com \
+            -e BREVO_API_KEY=ci-placeholder-not-a-real-key \
+            pulseport-backend:ci
+
+      - name: Smoke test the running image
+        env:
+          PULSEPORT_SMOKE_PASSWORD: AdminCi2026!
+          PULSEPORT_SMOKE_NEW_PASSWORD: AdminCi2026-Changed!
+        run: bash scripts/smoke-test.sh http://localhost:8080 admin@pulseport.com --change-password
+
+      - name: Container log
+        if: always()
+        run: docker logs pulseport-ci 2>&1 | tail -n 200
 
   # ──────────────────────────────────────────────
   # Frontend: type-check, test, build
