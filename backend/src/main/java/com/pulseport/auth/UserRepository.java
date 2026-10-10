@@ -24,4 +24,6 @@ public interface UserRepository extends JpaRepository<User, Long> {
     Optional<User> findByGymIdAndRole(Long gymId, Role role);
 
     java.util.List<User> findAllByPhone(String phone);
+
+    long countByGymIdAndRoleAndStatus(Long gymId, Role role, String status);
 }

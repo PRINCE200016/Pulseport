@@ -1,0 +1,42 @@
+package com.pulseport.platform.dto;
+
+import com.pulseport.gym.GymStatus;
+
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.List;
+
+/** Platform Admin view of one gym: profile, owner, branches, usage against plan limits, coverage. */
+public record GymDetailDto(
+        Long id,
+        String gymCode,
+        String name,
+        String ownerName,
+        String email,
+        String phone,
+        String address,
+        String city,
+        String state,
+        String timezone,
+        GymStatus status,
+        String rejectionReason,
+        Instant createdAt,
+        Instant approvedAt,
+        Instant blockedAt,
+        Instant deletionScheduledAt,
+        Owner owner,
+        List<BranchSummary> branches,
+        Usage usage,
+        GymSubscriptionDto currentSubscription,
+        GymSubscriptionDto upcomingSubscription,
+        LocalDate paidUntil
+) {
+
+    public record Owner(Long id, String fullName, String email, String phone, String status, Instant lastLoginAt) {}
+
+    public record BranchSummary(Long id, String branchCode, String name, String city, String phone,
+                                String status, boolean attendanceEnabled, Instant createdAt) {}
+
+    /** Max values come from the current plan; null means no plan or unlimited members. */
+    public record Usage(long activeBranches, Integer maxBranches, long activeMembers, Integer maxMembers) {}
+}

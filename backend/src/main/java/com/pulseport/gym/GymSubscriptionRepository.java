@@ -19,6 +19,10 @@ public interface GymSubscriptionRepository extends JpaRepository<GymSubscription
 
     Page<GymSubscription> findByGymId(Long gymId, Pageable pageable);
 
+    List<GymSubscription> findByGymIdAndStatus(Long gymId, SubscriptionStatus status);
+
+    List<GymSubscription> findByGymIdInAndStatus(Collection<Long> gymIds, SubscriptionStatus status);
+
     /** Subscription history, newest period first. */
     List<GymSubscription> findByGymIdOrderByStartDateDescIdDesc(Long gymId);
 

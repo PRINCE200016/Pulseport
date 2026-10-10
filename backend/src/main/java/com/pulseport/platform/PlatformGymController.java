@@ -3,7 +3,14 @@ package com.pulseport.platform;
 import com.pulseport.common.ApiResponse;
 import com.pulseport.platform.dto.ApproveGymRequest;
 import com.pulseport.platform.dto.GymDecisionResponse;
+import com.pulseport.common.PageResponse;
 import com.pulseport.gym.GymAction;
+import com.pulseport.gym.GymStatus;
+import com.pulseport.platform.dto.GymDetailDto;
+import com.pulseport.platform.dto.GymListItemDto;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import com.pulseport.platform.dto.GymStatusResponse;
 import com.pulseport.platform.dto.OptionalNoteRequest;
 import com.pulseport.platform.dto.ReasonRequest;
@@ -22,6 +29,28 @@ import org.springframework.web.bind.annotation.*;
 public class PlatformGymController {
 
     private final PlatformGymService platformGymService;
+    private final PlatformGymQueryService platformGymQueryService;
+
+    @GetMapping
+    @PreAuthorize("hasRole('PLATFORM_ADMIN')")
+    @Operation(summary = "List gyms",
+            description = "Filters: status, city (exact, case-insensitive), search (name, owner, email, phone or gym "
+                    + "code). Paginated, newest first by default; size up to 100.")
+    public ApiResponse<PageResponse<GymListItemDto>> list(
+            @RequestParam(required = false) GymStatus status,
+            @RequestParam(required = false) String city,
+            @RequestParam(required = false) String search,
+            @PageableDefault(size = 20, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
+        return ApiResponse.success(platformGymQueryService.list(status, city, search, pageable));
+    }
+
+    @GetMapping("/{gymId}")
+    @PreAuthorize("hasRole('PLATFORM_ADMIN')")
+    @Operation(summary = "Gym detail",
+            description = "Profile, owner, branches, usage against plan limits, current and upcoming subscription.")
+    public ApiResponse<GymDetailDto> detail(@PathVariable Long gymId) {
+        return ApiResponse.success(platformGymQueryService.detail(gymId));
+    }
 
     @PatchMapping("/{gymId}/approve")
     @PreAuthorize("hasRole('PLATFORM_ADMIN')")
