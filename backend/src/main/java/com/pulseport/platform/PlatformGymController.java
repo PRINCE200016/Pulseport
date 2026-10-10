@@ -3,7 +3,10 @@ package com.pulseport.platform;
 import com.pulseport.common.ApiResponse;
 import com.pulseport.platform.dto.ApproveGymRequest;
 import com.pulseport.platform.dto.GymDecisionResponse;
-import com.pulseport.platform.dto.RejectGymRequest;
+import com.pulseport.gym.GymAction;
+import com.pulseport.platform.dto.GymStatusResponse;
+import com.pulseport.platform.dto.OptionalNoteRequest;
+import com.pulseport.platform.dto.ReasonRequest;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -37,7 +40,36 @@ public class PlatformGymController {
             description = "Sets the gym and owner to REJECTED with the reason and emails the owner. "
                     + "422 INVALID_STATUS_TRANSITION if the gym is not PENDING.")
     public ApiResponse<GymDecisionResponse> reject(@PathVariable Long gymId,
-                                                   @Valid @RequestBody RejectGymRequest request) {
+                                                   @Valid @RequestBody ReasonRequest request) {
         return ApiResponse.success(platformGymService.reject(gymId, request), "Gym rejected");
+    }
+
+    @PatchMapping("/{gymId}/hold")
+    @PreAuthorize("hasRole('PLATFORM_ADMIN')")
+    @Operation(summary = "Put a gym on hold",
+            description = "Allowed from ACTIVE or GRACE. Users can still log in but only see the hold state. "
+                    + "422 INVALID_STATUS_TRANSITION otherwise.")
+    public ApiResponse<GymStatusResponse> hold(@PathVariable Long gymId, @Valid @RequestBody ReasonRequest request) {
+        return ApiResponse.success(platformGymService.changeStatus(gymId, GymAction.HOLD, request.reason()), "Gym put on hold");
+    }
+
+    @PatchMapping("/{gymId}/block")
+    @PreAuthorize("hasRole('PLATFORM_ADMIN')")
+    @Operation(summary = "Block a gym",
+            description = "Allowed from ACTIVE, GRACE or ON_HOLD. Users can no longer log in; data is kept. "
+                    + "422 INVALID_STATUS_TRANSITION otherwise.")
+    public ApiResponse<GymStatusResponse> block(@PathVariable Long gymId, @Valid @RequestBody ReasonRequest request) {
+        return ApiResponse.success(platformGymService.changeStatus(gymId, GymAction.BLOCK, request.reason()), "Gym blocked");
+    }
+
+    @PatchMapping("/{gymId}/activate")
+    @PreAuthorize("hasRole('PLATFORM_ADMIN')")
+    @Operation(summary = "Reactivate a gym",
+            description = "Allowed from GRACE, ON_HOLD or BLOCKED; restores service immediately. The body with an "
+                    + "optional note is not required. To extend the paid period, record a subscription instead.")
+    public ApiResponse<GymStatusResponse> activate(@PathVariable Long gymId,
+                                                   @Valid @RequestBody(required = false) OptionalNoteRequest request) {
+        String note = request != null ? request.note() : null;
+        return ApiResponse.success(platformGymService.changeStatus(gymId, GymAction.ACTIVATE, note), "Gym activated");
     }
 }

@@ -19,7 +19,8 @@ import com.pulseport.gym.SubscriptionPeriod;
 import com.pulseport.gym.SubscriptionStatus;
 import com.pulseport.platform.dto.ApproveGymRequest;
 import com.pulseport.platform.dto.GymDecisionResponse;
-import com.pulseport.platform.dto.RejectGymRequest;
+import com.pulseport.platform.dto.GymStatusResponse;
+import com.pulseport.platform.dto.ReasonRequest;
 import com.pulseport.security.Role;
 import com.pulseport.security.TenantContext;
 import lombok.RequiredArgsConstructor;
@@ -114,7 +115,7 @@ public class PlatformGymService {
 
     /** Rejects the registration; the owner account becomes REJECTED with the same reason. */
     @Transactional
-    public GymDecisionResponse reject(Long gymId, RejectGymRequest request) {
+    public GymDecisionResponse reject(Long gymId, ReasonRequest request) {
         lockPendingGym(gymId, GymAction.REJECT);
         String reason = request.reason().trim();
 
@@ -128,6 +129,18 @@ public class PlatformGymService {
         eventPublisher.publishEvent(new GymDecisionEvents.GymRejected(owner.getEmail(), owner.getFullName(),
                 gym.getName(), reason));
         return GymDecisionResponse.rejected(gym);
+    }
+
+    /**
+     * Manual hold, block or activate (spec 4.6 side paths). The effect on the gym's users is
+     * immediate: GymStatusService evicts the status cache after commit.
+     */
+    @Transactional
+    public GymStatusResponse changeStatus(Long gymId, GymAction action, String reason) {
+        if (action != GymAction.HOLD && action != GymAction.BLOCK && action != GymAction.ACTIVATE) {
+            throw new IllegalArgumentException("Not a manual status action: " + action);
+        }
+        return GymStatusResponse.from(gymStatusService.transition(gymId, action, reason));
     }
 
     /**
