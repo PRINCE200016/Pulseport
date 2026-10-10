@@ -1,47 +1,62 @@
 package com.pulseport.common;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 
+/**
+ * Human-readable codes (D16). All numbers come from the database, so codes stay unique under
+ * concurrent approvals and across application restarts:
+ * <ul>
+ *   <li>gym code {@code GYM0007} from the {@code gym_code_seq} sequence;</li>
+ *   <li>branch code {@code GYM0007-B01} from {@code gyms.last_branch_no};</li>
+ *   <li>member code {@code GYM0007-M0001} from {@code gyms.last_member_no}.</li>
+ * </ul>
+ * Per-gym counters are incremented with a single {@code UPDATE ... RETURNING}, which Postgres
+ * executes atomically under a row lock. When called inside a transaction the increment is part of
+ * it, so a rolled-back approval does not consume a number.
+ */
 @Component
 public class CodeGenerator {
 
-    private static final Logger log = LoggerFactory.getLogger(CodeGenerator.class);
     private final JdbcTemplate jdbcTemplate;
 
     public CodeGenerator(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
     }
 
-    /**
-     * Generates a unique human-readable gym code (e.g., GYM0001, GYM0007)
-     * using the Postgres sequence gym_code_seq.
-     */
     public String nextGymCode() {
-        try {
-            Long nextVal = jdbcTemplate.queryForObject("SELECT nextval('gym_code_seq')", Long.class);
-            if (nextVal != null) {
-                return String.format("GYM%04d", nextVal);
-            }
-        } catch (Exception e) {
-            log.warn("Failed to get sequence nextval('gym_code_seq'), falling back to timestamp suffix: {}", e.getMessage());
+        Long next = jdbcTemplate.queryForObject("SELECT nextval('gym_code_seq')", Long.class);
+        return formatGymCode(next);
+    }
+
+    public String nextBranchCode(Long gymId, String gymCode) {
+        return formatBranchCode(gymCode, increment(gymId, "last_branch_no"));
+    }
+
+    public String nextMemberCode(Long gymId, String gymCode) {
+        return formatMemberCode(gymCode, increment(gymId, "last_member_no"));
+    }
+
+    public static String formatGymCode(long number) {
+        return String.format("GYM%04d", number);
+    }
+
+    public static String formatBranchCode(String gymCode, long number) {
+        return String.format("%s-B%02d", gymCode, number);
+    }
+
+    public static String formatMemberCode(String gymCode, long number) {
+        return String.format("%s-M%04d", gymCode, number);
+    }
+
+    private long increment(Long gymId, String column) {
+        // column is one of two internal constants, never user input
+        Long next = jdbcTemplate.queryForObject(
+                "UPDATE gyms SET " + column + " = " + column + " + 1 WHERE id = ? RETURNING " + column,
+                Long.class, gymId);
+        if (next == null) {
+            throw new IllegalStateException("Gym " + gymId + " not found while generating a code");
         }
-        return "GYM" + (System.currentTimeMillis() % 10000);
-    }
-
-    /**
-     * Generates a unique human-readable branch code (e.g., GYM0007-B01, GYM0007-B02).
-     */
-    public String nextBranchCode(String gymCode, int branchIndex) {
-        return String.format("%s-B%02d", gymCode, branchIndex);
-    }
-
-    /**
-     * Generates a unique human-readable member code (e.g., GYM0007-M0123).
-     */
-    public String nextMemberCode(String gymCode, long memberIndex) {
-        return String.format("%s-M%04d", gymCode, memberIndex);
+        return next;
     }
 }
