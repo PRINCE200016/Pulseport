@@ -11,6 +11,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.validation.FieldError;
+import org.springframework.data.mapping.PropertyReferenceException;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
@@ -104,6 +105,15 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                 .body(ApiResponse.error(ErrorCode.VALIDATION_ERROR, "Invalid value for parameter '" + ex.getName() + "'",
                         List.of(new ApiResponse.FieldErrorItem(ex.getName(), "Invalid value"))));
+    }
+
+    /** Sort parameter naming a property that does not exist, e.g. ?sort=password. */
+    @ExceptionHandler(PropertyReferenceException.class)
+    public ResponseEntity<ApiResponse<Void>> handleBadSortProperty(PropertyReferenceException ex) {
+        log.warn("Invalid sort property: {}", ex.getPropertyName());
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(ApiResponse.error(ErrorCode.VALIDATION_ERROR, "Cannot sort by '" + ex.getPropertyName() + "'",
+                        List.of(new ApiResponse.FieldErrorItem("sort", "Unknown property"))));
     }
 
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
