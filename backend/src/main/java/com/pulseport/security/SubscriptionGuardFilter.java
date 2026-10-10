@@ -46,6 +46,15 @@ public class SubscriptionGuardFilter extends OncePerRequestFilter {
                 SecurityResponseUtil.writeError(response, ErrorCode.GYM_BLOCKED, "Gym service is blocked");
                 return;
             }
+            // PENDING and REJECTED gyms have no ACTIVE users in normal use; these guard stale tokens.
+            case "PENDING" -> {
+                SecurityResponseUtil.writeError(response, ErrorCode.ACCOUNT_PENDING, ErrorCode.ACCOUNT_PENDING.getDefaultMessage());
+                return;
+            }
+            case "REJECTED" -> {
+                SecurityResponseUtil.writeError(response, ErrorCode.GYM_REJECTED, ErrorCode.GYM_REJECTED.getDefaultMessage());
+                return;
+            }
             case "ON_HOLD" -> {
                 log.debug("Gym {} is ON_HOLD; access denied", gymId);
                 SecurityResponseUtil.writeError(response, ErrorCode.GYM_ON_HOLD, "Gym service is currently on hold");

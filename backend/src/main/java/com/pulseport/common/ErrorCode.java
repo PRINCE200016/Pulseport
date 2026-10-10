@@ -24,6 +24,8 @@ public enum ErrorCode {
     RATE_LIMITED(HttpStatus.TOO_MANY_REQUESTS, "Too many requests. Please try again later"),
     PASSWORD_CHANGE_REQUIRED(HttpStatus.FORBIDDEN, "Password change required before proceeding"),
     PHONE_LOGIN_AMBIGUOUS(HttpStatus.BAD_REQUEST, "Multiple accounts use this phone number. Please log in with your email."),
+    INVALID_STATUS_TRANSITION(HttpStatus.UNPROCESSABLE_ENTITY, "This status change is not allowed"),
+    GYM_REJECTED(HttpStatus.FORBIDDEN, "Gym registration was rejected"),
     INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "An unexpected internal error occurred");
 
     private final HttpStatus httpStatus;

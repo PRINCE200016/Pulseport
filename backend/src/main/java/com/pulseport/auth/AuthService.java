@@ -143,6 +143,7 @@ public class AuthService {
         }
         switch (gymStatus.toUpperCase()) {
             case "BLOCKED" -> throw new BusinessException(ErrorCode.GYM_BLOCKED);
+            case "REJECTED" -> throw new BusinessException(ErrorCode.GYM_REJECTED);
             case "DELETION_SCHEDULED", "DELETED", GymStatusCache.NOT_FOUND ->
                     throw new BusinessException(ErrorCode.GYM_PENDING_DELETION);
             default -> { /* ACTIVE, GRACE, ON_HOLD: login allowed */ }
