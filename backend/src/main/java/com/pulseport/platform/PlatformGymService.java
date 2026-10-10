@@ -2,7 +2,6 @@ package com.pulseport.platform;
 
 import com.pulseport.auth.User;
 import com.pulseport.auth.UserRepository;
-import com.pulseport.common.ApiResponse;
 import com.pulseport.common.BusinessException;
 import com.pulseport.common.CodeGenerator;
 import com.pulseport.common.ErrorCode;
@@ -32,7 +31,6 @@ import java.time.Clock;
 import java.time.Instant;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
 
 /**
@@ -46,7 +44,7 @@ public class PlatformGymService {
     private final GymRepository gymRepository;
     private final BranchRepository branchRepository;
     private final UserRepository userRepository;
-    private final SubscriptionPlanRepository subscriptionPlanRepository;
+    private final SubscriptionPlanService subscriptionPlanService;
     private final GymSubscriptionRepository gymSubscriptionRepository;
     private final PlatformSettingsRepository platformSettingsRepository;
     private final GymStatusService gymStatusService;
@@ -60,7 +58,7 @@ public class PlatformGymService {
      */
     @Transactional
     public GymDecisionResponse approve(Long gymId, ApproveGymRequest request) {
-        SubscriptionPlan plan = assignablePlan(request.planId());
+        SubscriptionPlan plan = subscriptionPlanService.requireAssignable(request.planId());
         Gym gym = lockPendingGym(gymId, GymAction.APPROVE);
         Instant now = Instant.now(clock);
         Long actorId = TenantContext.getUserId();
@@ -80,9 +78,7 @@ public class PlatformGymService {
         owner.setApprovedAt(now);
         userRepository.save(owner);
 
-        int graceDays = platformSettingsRepository.findAll().stream().findFirst()
-                .map(PlatformSettings::getGracePeriodDays)
-                .orElseThrow(() -> new IllegalStateException("platform_settings row is missing"));
+        int graceDays = platformSettingsRepository.current().getGracePeriodDays();
         SubscriptionPeriod period = SubscriptionPeriod.of(request.startDate(), plan.getBillingCycle(), graceDays);
         GymSubscription subscription = gymSubscriptionRepository.save(GymSubscription.builder()
                 .gymId(gymId)
@@ -155,22 +151,6 @@ public class PlatformGymService {
                     "Cannot %s a gym that is %s".formatted(action.name().toLowerCase(), gym.getStatus()));
         }
         return gym;
-    }
-
-    private SubscriptionPlan assignablePlan(Long planId) {
-        SubscriptionPlan plan = subscriptionPlanRepository.findById(planId).orElse(null);
-        if (plan == null) {
-            throw planError("Plan not found");
-        }
-        if (!Boolean.TRUE.equals(plan.getIsActive())) {
-            throw planError("Plan is inactive and cannot be assigned");
-        }
-        return plan;
-    }
-
-    private static BusinessException planError(String message) {
-        return new BusinessException(ErrorCode.VALIDATION_ERROR, message,
-                List.of(new ApiResponse.FieldErrorItem("planId", message)));
     }
 
     private Branch firstBranch(Long gymId) {

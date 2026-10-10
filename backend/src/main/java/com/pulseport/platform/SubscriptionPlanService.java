@@ -90,6 +90,27 @@ public class SubscriptionPlanService {
         return SubscriptionPlanDto.from(subscriptionPlanRepository.save(plan));
     }
 
+    /**
+     * The plan to assign to a gym. Unknown or inactive plans are a 400 VALIDATION_ERROR on planId,
+     * because the plan is a value in the request body.
+     */
+    @Transactional(readOnly = true)
+    public SubscriptionPlan requireAssignable(Long planId) {
+        SubscriptionPlan plan = subscriptionPlanRepository.findById(planId).orElse(null);
+        if (plan == null) {
+            throw planError("Plan not found");
+        }
+        if (!Boolean.TRUE.equals(plan.getIsActive())) {
+            throw planError("Plan is inactive and cannot be assigned");
+        }
+        return plan;
+    }
+
+    private static BusinessException planError(String message) {
+        return new BusinessException(ErrorCode.VALIDATION_ERROR, message,
+                List.of(new ApiResponse.FieldErrorItem("planId", message)));
+    }
+
     private long highestActiveBranchCountOnPlan(Long planId) {
         return gymSubscriptionRepository
                 .findGymIdsWithCurrentPlan(planId, SubscriptionStatus.ACTIVE, PlatformTime.today(clock)).stream()
