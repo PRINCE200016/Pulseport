@@ -6,7 +6,7 @@ See `docs/MASTER_PLAN.md` for milestone scope. Statuses: TODO, IN_PROGRESS, WAIT
 |-----------|--------|------|---------------|-------|
 | Phase 0   | DONE   |      |               | Foundation (backend skeleton, frontend skeleton, DevOps) |
 | M1.1      | DONE   |      |               | V1, V2 migrations, platform admin bootstrap |
-| M1.2      | DONE   | 2026-10-10 | 73      | Auth endpoints, refresh tokens, OTP, security filters, tenant filter, subscription guard. Not yet committed. |
+| M1.2      | DONE   | 2026-10-10 | 73      | Auth endpoints, refresh tokens, OTP, security filters, tenant filter, subscription guard. |
 | M1.2-FIX  | WAITING_APPROVAL | 2026-10-10 | 98     | D8 TOKEN_INVALID; tenant filters on REQUIRES_NEW and async; coverage table in docs/AUTH_TEST_COVERAGE.md |
 | M1.3a     | TODO   |      |               |       |
 | M1.3b     | TODO   |      |               |       |
