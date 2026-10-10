@@ -22,6 +22,8 @@ public enum ErrorCode {
     AI_DISABLED(HttpStatus.FORBIDDEN, "AI feature is disabled"),
     AI_LIMIT_REACHED(HttpStatus.TOO_MANY_REQUESTS, "Daily AI limit reached"),
     RATE_LIMITED(HttpStatus.TOO_MANY_REQUESTS, "Too many requests. Please try again later"),
+    PASSWORD_CHANGE_REQUIRED(HttpStatus.FORBIDDEN, "Password change required before proceeding"),
+    PHONE_LOGIN_AMBIGUOUS(HttpStatus.BAD_REQUEST, "Multiple accounts use this phone number. Please log in with your email."),
     INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "An unexpected internal error occurred");
 
     private final HttpStatus httpStatus;
