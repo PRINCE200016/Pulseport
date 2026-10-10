@@ -10,8 +10,6 @@ import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel;
 import com.lowagie.text.Document;
 import com.lowagie.text.DocumentException;
 import com.lowagie.text.Element;
-import com.lowagie.text.Font;
-import com.lowagie.text.FontFactory;
 import com.lowagie.text.Image;
 import com.lowagie.text.PageSize;
 import com.lowagie.text.Paragraph;
@@ -22,12 +20,11 @@ import java.awt.Color;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.util.List;
 import java.util.Map;
 
 /**
  * QR images (ZXing) and printable A4 QR posters (OpenPDF). Nothing is stored: files are generated
- * on request (D19, no binaries in the database).
+ * on request (D19). Poster text uses the embedded Noto fonts with Devanagari shaping (D20).
  */
 @Service
 public class QrCodeService {
@@ -36,6 +33,12 @@ public class QrCodeService {
     private static final int POSTER_QR_SIZE = 1024;
     private static final Color BRAND = new Color(0x13, 0x4E, 0x5E);
     private static final Color MUTED = new Color(0x55, 0x55, 0x55);
+
+    private final PdfFonts fonts;
+
+    public QrCodeService(PdfFonts fonts) {
+        this.fonts = fonts;
+    }
 
     /** PNG of a QR code for {@code content}; medium error correction, quiet zone of 2 modules. */
     public byte[] png(String content, int size) {
@@ -55,41 +58,42 @@ public class QrCodeService {
     }
 
     /**
-     * Single-page A4 poster: title, subtitle, a large QR code, the URL in text (for people who
-     * cannot scan) and numbered instructions.
+     * Single-page A4 poster: bilingual call to action, optional subtitle (e.g. gym and branch
+     * name), a large QR code, the URL in text for people who cannot scan, and numbered instructions.
      */
-    public byte[] poster(String title, String subtitle, String url, List<String> instructions) {
+    public byte[] poster(PosterContent content) {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
-        Document document = new Document(PageSize.A4, 56, 56, 64, 56);
+        Document document = new Document(PageSize.A4, 56, 56, 56, 48);
         try {
             PdfWriter.getInstance(document, out);
-            document.addTitle(title);
+            document.addTitle(content.headline());
             document.addCreator("PulsePort");
             document.open();
 
-            document.add(centered("PulsePort", FontFactory.getFont(FontFactory.HELVETICA_BOLD, 16, BRAND), 4));
-            document.add(centered(title, FontFactory.getFont(FontFactory.HELVETICA_BOLD, 28, Color.BLACK), 6));
-            if (subtitle != null && !subtitle.isBlank()) {
-                document.add(centered(subtitle, FontFactory.getFont(FontFactory.HELVETICA, 14, MUTED), 18));
+            document.add(centered(fonts.paragraph("PulsePort", 16, true, BRAND), 10));
+            document.add(centered(fonts.paragraph(content.headline(), 28, true, Color.BLACK), 2));
+            if (hasText(content.headlineHindi())) {
+                document.add(centered(fonts.paragraph(content.headlineHindi(), 22, true, Color.BLACK), 10));
+            }
+            if (hasText(content.subtitle())) {
+                document.add(centered(fonts.paragraph(content.subtitle(), 16, false, MUTED), 14));
             }
 
-            Image qr = Image.getInstance(png(url, POSTER_QR_SIZE));
-            qr.scaleToFit(320, 320);
+            Image qr = Image.getInstance(png(content.url(), POSTER_QR_SIZE));
+            qr.scaleToFit(300, 300);
             qr.setAlignment(Element.ALIGN_CENTER);
             document.add(qr);
 
-            document.add(centered(url, FontFactory.getFont(FontFactory.COURIER, 9, MUTED), 20));
+            document.add(centered(fonts.paragraph(content.url(), 8, false, MUTED), 16));
 
-            Font step = FontFactory.getFont(FontFactory.HELVETICA, 13, Color.BLACK);
-            for (int i = 0; i < instructions.size(); i++) {
-                Paragraph line = new Paragraph((i + 1) + ".  " + instructions.get(i), step);
-                line.setSpacingAfter(6);
+            for (int i = 0; i < content.instructions().size(); i++) {
+                Paragraph line = fonts.paragraph((i + 1) + ".  " + content.instructions().get(i), 12, false, Color.BLACK);
+                line.setSpacingAfter(5);
                 line.setIndentationLeft(40);
                 document.add(line);
             }
 
-            document.add(centered("Scan. Join. Track. Thrive.",
-                    FontFactory.getFont(FontFactory.HELVETICA_OBLIQUE, 12, BRAND), 0));
+            document.add(centered(fonts.paragraph("Scan. Join. Track. Thrive.", 12, false, BRAND), 0));
         } catch (DocumentException | IOException e) {
             throw new IllegalStateException("Failed to build QR poster", e);
         } finally {
@@ -100,10 +104,13 @@ public class QrCodeService {
         return out.toByteArray();
     }
 
-    private static Paragraph centered(String text, Font font, float spacingAfter) {
-        Paragraph paragraph = new Paragraph(text, font);
+    private static Paragraph centered(Paragraph paragraph, float spacingAfter) {
         paragraph.setAlignment(Element.ALIGN_CENTER);
         paragraph.setSpacingAfter(spacingAfter);
         return paragraph;
+    }
+
+    private static boolean hasText(String value) {
+        return value != null && !value.isBlank();
     }
 }

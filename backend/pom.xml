@@ -24,6 +24,7 @@
         <springdoc.version>2.6.0</springdoc.version>
         <zxing.version>3.5.3</zxing.version>
         <openpdf.version>2.0.3</openpdf.version>
+        <pdfbox.version>3.0.3</pdfbox.version>
         <testcontainers.version>1.20.4</testcontainers.version>
     </properties>
 
@@ -144,6 +145,13 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <!-- Renders generated PDFs to images and inspects embedded fonts in tests only -->
+        <dependency>
+            <groupId>org.apache.pdfbox</groupId>
+            <artifactId>pdfbox</artifactId>
+            <version>${pdfbox.version}</version>
             <scope>test</scope>
         </dependency>
         <dependency>

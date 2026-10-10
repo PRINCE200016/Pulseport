@@ -5,6 +5,7 @@ import com.pulseport.common.BusinessException;
 import com.pulseport.common.ErrorCode;
 import com.pulseport.platform.dto.PlatformSettingsDto;
 import com.pulseport.platform.dto.UpdatePlatformSettingsRequest;
+import com.pulseport.report.PosterContent;
 import com.pulseport.report.QrCodeService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -54,11 +55,13 @@ public class PlatformSettingsController {
         return switch (format.toLowerCase()) {
             case "png" -> file(qrCodeService.png(url, QrCodeService.DEFAULT_PNG_SIZE),
                     MediaType.IMAGE_PNG, "pulseport-gym-registration-qr.png");
-            case "pdf" -> file(qrCodeService.poster("Register your gym",
+            case "pdf" -> file(qrCodeService.poster(new PosterContent(
+                            "Scan to register your gym",
+                            "अपना जिम रजिस्टर करने के लिए स्कैन करें",
                             "Run your members, branches and renewals on PulsePort", url,
                             List.of("Scan the QR code with your phone camera.",
                                     "Fill in your gym, first branch and owner details.",
-                                    "Wait for approval. You will receive an email when your gym is active.")),
+                                    "Wait for approval. You will receive an email when your gym is active."))),
                     MediaType.APPLICATION_PDF, "pulseport-gym-registration-poster.pdf");
             default -> throw new BusinessException(ErrorCode.VALIDATION_ERROR, "format must be png or pdf",
                     List.of(new ApiResponse.FieldErrorItem("format", "Must be png or pdf")));

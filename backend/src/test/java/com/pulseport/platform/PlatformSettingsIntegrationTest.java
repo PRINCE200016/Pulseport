@@ -4,8 +4,12 @@ import com.google.zxing.BinaryBitmap;
 import com.google.zxing.MultiFormatReader;
 import com.google.zxing.client.j2se.BufferedImageLuminanceSource;
 import com.google.zxing.common.HybridBinarizer;
-import com.lowagie.text.pdf.PdfReader;
-import com.lowagie.text.pdf.parser.PdfTextExtractor;
+import org.apache.pdfbox.Loader;
+import org.apache.pdfbox.cos.COSName;
+import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.pdmodel.PDResources;
+import org.apache.pdfbox.pdmodel.font.PDFont;
+import org.apache.pdfbox.text.PDFTextStripper;
 import com.pulseport.audit.AuditLog;
 import com.pulseport.audit.AuditLogRepository;
 import com.pulseport.gym.Gym;
@@ -23,6 +27,7 @@ import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.util.Comparator;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -124,13 +129,20 @@ class PlatformSettingsIntegrationTest extends IntegrationTestSupport {
                 .andReturn().getResponse().getContentAsByteArray();
 
         assertThat(new String(pdf, 0, 5)).isEqualTo("%PDF-");
-        PdfReader reader = new PdfReader(pdf);
-        try {
-            assertThat(reader.getNumberOfPages()).isEqualTo(1);
-            String text = new PdfTextExtractor(reader).getTextFromPage(1);
-            assertThat(text).contains("Register your gym").contains(registrationToken());
-        } finally {
-            reader.close();
+        try (PDDocument document = Loader.loadPDF(pdf)) {
+            assertThat(document.getNumberOfPages()).isEqualTo(1);
+            String text = new PDFTextStripper().getText(document);
+            assertThat(text).contains("Scan to register your gym").contains(registrationToken());
+
+            PDResources resources = document.getPage(0).getResources();
+            List<String> fontNames = new java.util.ArrayList<>();
+            for (COSName name : resources.getFontNames()) {
+                PDFont font = resources.getFont(name);
+                assertThat(font.isEmbedded()).as(font.getName() + " embedded").isTrue();
+                fontNames.add(font.getName());
+            }
+            // The bilingual headline needs the Devanagari font (D20)
+            assertThat(fontNames).anyMatch(n -> n.contains("NotoSansDevanagari"));
         }
     }
 
