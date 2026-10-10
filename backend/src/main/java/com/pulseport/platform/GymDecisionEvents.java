@@ -1,6 +1,6 @@
 package com.pulseport.platform;
 
-import com.pulseport.common.EmailService;
+import com.pulseport.notification.EmailService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionPhase;

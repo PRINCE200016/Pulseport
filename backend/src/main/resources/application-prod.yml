@@ -14,3 +14,5 @@ pulseport:
     secret: ${JWT_SECRET}
   otp:
     secret: ${OTP_SECRET}
+  mail:
+    provider: ${MAIL_PROVIDER:BREVO}

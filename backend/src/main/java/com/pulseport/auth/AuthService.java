@@ -2,7 +2,7 @@ package com.pulseport.auth;
 
 import com.pulseport.auth.dto.*;
 import com.pulseport.common.BusinessException;
-import com.pulseport.common.EmailService;
+import com.pulseport.notification.EmailService;
 import com.pulseport.common.ErrorCode;
 import com.pulseport.security.GymStatusCache;
 import com.pulseport.security.JwtService;

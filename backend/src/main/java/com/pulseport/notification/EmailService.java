@@ -1,0 +1,83 @@
+package com.pulseport.notification;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.scheduling.annotation.Async;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.Locale;
+
+/**
+ * Transactional email content. Every method runs on the bounded mail executor, so callers never
+ * wait for the provider, and delivery failures are logged, never propagated (the forgot-password
+ * response must not reveal whether an email exists). Delivery itself is done by the configured
+ * {@link EmailSender} (D21).
+ */
+@Service
+@RequiredArgsConstructor
+@Slf4j
+public class EmailService {
+
+    private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.ENGLISH);
+
+    private final EmailSender emailSender;
+
+    @Async("mailTaskExecutor")
+    public void sendPasswordResetOtp(String toEmail, String otp) {
+        deliver(new EmailMessage(toEmail, "PulsePort - Password Reset Verification Code", """
+                Hello,
+
+                You requested a password reset for your PulsePort account.
+                Your 6-digit verification code is: %s
+
+                This code expires in 10 minutes.
+                If you did not request this, please ignore this email.
+
+                - PulsePort Team
+                """.formatted(otp), true));
+    }
+
+    @Async("mailTaskExecutor")
+    public void sendGymApproved(String toEmail, String ownerName, String gymName, String gymCode,
+                                String planName, LocalDate subscriptionEndDate) {
+        deliver(new EmailMessage(toEmail, "PulsePort - Your gym has been approved", """
+                Hello %s,
+
+                Your gym "%s" has been approved on PulsePort.
+
+                Gym ID: %s
+                Plan: %s
+                Subscription valid until: %s
+
+                You can now log in with the email and password you registered with.
+
+                - PulsePort Team
+                """.formatted(ownerName, gymName, gymCode, planName, DATE.format(subscriptionEndDate)), false));
+    }
+
+    @Async("mailTaskExecutor")
+    public void sendGymRejected(String toEmail, String ownerName, String gymName, String reason) {
+        deliver(new EmailMessage(toEmail, "PulsePort - Gym registration update", """
+                Hello %s,
+
+                Your registration for "%s" was not approved.
+
+                Reason: %s
+
+                If you believe this is a mistake, please contact PulsePort support.
+
+                - PulsePort Team
+                """.formatted(ownerName, gymName, reason), false));
+    }
+
+    private void deliver(EmailMessage message) {
+        try {
+            emailSender.send(message);
+        } catch (RuntimeException e) {
+            // Message only: provider exceptions never carry the body, and the stack adds nothing here.
+            log.error("Email '{}' was not delivered: {}", message.subject(), e.getMessage());
+        }
+    }
+}

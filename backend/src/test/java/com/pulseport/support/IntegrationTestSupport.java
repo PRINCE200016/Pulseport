@@ -3,7 +3,7 @@ package com.pulseport.support;
 import com.jayway.jsonpath.JsonPath;
 import com.pulseport.auth.User;
 import com.pulseport.auth.UserRepository;
-import com.pulseport.common.EmailService;
+import com.pulseport.notification.EmailService;
 import com.pulseport.gym.Branch;
 import com.pulseport.gym.BranchRepository;
 import com.pulseport.gym.Gym;

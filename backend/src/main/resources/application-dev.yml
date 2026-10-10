@@ -16,6 +16,9 @@ pulseport:
     secret: ${JWT_SECRET:bG9jYWwtZGV2LW9ubHktcHVsc2Vwb3J0LWp3dC1zZWNyZXQta2V5LTQ4Ynl0ZXM=}
   otp:
     secret: ${OTP_SECRET:bG9jYWwtZGV2LW9ubHktcHVsc2Vwb3J0LW90cC1zZWNyZXQta2V5LTQ4Ynl0ZXM=}
+  mail:
+    # Local development only: the logging provider may print one-time codes so you can use them.
+    log-sensitive-content: true
 
 # Local development defaults only. Production must provide these as environment variables.
 app:
