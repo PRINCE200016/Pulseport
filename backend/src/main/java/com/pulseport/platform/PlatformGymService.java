@@ -29,6 +29,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -133,10 +135,39 @@ public class PlatformGymService {
      */
     @Transactional
     public GymStatusResponse changeStatus(Long gymId, GymAction action, String reason) {
-        if (action != GymAction.HOLD && action != GymAction.BLOCK && action != GymAction.ACTIVATE) {
+        if (action == GymAction.ACTIVATE) {
+            return activate(gymId, reason);
+        }
+        if (action != GymAction.HOLD && action != GymAction.BLOCK) {
             throw new IllegalArgumentException("Not a manual status action: " + action);
         }
         return GymStatusResponse.from(gymStatusService.transition(gymId, action, reason));
+    }
+
+    /**
+     * Activation lands on the status the gym's coverage allows (same rules as the daily job):
+     * ACTIVE while an ACTIVE subscription still covers today, GRACE while today is within a grace
+     * period, otherwise 422 because only a renewal can restore service.
+     */
+    private GymStatusResponse activate(Long gymId, String note) {
+        Gym gym = gymRepository.findByIdForUpdate(gymId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND, "Gym not found"));
+        LocalDate today = LocalDate.now(clock.withZone(ZoneId.of(gym.getTimezone())));
+
+        GymAction action;
+        if (gymSubscriptionRepository.existsByGymIdAndStatusAndEndDateGreaterThanEqual(
+                gymId, SubscriptionStatus.ACTIVE, today)) {
+            action = GymAction.ACTIVATE;
+        } else if (gymSubscriptionRepository.existsByGymIdAndStatusNotAndGraceEndDateGreaterThanEqual(
+                gymId, SubscriptionStatus.CANCELLED, today)) {
+            action = GymAction.ACTIVATE_IN_GRACE;
+        } else {
+            throw new BusinessException(ErrorCode.INVALID_STATUS_TRANSITION, "Coverage has ended. Record a renewal first.");
+        }
+        if (gym.getStatus() == action.target()) {
+            throw new BusinessException(ErrorCode.INVALID_STATUS_TRANSITION, "Gym is already " + gym.getStatus());
+        }
+        return GymStatusResponse.from(gymStatusService.transition(gymId, action, note));
     }
 
     /**

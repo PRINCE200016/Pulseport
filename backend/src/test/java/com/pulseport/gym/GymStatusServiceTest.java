@@ -41,6 +41,7 @@ class GymStatusServiceTest {
             Map.entry(GymAction.HOLD, EnumSet.of(ACTIVE, GRACE)),
             Map.entry(GymAction.BLOCK, EnumSet.of(ACTIVE, GRACE, ON_HOLD)),
             Map.entry(GymAction.ACTIVATE, EnumSet.of(GRACE, ON_HOLD, BLOCKED)),
+            Map.entry(GymAction.ACTIVATE_IN_GRACE, EnumSet.of(ON_HOLD, BLOCKED)),
             Map.entry(GymAction.RENEW, EnumSet.of(GRACE, ON_HOLD, BLOCKED)),
             Map.entry(GymAction.START_GRACE, EnumSet.of(ACTIVE)),
             Map.entry(GymAction.END_GRACE, EnumSet.of(GRACE)),

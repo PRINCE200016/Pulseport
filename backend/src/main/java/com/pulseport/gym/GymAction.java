@@ -15,7 +15,10 @@ public enum GymAction {
     REJECT(REJECTED, "GYM_REJECTED", EnumSet.of(PENDING), true, false),
     HOLD(ON_HOLD, "GYM_ON_HOLD", EnumSet.of(ACTIVE, GRACE), true, false),
     BLOCK(BLOCKED, "GYM_BLOCKED", EnumSet.of(ACTIVE, GRACE, ON_HOLD), true, false),
+    /** Manual activation when the gym still has paid coverage today. */
     ACTIVATE(ACTIVE, "GYM_ACTIVATED", EnumSet.of(GRACE, ON_HOLD, BLOCKED), false, false),
+    /** Manual activation of a held or blocked gym whose coverage has ended but whose grace period has not. */
+    ACTIVATE_IN_GRACE(GRACE, "GYM_ACTIVATED", EnumSet.of(ON_HOLD, BLOCKED), false, false),
     /** Subscription renewal recorded while the gym is not ACTIVE. */
     RENEW(ACTIVE, "GYM_RENEWED", EnumSet.of(GRACE, ON_HOLD, BLOCKED), false, false),
     /** Daily job: subscription ended. */
