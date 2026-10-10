@@ -27,6 +27,9 @@ import java.io.IOException;
  * joins that EntityManager, so queries are tenant-scoped without any hand-written conditions.
  * The JDBC connection is still acquired lazily per transaction, so idle requests hold no connection.</p>
  *
+ * <p>The filter rules live in {@link TenantHibernateFilters}. Transactions that open their own
+ * EntityManager (REQUIRES_NEW, async threads) are covered by {@link TenantAwareJpaTransactionManager}.</p>
+ *
  * <p>Note: {@code findById}/{@code EntityManager.find} bypass Hibernate filters by design;
  * services must check those results with {@link TenantGuard}.</p>
  */
@@ -34,9 +37,6 @@ import java.io.IOException;
 @RequiredArgsConstructor
 @Slf4j
 public class TenantFilterEnabler extends OncePerRequestFilter {
-
-    public static final String TENANT_FILTER = "tenantFilter";
-    public static final String BRANCH_FILTER = "branchFilter";
 
     private final EntityManagerFactory entityManagerFactory;
 
@@ -55,16 +55,14 @@ public class TenantFilterEnabler extends OncePerRequestFilter {
         if (TransactionSynchronizationManager.hasResource(entityManagerFactory)) {
             EntityManagerHolder holder =
                     (EntityManagerHolder) TransactionSynchronizationManager.getResource(entityManagerFactory);
-            enableFiltersForRole(holder.getEntityManager().unwrap(Session.class),
-                    role, TenantContext.getGymId(), TenantContext.getBranchId());
+            TenantHibernateFilters.apply(holder.getEntityManager().unwrap(Session.class), TenantContext.get());
             filterChain.doFilter(request, response);
             return;
         }
 
         EntityManager entityManager = entityManagerFactory.createEntityManager();
         try {
-            enableFiltersForRole(entityManager.unwrap(Session.class),
-                    role, TenantContext.getGymId(), TenantContext.getBranchId());
+            TenantHibernateFilters.apply(entityManager.unwrap(Session.class), TenantContext.get());
             TransactionSynchronizationManager.bindResource(entityManagerFactory, new EntityManagerHolder(entityManager));
             filterChain.doFilter(request, response);
         } finally {
@@ -72,27 +70,6 @@ public class TenantFilterEnabler extends OncePerRequestFilter {
                 TransactionSynchronizationManager.unbindResource(entityManagerFactory);
             }
             EntityManagerFactoryUtils.closeEntityManager(entityManager);
-        }
-    }
-
-    /**
-     * Spec 5.3: owner = own gym; branch admin = own gym and branch; member = own gym (rows are then
-     * narrowed to the member by the services). Members get no branch filter because their records
-     * keep the branch they were created at, and must stay visible after a branch transfer.
-     */
-    public void enableFiltersForRole(Session session, Role role, Long gymId, Long branchId) {
-        session.disableFilter(TENANT_FILTER);
-        session.disableFilter(BRANCH_FILTER);
-
-        if (role == null || role == Role.PLATFORM_ADMIN) {
-            return;
-        }
-
-        // A tenant role without a gym claim must never see unfiltered data: -1 matches no row.
-        session.enableFilter(TENANT_FILTER).setParameter("gymId", gymId != null ? gymId : -1L);
-
-        if (role == Role.BRANCH_ADMIN) {
-            session.enableFilter(BRANCH_FILTER).setParameter("branchId", branchId != null ? branchId : -1L);
         }
     }
 }
