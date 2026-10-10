@@ -1,0 +1,28 @@
+package com.pulseport.platform.dto;
+
+import com.pulseport.gym.GymStatus;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.Map;
+
+/**
+ * Platform Admin dashboard (spec 9.5).
+ *
+ * @param gymsByStatus          every status, including zero counts
+ * @param totalGyms             all gyms except DELETED
+ * @param pendingRequests       gyms awaiting approval
+ * @param revenue               offline payments recorded this month and year (India time)
+ * @param renewalsDueIn15Days   same rule as GET /platform/renewals-due?days=15
+ * @param asOf                  the platform date the figures refer to
+ */
+public record PlatformDashboardDto(
+        Map<GymStatus, Long> gymsByStatus,
+        long totalGyms,
+        long pendingRequests,
+        Revenue revenue,
+        long renewalsDueIn15Days,
+        LocalDate asOf
+) {
+    public record Revenue(BigDecimal thisMonth, BigDecimal thisYear, String currency) {}
+}

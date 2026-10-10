@@ -157,6 +157,13 @@ public class GymSubscriptionService {
         return PageResponse.from(page, page.getContent().stream().map(row -> RenewalDueDto.of(row, today)).toList());
     }
 
+    /** Number of gyms the renewals-due list would show for {@code days}. */
+    @Transactional(readOnly = true)
+    public long countRenewalsDue(int days) {
+        return gymSubscriptionRepository.findRenewalsDue(SubscriptionStatus.ACTIVE, RENEWAL_LIST_STATUSES,
+                PlatformTime.today(clock).plusDays(days), PageRequest.of(0, 1)).getTotalElements();
+    }
+
     private static LocalDate resolveStartDate(LocalDate requested, Optional<GymSubscription> current, LocalDate today) {
         if (requested != null) {
             if (current.isPresent() && !requested.isAfter(current.get().getEndDate())) {

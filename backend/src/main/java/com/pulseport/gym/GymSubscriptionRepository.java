@@ -7,6 +7,8 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.math.BigDecimal;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
@@ -54,6 +56,13 @@ public interface GymSubscriptionRepository extends JpaRepository<GymSubscription
                                         @Param("gymStatuses") Collection<GymStatus> gymStatuses,
                                         @Param("until") LocalDate until,
                                         Pageable pageable);
+
+    /** Offline payments recorded in [from, to), excluding cancelled subscriptions. */
+    @Query("SELECT COALESCE(SUM(s.amountPaid), 0) FROM GymSubscription s "
+            + "WHERE s.status <> :excluded AND s.createdAt >= :from AND s.createdAt < :to")
+    BigDecimal sumAmountPaid(@Param("excluded") SubscriptionStatus excluded,
+                             @Param("from") Instant from,
+                             @Param("to") Instant to);
 
     @Query("SELECT s FROM GymSubscription s WHERE s.status = :status AND s.endDate < :today")
     List<GymSubscription> findByStatusAndEndDateBefore(@Param("status") SubscriptionStatus status,
