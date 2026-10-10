@@ -66,15 +66,34 @@ class SecurityFilterChainIntegrationTest extends IntegrationTestSupport {
     // ── JSON envelope on every rejection ──────────────────────────────────────────
 
     @Test
-    @DisplayName("missing token on a protected endpoint -> 401 JSON envelope with requestId")
+    @DisplayName("missing or non-Bearer Authorization on a protected endpoint -> 401 TOKEN_INVALID JSON envelope (D8)")
     void missingToken() throws Exception {
         mockMvc.perform(get(PROBE))
                 .andExpect(status().isUnauthorized())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
                 .andExpect(header().exists("X-Request-Id"))
                 .andExpect(jsonPath("$.success").value(false))
-                .andExpect(jsonPath("$.errorCode").value("INVALID_CREDENTIALS"))
+                .andExpect(jsonPath("$.errorCode").value("TOKEN_INVALID"))
                 .andExpect(jsonPath("$.requestId").exists());
+
+        mockMvc.perform(get(PROBE).header("Authorization", "Basic dXNlcjpwYXNz"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.errorCode").value("TOKEN_INVALID"));
+    }
+
+    @Test
+    @DisplayName("method-secured auth endpoints without a token -> 401 TOKEN_INVALID, not 403 (D8 regression)")
+    void methodSecuredEndpointWithoutToken() throws Exception {
+        mockMvc.perform(get("/api/v1/auth/me"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.errorCode").value("TOKEN_INVALID"));
+
+        mockMvc.perform(post("/api/v1/auth/change-password")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"currentPassword\":\"Old-Pass-123\",\"newPassword\":\"New-Pass-456\"}"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.errorCode").value("TOKEN_INVALID"));
     }
 
     @Test

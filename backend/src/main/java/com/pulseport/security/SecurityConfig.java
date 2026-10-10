@@ -86,8 +86,10 @@ public class SecurityConfig {
                 .httpBasic(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .exceptionHandling(ex -> ex
+                        // D8: no usable bearer token on a protected endpoint. INVALID_CREDENTIALS is
+                        // reserved for the login form; TOKEN_INVALID sends the client to refresh/login.
                         .authenticationEntryPoint((request, response, authException) ->
-                                SecurityResponseUtil.writeError(response, ErrorCode.INVALID_CREDENTIALS, "Authentication required"))
+                                SecurityResponseUtil.writeError(response, ErrorCode.TOKEN_INVALID, "Authentication required"))
                         .accessDeniedHandler((request, response, accessDeniedException) ->
                                 SecurityResponseUtil.writeError(response, ErrorCode.FORBIDDEN, "Access denied"))
                 )
