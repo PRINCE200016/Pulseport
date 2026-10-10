@@ -35,7 +35,8 @@ public class InternalJobController {
     @Operation(summary = "Execute daily scheduled tasks",
                description = "Triggered daily via external cron service with secret X-Cron-Key header")
     public ResponseEntity<ApiResponse<DailyJobService.DailyJobResult>> triggerDailyJob(
-            @Parameter(description = "Secret cron key", required = true)
+            // Documented as the cronKey security scheme (OpenApiConfig), so Swagger UI's Authorize sets it
+            @Parameter(hidden = true)
             @RequestHeader(value = "X-Cron-Key", required = false) String cronKey) {
 
         if (cronKey == null || !isValidCronKey(cronKey)) {
