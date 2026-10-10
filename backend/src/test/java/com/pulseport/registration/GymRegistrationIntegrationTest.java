@@ -4,6 +4,7 @@ import com.pulseport.auth.User;
 import com.pulseport.gym.Branch;
 import com.pulseport.gym.Gym;
 import com.pulseport.gym.GymStatus;
+import com.pulseport.platform.BillingCycle;
 import com.pulseport.platform.SubscriptionPlan;
 import com.pulseport.security.Role;
 import com.pulseport.support.IntegrationTestSupport;
@@ -138,9 +139,9 @@ class GymRegistrationIntegrationTest extends IntegrationTestSupport {
     @DisplayName("public plans list shows active plans only")
     void publicPlans() throws Exception {
         SubscriptionPlan active = subscriptionPlanRepository.save(SubscriptionPlan.builder()
-                .name(unique("Active plan")).billingCycle("MONTHLY").price(new BigDecimal("999.00")).build());
+                .name(unique("Active plan")).billingCycle(BillingCycle.MONTHLY).price(new BigDecimal("999.00")).build());
         SubscriptionPlan inactive = subscriptionPlanRepository.save(SubscriptionPlan.builder()
-                .name(unique("Retired plan")).billingCycle("YEARLY").price(new BigDecimal("9999.00"))
+                .name(unique("Retired plan")).billingCycle(BillingCycle.YEARLY).price(new BigDecimal("9999.00"))
                 .isActive(false).build());
 
         mockMvc.perform(get("/api/v1/public/subscription-plans"))

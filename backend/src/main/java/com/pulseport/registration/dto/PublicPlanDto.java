@@ -1,5 +1,6 @@
 package com.pulseport.registration.dto;
 
+import com.pulseport.platform.BillingCycle;
 import com.pulseport.platform.SubscriptionPlan;
 
 import java.math.BigDecimal;
@@ -8,7 +9,7 @@ import java.math.BigDecimal;
 public record PublicPlanDto(
         Long id,
         String name,
-        String billingCycle,
+        BillingCycle billingCycle,
         BigDecimal price,
         Integer maxBranches,
         Integer maxMembers,

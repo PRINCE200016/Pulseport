@@ -22,8 +22,9 @@ public class SubscriptionPlan {
     @Column(name = "name", nullable = false, length = 80)
     private String name;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "billing_cycle", nullable = false, length = 10)
-    private String billingCycle; // MONTHLY, YEARLY
+    private BillingCycle billingCycle;
 
     @Column(name = "price", nullable = false, precision = 10, scale = 2)
     private BigDecimal price;

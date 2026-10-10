@@ -14,11 +14,13 @@ public interface GymSubscriptionRepository extends JpaRepository<GymSubscription
 
     List<GymSubscription> findByGymIdOrderByCreatedAtDesc(Long gymId);
 
-    Optional<GymSubscription> findFirstByGymIdAndStatusOrderByCreatedAtDesc(Long gymId, String status);
+    /** Subscription history, newest period first. */
+    List<GymSubscription> findByGymIdOrderByStartDateDescIdDesc(Long gymId);
 
-    @Query("SELECT s FROM GymSubscription s WHERE s.status = 'ACTIVE' AND s.endDate < :today")
-    List<GymSubscription> findExpiredActiveSubscriptions(@Param("today") LocalDate today);
+    /** The ACTIVE subscription with the latest end date: the end of the gym's paid coverage. */
+    Optional<GymSubscription> findFirstByGymIdAndStatusOrderByEndDateDescIdDesc(Long gymId, SubscriptionStatus status);
 
-    @Query("SELECT s FROM GymSubscription s WHERE s.status = 'ACTIVE' AND s.graceEndDate < :today")
-    List<GymSubscription> findExpiredGraceSubscriptions(@Param("today") LocalDate today);
+    @Query("SELECT s FROM GymSubscription s WHERE s.status = :status AND s.endDate < :today")
+    List<GymSubscription> findByStatusAndEndDateBefore(@Param("status") SubscriptionStatus status,
+                                                       @Param("today") LocalDate today);
 }

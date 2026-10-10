@@ -3,6 +3,7 @@ package com.pulseport.platform.dto;
 import com.pulseport.gym.Gym;
 import com.pulseport.gym.GymStatus;
 import com.pulseport.gym.GymSubscription;
+import com.pulseport.gym.SubscriptionStatus;
 
 import java.time.Instant;
 import java.time.LocalDate;
@@ -26,7 +27,7 @@ public record GymDecisionResponse(
             LocalDate startDate,
             LocalDate endDate,
             LocalDate graceEndDate,
-            String status
+            SubscriptionStatus status
     ) {
         public static SubscriptionSummary of(GymSubscription subscription, String planName) {
             return new SubscriptionSummary(subscription.getId(), subscription.getPlanId(), planName,

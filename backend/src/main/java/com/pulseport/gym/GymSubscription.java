@@ -38,9 +38,10 @@ public class GymSubscription {
     @Column(name = "grace_end_date", nullable = false)
     private LocalDate graceEndDate;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 12)
     @Builder.Default
-    private String status = "ACTIVE"; // ACTIVE, EXPIRED, CANCELLED
+    private SubscriptionStatus status = SubscriptionStatus.ACTIVE;
 
     @Column(name = "amount_paid", precision = 10, scale = 2)
     private BigDecimal amountPaid;

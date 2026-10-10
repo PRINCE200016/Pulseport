@@ -11,6 +11,7 @@ import com.pulseport.gym.Gym;
 import com.pulseport.gym.GymStatus;
 import com.pulseport.gym.GymSubscription;
 import com.pulseport.gym.GymSubscriptionRepository;
+import com.pulseport.gym.SubscriptionStatus;
 import com.pulseport.platform.dto.ApproveGymRequest;
 import com.pulseport.platform.dto.GymDecisionResponse;
 import com.pulseport.security.Role;
@@ -60,7 +61,7 @@ class PlatformGymApprovalIntegrationTest extends IntegrationTestSupport {
     void setUpAdminAndPlan() throws Exception {
         platformAdmin = createUser(Role.PLATFORM_ADMIN, null, null, "ACTIVE", null);
         adminToken = bearer(accessTokenFor(platformAdmin));
-        monthlyPlan = plan("MONTHLY", true);
+        monthlyPlan = plan(BillingCycle.MONTHLY, true);
     }
 
     // ── Approve ───────────────────────────────────────────────────────────────────
@@ -95,7 +96,7 @@ class PlatformGymApprovalIntegrationTest extends IntegrationTestSupport {
         assertThat(owner.getApprovedBy()).isEqualTo(platformAdmin.getId());
 
         GymSubscription subscription = gymSubscriptionRepository.findByGymIdOrderByCreatedAtDesc(gymId).get(0);
-        assertThat(subscription.getStatus()).isEqualTo("ACTIVE");
+        assertThat(subscription.getStatus()).isEqualTo(SubscriptionStatus.ACTIVE);
         assertThat(subscription.getAmountPaid()).isEqualByComparingTo("4999.00");
         assertThat(subscription.getPaymentNote()).isEqualTo("UPI ref 7781");
         assertThat(subscription.getCreatedBy()).isEqualTo(platformAdmin.getId());
@@ -124,7 +125,7 @@ class PlatformGymApprovalIntegrationTest extends IntegrationTestSupport {
     @DisplayName("yearly plan: end = start + 1 year - 1 day")
     void yearlyPlanDates() throws Exception {
         Long gymId = registerPendingGym(unique("owner") + "@example.com");
-        approve(gymId, plan("YEARLY", true).getId(), "2026-10-10", null, null)
+        approve(gymId, plan(BillingCycle.YEARLY, true).getId(), "2026-10-10", null, null)
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.subscription.endDate").value("2027-10-09"))
                 .andExpect(jsonPath("$.data.subscription.graceEndDate").value("2027-10-16"));
@@ -151,7 +152,7 @@ class PlatformGymApprovalIntegrationTest extends IntegrationTestSupport {
     void planMustBeAssignable() throws Exception {
         Long gymId = registerPendingGym(unique("owner") + "@example.com");
 
-        approve(gymId, plan("MONTHLY", false).getId(), "2026-11-01", null, null)
+        approve(gymId, plan(BillingCycle.MONTHLY, false).getId(), "2026-11-01", null, null)
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errorCode").value("VALIDATION_ERROR"))
                 .andExpect(jsonPath("$.fieldErrors[0].field").value("planId"));
@@ -340,7 +341,7 @@ class PlatformGymApprovalIntegrationTest extends IntegrationTestSupport {
         return userRepository.findByEmailIgnoreCase(ownerEmail).orElseThrow().getGymId();
     }
 
-    private SubscriptionPlan plan(String cycle, boolean active) {
+    private SubscriptionPlan plan(BillingCycle cycle, boolean active) {
         return subscriptionPlanRepository.save(SubscriptionPlan.builder()
                 .name(unique(cycle + " plan")).billingCycle(cycle).price(new BigDecimal("4999.00"))
                 .maxBranches(3).isActive(active).build());

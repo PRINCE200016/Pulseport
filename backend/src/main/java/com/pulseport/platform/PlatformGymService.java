@@ -16,6 +16,7 @@ import com.pulseport.gym.GymStatusService;
 import com.pulseport.gym.GymSubscription;
 import com.pulseport.gym.GymSubscriptionRepository;
 import com.pulseport.gym.SubscriptionPeriod;
+import com.pulseport.gym.SubscriptionStatus;
 import com.pulseport.platform.dto.ApproveGymRequest;
 import com.pulseport.platform.dto.GymDecisionResponse;
 import com.pulseport.platform.dto.RejectGymRequest;
@@ -88,7 +89,7 @@ public class PlatformGymService {
                 .startDate(period.startDate())
                 .endDate(period.endDate())
                 .graceEndDate(period.graceEndDate())
-                .status("ACTIVE")
+                .status(SubscriptionStatus.ACTIVE)
                 .amountPaid(request.amountPaid())
                 .paymentNote(request.paymentNote())
                 .createdBy(actorId)

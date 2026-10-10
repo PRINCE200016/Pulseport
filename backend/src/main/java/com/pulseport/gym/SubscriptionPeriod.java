@@ -1,7 +1,8 @@
 package com.pulseport.gym;
 
+import com.pulseport.platform.BillingCycle;
+
 import java.time.LocalDate;
-import java.util.Locale;
 
 /**
  * Subscription dates (D11): MONTHLY ends at start + 1 month - 1 day, YEARLY at start + 1 year - 1 day;
@@ -9,17 +10,16 @@ import java.util.Locale;
  */
 public record SubscriptionPeriod(LocalDate startDate, LocalDate endDate, LocalDate graceEndDate) {
 
-    public static SubscriptionPeriod of(LocalDate startDate, String billingCycle, int graceDays) {
-        if (startDate == null) {
-            throw new IllegalArgumentException("startDate is required");
+    public static SubscriptionPeriod of(LocalDate startDate, BillingCycle billingCycle, int graceDays) {
+        if (startDate == null || billingCycle == null) {
+            throw new IllegalArgumentException("startDate and billingCycle are required");
         }
         if (graceDays < 0) {
             throw new IllegalArgumentException("graceDays must not be negative");
         }
-        LocalDate endDate = switch (billingCycle == null ? "" : billingCycle.toUpperCase(Locale.ROOT)) {
-            case "MONTHLY" -> startDate.plusMonths(1).minusDays(1);
-            case "YEARLY" -> startDate.plusYears(1).minusDays(1);
-            default -> throw new IllegalArgumentException("Unknown billing cycle: " + billingCycle);
+        LocalDate endDate = switch (billingCycle) {
+            case MONTHLY -> startDate.plusMonths(1).minusDays(1);
+            case YEARLY -> startDate.plusYears(1).minusDays(1);
         };
         return new SubscriptionPeriod(startDate, endDate, endDate.plusDays(graceDays));
     }
