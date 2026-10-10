@@ -59,6 +59,8 @@ public class RefreshTokenService {
         return raw;
     }
 
+    public record RotationResult(String rawToken, Long userId) {}
+
     /**
      * Rotates an existing valid refresh token.
      *
@@ -70,12 +72,27 @@ public class RefreshTokenService {
      */
     @Transactional
     public String rotate(String rawToken) {
+        return rotateWithUser(rawToken).rawToken();
+    }
+
+    /**
+     * Rotates an existing valid refresh token and returns both the new token and associated user ID.
+     */
+    @Transactional
+    public RotationResult rotateWithUser(String rawToken) {
         RefreshToken token = findValidTokenOrThrow(rawToken);
-        // Revoke the old token
         token.setRevokedAt(Instant.now(clock));
         repo.save(token);
-        // Issue a brand-new token for the same user
-        return create(token.getUserId());
+        String freshRaw = create(token.getUserId());
+        return new RotationResult(freshRaw, token.getUserId());
+    }
+
+    /**
+     * Revokes all active refresh tokens for the given user.
+     */
+    @Transactional
+    public void revokeAllForUser(Long userId) {
+        repo.revokeAllActiveByUserId(userId, Instant.now(clock));
     }
 
     /**
@@ -122,7 +139,7 @@ public class RefreshTokenService {
         return token;
     }
 
-    static String sha256Hex(String data) {
+    public static String sha256Hex(String data) {
         try {
             var md = java.security.MessageDigest.getInstance("SHA-256");
             byte[] hash = md.digest(data.getBytes(UTF_8));

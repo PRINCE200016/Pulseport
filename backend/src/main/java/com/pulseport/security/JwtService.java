@@ -81,28 +81,31 @@ public class JwtService {
             Long userId,
             Role role,
             Long gymId,
-            Long branchId) {}
+            Long branchId,
+            boolean mustChangePassword) {}
 
     // ────────────────────────────────────────────────────────────────────────────
     // Public API
     // ────────────────────────────────────────────────────────────────────────────
 
     /**
-     * Creates a signed HS256 access token.
+     * Creates a signed HS256 access token with mustChangePassword flag.
      *
-     * @param userId   user primary key (JWT subject)
-     * @param role     the user's role (stored as claim "role")
-     * @param gymId    gym identifier, nullable
-     * @param branchId branch identifier, nullable
+     * @param userId             user primary key (JWT subject)
+     * @param role               the user's role (stored as claim "role")
+     * @param gymId              gym identifier, nullable
+     * @param branchId           branch identifier, nullable
+     * @param mustChangePassword whether the user must change password before full access
      * @return compact JWS string
      */
-    public String createAccessToken(Long userId, Role role, Long gymId, Long branchId) {
+    public String createAccessToken(Long userId, Role role, Long gymId, Long branchId, boolean mustChangePassword) {
         Instant now = Instant.now(clock);
         Instant exp = now.plusSeconds(properties.accessTtlMin() * 60L);
 
         JwtBuilder builder = Jwts.builder()
                 .subject(userId.toString())
                 .claim("role", role.name())
+                .claim("mcp", mustChangePassword)
                 .issuer("pulseport")
                 .issuedAt(Date.from(now))
                 .expiration(Date.from(exp))
@@ -112,6 +115,13 @@ public class JwtService {
         if (branchId != null) builder.claim("branchId", branchId);
 
         return builder.compact();
+    }
+
+    /**
+     * Creates a signed HS256 access token without mustChangePassword flag (defaults to false).
+     */
+    public String createAccessToken(Long userId, Role role, Long gymId, Long branchId) {
+        return createAccessToken(userId, role, gymId, branchId, false);
     }
 
     /**
@@ -138,8 +148,10 @@ public class JwtService {
             Role role     = Role.valueOf(c.get("role", String.class));
             Long gymId    = c.get("gymId", Long.class);
             Long branchId = c.get("branchId", Long.class);
+            Boolean mcp   = c.get("mcp", Boolean.class);
+            boolean mustChangePassword = Boolean.TRUE.equals(mcp);
 
-            return new AccessTokenClaims(userId, role, gymId, branchId);
+            return new AccessTokenClaims(userId, role, gymId, branchId, mustChangePassword);
 
         } catch (ExpiredJwtException e) {
             throw new BusinessException(ErrorCode.TOKEN_EXPIRED, "Access token expired");
