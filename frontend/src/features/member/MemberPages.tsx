@@ -43,7 +43,7 @@ export const MemberHomePage: React.FC = () => {
 
       <Card title="Pulse Buddy Message" variant="borderless" extra={<RobotOutlined />}>
         <Paragraph style={{ fontStyle: 'italic', margin: 0 }}>
-          "Arre wah! Aaj gym time pe cardio session complete kiya to streak 6 din ho jayegi!"
+          "Great work! Finish a cardio session at the gym today and your streak reaches 6 days."
         </Paragraph>
       </Card>
     </Space>
