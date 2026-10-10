@@ -3,6 +3,7 @@ package com.pulseport.gym;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -63,6 +64,23 @@ public interface GymSubscriptionRepository extends JpaRepository<GymSubscription
     BigDecimal sumAmountPaid(@Param("excluded") SubscriptionStatus excluded,
                              @Param("from") Instant from,
                              @Param("to") Instant to);
+
+    /** True if the gym has an ACTIVE subscription that has not ended by {@code today}. */
+    boolean existsByGymIdAndStatusAndEndDateGreaterThanEqual(Long gymId, SubscriptionStatus status, LocalDate today);
+
+    /** True if the gym has a non-cancelled subscription whose grace period runs to {@code today} or later. */
+    boolean existsByGymIdAndStatusNotAndGraceEndDateGreaterThanEqual(Long gymId, SubscriptionStatus status,
+                                                                     LocalDate today);
+
+    /**
+     * Daily job: ACTIVE subscriptions whose grace period ended before {@code today} become EXPIRED.
+     * A subscription stays ACTIVE through its grace period so renewals and coverage still see it.
+     */
+    @Modifying
+    @Query("UPDATE GymSubscription s SET s.status = :expired WHERE s.status = :active AND s.graceEndDate < :today")
+    int expireLapsed(@Param("active") SubscriptionStatus active,
+                     @Param("expired") SubscriptionStatus expired,
+                     @Param("today") LocalDate today);
 
     @Query("SELECT s FROM GymSubscription s WHERE s.status = :status AND s.endDate < :today")
     List<GymSubscription> findByStatusAndEndDateBefore(@Param("status") SubscriptionStatus status,

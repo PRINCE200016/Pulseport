@@ -9,6 +9,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -22,6 +23,31 @@ public interface GymRepository extends JpaRepository<Gym, Long>, JpaSpecificatio
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT g FROM Gym g WHERE g.id = :id")
     Optional<Gym> findByIdForUpdate(@Param("id") Long id);
+
+    /**
+     * Gyms in {@code status} that have subscriptions but no ACTIVE one ending on or after
+     * {@code today}: their paid coverage is over (daily job, ACTIVE to GRACE).
+     */
+    @Query("SELECT g.id FROM Gym g WHERE g.status = :status "
+            + "AND EXISTS (SELECT s.id FROM GymSubscription s WHERE s.gymId = g.id AND s.status <> :cancelled) "
+            + "AND NOT EXISTS (SELECT s.id FROM GymSubscription s WHERE s.gymId = g.id "
+            + "AND s.status = :active AND s.endDate >= :today) ORDER BY g.id")
+    List<Long> findIdsWithCoverageEnded(@Param("status") GymStatus status,
+                                        @Param("active") SubscriptionStatus active,
+                                        @Param("cancelled") SubscriptionStatus cancelled,
+                                        @Param("today") LocalDate today);
+
+    /**
+     * Gyms in {@code status} that have subscriptions but none whose grace period runs to
+     * {@code today} or later (daily job, GRACE to BLOCKED).
+     */
+    @Query("SELECT g.id FROM Gym g WHERE g.status = :status "
+            + "AND EXISTS (SELECT s.id FROM GymSubscription s WHERE s.gymId = g.id AND s.status <> :cancelled) "
+            + "AND NOT EXISTS (SELECT s.id FROM GymSubscription s WHERE s.gymId = g.id "
+            + "AND s.status <> :cancelled AND s.graceEndDate >= :today) ORDER BY g.id")
+    List<Long> findIdsWithGraceEnded(@Param("status") GymStatus status,
+                                     @Param("cancelled") SubscriptionStatus cancelled,
+                                     @Param("today") LocalDate today);
 
     @Query("SELECT g.status, COUNT(g) FROM Gym g GROUP BY g.status")
     List<Object[]> countByStatus();
