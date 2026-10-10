@@ -5,6 +5,10 @@ import com.pulseport.common.ApiResponse;
 import com.pulseport.common.BusinessException;
 import com.pulseport.common.ErrorCode;
 import com.pulseport.common.PageResponse;
+import com.pulseport.common.PlatformTime;
+import com.pulseport.gym.RenewalDueRow;
+import com.pulseport.platform.dto.RenewalDueDto;
+import org.springframework.data.domain.PageRequest;
 import com.pulseport.gym.BranchRepository;
 import com.pulseport.gym.Gym;
 import com.pulseport.gym.GymAction;
@@ -47,6 +51,11 @@ public class GymSubscriptionService {
     /** Gyms that can receive a renewal. PENDING gyms are approved instead; others must be reactivated first. */
     private static final Set<GymStatus> RENEWABLE = EnumSet.of(GymStatus.ACTIVE, GymStatus.GRACE,
             GymStatus.ON_HOLD, GymStatus.BLOCKED);
+
+    static final int MAX_RENEWAL_WINDOW_DAYS = 90;
+    /** Gyms that still have service and need a renewal. BLOCKED gyms have already lapsed. */
+    private static final Set<GymStatus> RENEWAL_LIST_STATUSES =
+            EnumSet.of(GymStatus.ACTIVE, GymStatus.GRACE, GymStatus.ON_HOLD);
 
     private final GymRepository gymRepository;
     private final BranchRepository branchRepository;
@@ -128,6 +137,24 @@ public class GymSubscriptionService {
                     Map.of("subscriptionId", subscription.getId())).getStatus();
         }
         return new RecordSubscriptionResponse(GymSubscriptionDto.of(subscription, plan), statusAfter);
+    }
+
+    /**
+     * Gyms whose latest subscription ends within {@code days} (1..90), soonest first. Covers ACTIVE,
+     * GRACE and ON_HOLD gyms; BLOCKED gyms have already lapsed. Client sort parameters are ignored.
+     */
+    @Transactional(readOnly = true)
+    public PageResponse<RenewalDueDto> renewalsDue(int days, Pageable pageable) {
+        if (days < 1 || days > MAX_RENEWAL_WINDOW_DAYS) {
+            throw new BusinessException(ErrorCode.VALIDATION_ERROR,
+                    "days must be between 1 and " + MAX_RENEWAL_WINDOW_DAYS,
+                    List.of(new ApiResponse.FieldErrorItem("days", "Must be between 1 and " + MAX_RENEWAL_WINDOW_DAYS)));
+        }
+        LocalDate today = PlatformTime.today(clock);
+        Page<RenewalDueRow> page = gymSubscriptionRepository.findRenewalsDue(SubscriptionStatus.ACTIVE,
+                RENEWAL_LIST_STATUSES, today.plusDays(days),
+                PageRequest.of(pageable.getPageNumber(), pageable.getPageSize()));
+        return PageResponse.from(page, page.getContent().stream().map(row -> RenewalDueDto.of(row, today)).toList());
     }
 
     private static LocalDate resolveStartDate(LocalDate requested, Optional<GymSubscription> current, LocalDate today) {

@@ -8,6 +8,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -30,6 +31,25 @@ public interface GymSubscriptionRepository extends JpaRepository<GymSubscription
     List<Long> findGymIdsWithCurrentPlan(@Param("planId") Long planId,
                                          @Param("status") SubscriptionStatus status,
                                          @Param("today") LocalDate today);
+
+    /**
+     * Gyms in one of {@code gymStatuses} whose latest ACTIVE subscription ends on or before
+     * {@code until}. A gym that has already renewed has a later end date and is excluded.
+     */
+    @Query(value = "SELECT new com.pulseport.gym.RenewalDueRow(g.id, g.gymCode, g.name, g.ownerName, g.email, g.phone, "
+            + "g.status, p.id, p.name, s.endDate, s.graceEndDate) "
+            + "FROM GymSubscription s, Gym g, com.pulseport.platform.SubscriptionPlan p "
+            + "WHERE g.id = s.gymId AND p.id = s.planId AND s.status = :active AND g.status IN :gymStatuses "
+            + "AND s.endDate <= :until "
+            + "AND s.endDate = (SELECT MAX(s2.endDate) FROM GymSubscription s2 WHERE s2.gymId = s.gymId AND s2.status = :active) "
+            + "ORDER BY s.endDate ASC, g.id ASC",
+            countQuery = "SELECT COUNT(s) FROM GymSubscription s, Gym g "
+                    + "WHERE g.id = s.gymId AND s.status = :active AND g.status IN :gymStatuses AND s.endDate <= :until "
+                    + "AND s.endDate = (SELECT MAX(s2.endDate) FROM GymSubscription s2 WHERE s2.gymId = s.gymId AND s2.status = :active)")
+    Page<RenewalDueRow> findRenewalsDue(@Param("active") SubscriptionStatus active,
+                                        @Param("gymStatuses") Collection<GymStatus> gymStatuses,
+                                        @Param("until") LocalDate until,
+                                        Pageable pageable);
 
     @Query("SELECT s FROM GymSubscription s WHERE s.status = :status AND s.endDate < :today")
     List<GymSubscription> findByStatusAndEndDateBefore(@Param("status") SubscriptionStatus status,
