@@ -45,6 +45,8 @@ class PlatformDashboardIntegrationTest extends IntegrationTestSupport {
         createGym(GymStatus.PENDING);
         createGym(GymStatus.PENDING);
         createGym(GymStatus.BLOCKED);
+        createGym(GymStatus.REJECTED);   // listed by status, not counted in the total
+        createGym(GymStatus.DELETED);    // listed by status, not counted in the total
         Gym active = createGym(GymStatus.ACTIVE);
         // Counted: paid now, ends within 15 days
         subscription(active, plan, TODAY.plusDays(5), "1000.00", SubscriptionStatus.ACTIVE, Instant.now());
@@ -60,7 +62,8 @@ class PlatformDashboardIntegrationTest extends IntegrationTestSupport {
         assertThat(delta(before, after, "$.data.gymsByStatus.PENDING")).isEqualTo(2);
         assertThat(delta(before, after, "$.data.gymsByStatus.BLOCKED")).isEqualTo(1);
         assertThat(delta(before, after, "$.data.gymsByStatus.ACTIVE")).isEqualTo(3);
-        assertThat(delta(before, after, "$.data.gymsByStatus.DELETED")).isZero();
+        assertThat(delta(before, after, "$.data.gymsByStatus.REJECTED")).isEqualTo(1);
+        assertThat(delta(before, after, "$.data.gymsByStatus.DELETED")).isEqualTo(1);
         assertThat(delta(before, after, "$.data.totalGyms")).isEqualTo(6);
         assertThat(delta(before, after, "$.data.pendingRequests")).isEqualTo(2);
         assertThat(delta(before, after, "$.data.revenue.thisMonth")).isEqualTo(1000);
