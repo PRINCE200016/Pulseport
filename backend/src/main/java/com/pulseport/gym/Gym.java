@@ -46,9 +46,10 @@ public class Gym {
     @Builder.Default
     private String timezone = "Asia/Kolkata";
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 20)
     @Builder.Default
-    private String status = "PENDING"; // PENDING, ACTIVE, GRACE, ON_HOLD, BLOCKED, DELETION_SCHEDULED, DELETED
+    private GymStatus status = GymStatus.PENDING;
 
     @Column(name = "rejection_reason", columnDefinition = "TEXT")
     private String rejectionReason;

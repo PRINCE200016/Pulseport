@@ -3,6 +3,7 @@ package com.pulseport.auth;
 import com.jayway.jsonpath.JsonPath;
 import com.pulseport.gym.Branch;
 import com.pulseport.gym.Gym;
+import com.pulseport.gym.GymStatus;
 import com.pulseport.security.Role;
 import com.pulseport.support.IntegrationTestSupport;
 import jakarta.servlet.http.Cookie;
@@ -92,7 +93,7 @@ class AuthFlowIntegrationTest extends IntegrationTestSupport {
     @Test
     @DisplayName("unknown account and wrong password both return 401 INVALID_CREDENTIALS envelope")
     void unknownAndWrongPasswordAreIndistinguishable() throws Exception {
-        Gym gym = createGym("ACTIVE");
+        Gym gym = createGym(GymStatus.ACTIVE);
         Branch branch = createBranch(gym);
         User member = createUser(Role.MEMBER, gym.getId(), branch.getId(), "ACTIVE", null);
 
@@ -110,7 +111,7 @@ class AuthFlowIntegrationTest extends IntegrationTestSupport {
     @Test
     @DisplayName("PENDING / REJECTED / INACTIVE are revealed only after a correct password")
     void accountStatusOnlyAfterCorrectPassword() throws Exception {
-        Gym gym = createGym("ACTIVE");
+        Gym gym = createGym(GymStatus.ACTIVE);
         Branch branch = createBranch(gym);
         User pending = createUser(Role.MEMBER, gym.getId(), branch.getId(), "PENDING", null);
         User rejected = createUser(Role.MEMBER, gym.getId(), branch.getId(), "REJECTED", null);
@@ -139,9 +140,9 @@ class AuthFlowIntegrationTest extends IntegrationTestSupport {
     @Test
     @DisplayName("users of a BLOCKED gym cannot log in; ON_HOLD gym users can")
     void blockedGymCannotLogIn() throws Exception {
-        Gym blocked = createGym("BLOCKED");
+        Gym blocked = createGym(GymStatus.BLOCKED);
         User blockedOwner = createUser(Role.GYM_OWNER, blocked.getId(), null, "ACTIVE", null);
-        Gym onHold = createGym("ON_HOLD");
+        Gym onHold = createGym(GymStatus.ON_HOLD);
         User onHoldOwner = createUser(Role.GYM_OWNER, onHold.getId(), null, "ACTIVE", null);
 
         login(blockedOwner.getEmail(), PASSWORD)
@@ -156,8 +157,8 @@ class AuthFlowIntegrationTest extends IntegrationTestSupport {
     @Test
     @DisplayName("phone used by exactly one account logs in; shared phone returns 400 PHONE_LOGIN_AMBIGUOUS")
     void phoneLogin() throws Exception {
-        Gym gymA = createGym("ACTIVE");
-        Gym gymB = createGym("ACTIVE");
+        Gym gymA = createGym(GymStatus.ACTIVE);
+        Gym gymB = createGym(GymStatus.ACTIVE);
         Branch branchA = createBranch(gymA);
         Branch branchB = createBranch(gymB);
 
@@ -281,7 +282,7 @@ class AuthFlowIntegrationTest extends IntegrationTestSupport {
     @Test
     @DisplayName("mcp=true blocks other endpoints; change-password issues a working token and refresh cookie")
     void mustChangePasswordFlow() throws Exception {
-        Gym gym = createGym("ACTIVE");
+        Gym gym = createGym(GymStatus.ACTIVE);
         User owner = createUser(Role.GYM_OWNER, gym.getId(), null, "ACTIVE", null);
         owner.setMustChangePassword(true);
         userRepository.save(owner);
@@ -343,7 +344,7 @@ class AuthFlowIntegrationTest extends IntegrationTestSupport {
     // ── helpers ───────────────────────────────────────────────────────────────────
 
     private User activeMember() {
-        Gym gym = createGym("ACTIVE");
+        Gym gym = createGym(GymStatus.ACTIVE);
         Branch branch = createBranch(gym);
         return createUser(Role.MEMBER, gym.getId(), branch.getId(), "ACTIVE", null);
     }

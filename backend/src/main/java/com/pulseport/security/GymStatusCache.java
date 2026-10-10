@@ -34,7 +34,7 @@ public class GymStatusCache {
             return null;
         }
         return cache.get(gymId, id -> gymRepository.findById(id)
-                .map(Gym::getStatus)
+                .map(gym -> gym.getStatus().name())
                 .orElse(NOT_FOUND));
     }
 

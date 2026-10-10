@@ -7,6 +7,7 @@ import com.pulseport.common.EmailService;
 import com.pulseport.gym.Branch;
 import com.pulseport.gym.BranchRepository;
 import com.pulseport.gym.Gym;
+import com.pulseport.gym.GymStatus;
 import com.pulseport.gym.GymRepository;
 import com.pulseport.security.GymStatusCache;
 import com.pulseport.security.RateLimitFilter;
@@ -95,7 +96,7 @@ public abstract class IntegrationTestSupport {
         return prefix + "-" + UUID.randomUUID().toString().substring(0, 8);
     }
 
-    protected Gym createGym(String status) {
+    protected Gym createGym(GymStatus status) {
         return gymRepository.save(Gym.builder()
                 .name(unique("Gym"))
                 .ownerName("Owner")
@@ -132,7 +133,7 @@ public abstract class IntegrationTestSupport {
     }
 
     private TenantFixture.GymData createFixtureGym() {
-        Gym gym = createGym("ACTIVE");
+        Gym gym = createGym(GymStatus.ACTIVE);
         User owner = createUser(Role.GYM_OWNER, gym.getId(), null, "ACTIVE", null);
         return new TenantFixture.GymData(gym, owner, createFixtureBranch(gym), createFixtureBranch(gym));
     }

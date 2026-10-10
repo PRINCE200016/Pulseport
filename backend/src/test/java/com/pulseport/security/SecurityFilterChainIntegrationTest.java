@@ -4,6 +4,7 @@ import com.pulseport.auth.User;
 import com.pulseport.common.RequestIdFilter;
 import com.pulseport.gym.Branch;
 import com.pulseport.gym.Gym;
+import com.pulseport.gym.GymStatus;
 import com.pulseport.support.IntegrationTestSupport;
 import jakarta.servlet.Filter;
 import org.junit.jupiter.api.DisplayName;
@@ -117,7 +118,7 @@ class SecurityFilterChainIntegrationTest extends IntegrationTestSupport {
     @Test
     @DisplayName("unknown endpoint for an authenticated user -> 404 JSON envelope, not an HTML error page")
     void unknownEndpointIsJson() throws Exception {
-        Gym gym = createGym("ACTIVE");
+        Gym gym = createGym(GymStatus.ACTIVE);
         Branch branch = createBranch(gym);
         String memberToken = accessTokenFor(createUser(Role.MEMBER, gym.getId(), branch.getId(), "ACTIVE", null));
 
@@ -190,10 +191,10 @@ class SecurityFilterChainIntegrationTest extends IntegrationTestSupport {
     @Test
     @DisplayName("owner sees own gym only; branch admin own branch only; member own gym; platform admin all")
     void tenantFiltersScopeQueries() throws Exception {
-        Gym gymA = createGym("ACTIVE");
+        Gym gymA = createGym(GymStatus.ACTIVE);
         Branch a1 = createBranch(gymA);
         Branch a2 = createBranch(gymA);
-        Gym gymB = createGym("ACTIVE");
+        Gym gymB = createGym(GymStatus.ACTIVE);
         Branch b1 = createBranch(gymB);
 
         User ownerA = createUser(Role.GYM_OWNER, gymA.getId(), null, "ACTIVE", null);
@@ -234,27 +235,27 @@ class SecurityFilterChainIntegrationTest extends IntegrationTestSupport {
     @Test
     @DisplayName("GRACE adds X-Gym-Status; ON_HOLD, BLOCKED and DELETION_SCHEDULED reject with JSON")
     void subscriptionGuard() throws Exception {
-        Gym gym = createGym("ACTIVE");
+        Gym gym = createGym(GymStatus.ACTIVE);
         Branch branch = createBranch(gym);
         String token = accessTokenFor(createUser(Role.MEMBER, gym.getId(), branch.getId(), "ACTIVE", null));
 
-        setGymStatus(gym, "GRACE");
+        setGymStatus(gym, GymStatus.GRACE);
         mockMvc.perform(get(PROBE).header("Authorization", bearer(token)))
                 .andExpect(status().isOk())
                 .andExpect(header().string("X-Gym-Status", "GRACE"));
 
-        setGymStatus(gym, "ON_HOLD");
+        setGymStatus(gym, GymStatus.ON_HOLD);
         mockMvc.perform(get(PROBE).header("Authorization", bearer(token)))
                 .andExpect(status().isForbidden())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
                 .andExpect(jsonPath("$.errorCode").value("GYM_ON_HOLD"));
 
-        setGymStatus(gym, "BLOCKED");
+        setGymStatus(gym, GymStatus.BLOCKED);
         mockMvc.perform(get(PROBE).header("Authorization", bearer(token)))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.errorCode").value("GYM_BLOCKED"));
 
-        setGymStatus(gym, "DELETION_SCHEDULED");
+        setGymStatus(gym, GymStatus.DELETION_SCHEDULED);
         mockMvc.perform(get(PROBE).header("Authorization", bearer(token)))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.errorCode").value("GYM_PENDING_DELETION"));
@@ -273,7 +274,7 @@ class SecurityFilterChainIntegrationTest extends IntegrationTestSupport {
                 .andExpect(header().doesNotExist("X-Gym-Status"));
     }
 
-    private void setGymStatus(Gym gym, String status) {
+    private void setGymStatus(Gym gym, GymStatus status) {
         gym.setStatus(status);
         gymRepository.save(gym);
         gymStatusCache.evict(gym.getId());
