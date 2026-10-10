@@ -99,6 +99,22 @@ class SubscriptionEngineIntegrationTest extends IntegrationTestSupport {
         assertThat(audit.get(1).getDetails()).containsEntry("reason", "Grace period ended without renewal; blocked on " + day);
         assertThat(gymStatusCache.getStatus(graceEndedYesterday.getId())).isEqualTo("BLOCKED");
 
+        // ACTIVE gyms without any subscription are left alone but reported (newest first) and audited once.
+        StepResult graceStep = step(result, StartGracePeriodStep.NAME);
+        assertThat(graceStep.warnings()).isGreaterThanOrEqualTo(1);
+        assertThat(graceStep.warningGymIds()).contains(neverSubscribed.getId()).hasSizeLessThanOrEqualTo(100);
+        AuditLog warningRow = auditLogRepository.findAll().stream()
+                .filter(a -> a.getAction().equals("GYMS_WITHOUT_SUBSCRIPTION"))
+                .filter(a -> day.toString().equals(a.getDetails().get("runDate")))
+                .collect(java.util.stream.Collectors.collectingAndThen(java.util.stream.Collectors.toList(), rows -> {
+                    assertThat(rows).as("one warning audit row for this run").hasSize(1);
+                    return rows.get(0);
+                }));
+        assertThat(warningRow.getActorRole()).isEqualTo(AuditLog.SYSTEM_ACTOR);
+        assertThat(((Number) warningRow.getDetails().get("count")).intValue()).isEqualTo(graceStep.warnings());
+        assertThat((List<?>) warningRow.getDetails().get("gymIds")).extracting(id -> ((Number) id).longValue())
+                .contains(neverSubscribed.getId());
+
         assertThat(step(result, StartGracePeriodStep.NAME).changed()).isGreaterThanOrEqualTo(2);
         assertThat(step(result, BlockAfterGraceStep.NAME).changed()).isGreaterThanOrEqualTo(2);
         assertThat(step(result, ExpireSubscriptionsStep.NAME).changed()).isGreaterThanOrEqualTo(3);

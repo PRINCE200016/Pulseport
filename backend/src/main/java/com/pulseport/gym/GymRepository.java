@@ -49,6 +49,13 @@ public interface GymRepository extends JpaRepository<Gym, Long>, JpaSpecificatio
                                      @Param("cancelled") SubscriptionStatus cancelled,
                                      @Param("today") LocalDate today);
 
+    /** Gyms in {@code status} without any non-cancelled subscription, newest first (daily job warning). */
+    @Query("SELECT g.id FROM Gym g WHERE g.status = :status "
+            + "AND NOT EXISTS (SELECT s.id FROM GymSubscription s WHERE s.gymId = g.id AND s.status <> :cancelled) "
+            + "ORDER BY g.id DESC")
+    List<Long> findIdsWithoutSubscription(@Param("status") GymStatus status,
+                                          @Param("cancelled") SubscriptionStatus cancelled);
+
     @Query("SELECT g.status, COUNT(g) FROM Gym g GROUP BY g.status")
     List<Object[]> countByStatus();
 
