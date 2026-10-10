@@ -6,6 +6,7 @@ import com.pulseport.security.Role;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.env.Environment;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -22,26 +23,35 @@ public class PlatformAdminBootstrap implements ApplicationRunner {
     private final PasswordEncoder passwordEncoder;
     private final String adminEmail;
     private final String adminPassword;
+    private final Environment environment;
 
     public PlatformAdminBootstrap(UserRepository userRepository,
                                   PasswordEncoder passwordEncoder,
                                   @Value("${app.bootstrap.admin-email:admin@pulseport.com}") String adminEmail,
-                                  @Value("${app.bootstrap.admin-password:Admin@PulsePort2026!}") String adminPassword) {
+                                  @Value("${app.bootstrap.admin-password:}") String adminPassword,
+                                  Environment environment) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.adminEmail = adminEmail;
         this.adminPassword = adminPassword;
+        this.environment = environment;
     }
 
     @Override
     @Transactional
     public void run(ApplicationArguments args) {
+        boolean adminExists = userRepository.existsByRole(Role.PLATFORM_ADMIN);
+
         if (!StringUtils.hasText(adminEmail) || !StringUtils.hasText(adminPassword)) {
+            if (!adminExists && environment.matchesProfiles("prod")) {
+                // Without this the platform would have no administrator at all.
+                throw new IllegalStateException("No PLATFORM_ADMIN exists and PLATFORM_ADMIN_EMAIL / "
+                        + "PLATFORM_ADMIN_INITIAL_PASSWORD are not set. Set them for the first production start.");
+            }
             log.warn("Bootstrap admin credentials not fully specified. Skipping PLATFORM_ADMIN creation.");
             return;
         }
 
-        boolean adminExists = userRepository.existsByRole(Role.PLATFORM_ADMIN);
         if (adminExists) {
             log.info("PLATFORM_ADMIN account already exists. Bootstrap check complete.");
             return;

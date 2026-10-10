@@ -55,9 +55,11 @@ management:
 app:
   bootstrap:
     admin-email: ${PLATFORM_ADMIN_EMAIL:admin@pulseport.com}
-    admin-password: ${PLATFORM_ADMIN_INITIAL_PASSWORD:Admin@PulsePort2026!}
+    # No default here: dev has one in application-dev.yml; prod must set PLATFORM_ADMIN_INITIAL_PASSWORD.
+    admin-password: ${PLATFORM_ADMIN_INITIAL_PASSWORD:}
   cron:
-    secret: ${CRON_SECRET:default-local-cron-secret-32-chars-min}
+    # Required outside dev/test; never fall back to a published value.
+    secret: ${CRON_SECRET}
   cors:
     frontend-origin: ${FRONTEND_ORIGIN:http://localhost:5173}
   public-base-url: ${PUBLIC_BASE_URL:http://localhost:5173}

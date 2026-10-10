@@ -16,3 +16,10 @@ pulseport:
     secret: ${JWT_SECRET:bG9jYWwtZGV2LW9ubHktcHVsc2Vwb3J0LWp3dC1zZWNyZXQta2V5LTQ4Ynl0ZXM=}
   otp:
     secret: ${OTP_SECRET:bG9jYWwtZGV2LW9ubHktcHVsc2Vwb3J0LW90cC1zZWNyZXQta2V5LTQ4Ynl0ZXM=}
+
+# Local development defaults only. Production must provide these as environment variables.
+app:
+  bootstrap:
+    admin-password: ${PLATFORM_ADMIN_INITIAL_PASSWORD:Admin@PulsePort2026!}
+  cron:
+    secret: ${CRON_SECRET:default-local-cron-secret-32-chars-min}
