@@ -9,7 +9,7 @@
 | Version | 1.1 (design baseline + backend API reference) |
 | Date | 11 October 2026 |
 | Audience | Frontend developers, UI/UX designers, QA |
-| Backend status | Kept current by the backend team after every milestone. Implemented so far: Phase 1 (auth, gym onboarding, subscriptions, platform admin) and M2.0–M2.3 (rate limits, gym profile, branches, branch admins, branch QR, membership plans, set-password links, member registration and approvals, member management and memberships, bulk import). See section 13 and `docs/PROGRESS.md` |
+| Backend status | Kept current by the backend team after every milestone. Implemented so far: Phase 1 (auth, gym onboarding, subscriptions, platform admin) and M2.0–M2.3 (rate limits, gym profile, branches, branch admins, branch QR, membership plans, set-password links, member registration and approvals, member management and memberships, bulk import) and M3.1 (workout types). See section 13 and `docs/PROGRESS.md` |
 | Scope | Web app Phase 1 (all four roles), installable PWA |
 | Stack constraints | Ant Design 5 (theme tokens), React Router, Recharts, react-i18next (en / hi), light + dark mode |
 
@@ -537,7 +537,7 @@ Sider: Dashboard, Gym requests (count), Gyms, Renewals due (count), Subscription
 | **Record renewal drawer** | Plan, start date (defaults to day after current end), end date (auto), amount paid (₹), payment note (mode, reference). Toast "Renewal recorded. {Gym} is active until 9 Oct 2027." |
 | **Subscription plans** | Table + create/edit drawer: name, cycle, price, max branches, max members (blank = unlimited), Buddy included switch, Buddy daily limit (disabled when switch off), active switch |
 | **Renewals due** | Days filter (7 / 15 / 30), table with RenewalRow pattern |
-| **Workout types** | Editable table: name, MET (one decimal), active |
+| **Workout types** | Editable table (`/platform/workout-types`): name, MET (one decimal, 0.1–25), active. Seeded with the 20 types of spec Appendix A. Helper text: "Changing a MET value affects workouts logged from now on; saved workouts keep their calories." |
 | **Buddy templates** | Table filtered by category + language; editor shows placeholders as chips ({name}, {steps}, {streak}) and a live preview bubble |
 | **AI usage** | Per gym per day: requests, tokens; date range |
 | **Audit log** | Filters: gym, action, date range. Rows: time, actor (name and role, or "System" for the daily job), action, target, gym. Expandable row shows the `details` object as a readable key/value list (the backend records the changed values and context, not a before/after diff) |
@@ -746,7 +746,7 @@ Sider: Dashboard, Pending approvals, Members, Renewals, Inactive members, Bulk i
 
 ## 13. Backend API reference
 
-This section describes the backend as implemented on `master` (up to milestone M2.5). It is written for frontend developers. Field names are the exact Java record/class field names (Jackson default camelCase). Where the code is ambiguous this is stated explicitly.
+This section describes the backend as implemented on `master` (up to milestone M3.1). It is written for frontend developers. Field names are the exact Java record/class field names (Jackson default camelCase). Where the code is ambiguous this is stated explicitly.
 
 ### 13.1 Conventions
 
@@ -1957,6 +1957,32 @@ Audit action codes that can currently appear in the audit log (useful for the `a
 
 ---
 
+##### Workout types (M3.1)
+
+The platform master list of workout types and MET values (spec Appendix A), used by members when logging workouts (Phase 3). `WorkoutTypeDto`: `{ "id": 5, "name": "Weight training (general)", "metValue": 5.0, "active": true }`.
+
+##### GET /api/v1/platform/workout-types
+
+- Roles: `PLATFORM_ADMIN`. All types, active and inactive, sorted by name. Response `data`: array of `WorkoutTypeDto` (not paginated).
+- Seed: Walking (moderate) 3.5, Brisk walking 4.3, Running (8 km/h) 8.3, Treadmill jogging 7.0, Weight training (general) 5.0, Weight training (vigorous) 6.0, Circuit training / HIIT 8.0, Cardio machines (elliptical) 5.0, Rowing machine (moderate) 7.0, CrossFit style 8.0, Cycling (moderate) 6.8, Stationary bike (moderate) 6.8, Swimming (moderate) 5.8, Yoga 2.5, Pilates 3.0, Zumba / aerobic dance 6.5, Stretching 2.3, Skipping rope 11.8, Sports (badminton) 5.5, Other 4.0.
+
+##### POST /api/v1/platform/workout-types
+
+- Roles: `PLATFORM_ADMIN`. HTTP 201. Body: `{ "name": "Kettlebell", "metValue": 9.8, "active": true }`.
+
+| Field | Rules |
+|---|---|
+| `name` | required, at most 60 characters, unique (case-insensitive) |
+| `metValue` | required, 0.1 to 25, one decimal place |
+| `active` | optional, default `true` |
+
+- Audit `WORKOUT_TYPE_CREATED`. Errors: 400 `VALIDATION_ERROR`; 409 `DUPLICATE` (`name`).
+
+##### PUT /api/v1/platform/workout-types/{id}
+
+- Roles: `PLATFORM_ADMIN`. Same body; `active` null keeps the current value. Calories of workouts already saved are **not** recalculated (spec 8.4 stores them at save time).
+- Audit `WORKOUT_TYPE_UPDATED`. Errors: 400; 404 `NOT_FOUND`; 409 `DUPLICATE`.
+
 #### 13.2.5 Gym Owner (`/api/v1/owner`)
 
 All endpoints: role `GYM_OWNER` only. The gym always comes from the token. Subject to the gym/account checks of 13.1.3–13.1.4 and `PASSWORD_CHANGE_REQUIRED`.
@@ -2730,6 +2756,7 @@ Not called by the frontend; documented for completeness. Called once a day by an
 
 | Milestone | What the frontend gets |
 |---|---|
+| M3.1 | Health data model (daily logs, workouts, weights) and Platform Admin workout types with the Appendix A seed. Memberships are now scoped by the member's current branch (D5) |
 | M2.5 | Bulk member import: template, upload with per-row validation, error file (1 hour), set-password emails for imported members; `/set-password` page |
 | M2.4 | Member list (coverage state, search), member detail and basic edits, activate/deactivate (immediate sign-out, member limit), membership history, assign/renew (renewal starts after paid-up coverage), cancel, renewals due |
 | M2.3 | Member join page and registration (`/public/join/{token}`, consent required); pending approvals with approve (member code, first membership, gym member limit) and reject (reason shown at login) under `/manage/approvals`; emails to the member on both decisions |

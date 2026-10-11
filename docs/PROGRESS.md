@@ -19,7 +19,7 @@ See `docs/MASTER_PLAN.md` for milestone scope. Statuses: TODO, IN_PROGRESS, WAIT
 | M2.3      | DONE   | 2026-10-11 | 415 | Public join page and member registration with consent; approvals (member code, first membership, gym-wide member limit) and rejections with emails; fixed a branch-filtered member-limit count (D29) |
 | M2.4      | DONE   | 2026-10-11 | 423 | Member list (coverage state, search), detail, edits, status; memberships assign/renew/cancel; renewals due (D30) |
 | M2.5      | DONE   | 2026-10-11 | 429 | Bulk member import (template, per-row validation, member limit, error file, set-password emails, zip-bomb guard) (D31). Phase 2 complete |
-| M3.1      | TODO   |      |               |       |
+| M3.1      | DONE   | 2026-10-11 | 441 | V6 health tables; workout types with Appendix A seed and Platform Admin management; memberships scoped by current branch (D5 fix) |
 | M3.2      | TODO   |      |               |       |
 | M3.3      | TODO   |      |               |       |
 | M4.1      | TODO   |      |               |       |
