@@ -122,6 +122,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/v1/platform/**").hasRole(Role.PLATFORM_ADMIN.name())
                         .requestMatchers("/api/v1/owner/**").hasRole(Role.GYM_OWNER.name())
                         .requestMatchers("/api/v1/manage/**").hasAnyRole(Role.GYM_OWNER.name(), Role.BRANCH_ADMIN.name())
+                        .requestMatchers("/api/v1/me/**").hasRole(Role.MEMBER.name())
                         .anyRequest().authenticated()
                 );
 
