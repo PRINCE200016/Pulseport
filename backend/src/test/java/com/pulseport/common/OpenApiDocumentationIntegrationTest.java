@@ -138,6 +138,22 @@ class OpenApiDocumentationIntegrationTest extends IntegrationTestSupport {
             "PATCH /api/v1/notifications/read-all",
             // M4.3
             "GET /api/v1/manage/dashboard",
+            // M5.1
+            "GET /api/v1/me/badges",
+            "GET /api/v1/me/weekly-summary",
+            // M5.4
+            "GET /api/v1/manage/inactive-members",
+            "GET /api/v1/manage/announcements",
+            "POST /api/v1/manage/announcements",
+            "DELETE /api/v1/manage/announcements/{id}",
+            "GET /api/v1/me/announcements",
+            "POST /api/v1/manage/attendance/check-in",
+            "PATCH /api/v1/manage/attendance/{id}/check-out",
+            "GET /api/v1/manage/attendance",
+            "GET /api/v1/me/attendance",
+            // M5.5
+            "POST /api/v1/owner/members/{id}/transfer",
+            "GET /api/v1/owner/transfers",
             "POST /api/v1/internal/jobs/daily");
 
     @Autowired

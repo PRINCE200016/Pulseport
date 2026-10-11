@@ -3472,10 +3472,38 @@ Every notification is created at most once per user and event (deduplicated on a
 - **Demo data** for frontend work: start the database (`docker compose up -d db`), then run `scripts/seed-demo.sh` or `scripts\seed-demo.ps1`. It creates 2 gyms (Iron Temple with branches Kothrud and Baner, Shakti Fitness with Arera Colony), plans, 30 members (one `PENDING`) with memberships that are expired, ending today, ending this week and later, and 30 days of activity. Accounts (password `Demo@Pulse2026`): owner `owner@irontemple.demo`, branch admins `kothrud@irontemple.demo`, `baner@irontemple.demo`, owner `owner@shakti.demo`, admin `arera@shakti.demo`, members `*@member.demo` (see the members list). Running it again changes nothing. It refuses to run with the prod profile.
 - **OpenAPI file:** `docs/openapi.json` is the exported OpenAPI 3 document of every endpoint (77 paths, 95 operations); generate typed clients or mocks from it. Swagger UI is at `/swagger-ui.html` in the dev profile only.
 
+#### 13.2.13 Streaks, badges and weekly summary (M5.1)
+
+All `MEMBER` only, always the caller's own data.
+
+- `GET /me/home`: `streak` is now an integer (0 when none). It is 0 when the last log is older than yesterday, even before the daily job runs.
+- `GET /me/badges` → `{ currentStreak, longestStreak, earned: [{code, title, howToEarn, earnedAt}], locked: [{code, title, howToEarn}] }`. Earned oldest first, locked in Appendix B order. Codes: `FIRST_LOG`, `STREAK_3`, `STREAK_7`, `STREAK_30`, `STEPS_10K`, `SLEEP_CHAMP_7`, `WORKOUT_20`, `COMEBACK`. `title`/`howToEarn` are English: the UI translates by `code`.
+- `GET /me/weekly-summary?week=current|last` (default `current`) → `{ week, from, to, loggedDays, totalSteps, workouts, workoutMinutes, caloriesBurned, averages: {loggedDays, steps, sleepMinutes, waterGlasses, caloriesBurned, workoutMinutes}, goalDays: {steps, sleep, water}, currentStreak, longestStreak }`. Weeks run Monday to Sunday in the gym time zone; averages are over logged days. Unknown `week` → 400 `VALIDATION_ERROR` on `week`.
+- Rules: a streak is consecutive logged days (a day with a daily log; a workout creates one; a weight alone does not). Today not logged yet keeps yesterday's streak. Filling a missed day inside the 7-day edit window rejoins the streak. The longest streak never decreases. Badges are awarded on save, once per member and code, never removed, each with one in-app `BADGE_EARNED` notification. `SLEEP_CHAMP_7` uses the member's current sleep goal. Daily job step `STREAKS_RESET` (order 700) zeroes broken streaks.
+
+#### 13.2.14 Retention: inactive members, announcements, attendance (M5.4)
+
+- `GET /manage/inactive-members?days=7&branchId=&page&size&sort` (owner, branch admin) → page of `{id, memberCode, fullName, phone, email, branchId, branchName, lastActiveDate, daysInactive}`. `days` 1-90. A branch admin always gets their own branch. Inactive = ACTIVE member with no log and no check-in in the last `days` full days and today, who joined before that window.
+- `GET /manage/dashboard`: new field `inactiveMembers` (7-day rule, dashboard scope).
+- Announcements: `GET /manage/announcements?branchId=` (owner, branch admin; newest first, expired included with `active: false`), `POST /manage/announcements` `{title 1-120, message 1-2000, branchId?, expiresAt?}` → 201 (owner: no `branchId` = gym-wide; branch admin: always own branch; `expiresAt` defaults to 30 days, at most 90; each addressed active member gets one in-app `ANNOUNCEMENT` notification), `DELETE /manage/announcements/{id}` (out of scope 404; a branch admin deleting a gym-wide announcement 403). `GET /me/announcements` (member): active ones for their gym and current branch. Expired announcements are purged 30 days after expiry (step `EXPIRED_ANNOUNCEMENTS_DELETED`, order 880).
+- Attendance (only when the branch flag is on; otherwise 403 `FORBIDDEN`): `POST /manage/attendance/check-in` `{memberCode, branchId?}` → 201 `{id, memberId, memberCode, memberName, branchId, branchName, checkInAt, checkOutAt}` (owner must pass `branchId`; branch admin: own branch and own members only; unknown code 404, member not ACTIVE 422 `INVALID_STATUS_TRANSITION`, already checked in and not out 409 `DUPLICATE`), `PATCH /manage/attendance/{id}/check-out` (already out 422), `GET /manage/attendance?date=&branchId=` (visits of that day in the gym time zone). `GET /me/attendance` → `{attendanceEnabled, visits: page}` (never an error; hide the tab when `attendanceEnabled` is false). Visits belong to the branch where the member checked in.
+- Daily job step `INACTIVITY_NUDGES` (order 750): one in-app comeback nudge per inactive stretch (7 days) for members of ACTIVE or GRACE gyms.
+
+#### 13.2.15 Branch transfers (M5.5)
+
+Both `GYM_OWNER` only (others 403).
+
+- `POST /owner/members/{id}/transfer` `{toBranchId, reason (1-500)}` → `{ transfer: {id, gymId, memberId, memberCode, memberName, fromBranchId, fromBranchName, toBranchId, toBranchName, reason, transferredBy, transferredByName, transferredAt}, currentPlanName, currentPlanAccessType, newPlanRequired }`. Same branch or inactive target → 400 `VALIDATION_ERROR` on `toBranchId`; another gym's member or branch → 404. Audited `MEMBER_TRANSFERRED`.
+- `GET /owner/transfers?memberId=&branchId=&page&size&sort` → page of the `transfer` shape; `branchId` matches either side; sort `transferredAt` or `id`.
+- Rules (D5, spec 4.7): memberships are never changed. `newPlanRequired` is true when a current or upcoming SINGLE_BRANCH membership belongs to another branch; ALL_BRANCHES plans keep covering. Past records keep their branch; the member code does not change. The member's sessions end: their next request gets 401 `TOKEN_INVALID` ("Your branch has changed. Please sign in again."). Simultaneous transfers of one member are serialised.
+
 ### 13.3 Backend changelog (newest first)
 
 | Milestone | What the frontend gets |
 |---|---|
+| M5.5 | Owner branch transfers with history; `newPlanRequired` flag for single-branch plans |
+| M5.4 | Inactive members list and dashboard count, announcements (staff and member), attendance check-in/out behind the branch flag, comeback nudges |
+| M5.1 | Streaks on Home, badges (`/me/badges`), weekly summary numbers (`/me/weekly-summary`) |
 | M4.4 | Demo data scripts (`scripts/seed-demo.*`) and `docs/openapi.json`; backend MVP complete |
 | M4.3 | Owner/branch dashboard (`/manage/dashboard`) with per-branch rows and 14-day trend; inactive gyms on the platform dashboard |
 | M4.2 | Daily job: subscription reminders (15/7/1 days), membership expiry (EXPIRED + notice), membership reminders (7/3/1 days, member + branch admins); every reminder exactly once |
