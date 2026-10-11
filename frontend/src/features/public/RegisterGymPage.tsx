@@ -14,6 +14,7 @@ import { PageSkeleton } from '../../components/ui/Page';
 import { QueryError } from '../../components/ui/state';
 import { PulseTrace } from '../../components/brand/PulseTrace';
 import { AuthHeading, INDIAN_MOBILE, retryMinutes } from './shared';
+import './public-screens.css';
 
 type Values = {
   gym: { name: string; city: string; state: string; address: string };

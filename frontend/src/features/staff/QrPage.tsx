@@ -9,6 +9,7 @@ import { QueryError } from '../../components/ui/data';
 import { DownloadButton } from '../../components/ui/controls';
 import { useAuthStore } from '../../store/authStore';
 import { useDashboard } from './api';
+import './staff.css';
 
 /** /branch/qr: preview of the branch's join QR plus the PNG and poster downloads (Design.md 8.4). */
 export const QrPage = () => {

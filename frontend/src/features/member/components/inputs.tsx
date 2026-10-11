@@ -4,6 +4,7 @@ import { MinusOutlined, PlusOutlined } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
 import i18n from '../../../i18n/i18n';
 import { formatDay, formatMinutes, formatNumber, isoToday, toDate } from '../../../utils/format';
+import '../member.css';
 
 const MAX_STEPS = 100000;
 const MAX_WATER = 30;

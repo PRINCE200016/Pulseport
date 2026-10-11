@@ -260,3 +260,6 @@
 .pp-sider__link { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 /* Counts are attention, not alarm: warning-soft with warning text, never red (6.2) */
 .pp-sider__badge .ant-badge-count { background: var(--pp-warning-soft); color: var(--pp-warning); box-shadow: none; font-weight: 700; }
+
+/* The Log tab keeps its Pulse circle when active; the moving pill would cover it */
+.pp-bottomnav__item--log .pp-bottomnav__pill { display: none; }

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Bar, BarChart, CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { formatNumber } from '../../../utils/format';
 import type { ChartRow } from '../pages/ProgressPage';
+import '../member.css';
 
 // Recharts is only imported here, and this module only loads on Progress (Design.md 10)
 

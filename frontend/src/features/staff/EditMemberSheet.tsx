@@ -11,6 +11,7 @@ import { PageSkeleton } from '../../components/ui/Page';
 import { applyServerErrors, DateField, SelectField, TextField } from '../../components/form/form';
 import { isoToday } from '../../utils/format';
 import { invalidateStaff, useMember, useStaff, type MemberDetail } from './api';
+import './staff.css';
 
 const makeSchema = (t: (key: string) => string) =>
   z.object({

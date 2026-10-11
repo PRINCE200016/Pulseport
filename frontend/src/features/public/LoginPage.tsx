@@ -10,6 +10,7 @@ import { statusRouteFor, toApiError } from '../../api/errors';
 import { homeFor, safeNext, useAuthStore, type AuthUser } from '../../store/authStore';
 import { applyServerErrors, FormAlert, PasswordField, TextField } from '../../components/form/form';
 import { AuthHeading, retryMinutes } from './shared';
+import './public-screens.css';
 
 type LoginValues = { identifier: string; password: string };
 

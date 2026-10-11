@@ -13,6 +13,7 @@ import { useUrlState } from '../../hooks/useUrlState';
 import { formatNumber } from '../../utils/format';
 import { invalidateStaff, useOwnerBranches, useStaff, type ImportResult } from './api';
 import { BranchScope, usePlanLimitModal } from './components';
+import './staff.css';
 
 const MAX_BYTES = 2 * 1024 * 1024;
 

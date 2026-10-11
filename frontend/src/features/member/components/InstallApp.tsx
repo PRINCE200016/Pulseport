@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Sheet } from '../../../components/Sheet';
 import { isIos, useInstallPrompt } from '../install';
+import '../member.css';
 
 /**
  * Runs the browser's install prompt when it offers one, otherwise opens a sheet with the steps for

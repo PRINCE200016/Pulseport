@@ -3,6 +3,7 @@ import { Button } from 'antd';
 import { CheckOutlined } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
 import { AnimatePresence, m, motionTokens } from '../../../components/motion/motion';
+import '../member.css';
 
 /** After `flash()` the save label shows a check for 1.6 s. */
 export const useSavedFlash = () => {

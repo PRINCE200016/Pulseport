@@ -18,6 +18,7 @@ import { useUrlState } from '../../hooks/useUrlState';
 import { formatDate } from '../../utils/format';
 import { optional, ownerApi, ownerKeys, type Branch } from './api';
 import { Kv, PhoneField, PlanLimitMeter, useOwnerErrors, useRules, useSheetClose } from './shared';
+import './owner.css';
 
 const LIST = '/owner/branches';
 

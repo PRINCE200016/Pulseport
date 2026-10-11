@@ -2,6 +2,7 @@ import { Segmented } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { toast } from '../../../app/navigation';
 import { useSaveSettings } from '../api';
+import '../member.css';
 
 /** English / हिंदी, applied at once and saved to the account as uiLanguage (Design.md 8.5 Settings). */
 export const MemberLanguageSwitch = ({ onSaved }: { onSaved?: () => void }) => {

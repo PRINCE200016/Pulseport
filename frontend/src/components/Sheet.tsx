@@ -27,7 +27,7 @@ export const Sheet = ({ open, onClose, title, children, footer }: SheetProps) =>
       width={phone ? undefined : 400}
       rootClassName={phone ? 'pp-sheet pp-sheet--bottom' : 'pp-sheet'}
       styles={{ body: { padding: '8px 16px calc(16px + env(safe-area-inset-bottom))' } }}
-      destroyOnClose
+      destroyOnHidden
     >
       {children}
     </Drawer>

@@ -15,6 +15,7 @@ import { DownloadButton, StickyActionBar } from '../../components/ui/controls';
 import { applyServerErrors, NumberField } from '../../components/form/form';
 import { invalidatePlatform, keys, api, type Settings } from './api';
 import { useUnsavedGuard } from './shared';
+import './platform.css';
 
 const schema = (t: TFunction) => {
   const int = (min: number, max: number) =>

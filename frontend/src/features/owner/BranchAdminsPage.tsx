@@ -16,6 +16,7 @@ import { useUrlState } from '../../hooks/useUrlState';
 import { formatDate, formatRelative } from '../../utils/format';
 import { optional, ownerApi, ownerKeys, type BranchAdmin } from './api';
 import { Kv, PhoneField, useOwnerErrors, useRules, useSheetClose } from './shared';
+import './owner.css';
 
 const LIST = '/owner/branch-admins';
 

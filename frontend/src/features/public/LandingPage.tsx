@@ -11,6 +11,7 @@ import { StatusTag } from '../../components/StatusTag';
 import { PulseTrace } from '../../components/brand/PulseTrace';
 import { FadeIn, Stagger } from '../../components/motion/motion';
 import { useDocumentTitle } from './shared';
+import './public-screens.css';
 
 type Plan = Schemas['PublicPlanDto'];
 type Cycle = 'MONTHLY' | 'YEARLY';

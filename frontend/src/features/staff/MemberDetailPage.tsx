@@ -16,6 +16,7 @@ import { formatCurrency, formatDate, formatDateTime, formatDay } from '../../uti
 import { invalidateStaff, staffKeys, useMember, useStaff, type MemberDetail, type Membership } from './api';
 import { DaysLeftTag, MembershipTag, PhoneLink, usePlanLimitModal } from './components';
 import { MemberHealthPanel } from './MemberHealthPanel';
+import './staff.css';
 
 const TABS = ['overview', 'membership', 'activity'] as const;
 

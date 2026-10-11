@@ -20,6 +20,7 @@ import { useUrlState } from '../../hooks/useUrlState';
 import { formatCurrency } from '../../utils/format';
 import { api, handleActionError, invalidatePlatform, keys, type Plan } from './api';
 import { NotFoundBlock, SwitchField, usePlanText } from './shared';
+import './platform.css';
 
 const FILTERS = ['true', 'false', 'all'] as const;
 

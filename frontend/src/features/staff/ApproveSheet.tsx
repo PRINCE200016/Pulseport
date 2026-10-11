@@ -13,6 +13,7 @@ import { addDays, invalidateStaff, usePlans, useStaff } from './api';
 import { usePlanLimitModal } from './components';
 import type { ApprovalsOutlet } from './ApprovalsPage';
 import { endDateFor, membershipSchema, planOptions, ReadOnlyEnd, type MembershipForm } from './RenewSheet';
+import './staff.css';
 
 /** .../approvals/:memberId/approve (Design.md 8.4): plan, start date, amount and notes. */
 export const ApproveSheet = () => {

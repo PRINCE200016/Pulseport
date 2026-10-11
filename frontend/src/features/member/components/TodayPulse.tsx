@@ -5,6 +5,7 @@ import { animate } from 'motion/react';
 import { m, useReducedMotion, EASE_IN_OUT, EASE_OUT } from '../../../components/motion/motion';
 import { formatMinutes, formatNumber } from '../../../utils/format';
 import { readFlag, writeFlag } from '../storage';
+import '../member.css';
 
 const SIZE = 220;
 const C = SIZE / 2;

@@ -16,6 +16,7 @@ import { useUrlState } from '../../hooks/useUrlState';
 import { formatCurrency, formatDate } from '../../utils/format';
 import { api, DANGER_ACTIONS, handleActionError, invalidatePlatform, keys, RENEWABLE, type GymDetail, type GymStatus, type GymSubscription } from './api';
 import { GymLifecycleTimeline, Kv, NotFoundBlock, PlanLimitMeter, TelLink } from './shared';
+import './platform.css';
 
 const TABS = ['overview', 'branches', 'subscriptions'] as const;
 
@@ -164,7 +165,7 @@ const ActivateDialog = ({ open, gym, loading, onSubmit, onCancel }: { open: bool
       {body}
     </Sheet>
   ) : (
-    <Modal open={open} onCancel={onCancel} title={title} footer={footer} destroyOnClose>
+    <Modal open={open} onCancel={onCancel} title={title} footer={footer} destroyOnHidden>
       {body}
     </Modal>
   );

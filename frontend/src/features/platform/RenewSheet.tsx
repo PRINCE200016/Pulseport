@@ -15,6 +15,7 @@ import { applyServerErrors, DateField, NumberField, SelectField, TextAreaField }
 import { formatDate } from '../../utils/format';
 import { api, handleActionError, invalidatePlatform, keys, periodEnd } from './api';
 import { usePlanText } from './shared';
+import './platform.css';
 
 const schema = (t: TFunction) => {
   const required = { required_error: t('form.required'), invalid_type_error: t('form.required') };

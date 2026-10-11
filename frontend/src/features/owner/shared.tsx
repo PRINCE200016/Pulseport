@@ -122,7 +122,7 @@ export const PlanLimitDialog = ({ message, onClose }: { message: string | null; 
       {body}
     </Sheet>
   ) : (
-    <Modal open={!!message} onCancel={onClose} title={t('owner.limit.title')} footer={footer} destroyOnClose>
+    <Modal open={!!message} onCancel={onClose} title={t('owner.limit.title')} footer={footer} destroyOnHidden>
       {body}
     </Modal>
   );

@@ -8,6 +8,7 @@ import { useUrlState } from '../../hooks/useUrlState';
 import { formatDate } from '../../utils/format';
 import { api, keys, type RenewalDue } from './api';
 import { DaysLeft, RowActions, TelLink } from './shared';
+import './platform.css';
 
 const DAY_OPTIONS = ['7', '15', '30'];
 

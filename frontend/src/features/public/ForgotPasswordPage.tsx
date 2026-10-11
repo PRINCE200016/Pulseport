@@ -13,6 +13,7 @@ import { StickyActionBar } from '../../components/ui/controls';
 import { FadeIn } from '../../components/motion/motion';
 import { OtpInput } from './OtpInput';
 import { AuthHeading, newPasswordShape, passwordsMatch, retryMinutes } from './shared';
+import './public-screens.css';
 
 const RESEND_AFTER_S = 60;
 

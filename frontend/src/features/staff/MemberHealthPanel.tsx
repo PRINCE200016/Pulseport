@@ -10,6 +10,7 @@ import { useUrlState } from '../../hooks/useUrlState';
 import { formatDay, formatMinutes, formatNumber, isoToday, NBSP } from '../../utils/format';
 import { addDays, staffKeys, type MemberDetail, type MemberHealth } from './api';
 import { TrendChart } from './components';
+import './staff.css';
 
 const RANGES = ['7', '30', '90'] as const;
 const METRICS = [

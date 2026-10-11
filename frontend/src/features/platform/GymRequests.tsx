@@ -19,6 +19,7 @@ import { formatDate, formatRelative, isoToday } from '../../utils/format';
 import { api, handleActionError, invalidatePlatform, keys, type GymListItem } from './api';
 import { Kv, NotFoundBlock, TelLink, usePlanText } from './shared';
 import { toApiError } from '../../api/errors';
+import './platform.css';
 
 /** Gym requests list; from lg a master-detail with the selected request beside it (Design.md 8.2). */
 const GymRequestsPage = () => {

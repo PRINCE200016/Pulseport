@@ -11,6 +11,7 @@ import { ConfirmDangerModal } from '../../../components/ui/controls';
 import { FieldShell } from '../../../components/form/form';
 import { formatMinutes, formatNumber } from '../../../utils/format';
 import { meKeys, type DayLogDto, type WorkoutDto, type WorkoutTypeDto } from '../api';
+import '../member.css';
 
 /** Spec 8.4: MET × weight × minutes / 60, whole kcal. */
 export const estimateKcal = (met: number | undefined, weightKg: number, minutes: number | null) =>

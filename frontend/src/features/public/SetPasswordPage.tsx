@@ -12,6 +12,7 @@ import { applyServerErrors, PasswordField } from '../../components/form/form';
 import { StickyActionBar } from '../../components/ui/controls';
 import { PulseTrace } from '../../components/brand/PulseTrace';
 import { AuthHeading, newPasswordShape, passwordsMatch } from './shared';
+import './public-screens.css';
 
 type Values = { newPassword: string; confirm: string };
 

@@ -14,6 +14,7 @@ import { applyServerErrors, DateField, NumberField, SelectField, TextAreaField }
 import { formatCurrency, formatDay, isoToday } from '../../utils/format';
 import { addDays, invalidateStaff, useMember, usePlans, useStaff, type Membership, type MembershipPlan } from './api';
 import { usePlanLimitModal } from './components';
+import './staff.css';
 
 /** Shared by approve and renew: plan required, the rest optional (Design.md 13.2.6). */
 export const membershipSchema = (t: TFunction) =>

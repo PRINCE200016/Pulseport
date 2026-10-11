@@ -7,6 +7,7 @@ import { Stagger } from '../../components/motion/motion';
 import { formatCurrency, formatDate, formatNumber } from '../../utils/format';
 import { ownerApi, ownerKeys, type Period } from './api';
 import { Kv, PlanLimitMeter } from './shared';
+import './owner.css';
 
 const range = (p: Period) => `${formatDate(p.startDate)} - ${formatDate(p.endDate)}`;
 

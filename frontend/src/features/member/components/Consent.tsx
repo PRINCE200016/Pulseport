@@ -4,6 +4,7 @@ import { Sheet } from '../../../components/Sheet';
 import { toast } from '../../../app/navigation';
 import { toApiError } from '../../../api/errors';
 import { useSaveSettings } from '../api';
+import '../member.css';
 
 /** What tracking stores and who sees it, then the two choices (Design.md 8.5 Home). */
 const ConsentBody = ({ onEnabled, onDismiss }: { onEnabled?: () => void; onDismiss: () => void }) => {

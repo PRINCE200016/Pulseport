@@ -13,6 +13,7 @@ import { homeFor, useAuthStore } from '../../store/authStore';
 import { applyServerErrors, PasswordField } from '../../components/form/form';
 import { StickyActionBar } from '../../components/ui/controls';
 import { AuthHeading, newPasswordShape, passwordsMatch } from './shared';
+import './public-screens.css';
 
 type Values = { currentPassword: string; newPassword: string; confirm: string };
 

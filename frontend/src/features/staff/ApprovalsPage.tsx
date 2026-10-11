@@ -14,6 +14,7 @@ import { useAuthStore } from '../../store/authStore';
 import { formatRelative, toDate } from '../../utils/format';
 import { invalidateStaff, staffKeys, useStaff, type PendingMember } from './api';
 import { BranchScope, PhoneLink } from './components';
+import './staff.css';
 
 export interface ApprovalsOutlet {
   items: PendingMember[];

@@ -9,6 +9,7 @@ import { StatusTag } from '../../components/StatusTag';
 import { useUrlState } from '../../hooks/useUrlState';
 import { staffKeys, useStaff, type MemberListItem } from './api';
 import { BranchScope, MembershipTag, PhoneLink } from './components';
+import './staff.css';
 
 const STATES = ['', 'ACTIVE', 'EXPIRING', 'EXPIRED'] as const;
 
@@ -29,8 +30,9 @@ export const MembersPage = () => {
 
   const coverage = (row: MemberListItem) =>
     row.status === 'INACTIVE' ? <StatusTag status="INACTIVE" /> : <MembershipTag state={row.membershipState} />;
+  // The tag already says Expired; the key value adds only the days left
   const keyValue = (row: MemberListItem) =>
-    row.daysLeft != null ? t('staff.days.left', { count: row.daysLeft }) : t('staff.coverage.EXPIRED');
+    row.daysLeft == null ? null : row.daysLeft === 0 ? t('staff.days.today') : t('staff.days.left', { count: row.daysLeft });
 
   const columns: TableColumnsType<MemberListItem> = [
     { title: t('staff.members.code'), dataIndex: 'memberCode' },

@@ -19,6 +19,7 @@ import { Stagger } from '../../components/motion/motion';
 import { formatNumber } from '../../utils/format';
 import { api, handleActionError, invalidatePlatform, keys, type WorkoutType } from './api';
 import { NotFoundBlock, SwitchField } from './shared';
+import './platform.css';
 
 const met = (v?: number) => formatNumber(v, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 

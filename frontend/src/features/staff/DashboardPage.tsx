@@ -13,6 +13,7 @@ import { formatNumber } from '../../utils/format';
 import { useDashboard, useStaff, type MemberRenewalDue } from './api';
 import { BranchScope, RenewalRow, TrendChart } from './components';
 import { RenewSheet } from './RenewSheet';
+import './staff.css';
 
 const greetingKey = (hour: number) => (hour < 12 ? 'morning' : hour < 17 ? 'afternoon' : 'evening');
 

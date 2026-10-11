@@ -182,7 +182,7 @@ export const ResponsiveSheet = ({ open = true, title, onClose, footer, children,
       width={phone ? undefined : 480}
       rootClassName="pp-sheet pp-responsive-sheet"
       closeIcon={<CloseOutlined aria-label={t('common.close')} />}
-      destroyOnClose
+      destroyOnHidden
     >
       {children}
     </Drawer>
@@ -209,7 +209,7 @@ export const ConfirmSurface = ({
       {children}
     </Sheet>
   ) : (
-    <Modal open={open} onCancel={onClose} title={title} footer={<div className="pp-sheet-footer">{footer}</div>} destroyOnClose>
+    <Modal open={open} onCancel={onClose} title={title} footer={<div className="pp-sheet-footer">{footer}</div>} destroyOnHidden>
       {children}
     </Modal>
   );

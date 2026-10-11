@@ -9,6 +9,7 @@ import { useUrlState } from '../../hooks/useUrlState';
 import { staffKeys, useStaff, type MemberRenewalDue } from './api';
 import { BranchScope, RenewalRow } from './components';
 import { RenewSheet } from './RenewSheet';
+import './staff.css';
 
 const DAYS = ['1', '3', '7'] as const;
 

@@ -17,6 +17,7 @@ import { useUrlState } from '../../hooks/useUrlState';
 import { formatCurrency, formatNumber } from '../../utils/format';
 import { ownerApi, ownerKeys, type MembershipPlan } from './api';
 import { Kv, useOwnerErrors, useRules, useSheetClose } from './shared';
+import './owner.css';
 
 const LIST = '/owner/plans';
 
