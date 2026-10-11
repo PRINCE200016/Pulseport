@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import { Menu } from 'antd';
-import { EllipsisOutlined } from '@ant-design/icons';
+import { ArrowLeftOutlined, EllipsisOutlined } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
 import { useAuthStore, homeFor } from '../store/authStore';
 import { ROLE_NAV, isActive, type StaffRole } from './roleNav';
@@ -11,6 +11,7 @@ import { AccountSheet, initials } from '../components/AccountSheet';
 import { NotificationBell } from '../components/NotificationBell';
 import { OfflineBar, StatusBanner } from '../components/StatusBanner';
 import { Logo } from '../components/brand/PulseTrace';
+import { useChromeBack, useChromeTitle } from '../app/chrome';
 import './shell.css';
 
 /**
@@ -30,7 +31,9 @@ export const AdminLayout = ({ role }: { role: StaffRole }) => {
   const primary = items.filter((item) => item.primary);
   const overflow = items.filter((item) => !item.primary);
   const current = items.find((item) => isActive(item, pathname, home));
-  const title = current ? t(current.labelKey) : t('app.name');
+  const pageTitle = useChromeTitle();
+  const back = useChromeBack();
+  const title = pageTitle ?? (current ? t(current.labelKey) : t('app.name'));
 
   useEffect(() => {
     document.title = `${title} · PulsePort`;
@@ -87,10 +90,16 @@ export const AdminLayout = ({ role }: { role: StaffRole }) => {
 
       <div className="pp-shell__column">
         <header className="pp-topbar">
-          <span className="pp-topbar__logo">
-            <Logo wordmark={false} />
-          </span>
-          <h1 className="pp-topbar__title">{title}</h1>
+          {back ? (
+            <Link to={back} className="pp-icon-btn pp-pressable pp-topbar__back" aria-label={t('nav.back')}>
+              <ArrowLeftOutlined />
+            </Link>
+          ) : (
+            <span className="pp-topbar__logo">
+              <Logo wordmark={false} />
+            </span>
+          )}
+          <h1 className={`pp-topbar__title${pageTitle ? ' pp-topbar__title--page' : ''}`}>{title}</h1>
           {role === 'PLATFORM_ADMIN' && <span className="pp-topbar__context">{t('nav.platformContext')}</span>}
           <NotificationBell to={`${home}/notifications`} />
           <button

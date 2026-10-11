@@ -103,7 +103,14 @@
 }
 .pp-bottomnav__label { max-width: 100%; padding: 0 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pp-bottomnav__item[aria-current='page'] { color: var(--pp-primary); font-weight: 600; }
-.pp-bottomnav__item[aria-current='page'] .pp-bottomnav__icon { background: var(--pp-primary-soft); }
+.pp-bottomnav__pill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: var(--pp-radius-pill);
+  background: var(--pp-primary-soft);
+}
+.pp-bottomnav__icon { isolation: isolate; }
 .pp-badge {
   position: absolute;
   top: -4px;
@@ -240,3 +247,12 @@
 @media (min-width: 768px) {
   .pp-shell--admin .pp-topbar__logo { display: none; }
 }
+
+/* From lg the page header shows the title; the top bar keeps context, bell and avatar */
+.pp-topbar__back { margin-left: -12px; }
+@media (min-width: 992px) {
+  .pp-shell--admin .pp-topbar__title--page { visibility: hidden; }
+  .pp-shell--admin .pp-topbar__back { display: none; }
+}
+/* Member pages always show their title in the content (h1, 28 px) */
+.pp-member .pp-page-header__title { display: block; font-size: 28px; line-height: 34px; }

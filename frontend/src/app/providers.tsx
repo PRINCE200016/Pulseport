@@ -4,6 +4,7 @@ import { App as AntdApp, ConfigProvider } from 'antd';
 import { queryClient } from './queryClient';
 import { applyModeToDocument, getAntdTheme, useThemeStore } from './theme';
 import { setToaster } from './navigation';
+import { MotionProvider } from '../components/motion/motion';
 import '../i18n/i18n';
 
 /** Hands AntD's themed message API to non-React code (the API client). */
@@ -38,7 +39,7 @@ export const AppProviders = ({ children }: { children: ReactNode }) => {
       <ConfigProvider theme={getAntdTheme(mode)}>
         <AntdApp>
           <ToastBridge />
-          {children}
+          <MotionProvider>{children}</MotionProvider>
         </AntdApp>
       </ConfigProvider>
     </QueryClientProvider>

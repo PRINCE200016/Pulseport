@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { LayoutGroup, m } from 'motion/react';
+import { motionTokens } from '../motion/motion';
 
 export interface BottomNavEntry {
   to: string;
@@ -29,6 +31,7 @@ const Items = ({ items, more }: NavItemsProps) => (
         aria-current={item.active ? 'page' : undefined}
       >
         <span className="pp-bottomnav__icon" aria-hidden="true">
+          {item.active && <m.span layoutId="pp-nav-pill" className="pp-bottomnav__pill" transition={motionTokens.move} />}
           {item.icon}
           {!!item.badge && <span className="pp-badge">{item.badge > 99 ? '99+' : item.badge}</span>}
         </span>
@@ -58,7 +61,9 @@ export const BottomNav = (props: NavItemsProps) => {
   const { t } = useTranslation();
   return (
     <nav className="pp-bottomnav" aria-label={t('nav.main')}>
-      <Items {...props} />
+      <LayoutGroup id="bottomnav">
+        <Items {...props} />
+      </LayoutGroup>
     </nav>
   );
 };
@@ -69,7 +74,9 @@ export const NavRail = (props: NavItemsProps & { header?: ReactNode }) => {
   return (
     <nav className="pp-rail" aria-label={t('nav.main')}>
       {props.header}
-      <Items {...props} />
+      <LayoutGroup id="rail">
+        <Items {...props} />
+      </LayoutGroup>
     </nav>
   );
 };
