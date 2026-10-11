@@ -22,8 +22,8 @@ See `docs/MASTER_PLAN.md` for milestone scope. Statuses: TODO, IN_PROGRESS, WAIT
 | M3.1      | DONE   | 2026-10-11 | 442 | V6 health tables; workout types with Appendix A seed and Platform Admin management; memberships scoped by current branch (D5 fix) |
 | M3.2      | DONE   | 2026-10-11 | 450 | Member API (/me): Home, profile, settings and consents, goals, membership, daily log, workouts, weights, progress; calorie engine (D32) |
 | M3.3      | DONE   | 2026-10-11 | 453 | Staff activity view with sleep as an average only (D14); D5 scope after transfer. Phase 3 complete |
-| M4.1      | TODO   |      |               |       |
-| M4.2      | TODO   |      |               |       |
+| M4.1      | DONE   | 2026-10-11 | 457 | Notifications (V7): list, unread count, mark read; emitted for gym decisions/status changes, new registrations, member decisions (D33) |
+| M4.2      | DONE   | 2026-10-11 | 473 | Daily job: subscription and membership reminders, membership expiry; exactly once (D33) |
 | M4.3      | TODO   |      |               |       |
 | M4.4      | TODO   |      |               |       |
 | GATE F0   | TODO   |      |               | Design intake – user provides design |
