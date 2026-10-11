@@ -91,3 +91,15 @@ export const addDays = (iso: string, days: number) => {
   const date = new Date(y!, m! - 1, d! + days);
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 };
+
+const utcDay = (iso: string) => {
+  const [y, m, d] = iso.split('-').map(Number);
+  return Date.UTC(y!, m! - 1, d!);
+};
+
+/**
+ * Days left until paid-until, like the members list: the current membership's days left plus any
+ * renewal queued after it (the membership's own daysLeft stops at its end date).
+ */
+export const paidDaysLeft = (daysLeft: number, endDate: string | undefined, paidUntil: string | undefined) =>
+  daysLeft + (endDate && paidUntil && paidUntil > endDate ? Math.round((utcDay(paidUntil) - utcDay(endDate)) / 86_400_000) : 0);
