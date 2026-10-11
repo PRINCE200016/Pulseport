@@ -32,16 +32,17 @@ public interface MemberMembershipRepository extends JpaRepository<MemberMembersh
 
     /**
      * ACTIVE memberships ending in [from, to] with no later ACTIVE membership of the same member (not
-     * renewed), of ACTIVE members. branchId optionally narrows; the tenant filters scope the rest.
+     * renewed), of ACTIVE members. Branch scope is the member's CURRENT branch (D5): the users join
+     * carries the Branch Admin's filter, and branchId narrows on u.branchId.
      */
     @Query(value = "SELECT m FROM MemberMembership m, User u WHERE u.id = m.memberId AND u.status = 'ACTIVE' "
             + "AND m.status = com.pulseport.membership.MembershipStatus.ACTIVE AND m.endDate BETWEEN :from AND :to "
-            + "AND (:branchId IS NULL OR m.branchId = :branchId) "
+            + "AND (:branchId IS NULL OR u.branchId = :branchId) "
             + "AND NOT EXISTS (SELECT n.id FROM MemberMembership n WHERE n.memberId = m.memberId "
             + "AND n.status = com.pulseport.membership.MembershipStatus.ACTIVE AND n.startDate > m.endDate)",
             countQuery = "SELECT COUNT(m) FROM MemberMembership m, User u WHERE u.id = m.memberId AND u.status = 'ACTIVE' "
                     + "AND m.status = com.pulseport.membership.MembershipStatus.ACTIVE AND m.endDate BETWEEN :from AND :to "
-                    + "AND (:branchId IS NULL OR m.branchId = :branchId) "
+                    + "AND (:branchId IS NULL OR u.branchId = :branchId) "
                     + "AND NOT EXISTS (SELECT n.id FROM MemberMembership n WHERE n.memberId = m.memberId "
                     + "AND n.status = com.pulseport.membership.MembershipStatus.ACTIVE AND n.startDate > m.endDate)")
     Page<MemberMembership> findRenewalsDue(@Param("from") LocalDate from, @Param("to") LocalDate to,

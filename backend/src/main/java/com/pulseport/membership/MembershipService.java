@@ -162,12 +162,14 @@ public class MembershipService {
         Map<Long, User> members = userRepository.findAllById(rows.stream().map(MemberMembership::getMemberId).distinct().toList())
                 .stream().collect(Collectors.toMap(User::getId, Function.identity()));
         Map<Long, String> planNames = planNames(rows.stream().map(MemberMembership::getPlanId).toList());
-        Map<Long, String> branchNames = branchRepository.findAllById(rows.stream().map(MemberMembership::getBranchId).distinct().toList())
+        Map<Long, String> branchNames = branchRepository.findAllById(members.values().stream().map(User::getBranchId)
+                        .filter(Objects::nonNull).distinct().toList())
                 .stream().collect(Collectors.toMap(Branch::getId, Branch::getName));
         return PageResponse.from(page, rows.stream().map(m -> {
             User u = members.get(m.getMemberId());
+            Long memberBranch = u != null ? u.getBranchId() : m.getBranchId();
             return new RenewalDueDto(m.getMemberId(), u != null ? u.getUserCode() : null, u != null ? u.getFullName() : null,
-                    u != null ? u.getPhone() : null, m.getBranchId(), branchNames.get(m.getBranchId()), m.getId(),
+                    u != null ? u.getPhone() : null, memberBranch, branchNames.get(memberBranch), m.getId(),
                     planNames.get(m.getPlanId()), m.getEndDate(), ChronoUnit.DAYS.between(today, m.getEndDate()));
         }).toList());
     }

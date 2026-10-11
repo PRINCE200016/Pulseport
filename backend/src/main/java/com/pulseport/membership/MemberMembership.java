@@ -8,11 +8,16 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 
-/** One membership period of a member (spec 7.5); fees are paid offline and only recorded. */
+/**
+ * One membership period of a member (spec 7.5); fees are paid offline and only recorded.
+ *
+ * <p>Only the gym filter applies. A Branch Admin sees memberships through the member's CURRENT
+ * branch (D5): queries join users (branch-filtered) or load the member through ScopedMembers, so a
+ * transferred member's whole history moves with them. branch_id records where it was sold.</p>
+ */
 @Entity
 @Table(name = "member_memberships")
 @Filter(name = "tenantFilter", condition = "gym_id = :gymId")
-@Filter(name = "branchFilter", condition = "branch_id = :branchId")
 @Getter
 @Setter
 @Builder

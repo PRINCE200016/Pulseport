@@ -274,6 +274,31 @@ class MemberManagementIntegrationTest extends IntegrationTestSupport {
     }
 
     @Test
+    @DisplayName("D5: after a transfer the new branch sees the whole membership history; the old branch sees nothing")
+    void historyFollowsTheMemberAfterTransfer() throws Exception {
+        // Simulate a transfer (M5.5): the member moves to branch 2; the old membership keeps branch 1
+        expiring.setBranchId(fx.gymA().branch2().branch().getId());
+        userRepository.save(expiring);
+        String admin1 = accessTokenFor(fx.gymA().branch1().admin());
+        String admin2 = accessTokenFor(fx.gymA().branch2().admin());
+
+        mockMvc.perform(get(MEMBERS + "/{id}/memberships", expiring.getId()).header("Authorization", bearer(admin2)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data", hasSize(1)))
+                .andExpect(jsonPath("$.data[0].branchId").value(fx.gymA().branch1().branch().getId()));
+        mockMvc.perform(get(MEMBERS + "/{id}", expiring.getId()).header("Authorization", bearer(admin2)))
+                .andExpect(jsonPath("$.data.membershipState").value("EXPIRING"));
+        mockMvc.perform(get("/api/v1/manage/renewals-due").param("days", "7").header("Authorization", bearer(admin2)))
+                .andExpect(jsonPath("$.data.items[*].memberId", containsInAnyOrder(expiring.getId().intValue())))
+                .andExpect(jsonPath("$.data.items[0].branchId").value(fx.gymA().branch2().branch().getId()));
+
+        mockMvc.perform(get(MEMBERS + "/{id}/memberships", expiring.getId()).header("Authorization", bearer(admin1)))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(get("/api/v1/manage/renewals-due").param("days", "7").header("Authorization", bearer(admin1)))
+                .andExpect(jsonPath("$.data.items", hasSize(0)));
+    }
+
+    @Test
     @DisplayName("members and the Platform Admin cannot use member management")
     void roles() throws Exception {
         for (User user : List.of(active, createUser(Role.PLATFORM_ADMIN, null, null, "ACTIVE", null))) {
