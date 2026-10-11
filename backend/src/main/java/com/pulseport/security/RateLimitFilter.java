@@ -24,7 +24,8 @@ import java.util.concurrent.TimeUnit;
 /**
  * Bucket4j throttling for unauthenticated auth endpoints (spec 8.3):
  * <ul>
- *   <li>login: 5 attempts / 15 min per account, plus a looser per-IP limit;</li>
+ *   <li>login: 5 failed attempts / 15 min per account, plus a looser per-IP limit (successful
+ *       logins are not counted);</li>
  *   <li>forgot-password (OTP request): 3 / hour per email;</li>
  *   <li>public registration (gym via platform QR, member via branch QR): 5 / hour per IP (D7).</li>
  * </ul>
@@ -79,6 +80,12 @@ public class RateLimitFilter extends OncePerRequestFilter {
                 return;
             }
             filterChain.doFilter(wrapped, response);
+            // Only failed attempts count: a successful login gives its token back, so members signing in
+            // on a gym's shared Wi-Fi, or a user who logs in several times, are never locked out.
+            if (response.getStatus() < 400) {
+                ipBucket.addTokens(1);
+                accountBucket.addTokens(1);
+            }
             return;
         }
 

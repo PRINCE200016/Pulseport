@@ -106,6 +106,22 @@ class RateLimitAndOverloadIntegrationTest extends IntegrationTestSupport {
     }
 
     @Test
+    void successfulLoginsDoNotCountTowardsTheLoginLimit() throws Exception {
+        User user = createUser(Role.PLATFORM_ADMIN, null, null, "ACTIVE", null);
+        for (int i = 0; i < 8; i++) {
+            mockMvc.perform(post("/api/v1/auth/login").header("X-Forwarded-For", "198.18.200.1")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"identifier\":\"%s\",\"password\":\"%s\"}".formatted(user.getEmail(), PASSWORD)))
+                    .andExpect(status().isOk());
+        }
+        // Failed attempts still count: the sixth failure in a row is refused
+        for (int i = 0; i < 5; i++) {
+            login(user.getEmail(), "wrong-password").andExpect(status().isUnauthorized());
+        }
+        login(user.getEmail(), PASSWORD).andExpect(status().isTooManyRequests());
+    }
+
+    @Test
     void oversizedBodyIsRejectedBeforeItIsRead() throws Exception {
         String huge = "{\"identifier\":\"" + "a".repeat(1_100_000) + "\",\"password\":\"x\"}";
         mockMvc.perform(post("/api/v1/auth/login")
