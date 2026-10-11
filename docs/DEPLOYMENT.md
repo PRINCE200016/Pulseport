@@ -158,7 +158,11 @@ The address in `MAIL_FROM` must be a sender Brevo has verified, otherwise Brevo 
    | `MAIL_FROM_NAME`                  | `PulsePort` (optional) |
    | `JWT_ACCESS_TTL_MIN`              | `15` (optional) |
    | `JWT_REFRESH_TTL_DAYS`            | `30` (optional) |
-   | `JAVA_TOOL_OPTIONS`               | Optional; the image already sets `-XX:MaxRAMPercentage=75.0 -Xss512k -XX:+UseSerialGC -XX:TieredStopAtLevel=1` (D22). Do not override on the free instance. |
+   | `JAVA_TOOL_OPTIONS`               | Optional; the image already sets `-XX:MaxRAMPercentage=75.0 -Xss512k -XX:+UseSerialGC -XX:TieredStopAtLevel=1` (D22) and `-XX:+ExitOnOutOfMemoryError`. Do not override on the free instance. |
+   | `TRUSTED_PROXY_HOPS`              | `1` (default) while the backend is called directly; `2` once Vercel forwards to it. See section 6.2 |
+   | `API_RATE_LIMIT_PER_USER`         | Optional, default `120` requests/minute per signed-in user (D24) |
+   | `API_RATE_LIMIT_PER_IP`           | Optional, default `60` requests/minute per anonymous IP (D24) |
+   | `MAX_CONCURRENT_REQUESTS`         | Optional, default `10` requests processed at once (D24) |
 
    The prod profile fails fast at startup, with a clear message in the Render log, when a required
    secret is missing, when `MAIL_PROVIDER` is not `BREVO`, or when `BREVO_API_KEY` or `MAIL_FROM` is
@@ -214,7 +218,87 @@ CI runs the same bash script on every push against the Docker image started with
 
 ---
 
-## 6. Vercel (frontend, later milestones)
+## 6. Rate limits, overload protection and capacity
+
+### 6.1 What protects the backend (D7, D24)
+
+| Protection | Limit | Answer when exceeded |
+|------------|-------|----------------------|
+| Login | 5 per 15 min per account; 30 per 15 min per IP | 429 `RATE_LIMITED` + `Retry-After` |
+| Password-reset code | 3 per hour per email | 429 `RATE_LIMITED` |
+| Gym registration | 5 per hour per IP | 429 `RATE_LIMITED` |
+| Any API call (except `/health`) | 120/min per signed-in user, 60/min per anonymous IP | 429 `RATE_LIMITED` + `Retry-After` |
+| Requests processed at once | 10; a request waits at most 2 s for a slot | 429 "server is busy" + `Retry-After: 5` |
+| Database connection wait | 5 s | 429 "server is busy" + `Retry-After: 5` |
+| Query / transaction time | 10 s / 30 s | 429 "server is busy" |
+| Request body | 1 MB | 400 `VALIDATION_ERROR` |
+
+Overload therefore produces fast "try again in a few seconds" answers instead of crashes or
+timeouts, and the health ping is never limited, so Render keeps the instance up.
+
+### 6.2 Check the client IP once (`TRUSTED_PROXY_HOPS`)
+
+Per-IP limits are only correct if `TRUSTED_PROXY_HOPS` matches the number of proxies that append to
+`X-Forwarded-For`. Render's proxy appends to the header rather than replacing it, so the left-most
+entry is whatever the client sent and is never used. Check it once on staging:
+
+1. Render → Environment: add `LOGGING_LEVEL_COM_PULSEPORT_SECURITY_CLIENTIPRESOLVER=DEBUG`, save.
+2. From your computer (find your public IP at https://ifconfig.me):
+
+   ```bash
+   curl -s -H "X-Forwarded-For: 6.6.6.6" https://<service>.onrender.com/api/v1/public/subscription-plans > /dev/null
+   ```
+
+3. In the Render log, find `client IP taken from entry ... = <ip>`. It must be **your public IP**,
+   not `6.6.6.6` and not a Render-internal address (10.x, 172.16–31.x, 192.168.x).
+   - Shows `6.6.6.6`: the proxy does not behave as expected; per-IP limits can be bypassed, so
+     report it before relying on them.
+   - Shows an internal or other non-public-to-you address: raise `TRUSTED_PROXY_HOPS` by 1 and repeat.
+4. Remove the logging variable.
+
+Repeat this check when Vercel is put in front of the backend (expected value then: 2).
+
+### 6.3 Measured capacity (D25)
+
+Measured locally with `scripts/load-test.js`: the prod image limited to 512 MB, a local Postgres,
+30 gyms, and a mix of dashboard, gym list, `/auth/me` and public plan requests, each simulated
+user making one request every 1–3 seconds. Rate limits were raised for the test so only the
+server's real capacity was measured.
+
+| CPU | Peak simultaneous users | Served requests/s | p95 latency (served) | "Busy" answers | Server errors |
+|-----|-------------------------|-------------------|----------------------|----------------|---------------|
+| 0.1 (Render free) | 100 | about 1.5 | about 19 s | most requests | 0 |
+| 0.5 | 200 | about 35 | 1.5 s | 0 | 0 |
+| 0.5 | 500 | about 45 | 5.6 s | 0 | 0 |
+
+- **Render free (0.1 CPU) is the limit, not the code.** A single dashboard request alone takes
+  about 1 s at 0.1 CPU, so it suits a pilot with a few people using the app at the same moment.
+  Under more load it stays up and answers "busy, retry", but users will notice waits.
+- Startup is CPU-bound too: about 5 minutes at a strict 0.1 CPU locally, about 13 seconds without
+  a CPU limit. Render's free instance started within its deploy window in practice.
+- Memory stayed at about 300 MB of 512 MB in every run.
+- **Scaling path:** first a larger single instance (more CPU gives the biggest gain), then
+  several instances behind Render's built-in load balancer, which first needs the shared store
+  described in D25.
+
+### 6.4 Running the load test
+
+Run it only against staging, never production. k6 runs from Docker, so nothing needs installing:
+
+```bash
+# 1. On staging, temporarily raise API_RATE_LIMIT_PER_USER and API_RATE_LIMIT_PER_IP (e.g. 100000);
+#    every simulated user shares one admin token and one IP.
+# 2. Run (Git Bash / Linux / macOS):
+docker run --rm -i -e BASE_URL=https://<service>.onrender.com -e ADMIN_EMAIL=<admin email>   -e ADMIN_PASSWORD=<admin password> -e MAX_VUS=50 grafana/k6 run - < scripts/load-test.js
+# 3. Restore the two rate-limit variables.
+```
+
+The test fails if more than 1% of requests end in a server error or no response, or if p95
+latency of served requests exceeds 2 s. `rejected_busy` counts safe "try again" answers.
+
+---
+
+## 7. Vercel (frontend, later milestones)
 
 Not deployed in Phase 1. When the frontend milestones start:
 
@@ -222,13 +306,14 @@ Not deployed in Phase 1. When the frontend milestones start:
 2. The frontend calls the relative path `/api/v1`; `frontend/vercel.json` rewrites `/api/*` to the
    Render service. Set its destination to the staging service URL before deploying.
 3. Set the backend's `FRONTEND_ORIGIN` and `PUBLIC_BASE_URL` to the Vercel URL.
+4. Set `TRUSTED_PROXY_HOPS=2` and repeat the check in section 6.2.
 
 `.github/workflows/deploy.yml` triggers on a branch named `main`; the repository uses `master`, so
 it does not run. Staging deploys through Render's auto-deploy instead.
 
 ---
 
-## 7. Generating secrets
+## 8. Generating secrets
 
 ```bash
 # Linux / macOS / Git Bash: JWT_SECRET, OTP_SECRET (Base64) and CRON_SECRET (hex)
