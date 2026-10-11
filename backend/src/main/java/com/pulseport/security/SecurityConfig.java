@@ -121,6 +121,7 @@ public class SecurityConfig {
                         // repeat the check with @PreAuthorize.
                         .requestMatchers("/api/v1/platform/**").hasRole(Role.PLATFORM_ADMIN.name())
                         .requestMatchers("/api/v1/owner/**").hasRole(Role.GYM_OWNER.name())
+                        .requestMatchers("/api/v1/manage/**").hasAnyRole(Role.GYM_OWNER.name(), Role.BRANCH_ADMIN.name())
                         .anyRequest().authenticated()
                 );
 
