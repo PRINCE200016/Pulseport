@@ -23,6 +23,7 @@ import com.pulseport.membership.MembershipService;
 import com.pulseport.membership.MembershipState;
 import com.pulseport.membership.MembershipStatus;
 import com.pulseport.membership.dto.MembershipDto;
+import com.pulseport.notification.NotificationService;
 import com.pulseport.security.AccountStateCache;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -51,6 +52,7 @@ public class MeService {
     private final DailyHealthLogRepository dailyRepository;
     private final WorkoutLogRepository workoutRepository;
     private final AccountStateCache accountStateCache;
+    private final NotificationService notificationService;
     private final Clock clock;
 
     @Transactional(readOnly = true)
@@ -160,7 +162,8 @@ public class MeService {
                 coverage.state() != MembershipState.ACTIVE);
 
         return new HomeDto(member.getId(), member.getFullName(), member.getUserCode(), gymName(member), branchName(member), today,
-                todayDto, goals(profile), Boolean.TRUE.equals(profile.getHealthDataConsent()), membershipDto, 0, null, null);
+                todayDto, goals(profile), Boolean.TRUE.equals(profile.getHealthDataConsent()), membershipDto,
+                (int) notificationService.unreadCount(member.getId()), null, null);
     }
 
     private MeProfileDto profileDto(User member, MemberProfile p) {

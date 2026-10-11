@@ -3,6 +3,8 @@ package com.pulseport.gym;
 import com.pulseport.audit.AuditService;
 import com.pulseport.common.BusinessException;
 import com.pulseport.common.ErrorCode;
+import com.pulseport.notification.NotificationService;
+import com.pulseport.notification.NotificationType;
 import com.pulseport.security.GymStatusCache;
 import com.pulseport.security.TenantContext;
 import lombok.RequiredArgsConstructor;
@@ -14,6 +16,7 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 
 import java.time.Clock;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -33,6 +36,7 @@ public class GymStatusService {
     private final GymStatusCache gymStatusCache;
     private final AuditService auditService;
     private final Clock clock;
+    private final NotificationService notificationService;
 
     @Transactional
     public Gym transition(Long gymId, GymAction action, String reason) {
@@ -76,9 +80,48 @@ public class GymStatusService {
         details.putAll(extraDetails);
         auditService.record(action.auditAction(), AUDIT_TARGET_TYPE, gym.getId(), gym.getId(), details);
 
+        notifyOwner(gym, from, action);
         evictAfterCommit(gym.getId());
         log.info("Gym {} status {} -> {} ({})", gym.getId(), from, action.target(), action);
         return gym;
+    }
+
+    /**
+     * Tells the gym owner (spec Appendix C). Approval and rejection are in-app only (their own
+     * emails go out from GymDecisionEvents); grace, hold, block, deletion and reactivation also email.
+     * One notification per gym, status and day.
+     */
+    private void notifyOwner(Gym gym, GymStatus from, GymAction action) {
+        String day = String.valueOf(LocalDate.now(clock).toEpochDay());
+        String key = "GYM_STATUS_CHANGED:" + gym.getId() + ":" + action.target() + ":" + day;
+        switch (action.target()) {
+            case ACTIVE -> {
+                if (from == GymStatus.PENDING) {
+                    notificationService.notifyOwner(gym.getId(), NotificationType.GYM_APPROVED, "Your gym is approved",
+                            gym.getName() + " is now live on PulsePort.", "GYM_APPROVED:" + gym.getId(), false);
+                } else {
+                    notificationService.notifyOwner(gym.getId(), NotificationType.GYM_STATUS_CHANGED, "Service restored",
+                            gym.getName() + " is active again.", key, true);
+                }
+            }
+            case REJECTED -> notificationService.notifyOwner(gym.getId(), NotificationType.GYM_REJECTED,
+                    "Registration not approved", "The registration of " + gym.getName() + " was not approved. Reason: "
+                            + gym.getRejectionReason(), "GYM_REJECTED:" + gym.getId(), false);
+            case GRACE -> notificationService.notifyOwner(gym.getId(), NotificationType.GYM_STATUS_CHANGED, "Subscription expired",
+                    "The PulsePort subscription of " + gym.getName() + " has expired. Service continues during the grace "
+                            + "period; renew to avoid interruption.", key, true);
+            case ON_HOLD -> notificationService.notifyOwner(gym.getId(), NotificationType.GYM_STATUS_CHANGED, "Service on hold",
+                    gym.getName() + " has been put on hold. Contact PulsePort for details.", key, true);
+            case BLOCKED -> notificationService.notifyOwner(gym.getId(), NotificationType.GYM_STATUS_CHANGED, "Service blocked",
+                    gym.getName() + " is blocked. Members and staff cannot use PulsePort until it is renewed or reactivated.",
+                    key, true);
+            case DELETION_SCHEDULED -> notificationService.notifyOwner(gym.getId(), NotificationType.GYM_STATUS_CHANGED,
+                    "Deletion scheduled", "The data of " + gym.getName() + " is scheduled for deletion. Contact PulsePort to stop it.",
+                    key, true);
+            default -> {
+                // PENDING and DELETED: nobody to tell
+            }
+        }
     }
 
     private static void applyLifecycleTimestamps(Gym gym, GymAction action, String reason, Instant now) {

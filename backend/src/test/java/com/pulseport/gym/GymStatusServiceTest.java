@@ -59,7 +59,8 @@ class GymStatusServiceTest {
         gymRepository = mock(GymRepository.class);
         gymStatusCache = mock(GymStatusCache.class);
         auditService = mock(AuditService.class);
-        service = new GymStatusService(gymRepository, gymStatusCache, auditService, Clock.fixed(NOW, ZoneOffset.UTC));
+        service = new GymStatusService(gymRepository, gymStatusCache, auditService, Clock.fixed(NOW, ZoneOffset.UTC),
+                mock(com.pulseport.notification.NotificationService.class));
     }
 
     @AfterEach

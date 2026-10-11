@@ -13,6 +13,8 @@ import com.pulseport.gym.GymRepository;
 import com.pulseport.gym.GymStatus;
 import com.pulseport.member.MemberProfile;
 import com.pulseport.member.MemberProfileRepository;
+import com.pulseport.notification.NotificationService;
+import com.pulseport.notification.NotificationType;
 import com.pulseport.registration.dto.JoinInfoResponse;
 import com.pulseport.registration.dto.MemberJoinRequest;
 import com.pulseport.registration.dto.MemberJoinResponse;
@@ -46,6 +48,7 @@ public class MemberJoinService {
     private final UserRepository userRepository;
     private final MemberProfileRepository memberProfileRepository;
     private final PasswordEncoder passwordEncoder;
+    private final NotificationService notificationService;
     private final Clock clock;
 
     @Transactional(readOnly = true)
@@ -107,6 +110,9 @@ public class MemberJoinService {
                 .consentAt(now)
                 .createdAt(now)
                 .build());
+        notificationService.notifyBranchStaff(gym.getId(), branch.getId(), NotificationType.NEW_REGISTRATION, "New registration",
+                member.getFullName() + " registered at " + branch.getName() + " and is waiting for approval.",
+                "NEW_REGISTRATION:" + member.getId());
         return new MemberJoinResponse(member.getId(), member.getStatus(), gym.getName(), branch.getName());
     }
 

@@ -23,6 +23,8 @@ import com.pulseport.membership.MemberMembershipRepository;
 import com.pulseport.membership.MembershipPlan;
 import com.pulseport.membership.MembershipPlanService;
 import com.pulseport.membership.MembershipStatus;
+import com.pulseport.notification.NotificationService;
+import com.pulseport.notification.NotificationType;
 import com.pulseport.security.AccountStateCache;
 import com.pulseport.security.Role;
 import com.pulseport.security.TenantContext;
@@ -77,6 +79,7 @@ public class MemberApprovalService {
     private final TenantGuard tenantGuard;
     private final AccountStateCache accountStateCache;
     private final ApplicationEventPublisher events;
+    private final NotificationService notificationService;
     private final Clock clock;
 
     @Transactional(readOnly = true)
@@ -146,6 +149,9 @@ public class MemberApprovalService {
                 .createdAt(now)
                 .build());
         accountStateCache.evictUser(saved.getId());
+        notificationService.notify(saved, NotificationType.MEMBER_APPROVED, "Welcome to " + gym.getName(),
+                "Your membership is approved. Member code " + saved.getUserCode() + ", " + plan.getName() + " until "
+                        + membership.getEndDate() + ".", "MEMBER_APPROVED:" + saved.getId(), false);
         events.publishEvent(new MemberDecisionEvents.MemberApproved(saved.getEmail(), saved.getFullName(), gym.getName(),
                 branch.getName(), saved.getUserCode(), plan.getName(), membership.getEndDate()));
 
@@ -165,6 +171,9 @@ public class MemberApprovalService {
         User saved = userRepository.save(member);
         accountStateCache.evictUser(saved.getId());
         String gymName = gymRepository.findById(saved.getGymId()).map(Gym::getName).orElse("your gym");
+        notificationService.notify(saved, NotificationType.MEMBER_REJECTED, "Registration not approved",
+                "Your registration at " + gymName + " was not approved. Reason: " + saved.getRejectionReason(),
+                "MEMBER_REJECTED:" + saved.getId(), false);
         events.publishEvent(new MemberDecisionEvents.MemberRejected(saved.getEmail(), saved.getFullName(), gymName,
                 saved.getRejectionReason()));
         return new MemberDecisionDto(saved.getId(), saved.getGymId(), saved.getBranchId(), saved.getFullName(),
