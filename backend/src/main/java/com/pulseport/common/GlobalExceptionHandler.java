@@ -141,6 +141,23 @@ public class GlobalExceptionHandler {
                 .body(ApiResponse.error(ErrorCode.RATE_LIMITED, "The server is busy. Please try again in a few seconds."));
     }
 
+    /** Uploads above spring.servlet.multipart limits; the import endpoint names its own 2 MB limit too. */
+    @ExceptionHandler(org.springframework.web.multipart.MaxUploadSizeExceededException.class)
+    public ResponseEntity<ApiResponse<Void>> handleUploadTooLarge(Exception ex) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(ApiResponse.error(ErrorCode.VALIDATION_ERROR, "The file is larger than 2 MB",
+                        List.of(new ApiResponse.FieldErrorItem("file", "The file is larger than 2 MB"))));
+    }
+
+    /** A multipart request without the expected part, e.g. no 'file'. */
+    @ExceptionHandler({org.springframework.web.multipart.support.MissingServletRequestPartException.class,
+            org.springframework.web.multipart.MultipartException.class})
+    public ResponseEntity<ApiResponse<Void>> handleBadMultipart(Exception ex) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(ApiResponse.error(ErrorCode.VALIDATION_ERROR, "Upload the file as multipart field 'file'",
+                        List.of(new ApiResponse.FieldErrorItem("file", "Required"))));
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiResponse<Void>> handleGenericException(Exception ex) {
         String reqId = RequestIdFilter.getCurrentRequestId();

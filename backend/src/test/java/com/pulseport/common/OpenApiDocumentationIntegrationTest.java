@@ -102,6 +102,10 @@ class OpenApiDocumentationIntegrationTest extends IntegrationTestSupport {
             "POST /api/v1/manage/members/{id}/memberships",
             "PATCH /api/v1/manage/memberships/{id}/cancel",
             "GET /api/v1/manage/renewals-due",
+            // M2.5
+            "GET /api/v1/manage/members/import/template",
+            "POST /api/v1/manage/members/import",
+            "GET /api/v1/manage/members/import/errors/{id}",
             "POST /api/v1/internal/jobs/daily");
 
     @Autowired

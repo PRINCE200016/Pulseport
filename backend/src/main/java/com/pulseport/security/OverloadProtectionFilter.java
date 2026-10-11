@@ -42,14 +42,17 @@ public class OverloadProtectionFilter extends OncePerRequestFilter {
     private final int maxConcurrent;
     private final Duration queueWait;
     private final long maxBodyBytes;
+    private final long maxUploadBytes;
 
     public OverloadProtectionFilter(@Value("${app.overload.max-concurrent-requests:10}") int maxConcurrent,
                                     @Value("${app.overload.queue-wait:2s}") Duration queueWait,
-                                    @Value("${app.overload.max-body-bytes:1048576}") long maxBodyBytes) {
+                                    @Value("${app.overload.max-body-bytes:1048576}") long maxBodyBytes,
+                                    @Value("${app.overload.max-upload-bytes:3145728}") long maxUploadBytes) {
         this.permits = new Semaphore(maxConcurrent, true);
         this.maxConcurrent = maxConcurrent;
         this.queueWait = queueWait;
         this.maxBodyBytes = maxBodyBytes;
+        this.maxUploadBytes = maxUploadBytes;
     }
 
     @Override
@@ -61,9 +64,10 @@ public class OverloadProtectionFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
                                     FilterChain filterChain) throws ServletException, IOException {
-        if (request.getContentLengthLong() > maxBodyBytes) {
+        long limit = isUpload(request) ? maxUploadBytes : maxBodyBytes;
+        if (request.getContentLengthLong() > limit) {
             SecurityResponseUtil.writeError(response, ErrorCode.VALIDATION_ERROR,
-                    "Request body is too large (maximum " + maxBodyBytes / 1024 + " KB)");
+                    "Request body is too large (maximum " + limit / 1024 + " KB)");
             return;
         }
 
@@ -82,11 +86,18 @@ public class OverloadProtectionFilter extends OncePerRequestFilter {
             return;
         }
         try {
-            filterChain.doFilter(request.getContentLengthLong() < 0 ? new LimitedBodyRequest(request, maxBodyBytes) : request,
+            filterChain.doFilter(request.getContentLengthLong() < 0 ? new LimitedBodyRequest(request, limit) : request,
                     response);
         } finally {
             permits.release();
         }
+    }
+
+    /** Multipart uploads to the member import endpoint get the larger upload limit. */
+    static boolean isUpload(HttpServletRequest request) {
+        String contentType = request.getContentType();
+        return contentType != null && contentType.toLowerCase().startsWith("multipart/form-data")
+                && SecurityPaths.path(request).equals("/api/v1/manage/members/import");
     }
 
     /** Requests currently being processed; for tests and diagnostics. */

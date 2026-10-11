@@ -35,7 +35,7 @@ class OverloadProtectionFilterTest {
 
     @Test
     void rejectsQuicklyWhenAllSlotsAreBusyAndRecoversAfterwards() throws Exception {
-        OverloadProtectionFilter filter = new OverloadProtectionFilter(2, Duration.ofMillis(100), 1024);
+        OverloadProtectionFilter filter = new OverloadProtectionFilter(2, Duration.ofMillis(100), 1024, 4096);
         CountDownLatch started = new CountDownLatch(2);
         CountDownLatch release = new CountDownLatch(1);
         FilterChain slow = (req, res) -> {
@@ -85,7 +85,7 @@ class OverloadProtectionFilterTest {
 
     @Test
     void releasesTheSlotWhenTheRequestFails() throws Exception {
-        OverloadProtectionFilter filter = new OverloadProtectionFilter(1, Duration.ofMillis(50), 1024);
+        OverloadProtectionFilter filter = new OverloadProtectionFilter(1, Duration.ofMillis(50), 1024, 4096);
 
         assertThatThrownBy(() -> filter.doFilter(get("/api/v1/auth/me"), new MockHttpServletResponse(),
                 (req, res) -> { throw new IllegalStateException("boom"); }))
@@ -95,7 +95,7 @@ class OverloadProtectionFilterTest {
 
     @Test
     void rejectsADeclaredBodyAboveTheLimitWithoutReadingIt() throws Exception {
-        OverloadProtectionFilter filter = new OverloadProtectionFilter(2, Duration.ofMillis(50), 1024);
+        OverloadProtectionFilter filter = new OverloadProtectionFilter(2, Duration.ofMillis(50), 1024, 4096);
         MockHttpServletRequest request = new MockHttpServletRequest("POST", "/api/v1/auth/login");
         request.setRequestURI("/api/v1/auth/login");
         request.setContent(new byte[2048]);

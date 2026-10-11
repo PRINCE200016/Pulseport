@@ -36,6 +36,11 @@ spring:
       pageable:
         default-page-size: 20
         max-page-size: 100
+  servlet:
+    multipart:
+      # Member import (M2.5): files up to 2 MB; the controller checks the limit again
+      max-file-size: 2MB
+      max-request-size: 3MB
   flyway:
     enabled: true
     baseline-on-migrate: true
@@ -106,6 +111,8 @@ app:
     max-concurrent-requests: ${MAX_CONCURRENT_REQUESTS:10}
     queue-wait: 2s
     max-body-bytes: 1048576
+    # Multipart uploads to the member import endpoint (2 MB file plus form overhead)
+    max-upload-bytes: 3145728
 
 # JWT / refresh-token settings (bound by JwtProperties)
 pulseport:
