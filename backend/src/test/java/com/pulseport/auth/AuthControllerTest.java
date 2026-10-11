@@ -50,6 +50,9 @@ class AuthControllerTest {
     private AuthService authService;
 
     @MockBean
+    private SetPasswordService setPasswordService;
+
+    @MockBean
     private JwtProperties jwtProperties;
 
     @AfterEach

@@ -12,6 +12,7 @@ public final class SecurityPaths {
     public static final String AUTH_LOGOUT = "/api/v1/auth/logout";
     public static final String AUTH_FORGOT_PASSWORD = "/api/v1/auth/forgot-password";
     public static final String AUTH_RESET_PASSWORD = "/api/v1/auth/reset-password";
+    public static final String AUTH_SET_PASSWORD = "/api/v1/auth/set-password";
     public static final String AUTH_CHANGE_PASSWORD = "/api/v1/auth/change-password";
     public static final String AUTH_ME = "/api/v1/auth/me";
 
@@ -21,7 +22,7 @@ public final class SecurityPaths {
      */
     private static final Set<String> BEARER_IGNORED = Set.of(
             "/api/v1/health",
-            AUTH_LOGIN, AUTH_REFRESH, AUTH_LOGOUT, AUTH_FORGOT_PASSWORD, AUTH_RESET_PASSWORD);
+            AUTH_LOGIN, AUTH_REFRESH, AUTH_LOGOUT, AUTH_FORGOT_PASSWORD, AUTH_RESET_PASSWORD, AUTH_SET_PASSWORD);
     private static final Set<String> BEARER_IGNORED_PREFIXES = Set.of("/api/v1/public/", "/api/v1/internal/");
 
     private SecurityPaths() {}

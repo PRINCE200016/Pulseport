@@ -30,6 +30,7 @@ public class AuthController {
     private static final String FALLBACK_REFRESH_COOKIE_NAME = "refresh_token";
 
     private final AuthService authService;
+    private final SetPasswordService setPasswordService;
     private final JwtProperties jwtProperties;
 
     @PostMapping("/login")
@@ -78,6 +79,17 @@ public class AuthController {
     public ApiResponse<Void> resetPassword(@Valid @RequestBody ResetPasswordRequest request) {
         authService.resetPassword(request);
         return ApiResponse.success(null, "Password reset successfully");
+    }
+
+    @PostMapping("/set-password")
+    @PreAuthorize("permitAll()")
+    @Operation(summary = "Set a password from a single-use link",
+            description = "For accounts created without a password (imported members, staff). The link is valid for 72 hours "
+                    + "and works once; an unknown, used or expired link is VALIDATION_ERROR on the token field. "
+                    + "Signs the user out everywhere; the user then logs in with the new password.")
+    public ApiResponse<Void> setPassword(@Valid @RequestBody SetPasswordRequest request) {
+        setPasswordService.setPassword(request.token(), request.password());
+        return ApiResponse.success(null, "Password set. You can now log in.");
     }
 
     @PostMapping("/change-password")

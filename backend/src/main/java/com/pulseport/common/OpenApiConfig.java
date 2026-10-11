@@ -40,7 +40,8 @@ public class OpenApiConfig {
             "/api/v1/auth/refresh",
             "/api/v1/auth/logout",
             "/api/v1/auth/forgot-password",
-            "/api/v1/auth/reset-password");
+            "/api/v1/auth/reset-password",
+            "/api/v1/auth/set-password");
 
     enum Access { PUBLIC, CRON_KEY, BEARER }
 
