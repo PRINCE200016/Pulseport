@@ -87,6 +87,12 @@ public class OpenApiConfig {
             if (openApi.getPaths() == null) {
                 return;
             }
+            // springdoc rebuilds the component schemas from the models, dropping the one registered
+            // on the base document; register it here, after that, so every error $ref resolves
+            if (openApi.getComponents() == null) {
+                openApi.setComponents(new Components());
+            }
+            openApi.getComponents().addSchemas(ERROR_SCHEMA, errorSchema());
             openApi.getPaths().forEach((path, item) -> item.readOperations().forEach(operation -> {
                 Access access = access(path);
                 switch (access) {

@@ -227,6 +227,22 @@ class OpenApiDocumentationIntegrationTest extends IntegrationTestSupport {
     }
 
     @Test
+    void everySchemaReferenceResolves() throws Exception {
+        JsonNode spec = spec();
+        Set<String> missing = new TreeSet<>();
+        collectRefs(spec, missing);
+        missing.removeIf(ref -> !spec.at(ref.substring(1)).isMissingNode());
+        assertThat(missing).as("$ref targets missing from the document").isEmpty();
+    }
+
+    private static void collectRefs(JsonNode node, Set<String> refs) {
+        if (node.has("$ref")) {
+            refs.add(node.get("$ref").asText());
+        }
+        node.elements().forEachRemaining(child -> collectRefs(child, refs));
+    }
+
+    @Test
     void cronKeyHeaderIsNotDuplicatedAsAParameter() throws Exception {
         JsonNode daily = spec().at("/paths/~1api~1v1~1internal~1jobs~1daily/post");
         daily.path("parameters").forEach(p -> assertThat(p.path("name").asText()).isNotEqualTo("X-Cron-Key"));
