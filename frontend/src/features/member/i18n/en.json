@@ -1,1 +1,264 @@
-{}
+{
+  "member": {
+    "home": {
+      "greeting": {
+        "morning": "Good morning, {{name}}",
+        "afternoon": "Good afternoon, {{name}}",
+        "evening": "Good evening, {{name}}"
+      },
+      "todayLabel": "Today",
+      "ofSteps": "of {{goal}} steps",
+      "ringSummary": "Today: {{steps}} of {{stepGoal}} steps, {{sleep}} of {{sleepGoal}} sleep, {{water}} of {{waterGoal}} glasses of water.",
+      "chipSleep": "{{value}} sleep",
+      "chipWater": "{{value}} / {{goal}} glasses",
+      "chipKcal": "{{value}} est. kcal",
+      "workoutsToday": "Workouts today: {{value}}",
+      "logToday": "Log today"
+    },
+    "alert": {
+      "expiring_one": "Your membership ends in {{count}} day ({{date}}). Renew at reception.",
+      "expiring_other": "Your membership ends in {{count}} days ({{date}}). Renew at reception.",
+      "endsToday": "Your membership ends today. Renew at reception.",
+      "expired": "Your membership has ended. Renew at reception to keep tracking with your gym."
+    },
+    "membershipState": {
+      "ACTIVE": "Active",
+      "EXPIRING": "Expiring",
+      "EXPIRED": "Expired"
+    },
+    "consent": {
+      "title": "Turn on activity tracking",
+      "body": "PulsePort stores your steps, sleep, water, workouts and weight so you can see your progress.",
+      "who": "Your gym sees your steps, workouts and averages. Sleep times stay private.",
+      "turnOn": "Turn on tracking",
+      "notNow": "Not now"
+    },
+    "goalHit": {
+      "title": "Goal hit",
+      "steps": "You reached your steps goal today.",
+      "sleep": "You reached your sleep goal.",
+      "water": "You reached your water goal today.",
+      "close": "Nice"
+    },
+    "install": {
+      "action": "Install app",
+      "hint": "Add PulsePort to your home screen to log your day in one tap.",
+      "title": "Install PulsePort",
+      "ios1": "Tap the Share button in Safari.",
+      "ios2": "Choose Add to Home Screen.",
+      "ios3": "Tap Add.",
+      "android1": "Open your browser menu (⋮).",
+      "android2": "Choose Install app or Add to Home screen."
+    },
+    "log": {
+      "title": "Log",
+      "chooseDay": "Choose a day to log",
+      "today": "Today",
+      "kcalToday": "Est. calories today:",
+      "kcalOn": "Est. calories on {{date}}:",
+      "readOnly": "Only the last 7 days can be changed.",
+      "steps": "Steps",
+      "stepsHint": "Copy from your phone's health app",
+      "sleep": "Sleep",
+      "sleptAt": "Slept at",
+      "wokeAt": "Woke up at",
+      "sleepUnit": "of sleep",
+      "sleepEmpty": "Enter both times to see how long you slept.",
+      "sleepBoth": "Enter both times, or clear both.",
+      "water": "Water",
+      "waterOf": "of {{goal}} glasses",
+      "waterLess": "One glass less",
+      "waterMore": "One glass more",
+      "waterSet_one": "Set to {{count}} glass",
+      "waterSet_other": "Set to {{count}} glasses",
+      "workouts": "Workouts",
+      "weight": "Weight",
+      "weightLabel": "Today's weight",
+      "weightHint": "20-300 kg, one decimal",
+      "weightLast": "Last: {{value}} kg on {{date}}",
+      "weightNone": "No weight logged yet.",
+      "addWeight": "Add weight",
+      "saveWeight": "Save weight",
+      "kg": "kg",
+      "save": "Save log",
+      "saved": "Saved"
+    },
+    "workouts": {
+      "none": "No workouts on this day yet.",
+      "add": "Add workout",
+      "editTitle": "Edit workout",
+      "save": "Save workout",
+      "type": "Workout type",
+      "typePlaceholder": "Search workout types…",
+      "typeInactive": "This workout type is no longer available.",
+      "minutes": "Minutes",
+      "minutesHint": "1-600 minutes",
+      "estimate": "≈ {{value}} est. kcal",
+      "kcal": "{{value}} est. kcal",
+      "editLabel": "Edit {{name}}",
+      "removeLabel": "Remove {{name}}",
+      "removeTitle": "Remove this workout?",
+      "remove": "Remove workout",
+      "removed": "Workout removed",
+      "gone": "That workout no longer exists. The day has been refreshed."
+    },
+    "buddy": {
+      "title": "Pulse Buddy",
+      "body": "Pulse Buddy is coming soon. You'll be able to log your day by chatting."
+    },
+    "progress": {
+      "title": "Progress",
+      "range": "Time range",
+      "ranges": {
+        "week": "Week",
+        "month": "Month",
+        "3months": "3 months"
+      },
+      "empty": "No logs in this period yet.",
+      "averages": "Averages",
+      "avgSteps": "steps a day",
+      "avgSleep": "sleep",
+      "avgWater": "glasses of water",
+      "avgKcal": "est. kcal",
+      "avgWorkout": "of workouts",
+      "over_one": "Averages over {{count}} logged day.",
+      "over_other": "Averages over {{count}} logged days.",
+      "goalDays": {
+        "steps_one": "Steps goal met on {{met}} of {{count}} logged day",
+        "steps_other": "Steps goal met on {{met}} of {{count}} logged days",
+        "sleep_one": "Sleep goal met on {{met}} of {{count}} logged day",
+        "sleep_other": "Sleep goal met on {{met}} of {{count}} logged days",
+        "water_one": "Water goal met on {{met}} of {{count}} logged day",
+        "water_other": "Water goal met on {{met}} of {{count}} logged days"
+      },
+      "steps": "Steps",
+      "sleep": "Sleep",
+      "water": "Water",
+      "kcal": "Est. calories",
+      "weight": "Weight",
+      "hours": "{{value}} h",
+      "kg": "{{value}} kg",
+      "date": "Date",
+      "notLogged": "Not logged",
+      "tableCaption": "Daily values in this period"
+    },
+    "me": {
+      "title": "Profile",
+      "copyCode": "Copy member code {{code}}",
+      "codeCopied": "Member code copied",
+      "codeNotCopied": "Couldn't copy. Select the code and copy it.",
+      "membership": "Membership",
+      "paidUntil": "Paid until {{date}}",
+      "noMembership": "No membership yet",
+      "goals": "Goals",
+      "goalsSummary": "{{steps}} steps, {{sleep}} sleep, {{water}} glasses",
+      "details": "Personal details",
+      "notifications": "Notifications",
+      "unread_one": "{{count}} unread",
+      "unread_other": "{{count}} unread",
+      "settings": "Settings",
+      "preferences": "Preferences"
+    },
+    "gender": {
+      "label": "Gender",
+      "MALE": "Male",
+      "FEMALE": "Female",
+      "OTHER": "Other"
+    },
+    "fitnessGoal": {
+      "WEIGHT_LOSS": "Weight loss",
+      "MUSCLE_GAIN": "Muscle gain",
+      "FITNESS": "General fitness"
+    },
+    "edit": {
+      "title": "Personal details",
+      "fullName": "Full name",
+      "nameLength": "Use 2-120 characters.",
+      "phone": "Mobile number",
+      "email": "Email",
+      "emailHint": "Your sign-in email can't be changed",
+      "dob": "Date of birth",
+      "height": "Height",
+      "heightRange": "Enter a height of 50-260 cm.",
+      "fitnessGoal": "Fitness goal",
+      "emergency": "Emergency contact",
+      "emergencyHint": "A phone number, 7-14 digits",
+      "emergencyFormat": "Enter 7-14 digits, with an optional + at the start.",
+      "save": "Save details",
+      "saved": "Details saved"
+    },
+    "goals": {
+      "title": "Goals",
+      "steps": "Daily steps",
+      "stepsHint": "1,000-1,00,000 steps",
+      "sleep": "Sleep",
+      "sleepHint": "3-12 hours, in 15-minute steps",
+      "sleepLess": "15 minutes less",
+      "sleepMore": "15 minutes more",
+      "water": "Water",
+      "waterHint": "1-30 glasses a day",
+      "reset": "Reset to defaults",
+      "save": "Save goals",
+      "saved": "Goals saved"
+    },
+    "membership": {
+      "title": "Membership",
+      "none": "You don't have a membership yet. Ask reception to add one.",
+      "daysLeft_one": "day left",
+      "daysLeft_other": "days left",
+      "current": "Current membership",
+      "upcoming": "Upcoming membership",
+      "history": "History",
+      "plan": "Plan",
+      "dates": "Dates",
+      "period": "{{start}} to {{end}}",
+      "reason": "Reason: {{reason}}",
+      "note": "Renew at reception. Payment is collected by your gym."
+    },
+    "settings": {
+      "title": "Settings",
+      "language": "App language",
+      "themeHint": "Stored on this device",
+      "tracking": "Activity tracking",
+      "trackingHint": "Needed to log steps, sleep, water, workouts and weight.",
+      "trackingOffTitle": "Turn off activity tracking?",
+      "trackingOffBody": "New logs will be blocked. Your existing logs are kept.",
+      "trackingOff": "Turn off tracking",
+      "buddyGroup": "Pulse Buddy",
+      "buddyLater": "Used when Pulse Buddy launches",
+      "buddyName": "Buddy name",
+      "buddyNameLength": "Use 1-30 characters.",
+      "buddyLanguage": "Buddy language",
+      "buddyLanguages": {
+        "HINGLISH": "Hinglish",
+        "HINDI": "Hindi",
+        "ENGLISH": "English"
+      },
+      "aiConsent": "Chat with Pulse Buddy",
+      "aiConsentHint": "Your messages are processed without your name to write replies.",
+      "saved": "Saved",
+      "notSaved": "That change wasn't saved. Try again."
+    },
+    "password": {
+      "current": "Current password",
+      "new": "New password",
+      "confirm": "Confirm new password",
+      "wrongCurrent": "Current password is incorrect.",
+      "changed": "Password changed"
+    },
+    "join": {
+      "title": "Join your gym",
+      "notYourBranch": "Not your branch? Don't submit. Ask reception for the right poster.",
+      "email": "Email",
+      "password": "Password",
+      "consent": "I agree to PulsePort storing my health and activity data for my own tracking and my gym's member management",
+      "consentRequired": "Tick this box to join. Tracking needs your consent.",
+      "privacy": "Read privacy policy",
+      "submit": "Join {{gym}}",
+      "duplicate": "This email already has an account. Log in instead.",
+      "invalid": "This join link is not valid. Ask the gym for the current QR poster.",
+      "branchInactive": "This branch isn't taking registrations. Contact the gym.",
+      "gymUnavailable": "This gym isn't taking registrations right now."
+    }
+  }
+}

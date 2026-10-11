@@ -1,7 +1,39 @@
+import { lazy, Suspense, type ComponentType, type LazyExoticComponent } from 'react';
 import type { RouteObject } from 'react-router-dom';
-import { planned } from '../planned';
+import { PageSkeleton } from '../../components/ui/Page';
+
+// Every member screen is its own chunk; Recharts loads only with Progress (Design.md 10)
+const pages = {
+  home: lazy(() => import('./pages/HomePage')),
+  log: lazy(() => import('./pages/LogPage')),
+  buddy: lazy(() => import('./pages/BuddyPage')),
+  progress: lazy(() => import('./pages/ProgressPage')),
+  me: lazy(() => import('./pages/MeHubPage')),
+  edit: lazy(() => import('./pages/EditProfilePage')),
+  goals: lazy(() => import('./pages/GoalsPage')),
+  membership: lazy(() => import('./pages/MembershipPage')),
+  settings: lazy(() => import('./pages/SettingsPage')),
+  password: lazy(() => import('./pages/PasswordPage')),
+  join: lazy(() => import('./pages/JoinPage')),
+};
+
+const page = (Page: LazyExoticComponent<ComponentType>, skeleton: 'memberHome' | 'form' | 'detail' = 'form') => (
+  <Suspense fallback={<PageSkeleton variant={skeleton} />}>
+    <Page />
+  </Suspense>
+);
 
 /** /app/* children (Design.md 8.5) and the public join page. */
-export const memberRoutes: RouteObject[] = planned('F4', ['', 'log', 'buddy', 'progress', 'me', 'me/edit', 'me/goals',
-  'me/membership', 'me/settings', 'me/password']);
-export const joinRoutes: RouteObject[] = planned('F4', ['/join/:branchQrToken']);
+export const memberRoutes: RouteObject[] = [
+  { index: true, element: page(pages.home, 'memberHome') },
+  { path: 'log', element: page(pages.log) },
+  { path: 'buddy', element: page(pages.buddy, 'detail') },
+  { path: 'progress', element: page(pages.progress, 'detail') },
+  { path: 'me', element: page(pages.me, 'detail') },
+  { path: 'me/edit', element: page(pages.edit) },
+  { path: 'me/goals', element: page(pages.goals) },
+  { path: 'me/membership', element: page(pages.membership, 'detail') },
+  { path: 'me/settings', element: page(pages.settings) },
+  { path: 'me/password', element: page(pages.password) },
+];
+export const joinRoutes: RouteObject[] = [{ path: '/join/:branchQrToken', element: page(pages.join) }];
