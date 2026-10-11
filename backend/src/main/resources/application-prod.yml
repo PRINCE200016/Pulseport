@@ -1,3 +1,11 @@
+spring:
+  # Migrations use Neon's direct (non-pooled) endpoint when FLYWAY_URL is set, as Neon recommends for
+  # schema changes; the application pool always uses the pooled DATABASE_URL.
+  flyway:
+    url: ${FLYWAY_URL:${DATABASE_URL}}
+    user: ${DATABASE_USERNAME}
+    password: ${DATABASE_PASSWORD}
+
 springdoc:
   api-docs:
     enabled: false

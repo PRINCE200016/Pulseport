@@ -31,6 +31,10 @@ spring:
     enabled: true
     baseline-on-migrate: true
     locations: classpath:db/migration
+    # Transaction-scoped advisory lock: safe through Neon's PgBouncer pool (transaction mode), where
+    # a session-level lock could be taken and released on different server connections.
+    postgresql:
+      transactional-lock: true
   mail:
     host: ${MAIL_HOST:localhost}
     port: ${MAIL_PORT:587}
