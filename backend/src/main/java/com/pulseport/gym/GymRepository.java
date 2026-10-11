@@ -24,6 +24,18 @@ public interface GymRepository extends JpaRepository<Gym, Long>, JpaSpecificatio
     @Query("SELECT g FROM Gym g WHERE g.id = :id")
     Optional<Gym> findByIdForUpdate(@Param("id") Long id);
 
+    /** ACTIVE or GRACE gyms where nobody has logged in since the given instant (native: no filters). */
+    @Query(value = "SELECT COUNT(*) FROM gyms g WHERE g.status IN ('ACTIVE', 'GRACE') AND NOT EXISTS "
+            + "(SELECT 1 FROM users u WHERE u.gym_id = g.id AND u.last_login_at >= :since)", nativeQuery = true)
+    long countInactiveSince(@Param("since") java.time.Instant since);
+
+    /** The same gyms as [id, gym_code, name, last login or null], longest inactive first, at most :limit. */
+    @Query(value = "SELECT g.id, g.gym_code, g.name, (SELECT MAX(u.last_login_at) FROM users u WHERE u.gym_id = g.id) AS last_login "
+            + "FROM gyms g WHERE g.status IN ('ACTIVE', 'GRACE') AND NOT EXISTS "
+            + "(SELECT 1 FROM users u WHERE u.gym_id = g.id AND u.last_login_at >= :since) "
+            + "ORDER BY last_login ASC NULLS FIRST, g.id LIMIT :limit", nativeQuery = true)
+    List<Object[]> findInactiveSince(@Param("since") java.time.Instant since, @Param("limit") int limit);
+
     /**
      * Gyms in {@code status} that have subscriptions but no ACTIVE one ending on or after
      * {@code today}: their paid coverage is over (daily job, ACTIVE to GRACE).

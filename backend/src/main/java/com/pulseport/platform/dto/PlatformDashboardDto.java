@@ -3,7 +3,9 @@ package com.pulseport.platform.dto;
 import com.pulseport.gym.GymStatus;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -22,7 +24,12 @@ public record PlatformDashboardDto(
         long pendingRequests,
         Revenue revenue,
         long renewalsDueIn15Days,
-        LocalDate asOf
+        LocalDate asOf,
+        long inactiveGyms,
+        List<InactiveGym> inactiveGymList
 ) {
     public record Revenue(BigDecimal thisMonth, BigDecimal thisYear, String currency) {}
+
+    /** An ACTIVE or GRACE gym where nobody logged in for 14 days; lastLoginAt null when never. */
+    public record InactiveGym(Long id, String gymCode, String name, Instant lastLoginAt) {}
 }

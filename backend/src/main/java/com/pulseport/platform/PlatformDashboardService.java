@@ -11,21 +11,27 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.sql.Timestamp;
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.OffsetDateTime;
 import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/** Figures for the Platform Admin dashboard. Inactive-gym metrics follow in M4.3. */
+/** Figures for the Platform Admin dashboard, including gyms nobody has logged in to for 14 days. */
 @Service
 @RequiredArgsConstructor
 public class PlatformDashboardService {
 
     static final int RENEWAL_WINDOW_DAYS = 15;
+    static final int INACTIVE_AFTER_DAYS = 14;
+    static final int INACTIVE_LIST_SIZE = 10;
     /** Registrations that were never customers, and removed gyms. The status breakdown still lists them. */
     static final Set<GymStatus> NOT_COUNTED_IN_TOTAL = EnumSet.of(GymStatus.DELETED, GymStatus.REJECTED);
 
@@ -55,8 +61,27 @@ public class PlatformDashboardService {
                 paidBetween(yearStart, yearStart.plusYears(1)),
                 "INR");
 
+        Instant inactiveSince = Instant.now(clock).minus(Duration.ofDays(INACTIVE_AFTER_DAYS));
+        List<PlatformDashboardDto.InactiveGym> inactive = gymRepository.findInactiveSince(inactiveSince, INACTIVE_LIST_SIZE)
+                .stream().map(row -> new PlatformDashboardDto.InactiveGym(((Number) row[0]).longValue(), (String) row[1],
+                        (String) row[2], toInstant(row[3]))).toList();
         return new PlatformDashboardDto(new LinkedHashMap<>(counts), total, counts.get(GymStatus.PENDING), revenue,
-                gymSubscriptionService.countRenewalsDue(RENEWAL_WINDOW_DAYS), today);
+                gymSubscriptionService.countRenewalsDue(RENEWAL_WINDOW_DAYS), today,
+                gymRepository.countInactiveSince(inactiveSince), inactive);
+    }
+
+    /** Native TIMESTAMPTZ values arrive as Instant, OffsetDateTime or Timestamp depending on the driver mapping. */
+    private static Instant toInstant(Object value) {
+        if (value == null) {
+            return null;
+        }
+        if (value instanceof Instant instant) {
+            return instant;
+        }
+        if (value instanceof OffsetDateTime odt) {
+            return odt.toInstant();
+        }
+        return ((Timestamp) value).toInstant();
     }
 
     private BigDecimal paidBetween(LocalDate fromInclusive, LocalDate toExclusive) {
