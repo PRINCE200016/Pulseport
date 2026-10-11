@@ -1,13 +1,49 @@
 package com.pulseport.membership;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDate;
+import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 
 /** Queries are tenant-filtered by Hibernate; never add a gym or branch condition by hand. */
 @Repository
 public interface MemberMembershipRepository extends JpaRepository<MemberMembership, Long> {
 
     List<MemberMembership> findByMemberIdOrderByStartDateDescIdDesc(Long memberId);
+
+    List<MemberMembership> findByMemberIdInAndStatus(Collection<Long> memberIds, MembershipStatus status);
+
+    /** Last day of paid-up coverage across the member's ACTIVE memberships. */
+    @Query("SELECT MAX(m.endDate) FROM MemberMembership m WHERE m.memberId = :memberId AND m.status = :status")
+    Optional<LocalDate> findLastEndDate(@Param("memberId") Long memberId, @Param("status") MembershipStatus status);
+
+    /** ACTIVE memberships of the member that overlap [start, end]. */
+    @Query("SELECT m FROM MemberMembership m WHERE m.memberId = :memberId AND m.status = :status "
+            + "AND m.startDate <= :end AND m.endDate >= :start")
+    List<MemberMembership> findOverlapping(@Param("memberId") Long memberId, @Param("status") MembershipStatus status,
+                                           @Param("start") LocalDate start, @Param("end") LocalDate end);
+
+    /**
+     * ACTIVE memberships ending in [from, to] with no later ACTIVE membership of the same member (not
+     * renewed), of ACTIVE members. branchId optionally narrows; the tenant filters scope the rest.
+     */
+    @Query(value = "SELECT m FROM MemberMembership m, User u WHERE u.id = m.memberId AND u.status = 'ACTIVE' "
+            + "AND m.status = com.pulseport.membership.MembershipStatus.ACTIVE AND m.endDate BETWEEN :from AND :to "
+            + "AND (:branchId IS NULL OR m.branchId = :branchId) "
+            + "AND NOT EXISTS (SELECT n.id FROM MemberMembership n WHERE n.memberId = m.memberId "
+            + "AND n.status = com.pulseport.membership.MembershipStatus.ACTIVE AND n.startDate > m.endDate)",
+            countQuery = "SELECT COUNT(m) FROM MemberMembership m, User u WHERE u.id = m.memberId AND u.status = 'ACTIVE' "
+                    + "AND m.status = com.pulseport.membership.MembershipStatus.ACTIVE AND m.endDate BETWEEN :from AND :to "
+                    + "AND (:branchId IS NULL OR m.branchId = :branchId) "
+                    + "AND NOT EXISTS (SELECT n.id FROM MemberMembership n WHERE n.memberId = m.memberId "
+                    + "AND n.status = com.pulseport.membership.MembershipStatus.ACTIVE AND n.startDate > m.endDate)")
+    Page<MemberMembership> findRenewalsDue(@Param("from") LocalDate from, @Param("to") LocalDate to,
+                                           @Param("branchId") Long branchId, Pageable pageable);
 }
