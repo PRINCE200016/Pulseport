@@ -88,7 +88,9 @@
     "waking": "Waking up the server, just a few seconds…",
     "stillWaking": "Still waking up. Check your connection or try again.",
     "retryIn_one": "Trying again in {{count}} second",
-    "retryIn_other": "Trying again in {{count}} seconds"
+    "retryIn_other": "Trying again in {{count}} seconds",
+    "slow": "Still waking up. The free server can take up to 3 minutes the first time, hold on…",
+    "unreachable": "Still waking up. Check your connection or try again."
   },
   "errors": {
     "page403": {

@@ -8,18 +8,20 @@ interface WakingUpScreenProps {
   retryIn: number | null;
   /** After 30 s: stop retrying on our own and ask the user. */
   gaveUp: boolean;
+  /** Past 30 s: still retrying, but the copy explains the longer wait. */
+  slow?: boolean;
   onRetry: () => void;
 }
 
 /** Cold-start screen, shown only when /health takes more than 3 s (Design.md 7.1, 8.1). */
-export const WakingUpScreen = ({ retryIn, gaveUp, onRetry }: WakingUpScreenProps) => {
+export const WakingUpScreen = ({ retryIn, gaveUp, slow = false, onRetry }: WakingUpScreenProps) => {
   const { t } = useTranslation();
   return (
     <main className="pp-system-screen" aria-busy={!gaveUp}>
       <Logo />
       <PulseTrace animated={!gaveUp} flat={gaveUp} width={200} />
       <div role="status" aria-live="polite">
-        <h1 className="pp-system-screen__title">{gaveUp ? t('boot.stillWaking') : t('boot.waking')}</h1>
+        <h1 className="pp-system-screen__title">{gaveUp ? t('boot.unreachable') : slow ? t('boot.slow') : t('boot.waking')}</h1>
         {!gaveUp && retryIn !== null && retryIn > 0 && (
           <p className="pp-system-screen__body">{t('boot.retryIn', { count: retryIn })}</p>
         )}
