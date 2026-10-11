@@ -1,5 +1,6 @@
 package com.pulseport.report;
 
+import com.lowagie.text.Element;
 import com.lowagie.text.Font;
 import com.lowagie.text.Paragraph;
 import com.lowagie.text.Phrase;
@@ -9,6 +10,8 @@ import com.lowagie.text.pdf.LayoutProcessor;
 import org.springframework.stereotype.Component;
 
 import java.awt.Color;
+import java.awt.FontFormatException;
+import java.awt.font.FontRenderContext;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
@@ -30,6 +33,11 @@ import java.nio.file.StandardCopyOption;
  *
  * <p>The layout processor only shapes fonts created from a readable file after it is enabled, so
  * the fonts are copied once from the classpath to a private temp directory and loaded from there.</p>
+ *
+ * <p>Centred lines use {@link #centered}: OpenPDF centres a line by the widths of the unshaped
+ * characters, but shaping merges Devanagari conjuncts and matras, so the printed Hindi line is
+ * narrower and ends up right of centre. The helper measures the shaped text with the same Java
+ * layout engine that shapes it, and indents the line by half the remaining space (D20).</p>
  */
 @Component
 public class PdfFonts {
@@ -47,15 +55,30 @@ public class PdfFonts {
     private final BaseFont latinBold;
     private final BaseFont devanagariRegular;
     private final BaseFont devanagariBold;
+    // The same font files as java.awt fonts, for measuring shaped text
+    private final java.awt.Font awtLatinRegular;
+    private final java.awt.Font awtLatinBold;
+    private final java.awt.Font awtDevanagariRegular;
+    private final java.awt.Font awtDevanagariBold;
+
+    private static final FontRenderContext MEASURE = new FontRenderContext(null, false, true);
 
     public PdfFonts() {
         try {
             Path dir = Files.createTempDirectory("pulseport-fonts");
             dir.toFile().deleteOnExit();
-            this.latinRegular = load(dir, FILES[0]);
-            this.latinBold = load(dir, FILES[1]);
-            this.devanagariRegular = load(dir, FILES[2]);
-            this.devanagariBold = load(dir, FILES[3]);
+            Path[] paths = new Path[FILES.length];
+            for (int i = 0; i < FILES.length; i++) {
+                paths[i] = copy(dir, FILES[i]);
+            }
+            this.latinRegular = baseFont(paths[0]);
+            this.latinBold = baseFont(paths[1]);
+            this.devanagariRegular = baseFont(paths[2]);
+            this.devanagariBold = baseFont(paths[3]);
+            this.awtLatinRegular = awtFont(paths[0]);
+            this.awtLatinBold = awtFont(paths[1]);
+            this.awtDevanagariRegular = awtFont(paths[2]);
+            this.awtDevanagariBold = awtFont(paths[3]);
         } catch (IOException e) {
             throw new UncheckedIOException("Cannot load PDF fonts", e);
         }
@@ -90,7 +113,58 @@ public class PdfFonts {
         return paragraph;
     }
 
-    private static BaseFont load(Path dir, String name) throws IOException {
+    /**
+     * A single line centred within {@code width} points by its shaped width. Text too wide for one
+     * line falls back to OpenPDF's own centring, which is then the only option.
+     */
+    public Paragraph centered(String text, float size, boolean bold, Color color, float width) {
+        Paragraph paragraph = paragraph(text, size, bold, color);
+        float textWidth = shapedWidth(text, size, bold);
+        if (textWidth < width) {
+            paragraph.setAlignment(Element.ALIGN_LEFT);
+            paragraph.setIndentationLeft((width - textWidth) / 2);
+        } else {
+            paragraph.setAlignment(Element.ALIGN_CENTER);
+        }
+        return paragraph;
+    }
+
+    /**
+     * Width in points of {@code text} as it will be printed: split into runs by the font that has
+     * each character (as {@link FontSelector} does), each run shaped by Java's layout engine.
+     */
+    public float shapedWidth(String text, float size, boolean bold) {
+        BaseFont latin = bold ? latinBold : latinRegular;
+        java.awt.Font awtLatin = (bold ? awtLatinBold : awtLatinRegular).deriveFont(size);
+        java.awt.Font awtDevanagari = (bold ? awtDevanagariBold : awtDevanagariRegular).deriveFont(size);
+        float width = 0;
+        int runStart = 0;
+        java.awt.Font runFont = null;
+        int i = 0;
+        while (i < text.length()) {
+            int codePoint = text.codePointAt(i);
+            java.awt.Font font = Character.isWhitespace(codePoint) && runFont != null ? runFont
+                    : latin.charExists(codePoint) ? awtLatin : awtDevanagari;
+            if (runFont != null && font != runFont) {
+                width += advance(runFont, text, runStart, i);
+                runStart = i;
+            }
+            runFont = font;
+            i += Character.charCount(codePoint);
+        }
+        if (runFont != null) {
+            width += advance(runFont, text, runStart, text.length());
+        }
+        return width;
+    }
+
+    private static float advance(java.awt.Font font, String text, int start, int end) {
+        char[] chars = text.toCharArray();
+        return (float) font.layoutGlyphVector(MEASURE, chars, start, end, java.awt.Font.LAYOUT_LEFT_TO_RIGHT)
+                .getLogicalBounds().getWidth();
+    }
+
+    private static Path copy(Path dir, String name) throws IOException {
         Path target = dir.resolve(name);
         try (InputStream in = PdfFonts.class.getResourceAsStream("/fonts/" + name)) {
             if (in == null) {
@@ -99,6 +173,18 @@ public class PdfFonts {
             Files.copy(in, target, StandardCopyOption.REPLACE_EXISTING);
         }
         target.toFile().deleteOnExit();
-        return BaseFont.createFont(target.toString(), BaseFont.IDENTITY_H, BaseFont.EMBEDDED);
+        return target;
+    }
+
+    private static BaseFont baseFont(Path file) throws IOException {
+        return BaseFont.createFont(file.toString(), BaseFont.IDENTITY_H, BaseFont.EMBEDDED);
+    }
+
+    private static java.awt.Font awtFont(Path file) throws IOException {
+        try {
+            return java.awt.Font.createFont(java.awt.Font.TRUETYPE_FONT, file.toFile());
+        } catch (FontFormatException e) {
+            throw new IOException("Font " + file.getFileName() + " is not a TrueType font", e);
+        }
     }
 }

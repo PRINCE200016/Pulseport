@@ -33,6 +33,7 @@ public class QrCodeService {
     private static final int POSTER_QR_SIZE = 1024;
     private static final Color BRAND = new Color(0x13, 0x4E, 0x5E);
     private static final Color MUTED = new Color(0x55, 0x55, 0x55);
+    private static final float MARGIN = 56;
 
     private final PdfFonts fonts;
 
@@ -63,20 +64,20 @@ public class QrCodeService {
      */
     public byte[] poster(PosterContent content) {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
-        Document document = new Document(PageSize.A4, 56, 56, 56, 48);
+        Document document = new Document(PageSize.A4, MARGIN, MARGIN, 56, 48);
         try {
             PdfWriter.getInstance(document, out);
             document.addTitle(content.headline());
             document.addCreator("PulsePort");
             document.open();
 
-            document.add(centered(fonts.paragraph("PulsePort", 16, true, BRAND), 10));
-            document.add(centered(fonts.paragraph(content.headline(), 28, true, Color.BLACK), 2));
+            document.add(centered("PulsePort", 16, true, BRAND, 10));
+            document.add(centered(content.headline(), 28, true, Color.BLACK, 2));
             if (hasText(content.headlineHindi())) {
-                document.add(centered(fonts.paragraph(content.headlineHindi(), 22, true, Color.BLACK), 10));
+                document.add(centered(content.headlineHindi(), 22, true, Color.BLACK, 10));
             }
             if (hasText(content.subtitle())) {
-                document.add(centered(fonts.paragraph(content.subtitle(), 16, false, MUTED), 14));
+                document.add(centered(content.subtitle(), 16, false, MUTED, 14));
             }
 
             Image qr = Image.getInstance(png(content.url(), POSTER_QR_SIZE));
@@ -84,7 +85,7 @@ public class QrCodeService {
             qr.setAlignment(Element.ALIGN_CENTER);
             document.add(qr);
 
-            document.add(centered(fonts.paragraph(content.url(), 8, false, MUTED), 16));
+            document.add(centered(content.url(), 8, false, MUTED, 16));
 
             for (int i = 0; i < content.instructions().size(); i++) {
                 Paragraph line = fonts.paragraph((i + 1) + ".  " + content.instructions().get(i), 12, false, Color.BLACK);
@@ -93,7 +94,7 @@ public class QrCodeService {
                 document.add(line);
             }
 
-            document.add(centered(fonts.paragraph("Scan. Join. Track. Thrive.", 12, false, BRAND), 0));
+            document.add(centered("Scan. Join. Track. Thrive.", 12, false, BRAND, 0));
         } catch (DocumentException | IOException e) {
             throw new IllegalStateException("Failed to build QR poster", e);
         } finally {
@@ -104,8 +105,9 @@ public class QrCodeService {
         return out.toByteArray();
     }
 
-    private static Paragraph centered(Paragraph paragraph, float spacingAfter) {
-        paragraph.setAlignment(Element.ALIGN_CENTER);
+    /** A line centred by its shaped width (D20), so Hindi lines are as centred as English ones. */
+    private Paragraph centered(String text, float size, boolean bold, Color color, float spacingAfter) {
+        Paragraph paragraph = fonts.centered(text, size, bold, color, PageSize.A4.getWidth() - 2 * MARGIN);
         paragraph.setSpacingAfter(spacingAfter);
         return paragraph;
     }
