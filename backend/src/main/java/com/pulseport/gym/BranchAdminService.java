@@ -8,6 +8,7 @@ import com.pulseport.common.ApiResponse;
 import com.pulseport.common.BusinessException;
 import com.pulseport.common.ErrorCode;
 import com.pulseport.common.PageResponse;
+import com.pulseport.common.SortGuard;
 import com.pulseport.gym.dto.BranchAdminDto;
 import com.pulseport.gym.dto.BranchAdminStatusRequest;
 import com.pulseport.gym.dto.CreateBranchAdminRequest;
@@ -32,6 +33,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -49,6 +51,9 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 public class BranchAdminService {
+
+    /** Sortable fields of the admin list; never sensitive ones such as passwordHash. */
+    static final Set<String> SORTABLE = Set.of("id", "fullName", "email", "status", "branchId", "createdAt", "lastLoginAt");
 
     private final UserRepository userRepository;
     private final BranchRepository branchRepository;
@@ -70,7 +75,7 @@ public class BranchAdminService {
         if (status != null) {
             spec = spec.and((root, query, cb) -> cb.equal(root.get("status"), status.name()));
         }
-        Page<User> page = userRepository.findAll(spec, pageable);
+        Page<User> page = userRepository.findAll(spec, SortGuard.allow(pageable, SORTABLE));
         Map<Long, Branch> branches = branchesOf(page.getContent());
         return PageResponse.from(page, page.getContent().stream()
                 .map(u -> BranchAdminDto.from(u, branches.get(u.getBranchId()))).toList());

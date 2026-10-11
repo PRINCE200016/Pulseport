@@ -153,6 +153,13 @@ class BranchAdminIntegrationTest extends IntegrationTestSupport {
                         .header("Authorization", bearer(ownerA)))
                 .andExpect(jsonPath("$.data.items", hasSize(0)));
 
+        // Sorting by sensitive fields is refused
+        mockMvc.perform(get(ADMINS).param("sort", "passwordHash,asc").header("Authorization", bearer(ownerA)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("sort"));
+        mockMvc.perform(get(ADMINS).param("sort", "fullName,desc").header("Authorization", bearer(ownerA)))
+                .andExpect(status().isOk());
+
         changeStatus(fx.gymA().branch1().admin().getId(), "INACTIVE").andExpect(status().isOk());
         mockMvc.perform(get(ADMINS).param("status", "INACTIVE").header("Authorization", bearer(ownerA)))
                 .andExpect(jsonPath("$.data.items", hasSize(1)))
