@@ -30,6 +30,16 @@ public interface UserRepository extends JpaRepository<User, Long>, JpaSpecificat
 
     long countByGymIdAndRoleAndStatus(Long gymId, Role role, String status);
 
+    /** Members with a status in the caller's scope (tenant filters), optionally one branch. */
+    @Query("SELECT COUNT(u) FROM User u WHERE u.role = com.pulseport.security.Role.MEMBER AND u.status = :status "
+            + "AND (:branchId IS NULL OR u.branchId = :branchId)")
+    long countMembers(@Param("status") String status, @Param("branchId") Long branchId);
+
+    /** Members approved since an instant (new members), in the caller's scope. */
+    @Query("SELECT COUNT(u) FROM User u WHERE u.role = com.pulseport.security.Role.MEMBER AND u.status IN ('ACTIVE', 'INACTIVE') "
+            + "AND u.approvedAt >= :since AND (:branchId IS NULL OR u.branchId = :branchId)")
+    long countMembersApprovedSince(@Param("since") java.time.Instant since, @Param("branchId") Long branchId);
+
     /**
      * Active members of the whole gym for the max_members check. Native SQL on purpose: Hibernate
      * filters do not apply, so a Branch Admin's branch filter cannot shrink the count to one branch.

@@ -134,6 +134,8 @@ class OpenApiDocumentationIntegrationTest extends IntegrationTestSupport {
             "GET /api/v1/notifications/unread-count",
             "PATCH /api/v1/notifications/{id}/read",
             "PATCH /api/v1/notifications/read-all",
+            // M4.3
+            "GET /api/v1/manage/dashboard",
             "POST /api/v1/internal/jobs/daily");
 
     @Autowired

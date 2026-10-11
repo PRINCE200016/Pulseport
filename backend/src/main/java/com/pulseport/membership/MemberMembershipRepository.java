@@ -24,6 +24,26 @@ public interface MemberMembershipRepository extends JpaRepository<MemberMembersh
     @Query("SELECT MAX(m.endDate) FROM MemberMembership m WHERE m.memberId = :memberId AND m.status = :status")
     Optional<LocalDate> findLastEndDate(@Param("memberId") Long memberId, @Param("status") MembershipStatus status);
 
+    /** Members of the renewals-due list for [from, to] (same rules as findRenewalsDue), for the dashboard. */
+    @Query("SELECT COUNT(DISTINCT m.memberId) FROM MemberMembership m, User u WHERE u.id = m.memberId AND u.status = 'ACTIVE' "
+            + "AND m.status = com.pulseport.membership.MembershipStatus.ACTIVE AND m.endDate BETWEEN :from AND :to "
+            + "AND (:branchId IS NULL OR u.branchId = :branchId) "
+            + "AND NOT EXISTS (SELECT n.id FROM MemberMembership n WHERE n.memberId = m.memberId "
+            + "AND n.status = com.pulseport.membership.MembershipStatus.ACTIVE AND n.startDate > m.endDate)")
+    long countRenewalsDue(@Param("from") LocalDate from, @Param("to") LocalDate to, @Param("branchId") Long branchId);
+
+    /**
+     * ACTIVE members whose membership ended in [from, to] and who are not covered from today on
+     * (no ACTIVE membership ending today or later): lapsed this month, for the dashboard.
+     */
+    @Query("SELECT COUNT(DISTINCT m.memberId) FROM MemberMembership m, User u WHERE u.id = m.memberId AND u.status = 'ACTIVE' "
+            + "AND m.status <> com.pulseport.membership.MembershipStatus.CANCELLED AND m.endDate BETWEEN :from AND :to "
+            + "AND (:branchId IS NULL OR u.branchId = :branchId) "
+            + "AND NOT EXISTS (SELECT n.id FROM MemberMembership n WHERE n.memberId = m.memberId "
+            + "AND n.status = com.pulseport.membership.MembershipStatus.ACTIVE AND n.endDate >= :today)")
+    long countLapsed(@Param("from") LocalDate from, @Param("to") LocalDate to, @Param("today") LocalDate today,
+                     @Param("branchId") Long branchId);
+
     /** ACTIVE memberships whose last day is before today (to be marked EXPIRED). */
     @Query("SELECT m FROM MemberMembership m WHERE m.status = com.pulseport.membership.MembershipStatus.ACTIVE "
             + "AND m.endDate < :today ORDER BY m.id")

@@ -1,6 +1,8 @@
 package com.pulseport.health;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
@@ -14,4 +16,12 @@ public interface DailyHealthLogRepository extends JpaRepository<DailyHealthLog, 
     Optional<DailyHealthLog> findByMemberIdAndLogDate(Long memberId, LocalDate logDate);
 
     List<DailyHealthLog> findByMemberIdAndLogDateBetweenOrderByLogDateAsc(Long memberId, LocalDate from, LocalDate to);
+
+    /**
+     * [log_date, members who logged] per day for the dashboard trend. Scope follows the member's
+     * current branch (D5): the users join carries the Branch Admin filter; branchId narrows on it.
+     */
+    @Query("SELECT l.logDate, COUNT(DISTINCT l.memberId) FROM DailyHealthLog l, User u WHERE u.id = l.memberId "
+            + "AND l.logDate BETWEEN :from AND :to AND (:branchId IS NULL OR u.branchId = :branchId) GROUP BY l.logDate")
+    List<Object[]> countLoggedMembersPerDay(@Param("from") LocalDate from, @Param("to") LocalDate to, @Param("branchId") Long branchId);
 }
