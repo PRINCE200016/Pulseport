@@ -9,7 +9,7 @@
 | Version | 1.1 (design baseline + backend API reference) |
 | Date | 11 October 2026 |
 | Audience | Frontend developers, UI/UX designers, QA |
-| Backend status | Kept current by the backend team after every milestone. Implemented so far: Phase 1 (auth, gym onboarding, subscriptions, platform admin) and M2.0–M2.3 (rate limits, gym profile, branches, branch admins, branch QR, membership plans, set-password links, member registration and approvals). See section 13 and `docs/PROGRESS.md` |
+| Backend status | Kept current by the backend team after every milestone. Implemented so far: Phase 1 (auth, gym onboarding, subscriptions, platform admin) and M2.0–M2.3 (rate limits, gym profile, branches, branch admins, branch QR, membership plans, set-password links, member registration and approvals, member management and memberships). See section 13 and `docs/PROGRESS.md` |
 | Scope | Web app Phase 1 (all four roles), installable PWA |
 | Stack constraints | Ant Design 5 (theme tokens), React Router, Recharts, react-i18next (en / hi), light + dark mode |
 
@@ -582,10 +582,10 @@ Sider: Dashboard, Pending approvals, Members, Renewals, Inactive members, Bulk i
 | Screen | Content |
 |---|---|
 | **Pending approvals** | ApprovalCard list, oldest first (`GET /manage/approvals`): name, phone, email, gender, age from date of birth, registered time, branch (owner view). **Approve** drawer: membership plan (from `GET /manage/membership-plans?active=true`; only plans valid at the member's branch can be chosen), start date (default today; allowed 30 days back to 90 days ahead), end date shown as start + duration − 1, amount ₹ and notes (optional). Toast "{name} approved. Member code {code}." **Reject**: ReasonModal (required, max 500). `PLAN_LIMIT_REACHED` → modal "Your gym has reached its member limit ({n}). Contact the gym owner." Empty: "No pending approvals. New registrations from your branch QR will appear here." + **Download QR poster** |
-| **Members** | DataTable: code, name, phone, membership tag + days left, last log, status. Filters: membership status (Active / Expiring / Expired), search |
-| **Member detail** | MemberHeader; tabs: Overview (contact, emergency contact, profile), Membership (history table + **Renew membership**), Activity (MemberHealthPanel, recent logs list), Attendance (if enabled) |
-| **Renew drawer** | Plan select (branch + all-branch plans), start date (default day after current end), end date auto from duration, amount ₹, notes. Toast "Membership renewed until 12 Jan 2027" |
-| **Renewals** | Segmented: Today / 3 days / 7 days; RenewalRow list |
+| **Members** | DataTable (`GET /manage/members`): code, name, phone, membership tag (`membershipState`) + days left, status. Filters: membership state (Active / Expiring / Expired), status (Active / Inactive), search (name, code, email or phone). "Last log" arrives with health tracking (Phase 3) |
+| **Member detail** | MemberHeader (`GET /manage/members/{id}`); tabs: Overview (contact, emergency contact, profile; **Edit** drawer: name, phone, gender, date of birth, emergency contact — email is read-only; **Deactivate / Activate** with ConfirmDangerModal "{name} will be signed out immediately"), Membership (history from `GET /manage/members/{id}/memberships`, cancelled rows greyed with reason; **Renew membership**; row action **Cancel** with ReasonModal), Activity (MemberHealthPanel, Phase 3), Attendance (if enabled, Phase 4) |
+| **Renew drawer** | Plan select (branch + all-branch plans, active only), start date (leave empty to start the day after paid-up coverage ends, or today if expired; an overlapping date returns a `startDate` field error with the first free date), end date = start + duration − 1 shown read-only, amount ₹, notes. Toast "Membership renewed until 12 Jan 2027" |
+| **Renewals** | Segmented: Today / 3 days / 7 days, from `GET /manage/renewals-due?days=3` and `?days=7` (the minimum is `days=1`; for Today show the rows with `daysLeft` 0); RenewalRow list with **Renew** opening the Renew drawer. Renewed members drop off the list |
 | **Inactive members** | Days filter (7 / 14 / 30), list with last active date, phone (tap-to-call on phone), WhatsApp is out of scope so no button |
 | **Bulk import** | ImportWizard (7.3). Template columns per spec Appendix D shown as a reference table |
 | **Announcements** | List with expiry; create drawer: title, message (max 500), expires on. Owner additionally sees "Send to all branches" switch |
@@ -744,7 +744,7 @@ Sider: Dashboard, Pending approvals, Members, Renewals, Inactive members, Bulk i
 
 ## 13. Backend API reference
 
-This section describes the backend as implemented on `master` (up to milestone M2.3). It is written for frontend developers. Field names are the exact Java record/class field names (Jackson default camelCase). Where the code is ambiguous this is stated explicitly.
+This section describes the backend as implemented on `master` (up to milestone M2.4). It is written for frontend developers. Field names are the exact Java record/class field names (Jackson default camelCase). Where the code is ambiguous this is stated explicitly.
 
 ### 13.1 Conventions
 
@@ -2460,6 +2460,183 @@ Owners can download the files of inactive branches as well.
 - Response `data`: same shape as approve with `status: "REJECTED"`, `rejectionReason` set, `memberCode` and `membership` null.
 - Errors: 400 `VALIDATION_ERROR`; 404 `NOT_FOUND`; 422 `INVALID_STATUS_TRANSITION` (not `PENDING`).
 
+##### Members and memberships (M2.4)
+
+Scope for every endpoint below (D5): Gym Owner – every member of the gym (optional `branchId`); Branch Admin – members of their own branch only, whatever `branchId` is passed. A member outside the scope, or an id that is not a member, is 404. Members and the Platform Admin get 403.
+
+**Coverage today** (`membershipState`, never stored), from the member's `ACTIVE` memberships in the gym's timezone:
+- `ACTIVE` – a membership covers today and paid-up coverage lasts 7 days or more;
+- `EXPIRING` – a membership covers today but paid-up coverage ends within 7 days (not renewed);
+- `EXPIRED` – no membership covers today (also members who never had one).
+
+`paidUntil` is the last day of `ACTIVE` coverage that has not ended yet. Cancelled memberships never count.
+
+`MembershipDto`:
+
+```json
+{
+  "id": 501,
+  "gymId": 7,
+  "memberId": 118,
+  "branchId": 11,
+  "planId": 31,
+  "planName": "Monthly",
+  "startDate": "2026-10-11",
+  "endDate": "2026-11-09",
+  "status": "ACTIVE",
+  "current": true,
+  "daysLeft": 29,
+  "amount": 1500.00,
+  "notes": "Cash",
+  "createdBy": 52,
+  "createdAt": "2026-10-11T06:20:00Z",
+  "cancelledAt": null,
+  "cancelReason": null
+}
+```
+
+- `status`: `ACTIVE` | `EXPIRED` | `CANCELLED` (stored). `current`: covers today. `daysLeft`: today → `endDate` (negative once ended); null when cancelled.
+
+##### GET /api/v1/manage/members
+
+- Query: `status` (`ACTIVE` | `INACTIVE`; default both — pending and rejected registrations are under approvals), `branchId`, `membershipState` (`ACTIVE` | `EXPIRING` | `EXPIRED`), `search` (part of name, member code, email or phone; case-insensitive), `page`, `size` (default 20, max 100), `sort` (default `fullName,asc`; allowed `fullName`, `userCode`, `createdAt`, `approvedAt`, `id`).
+- Response `data`: `PageResponse` of:
+
+```json
+{
+  "id": 118,
+  "memberCode": "GYM0007-M0042",
+  "fullName": "Rahul Sharma",
+  "email": "rahul.sharma@example.com",
+  "phone": "9876543210",
+  "branchId": 11,
+  "branchName": "Koramangala",
+  "status": "ACTIVE",
+  "membershipState": "EXPIRING",
+  "currentPlanName": "Monthly",
+  "paidUntil": "2026-10-14",
+  "daysLeft": 3,
+  "approvedAt": "2026-09-14T06:20:00Z",
+  "createdAt": "2026-09-14T05:00:00Z"
+}
+```
+
+- `currentPlanName` and `daysLeft` are null when nothing covers today.
+- Errors: 400 `VALIDATION_ERROR` (bad enum or sort field).
+
+##### GET /api/v1/manage/members/{id}
+
+- Response `data`:
+
+```json
+{
+  "id": 118,
+  "memberCode": "GYM0007-M0042",
+  "fullName": "Rahul Sharma",
+  "email": "rahul.sharma@example.com",
+  "phone": "9876543210",
+  "gymId": 7,
+  "branchId": 11,
+  "branchName": "Koramangala",
+  "status": "ACTIVE",
+  "approvedAt": "2026-09-14T06:20:00Z",
+  "createdAt": "2026-09-14T05:00:00Z",
+  "lastLoginAt": "2026-10-10T17:45:00Z",
+  "profile": {
+    "gender": "MALE",
+    "dateOfBirth": "1995-04-12",
+    "heightCm": null,
+    "fitnessGoal": null,
+    "emergencyContact": "+919812345678",
+    "stepGoal": 8000,
+    "sleepGoalMinutes": 450,
+    "waterGoal": 8,
+    "currentStreak": 0,
+    "longestStreak": 0,
+    "healthDataConsent": true,
+    "consentAt": "2026-09-14T05:00:00Z",
+    "aiBuddyEnabled": false,
+    "buddyLanguage": "HINGLISH"
+  },
+  "membershipState": "EXPIRING",
+  "paidUntil": "2026-10-14",
+  "currentMembership": { "...": "MembershipDto" }
+}
+```
+
+- `profile` may be null for accounts created before profiles existed; `currentMembership` is null when nothing covers today. Detailed health data is not part of this view (D14).
+
+##### PUT /api/v1/manage/members/{id}
+
+- Body: `{ "fullName": "Rahul Sharma", "phone": "9876543210", "gender": "MALE", "dateOfBirth": "1995-04-12", "emergencyContact": "+919812345678" }`
+
+| Field | Rules |
+|---|---|
+| `fullName` | required, 2 to 120 characters |
+| `phone` | required, 10-digit Indian mobile |
+| `gender` | optional `MALE` \| `FEMALE` \| `OTHER` (null clears it) |
+| `dateOfBirth` | optional, in the past (null clears it) |
+| `emergencyContact` | optional, 7 to 14 digits with an optional leading `+` (null or blank clears it) |
+
+- The sign-in email cannot change. Goals, consents and Buddy settings belong to the member (Phase 3).
+- Response: the updated member detail; message `"Member updated"`. Audit `MEMBER_UPDATED`.
+- Errors: 400 `VALIDATION_ERROR`; 404 `NOT_FOUND`.
+
+##### PATCH /api/v1/manage/members/{id}/status
+
+- Body: `{ "status": "INACTIVE" }` (`ACTIVE` | `INACTIVE`). Message `"Member status updated"`.
+- Deactivating revokes the member's sessions; their next request returns `ACCOUNT_INACTIVE`. Reactivating counts against the gym's member limit (checked across all branches, gym row locked). Audit `MEMBER_STATUS_CHANGED`.
+- Errors: 400 `VALIDATION_ERROR`; 404 `NOT_FOUND`; 422 `INVALID_STATUS_TRANSITION` (already in that status, or a `PENDING`/`REJECTED` registration — use approvals); 422 `PLAN_LIMIT_REACHED`.
+
+##### GET /api/v1/manage/members/{id}/memberships
+
+- Response `data`: array of `MembershipDto`, newest start first, including cancelled ones. Not paginated.
+
+##### POST /api/v1/manage/members/{id}/memberships
+
+- Assign or renew. HTTP 201, message `"Membership saved"`.
+- Body: `{ "planId": 31, "startDate": null, "amount": 1500.00, "notes": "UPI ref 9921" }`
+
+| Field | Rules |
+|---|---|
+| `planId` | required; active plan of the gym valid at the member's branch (`ALL_BRANCHES`, or `SINGLE_BRANCH` for that branch) |
+| `startDate` | optional. Default: the day after `paidUntil` (renewal), or today when nothing is paid up. Allowed from 30 days before to 400 days after today, and must not overlap an `ACTIVE` membership |
+| `amount` | optional, at least 0, 8 digits and 2 decimals |
+| `notes` | optional, at most 500 characters |
+
+- The member must be `ACTIVE`. End date = start + `durationDays` − 1. Audit `MEMBERSHIP_ASSIGNED`.
+- Response `data`: the new `MembershipDto`.
+- Errors: 400 `VALIDATION_ERROR` (`planId` not assignable; `startDate` outside the window or overlapping, with the message naming the first free date); 404 `NOT_FOUND`; 422 `INVALID_STATUS_TRANSITION` (member not `ACTIVE`).
+
+##### PATCH /api/v1/manage/memberships/{id}/cancel
+
+- Body: `{ "reason": "Paid by mistake" }` (required, at most 500 characters). Message `"Membership cancelled"`.
+- Only `ACTIVE` memberships. Scope follows the member. Sets `status: CANCELLED`, `cancelledAt`, `cancelReason`; the membership stops counting towards coverage. Audit `MEMBERSHIP_CANCELLED`.
+- Errors: 400 `VALIDATION_ERROR`; 404 `NOT_FOUND`; 422 `INVALID_STATUS_TRANSITION` (already cancelled or expired).
+
+##### GET /api/v1/manage/renewals-due
+
+- Query: `days` (1 to 90, default 7), `branchId` (owner only), `page`, `size` (default 20). Always sorted by end date, soonest first.
+- Rows: `ACTIVE` members whose `ACTIVE` membership ends between today and today + `days` and who have no later `ACTIVE` membership (not renewed).
+- Response `data`: `PageResponse` of:
+
+```json
+{
+  "memberId": 118,
+  "memberCode": "GYM0007-M0042",
+  "fullName": "Rahul Sharma",
+  "phone": "9876543210",
+  "branchId": 11,
+  "branchName": "Koramangala",
+  "membershipId": 501,
+  "planName": "Monthly",
+  "endDate": "2026-10-14",
+  "daysLeft": 3
+}
+```
+
+- Errors: 400 `VALIDATION_ERROR` (`days` outside 1–90).
+
 #### 13.2.7 Internal jobs (`/api/v1/internal/jobs`)
 
 Not called by the frontend; documented for completeness. Called once a day by an external scheduler.
@@ -2493,6 +2670,7 @@ Not called by the frontend; documented for completeness. Called once a day by an
 
 | Milestone | What the frontend gets |
 |---|---|
+| M2.4 | Member list (coverage state, search), member detail and basic edits, activate/deactivate (immediate sign-out, member limit), membership history, assign/renew (renewal starts after paid-up coverage), cancel, renewals due |
 | M2.3 | Member join page and registration (`/public/join/{token}`, consent required); pending approvals with approve (member code, first membership, gym member limit) and reject (reason shown at login) under `/manage/approvals`; emails to the member on both decisions |
 | M2.2 | Membership plans (`/owner/membership-plans`, `/manage/membership-plans`); `POST /auth/set-password` for single-use set-password links. Login now counts only failed attempts towards its limit; a phone shared by several accounts is only reported (`PHONE_LOGIN_AMBIGUOUS`) when the password matches one of them; new passwords are 8 to 72 characters; the branch admin list only sorts by safe fields |
 | M2.1 | Gym profile, branches (plan limit, QR token), Branch Admins (emailed temporary password), branch QR PNG and poster; account and branch changes take effect on the next request (`ACCOUNT_INACTIVE`, `BRANCH_INACTIVE`, `TOKEN_INVALID`) |
