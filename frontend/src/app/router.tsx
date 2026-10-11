@@ -1,150 +1,107 @@
-import React from 'react';
-import { createBrowserRouter, Navigate, Outlet } from 'react-router-dom';
-import { useAuthStore, UserRole } from '../store/authStore';
-
-// Layouts
+import { lazy, Suspense, type ReactNode } from 'react';
+import { createBrowserRouter, type RouteObject } from 'react-router-dom';
 import { PublicLayout } from '../layouts/PublicLayout';
-import { AdminLayout } from '../layouts/AdminLayout';
-import { MemberLayout } from '../layouts/MemberLayout';
+import { SplashScreen } from '../components/WakingUpScreen';
+import { RoleGuard } from './RoleGuard';
+import { ErrorResult } from '../components/ErrorResult';
+import { ScreenPlaceholder } from '../features/ScreenPlaceholder';
+import { InactivePage, PendingPage, RejectedPage, UnavailablePage } from '../features/status/StatusPages';
 
-// Public Pages
-import { LandingPage } from '../features/registration/LandingPage';
-import { LoginPage } from '../features/auth/LoginPage';
-import { ForgotPasswordPage } from '../features/auth/ForgotPasswordPage';
-import {
-  GymRegistrationPage,
-  MemberRegistrationPage,
-} from '../features/registration/RegistrationPages';
-import { ApprovalPendingPage } from '../features/auth/ApprovalPendingPage';
-import { ServiceUnavailablePage } from '../features/auth/ServiceUnavailablePage';
-import { AccessDeniedPage } from '../features/auth/AccessDeniedPage';
+type Milestone = 'F2' | 'F3' | 'F4';
 
-// Admin & Member Pages
-import { PlatformDashboardPage } from '../features/platform/PlatformDashboardPage';
-import { OwnerDashboardPage, OwnerSubscriptionPage } from '../features/owner/OwnerPages';
-import { BranchDashboardPage } from '../features/branch/BranchDashboardPage';
-import {
-  MemberHomePage,
-  MemberLogPage,
-  MemberBuddyPage,
-  MemberProgressPage,
-  MemberProfilePage,
-} from '../features/member/MemberPages';
+// Each area is its own chunk: a member's phone never downloads the admin shells (Design.md 10)
+const AdminLayout = lazy(() => import('../layouts/AdminLayout').then((m) => ({ default: m.AdminLayout })));
+const MemberLayout = lazy(() => import('../layouts/MemberLayout').then((m) => ({ default: m.MemberLayout })));
+const Area = ({ children }: { children: ReactNode }) => <Suspense fallback={<SplashScreen />}>{children}</Suspense>;
 
-// Role Guard Component
-export interface ProtectedRouteProps {
-  allowedRoles: UserRole[];
-}
+/** Routes of the navigation map (Design.md 8.0) whose screens a later milestone builds. */
+const planned = (milestone: Milestone, paths: string[]): RouteObject[] =>
+  paths.map((path) =>
+    path === '' ? { index: true, element: <ScreenPlaceholder milestone={milestone} /> } : { path, element: <ScreenPlaceholder milestone={milestone} /> },
+  );
 
-export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ allowedRoles }) => {
-  const { isAuthenticated, user } = useAuthStore();
+const staffShared = ['approvals', 'approvals/:memberId/approve', 'members', 'members/:id', 'members/:id/renew', 'members/:id/edit', 'renewals', 'import'];
 
-  if (!isAuthenticated || !user) {
-    return <Navigate to="/login" replace />;
-  }
-
-  if (!allowedRoles.includes(user.role)) {
-    return <Navigate to="/access-denied" replace />;
-  }
-
-  return <Outlet />;
-};
-
-export const router = createBrowserRouter([
-  // Public Routes
+export const routes: RouteObject[] = [
+  {
+    element: <PublicLayout wide />,
+    children: planned('F2', ['/']),
+  },
   {
     element: <PublicLayout />,
     children: [
-      { path: '/', element: <LandingPage /> },
-      { path: '/login', element: <LoginPage /> },
-      { path: '/forgot-password', element: <ForgotPasswordPage /> },
-      { path: '/register-gym/:token', element: <GymRegistrationPage /> },
-      { path: '/join/:branchQrToken', element: <MemberRegistrationPage /> },
-      { path: '/pending', element: <ApprovalPendingPage /> },
-      { path: '/unavailable', element: <ServiceUnavailablePage /> },
-      { path: '/access-denied', element: <AccessDeniedPage /> },
+      ...planned('F2', ['/login', '/forgot-password', '/set-password', '/change-password', '/register-gym/:token']),
+      ...planned('F4', ['/join/:branchQrToken']),
+      { path: '/pending', element: <PendingPage /> },
+      { path: '/rejected', element: <RejectedPage /> },
+      { path: '/inactive', element: <InactivePage /> },
+      { path: '/unavailable', element: <UnavailablePage /> },
     ],
   },
-
-  // Platform Admin Area
   {
     path: '/platform',
-    element: <ProtectedRoute allowedRoles={['PLATFORM_ADMIN']} />,
+    element: (
+      <RoleGuard roles={['PLATFORM_ADMIN']}>
+        <Area>
+          <AdminLayout role="PLATFORM_ADMIN" />
+        </Area>
+      </RoleGuard>
+    ),
     children: [
-      {
-        element: <AdminLayout />,
-        children: [
-          { index: true, element: <Navigate to="/platform/dashboard" replace /> },
-          { path: 'dashboard', element: <PlatformDashboardPage /> },
-          { path: 'gyms', element: <PlatformDashboardPage /> },
-          { path: 'plans', element: <PlatformDashboardPage /> },
-          { path: 'settings', element: <PlatformDashboardPage /> },
-          { path: 'audit', element: <PlatformDashboardPage /> },
-        ],
-      },
+      ...planned('F2', ['', 'gym-requests', 'gym-requests/:gymId', 'gyms', 'gyms/:gymId', 'gyms/:gymId/renew', 'renewals',
+        'plans', 'plans/new', 'plans/:id', 'workout-types', 'workout-types/new', 'workout-types/:id', 'audit-log', 'settings',
+        'notifications', 'account/password']),
+      { path: '*', element: <ErrorResult code={404} home="/platform" /> },
     ],
   },
-
-  // Gym Owner Area
   {
     path: '/owner',
-    element: <ProtectedRoute allowedRoles={['GYM_OWNER']} />,
+    element: (
+      <RoleGuard roles={['GYM_OWNER']}>
+        <Area>
+          <AdminLayout role="GYM_OWNER" />
+        </Area>
+      </RoleGuard>
+    ),
     children: [
-      {
-        element: <AdminLayout />,
-        children: [
-          { index: true, element: <Navigate to="/owner/dashboard" replace /> },
-          { path: 'dashboard', element: <OwnerDashboardPage /> },
-          { path: 'branches', element: <OwnerDashboardPage /> },
-          { path: 'members', element: <OwnerDashboardPage /> },
-          { path: 'plans', element: <OwnerDashboardPage /> },
-          { path: 'subscription', element: <OwnerSubscriptionPage /> },
-          { path: 'reports', element: <OwnerDashboardPage /> },
-        ],
-      },
+      ...planned('F3', ['', ...staffShared, 'branches', 'branches/new', 'branches/:id', 'branch-admins', 'branch-admins/new',
+        'branch-admins/:id', 'plans', 'plans/new', 'plans/:id', 'gym', 'subscription', 'notifications', 'account/password']),
+      { path: '*', element: <ErrorResult code={404} home="/owner" /> },
     ],
   },
-
-  // Branch Admin Area
   {
     path: '/branch',
-    element: <ProtectedRoute allowedRoles={['BRANCH_ADMIN']} />,
+    element: (
+      <RoleGuard roles={['BRANCH_ADMIN']}>
+        <Area>
+          <AdminLayout role="BRANCH_ADMIN" />
+        </Area>
+      </RoleGuard>
+    ),
     children: [
-      {
-        element: <AdminLayout />,
-        children: [
-          { index: true, element: <Navigate to="/branch/dashboard" replace /> },
-          { path: 'dashboard', element: <BranchDashboardPage /> },
-          { path: 'members', element: <BranchDashboardPage /> },
-          { path: 'renewals', element: <BranchDashboardPage /> },
-          { path: 'announcements', element: <BranchDashboardPage /> },
-        ],
-      },
+      ...planned('F3', ['', ...staffShared, 'qr', 'notifications', 'account/password']),
+      { path: '*', element: <ErrorResult code={404} home="/branch" /> },
     ],
   },
-
-  // Member Area (Mobile-First Bottom Tabs)
   {
     path: '/app',
-    element: <ProtectedRoute allowedRoles={['MEMBER']} />,
+    element: (
+      <RoleGuard roles={['MEMBER']}>
+        <Area>
+          <MemberLayout />
+        </Area>
+      </RoleGuard>
+    ),
     children: [
-      {
-        element: <MemberLayout />,
-        children: [
-          { index: true, element: <Navigate to="/app/home" replace /> },
-          { path: 'home', element: <MemberHomePage /> },
-          { path: 'log', element: <MemberLogPage /> },
-          { path: 'buddy', element: <MemberBuddyPage /> },
-          { path: 'progress', element: <MemberProgressPage /> },
-          { path: 'profile', element: <MemberProfilePage /> },
-        ],
-      },
+      ...planned('F4', ['', 'log', 'buddy', 'progress', 'me', 'me/edit', 'me/goals', 'me/membership', 'me/settings',
+        'me/password', 'notifications']),
+      { path: '*', element: <ErrorResult code={404} home="/app" /> },
     ],
   },
-
-  // Fallback 404
   {
-    path: '*',
-    element: <Navigate to="/" replace />,
+    element: <PublicLayout />,
+    children: [{ path: '*', element: <ErrorResult code={404} /> }],
   },
-]);
+];
+
+export const router = createBrowserRouter(routes);

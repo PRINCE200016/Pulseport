@@ -1,124 +1,131 @@
-import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios';
+import axios, { type AxiosError, type InternalAxiosRequestConfig } from 'axios';
 import { useAuthStore } from '../store/authStore';
+import { navigateTo, toast } from '../app/navigation';
+import { statusRouteFor, toApiError, type ApiEnvelope } from './errors';
+import i18n from '../i18n/i18n';
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE || '/api/v1';
+// Always relative: Vercel rewrites /api to Render, Vite proxies it in development (CLAUDE.md)
+export const API_BASE_URL = '/api/v1';
 
 export const apiClient = axios.create({
   baseURL: API_BASE_URL,
   withCredentials: true,
-  headers: {
-    'Content-Type': 'application/json',
-  },
+  headers: { 'Content-Type': 'application/json' },
 });
 
-let isRefreshing = false;
-let failedQueue: Array<{
-  resolve: (value?: unknown) => void;
-  reject: (reason?: unknown) => void;
-}> = [];
+type RetryConfig = InternalAxiosRequestConfig & { _refreshed?: boolean; _rateRetried?: boolean };
 
-const processQueue = (error: unknown, token: string | null = null) => {
-  failedQueue.forEach((prom) => {
-    if (error) {
-      prom.reject(error);
-    } else {
-      prom.resolve(token);
-    }
+let refreshing: Promise<string> | null = null;
+
+/**
+ * The refresh token rotates on every use and a reused one signs the user out everywhere (theft
+ * detection), so refreshes are single-flight within a tab and serialised across tabs (Design.md 9).
+ */
+const withCrossTabLock = <T>(fn: () => Promise<T>): Promise<T> =>
+  typeof navigator !== 'undefined' && navigator.locks?.request
+    ? (navigator.locks.request('pp-refresh', fn) as Promise<T>)
+    : fn();
+
+export const refreshAccessToken = (): Promise<string> => {
+  refreshing ??= withCrossTabLock(async () => {
+    const response = await axios.post<ApiEnvelope<{ accessToken: string }>>(
+      `${API_BASE_URL}/auth/refresh`,
+      {},
+      { withCredentials: true },
+    );
+    const token = response.data?.data?.accessToken;
+    if (!token) throw new Error('Refresh response has no access token');
+    useAuthStore.getState().setAccessToken(token);
+    return token;
+  }).finally(() => {
+    refreshing = null;
   });
-  failedQueue = [];
+  return refreshing;
 };
 
-// Request interceptor: attach bearer access token from memory
-apiClient.interceptors.request.use(
-  (config: InternalAxiosRequestConfig) => {
-    const token = useAuthStore.getState().accessToken;
-    if (token && config.headers) {
-      config.headers.Authorization = `Bearer ${token}`;
-    }
-    return config;
-  },
-  (error) => Promise.reject(error)
-);
+const isAuthEndpoint = (url?: string) => !!url && /\/auth\/(login|refresh|logout)$/.test(url);
 
-// Response interceptor: envelope handling, gym status header, and token refresh
+const currentPath = () => `${window.location.pathname}${window.location.search}`;
+
+const signOutToLogin = (reason?: string) => {
+  useAuthStore.getState().logout();
+  if (reason) toast.info(reason);
+  navigateTo(`/login?next=${encodeURIComponent(currentPath())}`, { replace: true });
+};
+
+const wait = (seconds: number) => new Promise((resolve) => setTimeout(resolve, seconds * 1000));
+
+apiClient.interceptors.request.use((config) => {
+  const token = useAuthStore.getState().accessToken;
+  if (token) config.headers.Authorization = `Bearer ${token}`;
+  return config;
+});
+
 apiClient.interceptors.response.use(
   (response) => {
-    // Check X-Gym-Status header (e.g. GRACE)
-    const gymStatusHeader = response.headers['x-gym-status'];
-    if (gymStatusHeader) {
-      useAuthStore.getState().setGymStatus(gymStatusHeader);
+    const gymStatus = response.headers['x-gym-status'];
+    // The header is sent only while the gym is in grace; its absence means the banner goes away
+    if (response.config.url && !isAuthEndpoint(response.config.url)) {
+      useAuthStore.getState().setGymStatus(gymStatus ?? null);
     }
-
     return response;
   },
-  async (error: AxiosError<{ errorCode?: string; message?: string }>) => {
-    const originalRequest = error.config as InternalAxiosRequestConfig & { _retry?: boolean };
+  async (error: AxiosError) => {
+    const config = error.config as RetryConfig | undefined;
+    const apiError = toApiError(error);
 
-    // Handle gym suspension / account status redirects
-    const errorCode = error.response?.data?.errorCode;
-    if (errorCode === 'ACCOUNT_PENDING') {
-      window.location.href = '/pending';
-      return Promise.reject(error);
-    }
-    if (
-      errorCode === 'GYM_BLOCKED' ||
-      errorCode === 'GYM_ON_HOLD' ||
-      errorCode === 'GYM_PENDING_DELETION'
-    ) {
-      window.location.href = '/unavailable';
+    // Account and gym states leave the signed-in area for their status page
+    const statusRoute = statusRouteFor(apiError.code);
+    if (statusRoute) {
+      if (apiError.code === 'PASSWORD_CHANGE_REQUIRED') useAuthStore.getState().setMustChangePassword(true);
+      navigateTo(statusRoute, { replace: true, state: { message: apiError.message } });
       return Promise.reject(error);
     }
 
-    // Handle token expiration
-    if (
-      error.response?.status === 401 &&
-      errorCode === 'TOKEN_EXPIRED' &&
-      originalRequest &&
-      !originalRequest._retry
-    ) {
-      if (isRefreshing) {
-        return new Promise((resolve, reject) => {
-          failedQueue.push({ resolve, reject });
-        })
-          .then((token) => {
-            if (originalRequest.headers) {
-              originalRequest.headers.Authorization = `Bearer ${token}`;
-            }
-            return apiClient(originalRequest);
-          })
-          .catch((err) => Promise.reject(err));
-      }
+    if (!config || isAuthEndpoint(config.url)) return Promise.reject(error);
 
-      originalRequest._retry = true;
-      isRefreshing = true;
-
+    // Expired access token: refresh once (queued with any parallel request), then retry
+    if (apiError.code === 'TOKEN_EXPIRED' && !config._refreshed) {
+      config._refreshed = true;
       try {
-        const refreshResponse = await axios.post(
-          `${API_BASE_URL}/auth/refresh`,
-          {},
-          { withCredentials: true }
-        );
-
-        const newAccessToken = refreshResponse.data?.data?.accessToken;
-        if (newAccessToken) {
-          useAuthStore.getState().setAccessToken(newAccessToken);
-          processQueue(null, newAccessToken);
-          if (originalRequest.headers) {
-            originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
-          }
-          return apiClient(originalRequest);
-        } else {
-          throw new Error('Refresh response missing access token');
-        }
-      } catch (refreshErr) {
-        processQueue(refreshErr, null);
-        useAuthStore.getState().logout();
-        return Promise.reject(refreshErr);
-      } finally {
-        isRefreshing = false;
+        const token = await refreshAccessToken();
+        config.headers.Authorization = `Bearer ${token}`;
+        return apiClient(config);
+      } catch (refreshError) {
+        const refreshApiError = toApiError(refreshError);
+        const route = statusRouteFor(refreshApiError.code);
+        if (route) navigateTo(route, { replace: true, state: { message: refreshApiError.message } });
+        else signOutToLogin(i18n.t('session.ended'));
+        return Promise.reject(error);
       }
+    }
+
+    // Malformed or revoked token, or the account changed since sign-in: no retry of this call;
+    // one silent refresh decides whether the session survives.
+    if (apiError.code === 'TOKEN_INVALID') {
+      useAuthStore.getState().setAccessToken('');
+      try {
+        await refreshAccessToken();
+        if (apiError.message) toast.info(apiError.message);
+      } catch {
+        signOutToLogin(apiError.message ?? i18n.t('session.ended'));
+      }
+      return Promise.reject(error);
+    }
+
+    // Short rate-limit waits: retry a GET once; never auto-retry writes (Design.md 9)
+    if (
+      apiError.code === 'RATE_LIMITED' &&
+      config.method === 'get' &&
+      !config._rateRetried &&
+      apiError.retryAfter !== undefined &&
+      apiError.retryAfter <= 5
+    ) {
+      config._rateRetried = true;
+      await wait(apiError.retryAfter);
+      return apiClient(config);
     }
 
     return Promise.reject(error);
-  }
+  },
 );

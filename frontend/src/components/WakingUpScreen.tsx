@@ -1,94 +1,47 @@
-import React, { useEffect, useState } from 'react';
-import { Spin, Button, Result } from 'antd';
+import { Button } from 'antd';
 import { useTranslation } from 'react-i18next';
-import { apiClient } from '../api/axios';
+import { Logo, PulseTrace } from './brand/PulseTrace';
+import './system.css';
 
 interface WakingUpScreenProps {
-  children: React.ReactNode;
+  /** Seconds until the next automatic attempt; null while an attempt is running. */
+  retryIn: number | null;
+  /** After 30 s: stop retrying on our own and ask the user. */
+  gaveUp: boolean;
+  onRetry: () => void;
 }
 
-export const WakingUpScreen: React.FC<WakingUpScreenProps> = ({ children }) => {
+/** Cold-start screen, shown only when /health takes more than 3 s (Design.md 7.1, 8.1). */
+export const WakingUpScreen = ({ retryIn, gaveUp, onRetry }: WakingUpScreenProps) => {
   const { t } = useTranslation();
-  const [isServerReady, setIsServerReady] = useState<boolean>(false);
-  const [showWakingUp, setShowWakingUp] = useState<boolean>(false);
-  const [errorCount, setErrorCount] = useState<number>(0);
-
-  useEffect(() => {
-    let isMounted = true;
-    let timer: NodeJS.Timeout | null = null;
-
-    // Show waking up message if health check takes longer than 3 seconds
-    timer = setTimeout(() => {
-      if (isMounted && !isServerReady) {
-        setShowWakingUp(true);
-      }
-    }, 3000);
-
-    const pingHealth = async (delay = 0) => {
-      if (delay > 0) {
-        await new Promise((res) => setTimeout(res, delay));
-      }
-      try {
-        const res = await apiClient.get('/health', { timeout: 4000 });
-        if (res.data?.status === 'UP' || res.status === 200) {
-          if (isMounted) {
-            setIsServerReady(true);
-            setShowWakingUp(false);
-          }
-          return;
-        }
-      } catch {
-        if (isMounted) {
-          setErrorCount((prev) => prev + 1);
-          // Exponential backoff retry: 1s, 2s, 4s, capped at 5s
-          const nextDelay = Math.min(1000 * Math.pow(1.5, errorCount), 5000);
-          pingHealth(nextDelay);
-        }
-      }
-    };
-
-    pingHealth();
-
-    return () => {
-      isMounted = false;
-      if (timer) clearTimeout(timer);
-    };
-  }, [errorCount, isServerReady]);
-
-  if (!isServerReady && showWakingUp) {
-    return (
-      <div
-        style={{
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'center',
-          minHeight: '100vh',
-          padding: '24px',
-          textAlign: 'center',
-          background: 'var(--bg-color, #f5f5f5)',
-        }}
-      >
-        <Result
-          icon={<Spin size="large" />}
-          title={t('common.wakingUp')}
-          subTitle="Free hosting services spin down on idle. Please hold on while we start the instance."
-          extra={[
-            <Button
-              key="retry"
-              type="primary"
-              onClick={() => {
-                setErrorCount(0);
-                setShowWakingUp(true);
-              }}
-            >
-              {t('common.retry')}
-            </Button>,
-          ]}
-        />
+  return (
+    <main className="pp-system-screen" aria-busy={!gaveUp}>
+      <Logo />
+      <PulseTrace animated={!gaveUp} flat={gaveUp} width={200} />
+      <div role="status" aria-live="polite">
+        <h1 className="pp-system-screen__title">{gaveUp ? t('boot.stillWaking') : t('boot.waking')}</h1>
+        {!gaveUp && retryIn !== null && retryIn > 0 && (
+          <p className="pp-system-screen__body">{t('boot.retryIn', { count: retryIn })}</p>
+        )}
       </div>
-    );
-  }
+      {gaveUp && (
+        <Button type="primary" size="large" onClick={onRetry}>
+          {t('common.tryAgain')}
+        </Button>
+      )}
+    </main>
+  );
+};
 
-  return <>{children}</>;
+/** First paint while /health answers quickly: the logo on Chalk, nothing else. */
+export const SplashScreen = () => {
+  const { t } = useTranslation();
+  return (
+    <main className="pp-system-screen" aria-busy="true">
+      <Logo />
+      <span className="pp-visually-hidden" role="status">
+        {t('common.loading')}
+      </span>
+    </main>
+  );
 };

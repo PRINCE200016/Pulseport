@@ -1,0 +1,20 @@
+.pp-status-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 2px 8px;
+  border: 1px solid transparent;
+  border-radius: var(--pp-radius-sm);
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.pp-status-tag__dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: none; }
+.pp-status-tag--success { background: var(--pp-success-soft); color: var(--pp-success); }
+.pp-status-tag--warning { background: var(--pp-warning-soft); color: var(--pp-warning); }
+.pp-status-tag--danger { background: var(--pp-danger-soft); color: var(--pp-danger); }
+.pp-status-tag--info { background: var(--pp-info-soft); color: var(--pp-info); }
+.pp-status-tag--muted { background: var(--pp-muted-soft); color: var(--pp-text-secondary); }
+.pp-status-tag--outlined { background: transparent; border-color: currentColor; }

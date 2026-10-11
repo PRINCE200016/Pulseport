@@ -1,0 +1,20 @@
+:root { --pp-logo-outline: #0D4A5E; }
+:root[data-theme="dark"] { --pp-logo-outline: #EEF2F3; }
+
+.pp-logo { display: inline-flex; align-items: center; gap: 8px; color: var(--pp-logo-outline); }
+.pp-logo__word {
+  font-family: var(--pp-font-display);
+  font-variation-settings: 'wdth' 87.5;
+  font-weight: 700;
+  font-size: 20px;
+  line-height: 1;
+}
+
+.pp-trace { display: block; color: var(--pp-pulse); }
+.pp-trace path { stroke-dasharray: 1; stroke-dashoffset: 0; }
+.pp-trace--animated path { animation: pp-trace-draw 1.2s linear infinite both; }
+
+@keyframes pp-trace-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}

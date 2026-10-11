@@ -1,79 +1,32 @@
-import React from 'react';
-import { Outlet, useNavigate } from 'react-router-dom';
-import { Layout, Button, Space, Typography, Dropdown, MenuProps } from 'antd';
-import { GlobalOutlined, SunOutlined, MoonOutlined } from '@ant-design/icons';
+import { Link, Outlet } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { useThemeStore } from '../app/theme';
+import { Logo } from '../components/brand/PulseTrace';
+import { LanguageSwitch } from '../components/PreferenceSwitches';
+import { OfflineBar } from '../components/StatusBanner';
+import './shell.css';
+import './public.css';
 
-const { Header, Content, Footer } = Layout;
-const { Title, Text } = Typography;
-
-export const PublicLayout: React.FC = () => {
-  const { t, i18n } = useTranslation();
-  const navigate = useNavigate();
-  const { mode, toggleTheme } = useThemeStore();
-
-  const languageItems: MenuProps['items'] = [
-    { key: 'en', label: 'English', onClick: () => i18n.changeLanguage('en') },
-    { key: 'hi', label: 'हिंदी (Hindi)', onClick: () => i18n.changeLanguage('hi') },
-  ];
-
+/**
+ * Unauthenticated pages and status pages (Design.md 6.1): edge to edge on phone, a centred 480 px
+ * column from md. The landing page opts into full width.
+ */
+export const PublicLayout = ({ wide = false }: { wide?: boolean }) => {
+  const { t } = useTranslation();
   return (
-    <Layout style={{ minHeight: '100vh' }}>
-      <Header
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          padding: '0 20px',
-          background: 'inherit',
-          borderBottom: '1px solid rgba(0,0,0,0.06)',
-        }}
-      >
-        <div
-          style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 8 }}
-          onClick={() => navigate('/')}
-        >
-          <div
-            style={{
-              width: 32,
-              height: 32,
-              borderRadius: 8,
-              background: '#1677ff',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: '#fff',
-              fontWeight: 'bold',
-            }}
-          >
-            P
-          </div>
-          <Title level={4} style={{ margin: 0, color: '#1677ff' }}>
-            PulsePort
-          </Title>
-        </div>
-
-        <Space>
-          <Dropdown menu={{ items: languageItems }} trigger={['click']}>
-            <Button icon={<GlobalOutlined />}>
-              {i18n.language === 'hi' ? 'हिंदी' : 'EN'}
-            </Button>
-          </Dropdown>
-          <Button
-            icon={mode === 'dark' ? <SunOutlined /> : <MoonOutlined />}
-            onClick={toggleTheme}
-          />
-        </Space>
-      </Header>
-
-      <Content style={{ padding: '24px 16px', display: 'flex', flexDirection: 'column' }}>
+    <div className="pp-public">
+      <a className="pp-skip-link" href="#main">
+        {t('nav.skipToContent')}
+      </a>
+      <header className="pp-topbar pp-public__bar">
+        <Link to="/" className="pp-topbar__title" aria-label={t('nav.startLink')}>
+          <Logo />
+        </Link>
+        <LanguageSwitch />
+      </header>
+      <OfflineBar />
+      <main id="main" tabIndex={-1} className={wide ? 'pp-public__main pp-public__main--wide' : 'pp-public__main'}>
         <Outlet />
-      </Content>
-
-      <Footer style={{ textAlign: 'center', padding: '16px' }}>
-        <Text type="secondary">PulsePort © 2026 – {t('common.tagline')}</Text>
-      </Footer>
-    </Layout>
+      </main>
+    </div>
   );
 };

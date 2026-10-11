@@ -26,8 +26,9 @@ See `docs/MASTER_PLAN.md` for milestone scope. Statuses: TODO, IN_PROGRESS, WAIT
 | M4.2      | DONE   | 2026-10-11 | 473 | Daily job: subscription and membership reminders, membership expiry; exactly once (D33) |
 | M4.3      | DONE   | 2026-10-11 | 476 | Owner/branch dashboard (/manage/dashboard) with per-branch rows and 14-day activity trend; inactive gyms on the platform dashboard (D34) |
 | M4.4      | DONE   | 2026-10-11 | 478 | Demo data (scripts/seed-demo.sh/.ps1, never in prod) and docs/openapi.json; backend MVP complete; Design.md updated through M4.4 |
-| GATE F0   | WAITING |      |               | Design intake – waiting for the user's design material and approval |
-| F1–F5     | TODO   |      |               |       |
+| GATE F0   | DONE   | 2026-10-11 |         | Approved by the user: docs/Design.md v1.2 (tokens, phone-first shells per role, screen inventory, coverage matrix) |
+| F1        | WAITING_APPROVAL | 2026-10-11 | 25 (frontend) | Frontend foundation: Design.md tokens and light/dark/system theme; API client (single-flight refresh serialised across tabs, error codes routed per Design.md 9, short 429 GET retry); boot with WakingUpScreen and session restore; RoleGuard and safe ?next=; Public, Platform/Owner/Branch (bottom nav, rail, sider per role) and Member shells; status pages; en/hi; PWA colours; Vercel rewrite to Render staging; Phase 0 mock pages removed (screens arrive in F2-F4) |
+| F2–F5     | TODO   |      |               |       |
 | M5.1–M5.5 | TODO   |      |               |       |
 | F6        | TODO   |      |               |       |
 | M6.1–M6.4 | TODO   |      |               |       |

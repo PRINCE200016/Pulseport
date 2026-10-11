@@ -1,49 +1,141 @@
 {
+  "app": {
+    "name": "PulsePort"
+  },
   "common": {
-    "appName": "PulsePort",
-    "tagline": "Scan. Join. Track. Thrive.",
-    "loading": "Loading...",
-    "save": "Save",
-    "cancel": "Cancel",
-    "submit": "Submit",
-    "logout": "Logout",
-    "back": "Back",
-    "wakingUp": "Waking up the server, just a few seconds...",
-    "retry": "Retry",
-    "language": "Language",
-    "theme": "Theme",
-    "light": "Light",
-    "dark": "Dark"
+    "loading": "Loading…",
+    "tryAgain": "Try again"
   },
   "nav": {
+    "main": "Main navigation",
+    "more": "More",
+    "skipToContent": "Skip to content",
+    "homeLink": "Go to home",
+    "startLink": "PulsePort home page",
+    "platformContext": "PulsePort admin",
     "home": "Home",
-    "log": "Log",
-    "buddy": "Pulse Buddy",
-    "progress": "Progress",
-    "profile": "Profile",
     "dashboard": "Dashboard",
-    "gyms": "Gyms",
+    "gymRequests": "Gym requests",
     "requests": "Requests",
-    "branches": "Branches",
-    "plans": "Plans",
-    "members": "Members",
-    "reports": "Reports",
+    "gyms": "Gyms",
+    "renewalsDue": "Renewals due",
+    "renewals": "Renewals",
+    "subscriptionPlans": "Subscription plans",
+    "workoutTypes": "Workout types",
+    "auditLog": "Audit log",
     "settings": "Settings",
-    "auditLog": "Audit Log"
+    "approvals": "Approvals",
+    "members": "Members",
+    "bulkImport": "Bulk import",
+    "branches": "Branches",
+    "branchAdmins": "Branch admins",
+    "membershipPlans": "Membership plans",
+    "gymProfile": "Gym profile",
+    "mySubscription": "My subscription",
+    "qrPoster": "QR poster",
+    "log": "Log",
+    "buddy": "Buddy",
+    "progress": "Progress",
+    "profile": "Profile"
+  },
+  "roles": {
+    "PLATFORM_ADMIN": "Platform admin",
+    "GYM_OWNER": "Gym owner",
+    "BRANCH_ADMIN": "Branch admin",
+    "MEMBER": "Member"
+  },
+  "account": {
+    "title": "Account",
+    "open": "Open account menu",
+    "language": "Language",
+    "theme": "Theme",
+    "themeSystem": "System",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "changePassword": "Change password",
+    "logout": "Log out"
+  },
+  "notifications": {
+    "bell": "Notifications",
+    "bellUnread_one": "Notifications, {{count}} unread",
+    "bellUnread_other": "Notifications, {{count}} unread"
+  },
+  "grace": {
+    "owner": "Your PulsePort subscription has ended. Contact PulsePort to renew before service pauses.",
+    "branchAdmin": "This gym's PulsePort subscription needs renewal. Please tell the gym owner."
+  },
+  "system": {
+    "offline": "You're offline. Changes will need a connection to save."
+  },
+  "session": {
+    "ended": "Your session ended. Log in again."
+  },
+  "boot": {
+    "waking": "Waking up the server, just a few seconds…",
+    "stillWaking": "Still waking up. Check your connection or try again.",
+    "retryIn_one": "Trying again in {{count}} second",
+    "retryIn_other": "Trying again in {{count}} seconds"
+  },
+  "errors": {
+    "page403": {
+      "title": "You don't have access to this page",
+      "body": "This page belongs to a different role."
+    },
+    "page404": {
+      "title": "This page doesn't exist",
+      "body": "The link may be old, or the page may have moved."
+    },
+    "page500": {
+      "title": "Something failed on our side",
+      "body": "Try again in a moment."
+    },
+    "ref": "Ref: {{requestId}}",
+    "goHome": "Go to your home",
+    "goStart": "Go to the start page"
   },
   "status": {
-    "graceWarning": "Your gym subscription is in the grace period. Please contact support or renew soon to avoid service interruption."
+    "backToLogin": "Back to log in",
+    "yourGym": "Your gym",
+    "pending": {
+      "title": "Your registration is waiting for approval",
+      "gym": "PulsePort will review it soon.",
+      "member": "Your gym will review it soon.",
+      "any": "It will be reviewed soon.",
+      "email": "You'll get an email once you're approved."
+    },
+    "rejected": {
+      "title": "Your registration wasn't approved",
+      "nextOwner": "Contact PulsePort if you think this is a mistake.",
+      "nextMember": "Contact your gym's reception if you think this is a mistake."
+    },
+    "inactive": {
+      "accountTitle": "Your account is inactive",
+      "branchTitle": "This branch is inactive",
+      "account": "Your account is inactive. Contact your gym.",
+      "branch": "This branch is inactive. Contact your gym owner."
+    },
+    "unavailable": {
+      "blocked": "Service paused",
+      "on-hold": "Service on hold",
+      "pending-deletion": "This gym is scheduled for deletion",
+      "owner": "Contact PulsePort to renew or reactivate.",
+      "staff": "{{gym}}'s PulsePort service is paused. Contact your gym owner."
+    }
   },
-  "auth": {
-    "login": "Login",
-    "emailOrPhone": "Email or Mobile Number",
-    "password": "Password",
-    "forgotPassword": "Forgot Password?",
-    "accessDenied": "Access Denied",
-    "accessDeniedMessage": "You do not have permission to view this page.",
-    "approvalPending": "Approval Pending",
-    "approvalPendingMessage": "Your registration has been submitted and is awaiting administrator review.",
-    "serviceUnavailable": "Service Unavailable",
-    "serviceUnavailableMessage": "The service is temporarily unavailable or your gym subscription has expired."
+  "placeholder": {
+    "body": "This screen is being built in milestone {{milestone}}."
+  },
+  "statusNames": {
+    "PENDING": "Pending approval",
+    "ACTIVE": "Active",
+    "GRACE": "Grace period",
+    "ON_HOLD": "On hold",
+    "BLOCKED": "Blocked",
+    "DELETION_SCHEDULED": "Deletion scheduled",
+    "DELETED": "Deleted",
+    "REJECTED": "Rejected",
+    "INACTIVE": "Inactive",
+    "EXPIRED": "Expired",
+    "CANCELLED": "Cancelled"
   }
 }

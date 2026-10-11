@@ -2,7 +2,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://pulseport-api.onrender.com/api/:path*"
+      "destination": "https://pulseport-api-staging.onrender.com/api/:path*"
     },
     {
       "source": "/((?!assets/|favicon|manifest|icons/).*)",

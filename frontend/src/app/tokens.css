@@ -1,0 +1,53 @@
+/* Design tokens: docs/Design.md 3.7. Components read these variables; never hard-code colours. */
+:root {
+  --pp-bg:#F5F7F8; --pp-surface:#FFFFFF; --pp-surface-raised:#FFFFFF;
+  --pp-border:#DCE3E6; --pp-border-strong:#B8C5CB;
+  --pp-text:#1C2A31; --pp-text-secondary:#52646C; --pp-text-tertiary:#7A8B92;
+  --pp-primary:#0D4A5E; --pp-primary-hover:#13657F; --pp-primary-soft:#E6F0F3;
+  --pp-pulse:#E8445A; --pp-pulse-soft:#FDECEE;
+  --pp-turmeric:#E9A23B; --pp-turmeric-soft:#FDF3E2;
+  --pp-success:#1E8A5F; --pp-warning:#B86E00; --pp-danger:#C2362F; --pp-info:#2F6FB0; --pp-muted:#7A8B92;
+  --pp-success-soft:#E4F3EC; --pp-warning-soft:#F8EEDD; --pp-danger-soft:#F9E7E6; --pp-info-soft:#E6EEF7; --pp-muted-soft:#EEF1F2;
+  --pp-sleep:#5B6CD9; --pp-water:#2A9BB8;
+  --pp-radius-sm:6px; --pp-radius-md:10px; --pp-radius-lg:18px; --pp-radius-pill:999px;
+  --pp-font-display:'Anek Latin','Anek Devanagari','Mukta',system-ui,sans-serif;
+  --pp-font-body:'Mukta','Noto Sans Devanagari',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --pp-tabbar-h:64px; --pp-topbar-h:56px; --pp-rail-w:72px; --pp-sider-w:232px; --pp-actionbar-h:72px;
+  --pp-touch:44px;
+  --pp-safe-bottom:env(safe-area-inset-bottom, 0px);
+  /* motion (section 5) */
+  --pp-ease-out:cubic-bezier(0.23,1,0.32,1);
+  --pp-ease-in-out:cubic-bezier(0.77,0,0.175,1);
+  --pp-ease-drawer:cubic-bezier(0.32,0.72,0,1);
+  --pp-dur-press:120ms; --pp-dur-fast:160ms; --pp-dur-base:200ms; --pp-dur-sheet:280ms;
+  /* layers: never use other z-index values */
+  --pp-z-sticky:100; --pp-z-nav:200; --pp-z-sheet:300; --pp-z-modal:400; --pp-z-toast:500;
+}
+:root[data-theme="dark"] {
+  --pp-bg:#121D22; --pp-surface:#1A272E; --pp-surface-raised:#22323A;
+  --pp-border:#2E4049; --pp-border-strong:#41565F;
+  --pp-text:#EEF2F3; --pp-text-secondary:#A9B8BE; --pp-text-tertiary:#7D8F96;
+  --pp-primary:#5FB3CC; --pp-primary-hover:#7CC4D9; --pp-primary-soft:#173B47;
+  --pp-pulse:#FF6B7E; --pp-pulse-soft:#3D1F26;
+  --pp-turmeric:#F2B85C; --pp-turmeric-soft:#3A2E19;
+  --pp-success:#4CC28F; --pp-warning:#E6A23C; --pp-danger:#F0716A; --pp-info:#6EA8E0; --pp-muted:#7D8F96;
+  --pp-success-soft:#183A2D; --pp-warning-soft:#3A2D16; --pp-danger-soft:#3E2020; --pp-info-soft:#1C2E42; --pp-muted-soft:#24323A;
+  --pp-sleep:#8C99F0; --pp-water:#5CC0DA;
+}
+.pp-stat { font-family:var(--pp-font-display); font-variation-settings:'wdth' 87.5; font-weight:700; font-variant-numeric:tabular-nums; }
+/* Hindi: Devanagari face first and +2 px line height (3.2) */
+:lang(hi) {
+  --pp-font-display:'Anek Devanagari','Anek Latin','Mukta',system-ui,sans-serif;
+  --pp-font-body:'Mukta','Noto Sans Devanagari',system-ui,sans-serif;
+}
+:lang(hi) body { line-height:1.6; }
+html { color-scheme: light; -webkit-tap-highlight-color: transparent; }
+:root[data-theme="dark"] { color-scheme: dark; }
+button, a, [role="button"] { touch-action: manipulation; }
+:focus-visible { outline:2px solid var(--pp-primary); outline-offset:2px; }
+.pp-sheet, .ant-drawer-body, .ant-modal-wrap { overscroll-behavior: contain; }
+/* Reduced motion: remove movement, keep short opacity/colour fades that help comprehension (section 5) */
+@media (prefers-reduced-motion: reduce) {
+  *,*::before,*::after { animation-duration:.01ms!important; animation-iteration-count:1!important; scroll-behavior:auto!important; }
+  .pp-motion-move { transform:none!important; transition-property:opacity!important; transition-duration:120ms!important; }
+}

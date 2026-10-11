@@ -1,211 +1,154 @@
-import React, { useState, useEffect } from 'react';
-import { Outlet, useNavigate, useLocation } from 'react-router-dom';
-import {
-  Layout,
-  Menu,
-  Button,
-  Space,
-  Typography,
-  Dropdown,
-  MenuProps,
-  Alert,
-  Drawer,
-  Tag,
-} from 'antd';
-import {
-  DashboardOutlined,
-  ShopOutlined,
-  TeamOutlined,
-  CreditCardOutlined,
-  SettingOutlined,
-  FileTextOutlined,
-  LogoutOutlined,
-  MenuOutlined,
-  SunOutlined,
-  MoonOutlined,
-  GlobalOutlined,
-  BranchesOutlined,
-} from '@ant-design/icons';
+import { useEffect, useState } from 'react';
+import { Link, Outlet, useLocation } from 'react-router-dom';
+import { Menu } from 'antd';
+import { EllipsisOutlined } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
-import { useAuthStore } from '../store/authStore';
-import { useThemeStore } from '../app/theme';
+import { useAuthStore, homeFor } from '../store/authStore';
+import { ROLE_NAV, isActive, type StaffRole } from './roleNav';
+import { BottomNav, NavRail } from '../components/nav/BottomNav';
+import { Sheet } from '../components/Sheet';
+import { AccountSheet, initials } from '../components/AccountSheet';
+import { NotificationBell } from '../components/NotificationBell';
+import { OfflineBar, StatusBanner } from '../components/StatusBanner';
+import { Logo } from '../components/brand/PulseTrace';
+import './shell.css';
 
-const { Header, Sider, Content } = Layout;
-const { Title, Text } = Typography;
+/**
+ * One implementation for the Platform, Owner and Branch shells (Design.md 6.2, 6.4): bottom nav on
+ * phone, navigation rail on tablet, sider on desktop. The role picks the items and the banner copy.
+ */
+export const AdminLayout = ({ role }: { role: StaffRole }) => {
+  const { t } = useTranslation();
+  const { pathname } = useLocation();
+  const user = useAuthStore((s) => s.user);
+  const gymStatus = useAuthStore((s) => s.gymStatus);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
 
-export const AdminLayout: React.FC = () => {
-  const { t, i18n } = useTranslation();
-  const navigate = useNavigate();
-  const location = useLocation();
-  const { user, gymStatus, logout } = useAuthStore();
-  const { mode, toggleTheme } = useThemeStore();
-
-  const [collapsed, setCollapsed] = useState(false);
-  const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
-  const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
+  const home = homeFor(role);
+  const items = ROLE_NAV[role];
+  const primary = items.filter((item) => item.primary);
+  const overflow = items.filter((item) => !item.primary);
+  const current = items.find((item) => isActive(item, pathname, home));
+  const title = current ? t(current.labelKey) : t('app.name');
 
   useEffect(() => {
-    const handleResize = () => {
-      setIsMobile(window.innerWidth < 768);
-    };
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
+    document.title = `${title} · PulsePort`;
+  }, [title]);
 
-  const handleLogout = () => {
-    logout();
-    navigate('/login');
+  const navEntries = primary.map((item) => ({
+    to: item.to,
+    label: t(item.shortKey ?? item.labelKey),
+    icon: item.icon,
+    active: isActive(item, pathname, home),
+  }));
+  const more = {
+    label: t('nav.more'),
+    icon: <EllipsisOutlined />,
+    onOpen: () => setMoreOpen(true),
+    expanded: moreOpen,
   };
 
-  const getMenuItems = (): MenuProps['items'] => {
-    const role = user?.role;
-    if (role === 'PLATFORM_ADMIN') {
-      return [
-        { key: '/platform/dashboard', icon: <DashboardOutlined />, label: t('nav.dashboard') },
-        { key: '/platform/gyms', icon: <ShopOutlined />, label: t('nav.gyms') },
-        { key: '/platform/plans', icon: <CreditCardOutlined />, label: t('nav.plans') },
-        { key: '/platform/settings', icon: <SettingOutlined />, label: t('nav.settings') },
-        { key: '/platform/audit', icon: <FileTextOutlined />, label: t('nav.auditLog') },
-      ];
-    }
-    if (role === 'GYM_OWNER') {
-      return [
-        { key: '/owner/dashboard', icon: <DashboardOutlined />, label: t('nav.dashboard') },
-        { key: '/owner/branches', icon: <BranchesOutlined />, label: t('nav.branches') },
-        { key: '/owner/members', icon: <TeamOutlined />, label: t('nav.members') },
-        { key: '/owner/plans', icon: <CreditCardOutlined />, label: t('nav.plans') },
-        { key: '/owner/subscription', icon: <SettingOutlined />, label: 'My Subscription' },
-        { key: '/owner/reports', icon: <FileTextOutlined />, label: t('nav.reports') },
-      ];
-    }
-    // BRANCH_ADMIN
-    return [
-      { key: '/branch/dashboard', icon: <DashboardOutlined />, label: t('nav.dashboard') },
-      { key: '/branch/members', icon: <TeamOutlined />, label: t('nav.members') },
-      { key: '/branch/renewals', icon: <CreditCardOutlined />, label: 'Renewals' },
-      { key: '/branch/announcements', icon: <FileTextOutlined />, label: 'Announcements' },
-    ];
-  };
-
-  const handleMenuClick: MenuProps['onClick'] = ({ key }) => {
-    navigate(key);
-    if (isMobile) {
-      setMobileDrawerOpen(false);
-    }
-  };
-
-  const languageItems: MenuProps['items'] = [
-    { key: 'en', label: 'English', onClick: () => i18n.changeLanguage('en') },
-    { key: 'hi', label: 'हिंदी (Hindi)', onClick: () => i18n.changeLanguage('hi') },
-  ];
+  // GRACE banner copy per role (6.4); Platform Admins are never subject to gym checks
+  const graceCopy =
+    gymStatus === 'GRACE' && role !== 'PLATFORM_ADMIN'
+      ? t(role === 'GYM_OWNER' ? 'grace.owner' : 'grace.branchAdmin')
+      : null;
 
   return (
-    <Layout style={{ minHeight: '100vh' }}>
-      {/* Persistent Grace Period warning banner */}
-      {gymStatus === 'GRACE' && (
-        <Alert
-          type="warning"
-          message={t('status.graceWarning')}
-          banner
-          closable
+    <div className="pp-shell pp-shell--admin">
+      <a className="pp-skip-link" href="#main">
+        {t('nav.skipToContent')}
+      </a>
+
+      <aside className="pp-sider" aria-label={t('nav.main')}>
+        <Link to={home} className="pp-sider__brand" aria-label={t('nav.homeLink')}>
+          <Logo />
+        </Link>
+        <Menu
+          mode="inline"
+          selectedKeys={current ? [current.to] : []}
+          items={items.flatMap((item) => [
+            ...(item.groupStart ? [{ type: 'divider' as const, key: `${item.to}-divider` }] : []),
+            { key: item.to, icon: item.icon, label: <Link to={item.to}>{t(item.labelKey)}</Link> },
+          ])}
         />
-      )}
+      </aside>
 
-      {/* Desktop Sidebar */}
-      {!isMobile && (
-        <Sider
-          collapsible
-          collapsed={collapsed}
-          onCollapse={setCollapsed}
-          theme={mode === 'dark' ? 'dark' : 'light'}
-          style={{
-            borderRight: '1px solid rgba(0,0,0,0.06)',
-          }}
-        >
-          <div
-            style={{
-              height: 64,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontWeight: 'bold',
-              color: '#1677ff',
-              fontSize: 18,
-            }}
+      <NavRail
+        items={navEntries}
+        more={more}
+        header={
+          <Link to={home} className="pp-icon-btn" aria-label={t('nav.homeLink')}>
+            <Logo wordmark={false} />
+          </Link>
+        }
+      />
+
+      <div className="pp-shell__column">
+        <header className="pp-topbar">
+          <span className="pp-topbar__logo">
+            <Logo wordmark={false} />
+          </span>
+          <h1 className="pp-topbar__title">{title}</h1>
+          {role === 'PLATFORM_ADMIN' && <span className="pp-topbar__context">{t('nav.platformContext')}</span>}
+          <NotificationBell to={`${home}/notifications`} />
+          <button
+            type="button"
+            className="pp-icon-btn pp-pressable"
+            aria-label={t('account.open')}
+            aria-haspopup="dialog"
+            aria-expanded={accountOpen}
+            onClick={() => setAccountOpen(true)}
           >
-            {collapsed ? 'P' : 'PulsePort'}
-          </div>
-          <Menu
-            mode="inline"
-            selectedKeys={[location.pathname]}
-            items={getMenuItems()}
-            onClick={handleMenuClick}
-          />
-        </Sider>
-      )}
+            <span className="pp-avatar">{initials(user?.fullName)}</span>
+          </button>
+        </header>
 
-      {/* Mobile Drawer Navigation */}
-      {isMobile && (
-        <Drawer
-          title="PulsePort Menu"
-          placement="left"
-          onClose={() => setMobileDrawerOpen(false)}
-          open={mobileDrawerOpen}
-          bodyStyle={{ padding: 0 }}
-        >
-          <Menu
-            mode="inline"
-            selectedKeys={[location.pathname]}
-            items={getMenuItems()}
-            onClick={handleMenuClick}
-          />
-        </Drawer>
-      )}
+        <OfflineBar />
+        {graceCopy && <StatusBanner tone="warning">{graceCopy}</StatusBanner>}
 
-      <Layout>
-        <Header
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            padding: '0 16px',
-            background: 'inherit',
-            borderBottom: '1px solid rgba(0,0,0,0.06)',
-          }}
-        >
-          <Space>
-            {isMobile && (
-              <Button
-                icon={<MenuOutlined />}
-                onClick={() => setMobileDrawerOpen(true)}
-              />
-            )}
-            <Title level={4} style={{ margin: 0 }}>
-              {user?.role?.replace('_', ' ')}
-            </Title>
-            {user?.role && <Tag color="blue">{user.role}</Tag>}
-          </Space>
-
-          <Space>
-            <Dropdown menu={{ items: languageItems }} trigger={['click']}>
-              <Button icon={<GlobalOutlined />}>
-                {i18n.language === 'hi' ? 'हिंदी' : 'EN'}
-              </Button>
-            </Dropdown>
-            <Button
-              icon={mode === 'dark' ? <SunOutlined /> : <MoonOutlined />}
-              onClick={toggleTheme}
-            />
-            <Button icon={<LogoutOutlined />} onClick={handleLogout} danger>
-              {!isMobile && t('common.logout')}
-            </Button>
-          </Space>
-        </Header>
-
-        <Content style={{ padding: '20px 16px', overflow: 'initial' }}>
+        <main id="main" className="pp-shell__main" tabIndex={-1}>
           <Outlet />
-        </Content>
-      </Layout>
-    </Layout>
+        </main>
+      </div>
+
+      <BottomNav items={navEntries} more={more} />
+
+      <Sheet open={moreOpen} onClose={() => setMoreOpen(false)} title={t('nav.more')}>
+        <ul className="pp-sheet-list">
+          {overflow.map((item) => (
+            <li key={item.to}>
+              <Link
+                to={item.to}
+                className="pp-sheet-row"
+                aria-current={isActive(item, pathname, home) ? 'page' : undefined}
+                onClick={() => setMoreOpen(false)}
+              >
+                {item.icon}
+                {t(item.labelKey)}
+              </Link>
+            </li>
+          ))}
+          <li className="pp-sheet-divider" role="separator" />
+          <li>
+            <button
+              type="button"
+              className="pp-sheet-row"
+              onClick={() => {
+                setMoreOpen(false);
+                setAccountOpen(true);
+              }}
+            >
+              <span className="pp-avatar" aria-hidden="true">
+                {initials(user?.fullName)}
+              </span>
+              {t('account.title')}
+            </button>
+          </li>
+        </ul>
+      </Sheet>
+      <AccountSheet open={accountOpen} onClose={() => setAccountOpen(false)} />
+    </div>
   );
 };

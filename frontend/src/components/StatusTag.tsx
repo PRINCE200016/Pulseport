@@ -1,35 +1,31 @@
-import React from 'react';
-import { Tag } from 'antd';
+import { useTranslation } from 'react-i18next';
+import './statusTag.css';
 
-interface StatusTagProps {
-  status: string;
-}
+type Tone = 'success' | 'warning' | 'danger' | 'info' | 'muted';
 
-export const StatusTag: React.FC<StatusTagProps> = ({ status }) => {
-  const getTagColor = (st: string) => {
-    switch (st?.toUpperCase()) {
-      case 'ACTIVE':
-        return 'success';
-      case 'PENDING':
-        return 'warning';
-      case 'GRACE':
-        return 'gold';
-      case 'ON_HOLD':
-        return 'orange';
-      case 'BLOCKED':
-      case 'REJECTED':
-      case 'CANCELLED':
-      case 'DELETED':
-        return 'error';
-      case 'DELETION_SCHEDULED':
-        return 'volcano';
-      case 'INACTIVE':
-      case 'EXPIRED':
-        return 'default';
-      default:
-        return 'blue';
-    }
-  };
+/** Status codes, their colour token and outlined variant (Design.md 4.4). */
+const TONES: Record<string, { tone: Tone; outlined?: boolean }> = {
+  PENDING: { tone: 'warning' },
+  ACTIVE: { tone: 'success' },
+  GRACE: { tone: 'warning' },
+  ON_HOLD: { tone: 'info' },
+  BLOCKED: { tone: 'danger' },
+  DELETION_SCHEDULED: { tone: 'danger', outlined: true },
+  DELETED: { tone: 'muted' },
+  REJECTED: { tone: 'danger' },
+  INACTIVE: { tone: 'muted' },
+  EXPIRED: { tone: 'muted' },
+  CANCELLED: { tone: 'muted' },
+};
 
-  return <Tag color={getTagColor(status)}>{status}</Tag>;
+/** Sentence-case label with a status dot; never colour alone (Design.md 7.1, 10). */
+export const StatusTag = ({ status }: { status: string }) => {
+  const { t } = useTranslation();
+  const { tone, outlined } = TONES[status] ?? { tone: 'muted' as Tone };
+  return (
+    <span className={`pp-status-tag pp-status-tag--${tone}${outlined ? ' pp-status-tag--outlined' : ''}`}>
+      <span className="pp-status-tag__dot" aria-hidden="true" />
+      {t(`statusNames.${status}`, { defaultValue: status })}
+    </span>
+  );
 };
