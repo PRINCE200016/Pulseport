@@ -6,6 +6,8 @@ import com.pulseport.member.dto.MemberDetailDto;
 import com.pulseport.member.dto.MemberListItemDto;
 import com.pulseport.member.dto.MemberStatusRequest;
 import com.pulseport.member.dto.UpdateMemberRequest;
+import com.pulseport.health.StaffHealthService;
+import com.pulseport.health.dto.MemberHealthDto;
 import com.pulseport.membership.MembershipService;
 import com.pulseport.membership.MembershipState;
 import com.pulseport.membership.dto.AssignMembershipRequest;
@@ -17,6 +19,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -30,6 +33,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -40,6 +44,7 @@ public class ManageMemberController {
 
     private final MemberManagementService memberManagementService;
     private final MembershipService membershipService;
+    private final StaffHealthService staffHealthService;
 
     @GetMapping
     @PreAuthorize("hasAnyRole('GYM_OWNER', 'BRANCH_ADMIN')")
@@ -78,6 +83,18 @@ public class ManageMemberController {
                     + "(422 PLAN_LIMIT_REACHED).")
     public ApiResponse<MemberDetailDto> changeStatus(@PathVariable Long id, @Valid @RequestBody MemberStatusRequest request) {
         return ApiResponse.success(memberManagementService.changeStatus(id, request.status()), "Member status updated");
+    }
+
+    @GetMapping("/{id}/health")
+    @PreAuthorize("hasAnyRole('GYM_OWNER', 'BRANCH_ADMIN')")
+    @Operation(summary = "Member activity",
+            description = "Daily series (steps, water, calories, workout minutes), averages, the 10 most recent workouts and the "
+                    + "weight trend for from..to (default the last 30 days, at most 92). Sleep only as an average (D14). Scope is "
+                    + "the member's current branch (D5).")
+    public ApiResponse<MemberHealthDto> health(@PathVariable Long id,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
+        return ApiResponse.success(staffHealthService.health(id, from, to));
     }
 
     @GetMapping("/{id}/memberships")

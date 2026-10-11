@@ -110,6 +110,25 @@ class OpenApiDocumentationIntegrationTest extends IntegrationTestSupport {
             "GET /api/v1/platform/workout-types",
             "POST /api/v1/platform/workout-types",
             "PUT /api/v1/platform/workout-types/{id}",
+            // M3.2
+            "GET /api/v1/me/home",
+            "GET /api/v1/me/profile",
+            "PUT /api/v1/me/profile",
+            "PUT /api/v1/me/settings",
+            "GET /api/v1/me/goals",
+            "PUT /api/v1/me/goals",
+            "GET /api/v1/me/membership",
+            "GET /api/v1/me/workout-types",
+            "GET /api/v1/me/logs/daily",
+            "PUT /api/v1/me/logs/daily/{date}",
+            "POST /api/v1/me/workouts",
+            "PUT /api/v1/me/workouts/{id}",
+            "DELETE /api/v1/me/workouts/{id}",
+            "GET /api/v1/me/weights",
+            "POST /api/v1/me/weights",
+            "GET /api/v1/me/progress",
+            // M3.3
+            "GET /api/v1/manage/members/{id}/health",
             "POST /api/v1/internal/jobs/daily");
 
     @Autowired
