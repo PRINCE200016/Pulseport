@@ -114,6 +114,8 @@ STOPPED – waiting for approval.
 | D21 | Email is sent over an HTTP API, not SMTP: Render's free web services block outbound SMTP ports 25, 465 and 587. `EmailSender` has three implementations chosen by `MAIL_PROVIDER`: `LOGGING` (dev default; bodies with one-time codes are hidden unless `pulseport.mail.log-sensitive-content` is true, set only in the dev profile), `SMTP` (local testing only, e.g. MailHog), `BREVO` (staging/prod; Brevo transactional email API over HTTPS, key from `BREVO_API_KEY`, sender from `MAIL_FROM`/`MAIL_FROM_NAME`). Connect timeout 5s, read timeout 10s, one retry on 5xx or timeout, no retry on 4xx. The API key and bodies containing one-time codes are never logged; recipients are masked. The prod profile refuses to start unless the provider is `BREVO` with an API key and a sender; `LOGGING` and `SMTP` are both refused in prod (SMTP cannot leave Render's free tier, so a prod start with SMTP would silently send nothing). Tests use a local mock HTTP server; CI never calls Brevo. |
 | D22 | The backend image is tuned for Render's 512 MB free instance and a fast cold start: `SPRING_PROFILES_ACTIVE=prod` by default and `JAVA_TOOL_OPTIONS=-XX:MaxRAMPercentage=75.0 -Xss512k -XX:+UseSerialGC -XX:TieredStopAtLevel=1`. `TieredStopAtLevel=1` (C1 JIT only) trades some peak throughput for faster startup and less memory, which suits a low-traffic free instance that sleeps when idle. Revisit when moving to a paid instance. |
 | D23 | Neon connections: the application pool (HikariCP) always uses the pooled URL (`DATABASE_URL`). Flyway migrations use Neon's direct endpoint via the optional `FLYWAY_URL` (prod profile; falls back to `DATABASE_URL`). Flyway always uses a transaction-scoped advisory lock (`spring.flyway.postgresql.transactional-lock=true`), so migrations are also safe through the PgBouncer pooler in transaction mode. |
+| D24 | Abuse and overload protection on top of D7. Every /api/v1 call except GET /health counts against a budget of 120 requests/minute per signed-in user, or 60/minute per client IP when anonymous (refilled gradually). At most 10 requests are processed at once; a request that cannot start within 2s, or that waits more than 5s for a database connection, gets RATE_LIMITED (429) with Retry-After, which the frontend already treats as "try again later" (spec 9.2), so no new error code is needed. Bodies over 1 MB get VALIDATION_ERROR. Queries are limited to 10s and transactions to 30s. The client IP is the X-Forwarded-For entry `TRUSTED_PROXY_HOPS` positions from the right (Render only: 1; Vercel + Render: 2), never the client-controlled left-most entry. All limits are environment variables. |
+| D25 | One backend instance on Render free; no load balancer. Render adds its own load balancer automatically when a service runs 2+ instances, which needs a paid plan. Before scaling out: move rate-limit buckets and the gym status cache to a shared store (e.g. Redis), keep the daily job single-run (job_runs already makes it idempotent), and keep `TRUSTED_PROXY_HOPS` correct. Measured capacity (local, prod image, 512 MB): 0.1 CPU serves about 1.5 requests/s (a few people actively using the app at the same moment) and rejects the excess safely; 0.5 CPU serves about 35 requests/s at 200 simultaneous users (p95 1.5s) with no rejections. The first step up is a larger single instance, not more instances. |
 
 ---
 
@@ -121,7 +123,7 @@ STOPPED – waiting for approval.
 
 ```
 PHASE 1 (backend)  M1.2-FIX → M1.3a → M1.3b → M1.3c → M1.4 → M1.5
-PHASE 2 (backend)  M2.1 → M2.2 → M2.3 → M2.4 → M2.5
+PHASE 2 (backend)  M2.0 → M2.1 → M2.2 → M2.3 → M2.4 → M2.5
 PHASE 3 (backend)  M3.1 → M3.2 → M3.3
 PHASE 4 (backend)  M4.1 → M4.2 → M4.3 → M4.4        (backend MVP complete)
 GATE F0            Design intake and approval  ◄── STOP, user provides design
@@ -220,6 +222,17 @@ the last grace day prevents blocking; a failure in one step does not roll back t
 ---
 
 ## 4. PHASE 2 – Branches and Members (backend)
+
+### M2.0 – Overload protection and rate limiting (added at the user's request)
+1. Client IP from the proxy-appended end of X-Forwarded-For (`TRUSTED_PROXY_HOPS`), also for the
+   existing D7 per-IP limits.
+2. General request budget: per signed-in user, per IP when anonymous; health ping exempt (D24).
+3. Overload guard: cap on requests processed at once with a fast RATE_LIMITED + Retry-After;
+   request body limit; Tomcat, connection-pool, query and transaction limits; graceful shutdown;
+   JVM exits on out-of-memory.
+4. k6 load test (`scripts/load-test.js`) run against the prod image at Render free (0.1 CPU) and
+   starter-size (0.5 CPU) limits; results in DEPLOYMENT.md.
+5. Single instance; scale-out path recorded (D25).
 
 ### M2.1 – Gym profile, branches, branch admins
 1. `GET/PUT /owner/gym`.
