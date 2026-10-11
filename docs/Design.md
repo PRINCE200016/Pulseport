@@ -9,7 +9,7 @@
 | Version | 1.1 (design baseline + backend API reference) |
 | Date | 11 October 2026 |
 | Audience | Frontend developers, UI/UX designers, QA |
-| Backend status | Kept current by the backend team after every milestone. Implemented so far: Phase 1 (auth, gym onboarding, subscriptions, platform admin) and M2.0–M2.2 (rate limits, gym profile, branches, branch admins, branch QR, membership plans, set-password links). See section 13 and `docs/PROGRESS.md` |
+| Backend status | Kept current by the backend team after every milestone. Implemented so far: Phase 1 (auth, gym onboarding, subscriptions, platform admin) and M2.0–M2.3 (rate limits, gym profile, branches, branch admins, branch QR, membership plans, set-password links, member registration and approvals). See section 13 and `docs/PROGRESS.md` |
 | Scope | Web app Phase 1 (all four roles), installable PWA |
 | Stack constraints | Ant Design 5 (theme tokens), React Router, Recharts, react-i18next (en / hi), light + dark mode |
 
@@ -516,7 +516,7 @@ Format per screen: **Route · Purpose · Layout · Content · States**. All scre
 
 **Gym registration** · `/register-gym/:token` · Long form in three sections on one page with sticky section nav on desktop: *Your gym* (name, city, state, address — the backend takes no separate gym phone; the owner's phone is the gym's contact number), *First branch* (name, city, address, phone optional, "Same as gym address" checkbox), *Your account* (owner name, email, 10-digit mobile, password 8–72 characters). On load call `GET /public/gym-registration/{token}`; invalid token → full-page "This registration link is not valid. Ask PulsePort for a new one." Duplicate owner email → field error on email. Success → Approval pending page. Limited to 5 registrations per hour per IP (`RATE_LIMITED`).
 
-**Member join** · `/join/:branchQrToken` · The "front door". Top: branch card with gym name (h1) and branch name + city, plus "Not your branch? Don't submit — ask reception for the right poster." Form: full name, phone (+91 prefix, 10 digits), email, gender (optional), date of birth (optional), password. Consent: required checkbox "I agree to PulsePort storing my health and activity data for my own tracking and my gym's member management" with "Read privacy policy" link. **Join {gym name}**. Inactive branch / invalid token → full-page message.
+**Member join** · `/join/:branchQrToken` · The "front door". Top: branch card with gym name (h1) and branch name + city, plus "Not your branch? Don't submit — ask reception for the right poster." Form: full name, phone (+91 prefix, 10 digits), email, gender (optional), date of birth (optional), password. Consent: required checkbox "I agree to PulsePort storing my health and activity data for my own tracking and my gym's member management" with "Read privacy policy" link. **Join {gym name}**. On load call `GET /public/join/{token}`: unknown token (404) → full-page "This join link is not valid. Ask the gym for the current QR poster."; `acceptingRegistrations: false` → full-page message by `unavailableReason` (`BRANCH_INACTIVE`: "This branch isn't taking registrations. Contact the gym."; `GYM_UNAVAILABLE`: "This gym isn't taking registrations right now."). Submitting without consent returns `CONSENT_REQUIRED` (keep the form, highlight the checkbox); a registered email returns `DUPLICATE` on `email` ("This email already has an account. Log in instead."). Success → Approval pending page with "{gym} · {branch} will review your registration". 5 registrations per hour per network (`RATE_LIMITED`).
 
 **Approval pending** · `/pending` · Illustration (pulse trace flat line with a dot waiting), "Your registration is waiting for approval", sub: "{Gym/Branch} will review it soon. You'll get an email once you're approved." Log out button.
 
@@ -581,7 +581,7 @@ Sider: Dashboard, Pending approvals, Members, Renewals, Inactive members, Bulk i
 
 | Screen | Content |
 |---|---|
-| **Pending approvals** | ApprovalCard list, oldest first. Empty: "No pending approvals. New registrations from your branch QR will appear here." + **Download QR poster** |
+| **Pending approvals** | ApprovalCard list, oldest first (`GET /manage/approvals`): name, phone, email, gender, age from date of birth, registered time, branch (owner view). **Approve** drawer: membership plan (from `GET /manage/membership-plans?active=true`; only plans valid at the member's branch can be chosen), start date (default today; allowed 30 days back to 90 days ahead), end date shown as start + duration − 1, amount ₹ and notes (optional). Toast "{name} approved. Member code {code}." **Reject**: ReasonModal (required, max 500). `PLAN_LIMIT_REACHED` → modal "Your gym has reached its member limit ({n}). Contact the gym owner." Empty: "No pending approvals. New registrations from your branch QR will appear here." + **Download QR poster** |
 | **Members** | DataTable: code, name, phone, membership tag + days left, last log, status. Filters: membership status (Active / Expiring / Expired), search |
 | **Member detail** | MemberHeader; tabs: Overview (contact, emergency contact, profile), Membership (history table + **Renew membership**), Activity (MemberHealthPanel, recent logs list), Attendance (if enabled) |
 | **Renew drawer** | Plan select (branch + all-branch plans), start date (default day after current end), end date auto from duration, amount ₹, notes. Toast "Membership renewed until 12 Jan 2027" |
@@ -744,7 +744,7 @@ Sider: Dashboard, Pending approvals, Members, Renewals, Inactive members, Bulk i
 
 ## 13. Backend API reference
 
-This section describes the backend as implemented on `master` (up to milestone M2.2). It is written for frontend developers. Field names are the exact Java record/class field names (Jackson default camelCase). Where the code is ambiguous this is stated explicitly.
+This section describes the backend as implemented on `master` (up to milestone M2.3). It is written for frontend developers. Field names are the exact Java record/class field names (Jackson default camelCase). Where the code is ambiguous this is stated explicitly.
 
 ### 13.1 Conventions
 
@@ -1357,6 +1357,62 @@ No authentication; the bearer token is ignored.
 - Errors: only generic ones (429, 500).
 
 ---
+
+##### GET /api/v1/public/join/{branchQrToken} (M2.3)
+
+- Roles: anyone. Header of the member join page opened from a branch QR.
+- Response `data`:
+
+```json
+{
+  "gymName": "Iron Temple",
+  "branchName": "Koramangala",
+  "branchCity": "Bengaluru",
+  "acceptingRegistrations": true,
+  "unavailableReason": null
+}
+```
+
+- `acceptingRegistrations` is false when the branch is `INACTIVE` (`unavailableReason: "BRANCH_INACTIVE"`) or the gym is not `ACTIVE`/`GRACE` (`"GYM_UNAVAILABLE"`); do not show the form then. `branchCity` may be null.
+- Errors: 404 `NOT_FOUND` – unknown token ("This join link is not valid. Ask the gym for the current QR poster.").
+
+##### POST /api/v1/public/join/{branchQrToken} (M2.3)
+
+- Roles: anyone. HTTP 201, message `"Registration received. You can log in once the gym approves it."`
+- Body:
+
+```json
+{
+  "fullName": "Rahul Sharma",
+  "email": "rahul.sharma@example.com",
+  "phone": "9876543210",
+  "password": "Str0ngPass!",
+  "gender": "MALE",
+  "dateOfBirth": "1995-04-12",
+  "healthDataConsent": true
+}
+```
+
+| Field | Rules |
+|---|---|
+| `fullName` | required, 2 to 120 characters |
+| `email` | required, valid email, at most 160 characters; stored lower-case; must not belong to any existing account |
+| `phone` | required, 10-digit Indian mobile (`^[6-9]\d{9}$`); may be shared with other accounts (family members) |
+| `password` | required, 8 to 72 characters |
+| `gender` | optional, `MALE` \| `FEMALE` \| `OTHER` |
+| `dateOfBirth` | optional ISO date in the past |
+| `healthDataConsent` | required; must be `true` (D17) |
+
+- Response `data`: `{ "memberId": 118, "status": "PENDING", "gymName": "Iron Temple", "branchName": "Koramangala" }`
+- Side effects: a `MEMBER` account (`PENDING`, no member code yet, BR-07) and its member profile with `healthDataConsent: true` and `consentAt` set. Logging in before approval returns `ACCOUNT_PENDING`. Not audited (no staff action).
+- Errors:
+  - 400 `VALIDATION_ERROR` – body rules.
+  - 403 `BRANCH_INACTIVE` – the branch is not taking registrations.
+  - 403 `GYM_ON_HOLD` / `GYM_BLOCKED` / `GYM_PENDING_DELETION` – the gym is not `ACTIVE`/`GRACE`.
+  - 404 `NOT_FOUND` – unknown token.
+  - 409 `DUPLICATE` – email already registered (`fieldErrors[0].field = "email"`).
+  - 422 `CONSENT_REQUIRED` – `healthDataConsent` is false (`fieldErrors[0].field = "healthDataConsent"`).
+  - 429 `RATE_LIMITED` – 5 registrations per hour per client IP (D7).
 
 #### 13.2.4 Platform Admin (`/api/v1/platform`)
 
@@ -2329,6 +2385,81 @@ Owners can download the files of inactive branches as well.
 - Response `data`: `PageResponse` of `MembershipPlanDto`.
 - Errors: 400 `VALIDATION_ERROR`; 403 `FORBIDDEN` for members and the Platform Admin.
 
+##### GET /api/v1/manage/approvals (M2.3)
+
+- Roles: `GYM_OWNER`, `BRANCH_ADMIN`.
+- Query: `branchId` (optional), `page`, `size` (default 20, max 100), `sort` (default `createdAt,asc` = oldest first; allowed: `createdAt`, `fullName`, `branchId`, `id`; others → 400 on `sort`).
+- Scope: Gym Owner – pending members of every branch, optionally one `branchId`. Branch Admin – own branch only; another `branchId` returns an empty page.
+- Response `data`: `PageResponse` of:
+
+```json
+{
+  "id": 118,
+  "fullName": "Rahul Sharma",
+  "email": "rahul.sharma@example.com",
+  "phone": "9876543210",
+  "branchId": 11,
+  "branchName": "Koramangala",
+  "gender": "MALE",
+  "dateOfBirth": "1995-04-12",
+  "registeredAt": "2026-10-11T06:15:00Z"
+}
+```
+
+##### PATCH /api/v1/manage/approvals/{memberId}/approve (M2.3)
+
+- Roles: `GYM_OWNER`, `BRANCH_ADMIN` (own branch). Message `"Member approved"`.
+- Body:
+
+```json
+{ "planId": 31, "startDate": "2026-10-11", "amount": 1500.00, "notes": "Cash, receipt 4411" }
+```
+
+| Field | Rules |
+|---|---|
+| `planId` | required; an **active** membership plan of the gym that is `ALL_BRANCHES` or `SINGLE_BRANCH` for the member's branch |
+| `startDate` | optional, default today (gym timezone); from 30 days before to 90 days after today |
+| `amount` | optional, at least 0, 8 digits and 2 decimals (offline payment record) |
+| `notes` | optional, at most 500 characters |
+
+- Rules: the membership runs from `startDate` to `startDate + durationDays − 1` (inclusive). The gym's subscription plan `maxMembers` (null = unlimited) is checked across **all branches** of the gym, with the gym row locked.
+- Side effects: member code `GYM0007-M0042` (D16) in `userCode`; status `ACTIVE`; `approvedBy`/`approvedAt` set; first membership (`ACTIVE`) created with `amount`/`notes`; email to the member after commit; audit `MEMBER_APPROVED` (member code, plan, dates).
+- Response `data`:
+
+```json
+{
+  "memberId": 118,
+  "gymId": 7,
+  "branchId": 11,
+  "fullName": "Rahul Sharma",
+  "status": "ACTIVE",
+  "memberCode": "GYM0007-M0042",
+  "rejectionReason": null,
+  "membership": {
+    "id": 501,
+    "planId": 31,
+    "planName": "Monthly",
+    "startDate": "2026-10-11",
+    "endDate": "2026-11-09",
+    "status": "ACTIVE",
+    "amount": 1500.00
+  }
+}
+```
+
+- Errors:
+  - 400 `VALIDATION_ERROR` – `planId` missing, not found, inactive or valid only at another branch (`fieldErrors[0].field = "planId"`); `startDate` outside the window (`"startDate"`); other body rules.
+  - 404 `NOT_FOUND` – no such member, not a member, or outside the caller's scope.
+  - 422 `INVALID_STATUS_TRANSITION` – registration is not `PENDING` ("Registration is already ACTIVE"), or the member's branch is inactive.
+  - 422 `PLAN_LIMIT_REACHED` – the gym is at its plan's member limit, or has no current subscription.
+
+##### PATCH /api/v1/manage/approvals/{memberId}/reject (M2.3)
+
+- Roles: `GYM_OWNER`, `BRANCH_ADMIN` (own branch). Body: `{ "reason": "Registered at the wrong branch" }` (required, at most 500 characters). Message `"Registration rejected"`.
+- Side effects: status `REJECTED` with the reason; the member sees it as the `message` of `ACCOUNT_REJECTED` at login; email to the member after commit; audit `MEMBER_REJECTED`. The rejected email cannot register again (409 `DUPLICATE`).
+- Response `data`: same shape as approve with `status: "REJECTED"`, `rejectionReason` set, `memberCode` and `membership` null.
+- Errors: 400 `VALIDATION_ERROR`; 404 `NOT_FOUND`; 422 `INVALID_STATUS_TRANSITION` (not `PENDING`).
+
 #### 13.2.7 Internal jobs (`/api/v1/internal/jobs`)
 
 Not called by the frontend; documented for completeness. Called once a day by an external scheduler.
@@ -2362,6 +2493,7 @@ Not called by the frontend; documented for completeness. Called once a day by an
 
 | Milestone | What the frontend gets |
 |---|---|
+| M2.3 | Member join page and registration (`/public/join/{token}`, consent required); pending approvals with approve (member code, first membership, gym member limit) and reject (reason shown at login) under `/manage/approvals`; emails to the member on both decisions |
 | M2.2 | Membership plans (`/owner/membership-plans`, `/manage/membership-plans`); `POST /auth/set-password` for single-use set-password links. Login now counts only failed attempts towards its limit; a phone shared by several accounts is only reported (`PHONE_LOGIN_AMBIGUOUS`) when the password matches one of them; new passwords are 8 to 72 characters; the branch admin list only sorts by safe fields |
 | M2.1 | Gym profile, branches (plan limit, QR token), Branch Admins (emailed temporary password), branch QR PNG and poster; account and branch changes take effect on the next request (`ACCOUNT_INACTIVE`, `BRANCH_INACTIVE`, `TOKEN_INVALID`) |
 | M2.0 | General rate limits (120/min per user, 60/min per anonymous IP), overload answers (`RATE_LIMITED` + `Retry-After`), 1 MB body limit |
