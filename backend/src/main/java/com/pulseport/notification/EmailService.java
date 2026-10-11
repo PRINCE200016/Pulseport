@@ -72,6 +72,32 @@ public class EmailService {
                 """.formatted(ownerName, gymName, reason), false));
     }
 
+    /**
+     * Sign-in details for a Branch Admin created or reset by the Gym Owner. Sensitive: the body
+     * holds a temporary password, so it is never logged outside local development.
+     */
+    @Async("mailTaskExecutor")
+    public void sendBranchAdminCredentials(String toEmail, String fullName, String gymName, String branchName,
+                                           String loginUrl, String temporaryPassword, boolean reset) {
+        String intro = reset
+                ? "Your PulsePort password for %s (%s) has been reset by the gym owner.".formatted(gymName, branchName)
+                : "You have been added as a Branch Admin of %s (%s) on PulsePort.".formatted(gymName, branchName);
+        deliver(new EmailMessage(toEmail, reset ? "PulsePort - Your password was reset" : "PulsePort - Your Branch Admin account", """
+                Hello %s,
+
+                %s
+
+                Sign in at: %s
+                Email: %s
+                Temporary password: %s
+
+                You will be asked to choose a new password when you sign in.
+                If you did not expect this email, please contact your gym owner.
+
+                - PulsePort Team
+                """.formatted(fullName, intro, loginUrl, toEmail, temporaryPassword), true));
+    }
+
     private void deliver(EmailMessage message) {
         try {
             emailSender.send(message);
