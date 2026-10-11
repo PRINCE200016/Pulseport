@@ -17,6 +17,15 @@ public interface DailyHealthLogRepository extends JpaRepository<DailyHealthLog, 
 
     List<DailyHealthLog> findByMemberIdAndLogDateBetweenOrderByLogDateAsc(Long memberId, LocalDate from, LocalDate to);
 
+    /** Every logged day of the member, oldest first (streaks and badges). */
+    @Query("SELECT new com.pulseport.health.LoggedDay(l.logDate, l.steps, l.sleepMinutes) FROM DailyHealthLog l "
+            + "WHERE l.memberId = :memberId ORDER BY l.logDate")
+    List<LoggedDay> findLoggedDays(@Param("memberId") Long memberId);
+
+    /** The member's latest logged day, or null. */
+    @Query("SELECT MAX(l.logDate) FROM DailyHealthLog l WHERE l.memberId = :memberId")
+    LocalDate findLastLogDate(@Param("memberId") Long memberId);
+
     /**
      * [log_date, members who logged] per day for the dashboard trend. Scope follows the member's
      * current branch (D5): the users join carries the Branch Admin filter; branchId narrows on it.

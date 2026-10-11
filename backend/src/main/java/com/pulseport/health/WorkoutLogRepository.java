@@ -11,6 +11,8 @@ import java.util.List;
 @Repository
 public interface WorkoutLogRepository extends JpaRepository<WorkoutLog, Long> {
 
+    long countByMemberId(Long memberId);
+
     List<WorkoutLog> findByMemberIdAndLogDateOrderByIdAsc(Long memberId, LocalDate logDate);
 
     List<WorkoutLog> findByMemberIdAndLogDateBetweenOrderByLogDateAscIdAsc(Long memberId, LocalDate from, LocalDate to);
