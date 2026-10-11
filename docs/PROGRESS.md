@@ -18,7 +18,7 @@ See `docs/MASTER_PLAN.md` for milestone scope. Statuses: TODO, IN_PROGRESS, WAIT
 | M2.2      | DONE   | 2026-10-11 | 408 | V5 member data model; membership plans (owner manage, staff read); set-password links; review fixes: login limit counts failures only, shared-phone leak, 72-char passwords, activate message, sort allow-list (D28). M2.2–M4.4 pre-approved by the user; stop at GATE F0 |
 | M2.3      | DONE   | 2026-10-11 | 415 | Public join page and member registration with consent; approvals (member code, first membership, gym-wide member limit) and rejections with emails; fixed a branch-filtered member-limit count (D29) |
 | M2.4      | DONE   | 2026-10-11 | 423 | Member list (coverage state, search), detail, edits, status; memberships assign/renew/cancel; renewals due (D30) |
-| M2.5      | TODO   |      |               |       |
+| M2.5      | DONE   | 2026-10-11 | 429 | Bulk member import (template, per-row validation, member limit, error file, set-password emails, zip-bomb guard) (D31). Phase 2 complete |
 | M3.1      | TODO   |      |               |       |
 | M3.2      | TODO   |      |               |       |
 | M3.3      | TODO   |      |               |       |
