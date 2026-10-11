@@ -12,6 +12,8 @@ spring:
       minimum-idle: 0
       maximum-pool-size: 5
       idle-timeout: 30000
+      # Fail fast (D24): a request waits at most 5s for a free connection, then gets "busy, retry"
+      connection-timeout: 5000
       pool-name: PulsePortHikariCP
   jpa:
     open-in-view: false
@@ -22,6 +24,13 @@ spring:
         format_sql: false
         jdbc:
           time_zone: UTC
+      # No single query may run longer than 10s (milliseconds)
+      jakarta.persistence.query.timeout: 10000
+  transaction:
+    default-timeout: 30s
+  lifecycle:
+    # Let in-flight requests finish when Render replaces the instance on a deploy
+    timeout-per-shutdown-phase: 20s
   data:
     web:
       pageable:
@@ -49,6 +58,20 @@ spring:
 
 server:
   port: ${PORT:8080}
+  shutdown: graceful
+  # Sized for one 512 MB instance with 5 database connections (D24). Extra connections wait in the
+  # accept queue; the overload filter answers "busy, retry" before work piles up.
+  tomcat:
+    threads:
+      max: 50
+      min-spare: 5
+    accept-count: 100
+    max-connections: 500
+    connection-timeout: 10s
+    keep-alive-timeout: 20s
+    max-swallow-size: 2MB
+    max-http-form-post-size: 1MB
+  max-http-request-header-size: 16KB
 
 management:
   endpoints:
@@ -71,6 +94,17 @@ app:
   cors:
     frontend-origin: ${FRONTEND_ORIGIN:http://localhost:5173}
   public-base-url: ${PUBLIC_BASE_URL:http://localhost:5173}
+  # Rate limits and overload protection (D7, D24). Defaults suit the single free instance.
+  rate-limit:
+    # Proxies in front of the app that append to X-Forwarded-For: Render only = 1, Vercel + Render = 2
+    trusted-proxy-hops: ${TRUSTED_PROXY_HOPS:1}
+    api:
+      per-user-per-minute: ${API_RATE_LIMIT_PER_USER:120}
+      per-ip-per-minute: ${API_RATE_LIMIT_PER_IP:60}
+  overload:
+    max-concurrent-requests: ${MAX_CONCURRENT_REQUESTS:40}
+    queue-wait: 2s
+    max-body-bytes: 1048576
 
 # JWT / refresh-token settings (bound by JwtProperties)
 pulseport:

@@ -3,7 +3,11 @@ package com.pulseport.common;
 import jakarta.validation.ConstraintViolationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.QueryTimeoutException;
 import org.springframework.http.HttpStatus;
+import org.springframework.jdbc.CannotGetJdbcConnectionException;
+import org.springframework.transaction.CannotCreateTransactionException;
+import org.springframework.transaction.TransactionTimedOutException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
@@ -121,6 +125,20 @@ public class GlobalExceptionHandler {
         log.warn("Method not supported: {}", ex.getMessage());
         return ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED)
                 .body(ApiResponse.error(ErrorCode.VALIDATION_ERROR, ex.getMessage()));
+    }
+
+    /**
+     * No database connection became free within Hikari's connection-timeout, or a query or
+     * transaction ran past its timeout (D24). The app is overloaded, not broken: answer like the
+     * overload guard does, so the client retries later instead of showing a generic error.
+     */
+    @ExceptionHandler({CannotCreateTransactionException.class, CannotGetJdbcConnectionException.class,
+            QueryTimeoutException.class, TransactionTimedOutException.class})
+    public ResponseEntity<ApiResponse<Void>> handleDatabaseBusy(Exception ex) {
+        log.warn("Database busy for requestId={}: {}", RequestIdFilter.getCurrentRequestId(), ex.getClass().getSimpleName());
+        return ResponseEntity.status(ErrorCode.RATE_LIMITED.getHttpStatus())
+                .header("Retry-After", "5")
+                .body(ApiResponse.error(ErrorCode.RATE_LIMITED, "The server is busy. Please try again in a few seconds."));
     }
 
     @ExceptionHandler(Exception.class)
