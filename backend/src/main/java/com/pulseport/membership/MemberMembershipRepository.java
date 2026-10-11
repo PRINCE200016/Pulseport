@@ -24,6 +24,21 @@ public interface MemberMembershipRepository extends JpaRepository<MemberMembersh
     @Query("SELECT MAX(m.endDate) FROM MemberMembership m WHERE m.memberId = :memberId AND m.status = :status")
     Optional<LocalDate> findLastEndDate(@Param("memberId") Long memberId, @Param("status") MembershipStatus status);
 
+    /** ACTIVE memberships whose last day is before today (to be marked EXPIRED). */
+    @Query("SELECT m FROM MemberMembership m WHERE m.status = com.pulseport.membership.MembershipStatus.ACTIVE "
+            + "AND m.endDate < :today ORDER BY m.id")
+    List<MemberMembership> findActiveEndedBefore(@Param("today") LocalDate today);
+
+    /**
+     * ACTIVE memberships of ACTIVE members ending in [from, to] that were not renewed (no later
+     * ACTIVE membership); for membership expiry reminders (M4.2).
+     */
+    @Query("SELECT m FROM MemberMembership m, User u WHERE u.id = m.memberId AND u.status = 'ACTIVE' "
+            + "AND m.status = com.pulseport.membership.MembershipStatus.ACTIVE AND m.endDate BETWEEN :from AND :to "
+            + "AND NOT EXISTS (SELECT n.id FROM MemberMembership n WHERE n.memberId = m.memberId "
+            + "AND n.status = com.pulseport.membership.MembershipStatus.ACTIVE AND n.startDate > m.endDate) ORDER BY m.id")
+    List<MemberMembership> findDueForReminder(@Param("from") LocalDate from, @Param("to") LocalDate to);
+
     /** ACTIVE memberships of the member that overlap [start, end]. */
     @Query("SELECT m FROM MemberMembership m WHERE m.memberId = :memberId AND m.status = :status "
             + "AND m.startDate <= :end AND m.endDate >= :start")

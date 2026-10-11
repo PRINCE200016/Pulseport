@@ -29,6 +29,15 @@ public interface GymSubscriptionRepository extends JpaRepository<GymSubscription
     /** Subscription history, newest period first. */
     List<GymSubscription> findByGymIdOrderByStartDateDescIdDesc(Long gymId);
 
+    /**
+     * ACTIVE gyms whose paid-up coverage (latest end date of their ACTIVE subscriptions) falls in
+     * [from, to], as [gym_id, paid_until] rows; for subscription expiry reminders (M4.2).
+     */
+    @Query(value = "SELECT s.gym_id, MAX(s.end_date) FROM gym_subscriptions s JOIN gyms g ON g.id = s.gym_id "
+            + "WHERE s.status = 'ACTIVE' AND g.status = 'ACTIVE' GROUP BY s.gym_id "
+            + "HAVING MAX(s.end_date) BETWEEN :from AND :to", nativeQuery = true)
+    List<Object[]> findPaidUntilBetween(@Param("from") java.time.LocalDate from, @Param("to") java.time.LocalDate to);
+
     /** The ACTIVE subscription with the latest end date: the end of the gym's paid coverage. */
     Optional<GymSubscription> findFirstByGymIdAndStatusOrderByEndDateDescIdDesc(Long gymId, SubscriptionStatus status);
 

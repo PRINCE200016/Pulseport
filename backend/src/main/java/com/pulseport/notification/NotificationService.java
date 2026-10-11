@@ -57,11 +57,12 @@ public class NotificationService {
         return inserted == 1;
     }
 
-    /** The gym owner, if the gym has one. */
+    /** The gym owner, if the gym has one. @return true if a notification was created now */
     @Transactional(propagation = Propagation.REQUIRED)
-    public void notifyOwner(Long gymId, NotificationType type, String title, String message, String refKey, boolean withEmail) {
-        userRepository.findByGymIdAndRole(gymId, Role.GYM_OWNER)
-                .ifPresent(owner -> notify(owner, type, title, message, refKey, withEmail));
+    public boolean notifyOwner(Long gymId, NotificationType type, String title, String message, String refKey, boolean withEmail) {
+        return userRepository.findByGymIdAndRole(gymId, Role.GYM_OWNER)
+                .map(owner -> notify(owner, type, title, message, refKey, withEmail))
+                .orElse(false);
     }
 
     /** Active Branch Admins of the branch and the gym owner, in-app only. */
