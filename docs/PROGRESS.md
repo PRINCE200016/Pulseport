@@ -12,7 +12,7 @@ See `docs/MASTER_PLAN.md` for milestone scope. Statuses: TODO, IN_PROGRESS, WAIT
 | M1.3b     | DONE   | 2026-10-10 | 271    | Hold/block/activate; plan management; subscription history and renewals; renewals due |
 | M1.3c     | DONE   | 2026-10-10 | 305    | Dashboard; gym list/detail; settings; registration QR (PNG/PDF, bilingual, embedded Noto fonts per D20); audit log search; owner subscription with receipts; CI fixed |
 | M1.4      | DONE   | 2026-10-11 | 312    | Daily job: ordered steps, per-gym transactions, ACTIVE->GRACE->BLOCKED, subscription expiry, retryable PARTIAL_FAILURE |
-| M1.5      | WAITING_APPROVAL | 2026-10-11 | 345 | Email over Brevo HTTP API (D21); OpenAPI complete with security schemes and a completeness test; prod Docker image verified (env vars only) and smoke-tested in CI; smoke-test scripts; Flyway over the Neon direct endpoint (D23); DEPLOYMENT.md for Neon/Render Singapore and Brevo |
+| M1.5      | DONE   | 2026-10-11 | 345 | Staging deployed by the user (Neon + Render, Singapore); smoke test passed. Email over Brevo HTTP API (D21); OpenAPI complete with security schemes and a completeness test; prod Docker image verified (env vars only) and smoke-tested in CI; smoke-test scripts; Flyway over the Neon direct endpoint (D23); DEPLOYMENT.md for Neon/Render Singapore and Brevo |
 | M2.1      | TODO   |      |               |       |
 | M2.2      | TODO   |      |               |       |
 | M2.3      | TODO   |      |               |       |
