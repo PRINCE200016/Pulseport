@@ -9,7 +9,7 @@
 | Version | 1.1 (design baseline + backend API reference) |
 | Date | 11 October 2026 |
 | Audience | Frontend developers, UI/UX designers, QA |
-| Backend status | Kept current by the backend team after every milestone. Implemented so far: Phase 1 (auth, gym onboarding, subscriptions, platform admin) and M2.0–M2.3 (rate limits, gym profile, branches, branch admins, branch QR, membership plans, set-password links, member registration and approvals, member management and memberships). See section 13 and `docs/PROGRESS.md` |
+| Backend status | Kept current by the backend team after every milestone. Implemented so far: Phase 1 (auth, gym onboarding, subscriptions, platform admin) and M2.0–M2.3 (rate limits, gym profile, branches, branch admins, branch QR, membership plans, set-password links, member registration and approvals, member management and memberships, bulk import). See section 13 and `docs/PROGRESS.md` |
 | Scope | Web app Phase 1 (all four roles), installable PWA |
 | Stack constraints | Ant Design 5 (theme tokens), React Router, Recharts, react-i18next (en / hi), light + dark mode |
 
@@ -518,6 +518,8 @@ Format per screen: **Route · Purpose · Layout · Content · States**. All scre
 
 **Member join** · `/join/:branchQrToken` · The "front door". Top: branch card with gym name (h1) and branch name + city, plus "Not your branch? Don't submit — ask reception for the right poster." Form: full name, phone (+91 prefix, 10 digits), email, gender (optional), date of birth (optional), password. Consent: required checkbox "I agree to PulsePort storing my health and activity data for my own tracking and my gym's member management" with "Read privacy policy" link. **Join {gym name}**. On load call `GET /public/join/{token}`: unknown token (404) → full-page "This join link is not valid. Ask the gym for the current QR poster."; `acceptingRegistrations: false` → full-page message by `unavailableReason` (`BRANCH_INACTIVE`: "This branch isn't taking registrations. Contact the gym."; `GYM_UNAVAILABLE`: "This gym isn't taking registrations right now."). Submitting without consent returns `CONSENT_REQUIRED` (keep the form, highlight the checkbox); a registered email returns `DUPLICATE` on `email` ("This email already has an account. Log in instead."). Success → Approval pending page with "{gym} · {branch} will review your registration". 5 registrations per hour per network (`RATE_LIMITED`).
 
+**Set password** · `/set-password?token=…` · Opened from the email sent to imported members (and future staff invitations). New password + confirm (8–72 characters), **Set password**. `POST /auth/set-password`; an unknown, used or expired link returns a `token` field error → full-page "This link is invalid or has expired. Ask your gym to send a new one." Success → `/login` with toast "Password set. Log in with your email." Imported members still have to accept the health-data consent before logging activity (Phase 3).
+
 **Approval pending** · `/pending` · Illustration (pulse trace flat line with a dot waiting), "Your registration is waiting for approval", sub: "{Gym/Branch} will review it soon. You'll get an email once you're approved." Log out button.
 
 **Service unavailable** · `/unavailable` · Variant by error code: blocked / on hold / deletion scheduled. "{Gym name}'s PulsePort service is paused. Contact your gym owner." (owner sees: "Contact PulsePort to renew or reactivate.") Log out.
@@ -587,7 +589,7 @@ Sider: Dashboard, Pending approvals, Members, Renewals, Inactive members, Bulk i
 | **Renew drawer** | Plan select (branch + all-branch plans, active only), start date (leave empty to start the day after paid-up coverage ends, or today if expired; an overlapping date returns a `startDate` field error with the first free date), end date = start + duration − 1 shown read-only, amount ₹, notes. Toast "Membership renewed until 12 Jan 2027" |
 | **Renewals** | Segmented: Today / 3 days / 7 days, from `GET /manage/renewals-due?days=3` and `?days=7` (the minimum is `days=1`; for Today show the rows with `daysLeft` 0); RenewalRow list with **Renew** opening the Renew drawer. Renewed members drop off the list |
 | **Inactive members** | Days filter (7 / 14 / 30), list with last active date, phone (tap-to-call on phone), WhatsApp is out of scope so no button |
-| **Bulk import** | ImportWizard (7.3). Template columns per spec Appendix D shown as a reference table |
+| **Bulk import** | ImportWizard (7.3). Step 1: **Download template** (`GET /manage/members/import/template`; columns per spec Appendix D, rules on its Instructions sheet). Step 2: upload (.xlsx only, max 2 MB, max 1000 members; owners choose the branch, Branch Admins import into their own). Step 3 result: "{imported} imported, {rejected} rejected", table of the first 100 rejected rows (row number, email, reason) and **Download error file** (available for 1 hour) to fix and re-upload just those rows. Note: imported members get an email to set their password; Brevo's free plan sends 300 emails per day, so very large imports finish their emails the next day |
 | **Announcements** | List with expiry; create drawer: title, message (max 500), expires on. Owner additionally sees "Send to all branches" switch |
 | **Attendance** | AttendanceDesk; date picker for history |
 | **QR poster** | QRPosterPreview + Download PNG / Download PDF + printing tip "Print on A4 and place at reception at eye level". A Branch Admin can only download their own branch's QR; the Gym Owner can download any branch of the gym |
@@ -744,7 +746,7 @@ Sider: Dashboard, Pending approvals, Members, Renewals, Inactive members, Bulk i
 
 ## 13. Backend API reference
 
-This section describes the backend as implemented on `master` (up to milestone M2.4). It is written for frontend developers. Field names are the exact Java record/class field names (Jackson default camelCase). Where the code is ambiguous this is stated explicitly.
+This section describes the backend as implemented on `master` (up to milestone M2.5). It is written for frontend developers. Field names are the exact Java record/class field names (Jackson default camelCase). Where the code is ambiguous this is stated explicitly.
 
 ### 13.1 Conventions
 
@@ -2637,6 +2639,64 @@ Scope for every endpoint below (D5): Gym Owner – every member of the gym (opti
 
 - Errors: 400 `VALIDATION_ERROR` (`days` outside 1–90).
 
+##### Bulk member import (M2.5)
+
+Roles: `GYM_OWNER`, `BRANCH_ADMIN`. Members and the Platform Admin get 403.
+
+##### GET /api/v1/manage/members/import/template
+
+- Returns the template: `Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`, `Content-Disposition: attachment; filename="pulseport-member-import-template.xlsx"`. Sheet **Members** has the header row; sheet **Instructions** lists the rule of each column.
+
+| Column | Required | Rule |
+|---|---|---|
+| `full_name` | yes | 2 to 120 characters |
+| `phone` | yes | 10-digit Indian mobile (spaces, dashes and a leading +91 are accepted); unique within the gym, including among rows of the file |
+| `email` | yes | valid email; unique across PulsePort, including among rows of the file |
+| `gender` | no | `MALE` / `FEMALE` / `OTHER` (any case) |
+| `date_of_birth` | no | `YYYY-MM-DD` text or an Excel date; in the past |
+| `membership_plan` | yes | name of an **active** membership plan valid at the branch (case-insensitive; a branch plan wins over a gym-wide plan with the same name) |
+| `membership_start` | yes | `YYYY-MM-DD` or Excel date; within the last 5 years and at most 400 days ahead |
+| `membership_end` | no | `YYYY-MM-DD` or Excel date, not before the start; empty → start + plan duration − 1 |
+| `amount_paid` | no | number ≥ 0, at most 8 digits and 2 decimals |
+| `notes` | no | at most 500 characters |
+
+The header row decides the column positions (order does not matter; unknown columns are ignored). Empty rows are skipped.
+
+##### POST /api/v1/manage/members/import
+
+- `multipart/form-data` with part `file` (the .xlsx). Query `branchId`: required for the Gym Owner (a branch of their gym, active); ignored for a Branch Admin, who always imports into their own branch. Message `"{imported} imported, {rejected} rejected"`.
+- Limits: file at most 2 MB; at most 1000 member rows; at most 20 MB once unpacked (protects against zip bombs).
+- Valid rows become `ACTIVE` members of the branch: member code (D16), member profile (`healthDataConsent: false` until the member accepts it), an `ACTIVE` membership with `amount_paid`/`notes`. They have no usable password: after the import commits, each gets an email with a single-use set-password link (`/set-password?token=…`, 72 hours). The gym's member limit applies; valid rows beyond it are rejected. Audit `MEMBERS_IMPORTED` (counts). All valid rows are saved in one transaction.
+- Response `data`:
+
+```json
+{
+  "gymId": 7,
+  "branchId": 11,
+  "totalRows": 8,
+  "imported": 2,
+  "rejected": 6,
+  "errorFileId": "3f9c2a7e5b1d4c6a8e0f2b4d6c8a0e2f",
+  "errors": [
+    { "row": 4, "email": "bad.phone@example.com", "reason": "Phone must be a 10-digit Indian mobile number" },
+    { "row": 5, "email": "x@example.com", "reason": "Membership plan 'Platinum Forever' not found among the active plans of this branch" }
+  ]
+}
+```
+
+- `row` is the spreadsheet row number (header = row 1). `errors` lists at most the first 100 rejected rows; `errorFileId` is null when nothing was rejected.
+- Row reasons include: required field missing; invalid phone/email/gender/date; "Duplicate email in the file"; "Duplicate phone in the file"; "Email is already registered"; "Phone already belongs to a member of this gym"; plan not found; dates out of range; "Member limit of your plan reached".
+- Errors (whole file):
+  - 400 `VALIDATION_ERROR` on `file` – no file, larger than 2 MB, not a readable .xlsx, too large once unpacked, missing required columns ("Missing columns: …"), more than 1000 rows.
+  - 400 `VALIDATION_ERROR` on `branchId` – owner without `branchId`, or an inactive branch.
+  - 404 `NOT_FOUND` – `branchId` of another gym.
+  - 422 `PLAN_LIMIT_REACHED` – the gym has no current subscription.
+
+##### GET /api/v1/manage/members/import/errors/{id}
+
+- The error file of an import (`pulseport-import-errors.xlsx`): the original columns, `row` and `error`. Cells starting with `=`, `+`, `-` or `@` are prefixed with an apostrophe so spreadsheet apps show them as text (formula injection). Kept in memory for **one hour**, only for the gym that ran the import.
+- Errors: 404 `NOT_FOUND` – unknown, expired, or another gym's file.
+
 #### 13.2.7 Internal jobs (`/api/v1/internal/jobs`)
 
 Not called by the frontend; documented for completeness. Called once a day by an external scheduler.
@@ -2670,6 +2730,7 @@ Not called by the frontend; documented for completeness. Called once a day by an
 
 | Milestone | What the frontend gets |
 |---|---|
+| M2.5 | Bulk member import: template, upload with per-row validation, error file (1 hour), set-password emails for imported members; `/set-password` page |
 | M2.4 | Member list (coverage state, search), member detail and basic edits, activate/deactivate (immediate sign-out, member limit), membership history, assign/renew (renewal starts after paid-up coverage), cancel, renewals due |
 | M2.3 | Member join page and registration (`/public/join/{token}`, consent required); pending approvals with approve (member code, first membership, gym member limit) and reject (reason shown at login) under `/manage/approvals`; emails to the member on both decisions |
 | M2.2 | Membership plans (`/owner/membership-plans`, `/manage/membership-plans`); `POST /auth/set-password` for single-use set-password links. Login now counts only failed attempts towards its limit; a phone shared by several accounts is only reported (`PHONE_LOGIN_AMBIGUOUS`) when the password matches one of them; new passwords are 8 to 72 characters; the branch admin list only sorts by safe fields |
