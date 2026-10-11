@@ -1,5 +1,6 @@
 package com.pulseport.registration.dto;
 
+import com.pulseport.common.ValidationPatterns;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -14,9 +15,8 @@ public record GymRegistrationRequest(
         @NotNull(message = "Owner details are required") @Valid OwnerDetails owner
 ) {
 
-    /** 10-digit Indian mobile number. */
-    public static final String INDIAN_MOBILE = "^[6-9]\\d{9}$";
-    public static final String INDIAN_MOBILE_MESSAGE = "Must be a 10-digit Indian mobile number";
+    public static final String INDIAN_MOBILE = ValidationPatterns.INDIAN_MOBILE;
+    public static final String INDIAN_MOBILE_MESSAGE = ValidationPatterns.INDIAN_MOBILE_MESSAGE;
 
     public record GymDetails(
             @NotBlank(message = "Gym name is required") @Size(max = 120) String name,
