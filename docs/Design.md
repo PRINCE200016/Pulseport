@@ -9,7 +9,7 @@
 | Version | 1.1 (design baseline + backend API reference) |
 | Date | 11 October 2026 |
 | Audience | Frontend developers, UI/UX designers, QA |
-| Backend status | Kept current by the backend team after every milestone. Implemented so far: Phase 1 (auth, gym onboarding, subscriptions, platform admin) and M2.0–M2.3 (rate limits, gym profile, branches, branch admins, branch QR, membership plans, set-password links, member registration and approvals, member management and memberships, bulk import) and M3.1 (workout types). See section 13 and `docs/PROGRESS.md` |
+| Backend status | Kept current by the backend team after every milestone. Implemented so far: Phase 1 (auth, gym onboarding, subscriptions, platform admin) and M2.0–M2.3 (rate limits, gym profile, branches, branch admins, branch QR, membership plans, set-password links, member registration and approvals, member management and memberships, bulk import) and Phase 3 (workout types, member health tracking, staff activity view). See section 13 and `docs/PROGRESS.md` |
 | Scope | Web app Phase 1 (all four roles), installable PWA |
 | Stack constraints | Ant Design 5 (theme tokens), React Router, Recharts, react-i18next (en / hi), light + dark mode |
 
@@ -585,7 +585,7 @@ Sider: Dashboard, Pending approvals, Members, Renewals, Inactive members, Bulk i
 |---|---|
 | **Pending approvals** | ApprovalCard list, oldest first (`GET /manage/approvals`): name, phone, email, gender, age from date of birth, registered time, branch (owner view). **Approve** drawer: membership plan (from `GET /manage/membership-plans?active=true`; only plans valid at the member's branch can be chosen), start date (default today; allowed 30 days back to 90 days ahead), end date shown as start + duration − 1, amount ₹ and notes (optional). Toast "{name} approved. Member code {code}." **Reject**: ReasonModal (required, max 500). `PLAN_LIMIT_REACHED` → modal "Your gym has reached its member limit ({n}). Contact the gym owner." Empty: "No pending approvals. New registrations from your branch QR will appear here." + **Download QR poster** |
 | **Members** | DataTable (`GET /manage/members`): code, name, phone, membership tag (`membershipState`) + days left, status. Filters: membership state (Active / Expiring / Expired), status (Active / Inactive), search (name, code, email or phone). "Last log" arrives with health tracking (Phase 3) |
-| **Member detail** | MemberHeader (`GET /manage/members/{id}`); tabs: Overview (contact, emergency contact, profile; **Edit** drawer: name, phone, gender, date of birth, emergency contact — email is read-only; **Deactivate / Activate** with ConfirmDangerModal "{name} will be signed out immediately"), Membership (history from `GET /manage/members/{id}/memberships`, cancelled rows greyed with reason; **Renew membership**; row action **Cancel** with ReasonModal), Activity (MemberHealthPanel, Phase 3), Attendance (if enabled, Phase 4) |
+| **Member detail** | MemberHeader (`GET /manage/members/{id}`); tabs: Overview (contact, emergency contact, profile; **Edit** drawer: name, phone, gender, date of birth, emergency contact — email is read-only; **Deactivate / Activate** with ConfirmDangerModal "{name} will be signed out immediately"), Membership (history from `GET /manage/members/{id}/memberships`, cancelled rows greyed with reason; **Renew membership**; row action **Cancel** with ReasonModal), Activity (MemberHealthPanel from `GET /manage/members/{id}/health?from=&to=`: steps, water, est. calories and workout-minute series, averages, 10 recent workouts, weight trend; sleep shown only as the average — no per-day sleep, D14), Attendance (if enabled, Phase 4) |
 | **Renew drawer** | Plan select (branch + all-branch plans, active only), start date (leave empty to start the day after paid-up coverage ends, or today if expired; an overlapping date returns a `startDate` field error with the first free date), end date = start + duration − 1 shown read-only, amount ₹, notes. Toast "Membership renewed until 12 Jan 2027" |
 | **Renewals** | Segmented: Today / 3 days / 7 days, from `GET /manage/renewals-due?days=3` and `?days=7` (the minimum is `days=1`; for Today show the rows with `daysLeft` 0); RenewalRow list with **Renew** opening the Renew drawer. Renewed members drop off the list |
 | **Inactive members** | Days filter (7 / 14 / 30), list with last active date, phone (tap-to-call on phone), WhatsApp is out of scope so no button |
@@ -631,7 +631,7 @@ Sider: Dashboard, Pending approvals, Members, Renewals, Inactive members, Bulk i
 - Not logged yet today: ring empty, centre shows "0 steps" and a **Log today** Pulse button under the ring instead of the chips.
 - Consent missing (`CONSENT_REQUIRED`): Home replaced by a consent card; logging blocked until accepted.
 
-**Log** · Single scrolling form, sections in order of frequency: DatePills → Steps (QuickStepper, hint "Copy from your phone's health app") → Sleep (SleepPicker) → Water (WaterCounter) → Workouts (WorkoutRow list + **Add workout**) → Weight (WeightInput, collapsed by default). Sticky bottom **Save log** (Pulse fill, white text, full width, above tab bar). Secondary link at top: "Rather type it? Tell Buddy". After save: Buddy reaction toast (template) + streak update. Goal: whole flow in < 30 s.
+**Log** · Single scrolling form, sections in order of frequency: DatePills → Steps (QuickStepper, hint "Copy from your phone's health app") → Sleep (SleepPicker) → Water (WaterCounter) → Workouts (WorkoutRow list + **Add workout**) → Weight (WeightInput, collapsed by default). Sticky bottom **Save log** (Pulse fill, white text, full width, above tab bar). Secondary link at top: "Rather type it? Tell Buddy". After save: Buddy reaction toast (template) + streak update. Goal: whole flow in < 30 s. Backend (section 13.2.8): the day is `GET /me/logs/daily?date=`; **Save log** is `PUT /me/logs/daily/{date}` (steps, sleep, water — sending null clears a value), workouts are separate calls (`POST/PUT/DELETE /me/workouts`), weight is `POST /me/weights`. DatePills show today and the 6 previous days only (D18; older days read-only, response `editable: false`). Without health-data consent every save returns `CONSENT_REQUIRED` → open the consent dialog (Settings toggle `healthDataConsent`). Calories are never entered: show `totalCaloriesBurned` as "Est. calories".
 
 **Buddy** · Full-height chat. Header: buddy avatar, buddy name, "Your workout buddy" caption, More menu (Clear chat, Settings). Messages list (cursor-load older on scroll up, retained 30 days — caption at top "Chats are kept for 30 days"). Suggestion chips above input on empty chat: "Log today's workout", "Motivate me", "How was my week?". Input: multiline, send button (Harbour), UsageMeter above. States: AI disabled for gym (`AI_DISABLED`) → info card "Pulse Buddy isn't included in your gym's plan." and tab still visible with that card; AI consent not given → consent card explaining anonymised data processing with **Turn on Pulse Buddy** / **Not now**; limit reached; provider failure (template + **Open quick log**).
 
@@ -658,7 +658,7 @@ Sider: Dashboard, Pending approvals, Members, Renewals, Inactive members, Bulk i
 └──────────────────────────────┘
 ```
 
-**Progress** · Range segmented (Week / Month / 3 months). Charts: Steps (bars + goal line), Sleep (bars, hours), Est. calories (bars), Weight (line). Averages row ("Avg 6,850 steps/day"). Weekly recap card (generated on first open: show skeleton text lines while loading, then Buddy-voiced recap). Badges grid (BadgeTile) with streak stats: current and longest streak.
+**Progress** · Range segmented (Week / Month / 3 months) = `GET /me/progress?range=week|month|3months`. Charts: Steps (bars + goal line), Sleep (bars, hours), Est. calories (bars), Weight (line, from `weights`). Averages row ("Avg 6,850 steps/day", averages over logged days only). Weekly recap card (generated on first open: show skeleton text lines while loading, then Buddy-voiced recap). Badges grid (BadgeTile) with streak stats: current and longest streak.
 
 **Profile** · Header (initials avatar, name, member code copyable, gym + branch). Groups as list rows with chevrons:
 - Membership: plan, ends on, days left, history.
@@ -746,7 +746,7 @@ Sider: Dashboard, Pending approvals, Members, Renewals, Inactive members, Bulk i
 
 ## 13. Backend API reference
 
-This section describes the backend as implemented on `master` (up to milestone M3.1). It is written for frontend developers. Field names are the exact Java record/class field names (Jackson default camelCase). Where the code is ambiguous this is stated explicitly.
+This section describes the backend as implemented on `master` (up to milestone M3.3). It is written for frontend developers. Field names are the exact Java record/class field names (Jackson default camelCase). Where the code is ambiguous this is stated explicitly.
 
 ### 13.1 Conventions
 
@@ -2752,10 +2752,167 @@ Not called by the frontend; documented for completeness. Called once a day by an
 - `status`: `RUNNING` | `SUCCESS` | `PARTIAL_FAILURE`. When `alreadyRan` is true, `steps` are those of the earlier run (empty if it is still running).
 - Errors: 401 `INVALID_CREDENTIALS` – "Invalid cron key" (header missing or wrong).
 
+#### 13.2.8 Member (`/api/v1/me`) (M3.2)
+
+Roles: `MEMBER` only (owners, Branch Admins and the Platform Admin get 403). Every endpoint works on the caller's own data (D4): there is never a member id in the path, and someone else's workout id is 404. "Today" is the date in the gym's timezone.
+
+**Logging rules**
+- Health-data consent (D17): every write (`PUT /logs/daily`, workouts, weights) returns 422 `CONSENT_REQUIRED` until `healthDataConsent` is true (`PUT /me/settings`).
+- Edit window (D18): today and the 6 days before it. Older or future dates → 400 `VALIDATION_ERROR` on `date` ("Only the last 7 days can be changed" / "That day has not happened yet"). Reading older days is allowed.
+- Calories (spec 8.4, D13 — never entered): workout = MET × weight × minutes / 60, calculated and **stored** when the workout is saved; steps = steps × 0.04 × weight / 70; day total = stored workout calories + step calories, recalculated on every change of steps, workouts or weight. Weight = latest weight logged on or before that day, else 70 kg. Whole kcal, rounded half up.
+
+##### GET /api/v1/me/home
+
+- One call for the Home screen. Response `data`:
+
+```json
+{
+  "memberId": 118,
+  "fullName": "Rahul Sharma",
+  "memberCode": "GYM0007-M0042",
+  "gymName": "Iron Temple",
+  "branchName": "Koramangala",
+  "date": "2026-10-11",
+  "today": { "logged": true, "steps": 6200, "sleepMinutes": 410, "waterGlasses": 5, "caloriesBurned": 598, "workoutMinutes": 45 },
+  "goals": { "stepGoal": 8000, "sleepGoalMinutes": 450, "waterGoal": 8 },
+  "healthDataConsent": true,
+  "membership": { "state": "EXPIRING", "paidUntil": "2026-10-14", "daysLeft": 3, "planName": "Monthly", "alert": true },
+  "unreadNotifications": 0,
+  "streak": null,
+  "buddyMessage": null
+}
+```
+
+- `membership.alert` is true when the state is `EXPIRING` or `EXPIRED`. `streak` and `buddyMessage` are null until Phase 5; `unreadNotifications` is 0 until notifications exist (Phase 4).
+
+##### GET /api/v1/me/profile · PUT /api/v1/me/profile
+
+- `MeProfileDto`:
+
+```json
+{
+  "id": 118, "memberCode": "GYM0007-M0042", "fullName": "Rahul Sharma", "email": "rahul.sharma@example.com",
+  "phone": "9876543210", "uiLanguage": "en", "gymId": 7, "gymName": "Iron Temple", "branchId": 11, "branchName": "Koramangala",
+  "gender": "MALE", "dateOfBirth": "1995-04-12", "heightCm": 175.5, "fitnessGoal": "MUSCLE_GAIN", "emergencyContact": null,
+  "goals": { "stepGoal": 8000, "sleepGoalMinutes": 450, "waterGoal": 8 },
+  "currentStreak": 0, "longestStreak": 0,
+  "healthDataConsent": true, "consentAt": "2026-10-11T05:00:00Z", "aiBuddyEnabled": false, "aiConsentAt": null,
+  "buddyName": "Buddy", "buddyLanguage": "HINGLISH"
+}
+```
+
+- PUT body: `{ "fullName", "phone", "gender", "dateOfBirth", "heightCm", "fitnessGoal", "emergencyContact" }` — name required (2–120), phone required (10-digit Indian mobile), `gender` `MALE|FEMALE|OTHER`, `dateOfBirth` in the past, `heightCm` 50.0–260.0, `fitnessGoal` `WEIGHT_LOSS|MUSCLE_GAIN|FITNESS`, `emergencyContact` 7–14 digits with optional `+`. Null optional fields clear the value. The email cannot change. Message `"Profile updated"`.
+
+##### PUT /api/v1/me/settings
+
+- Body (every field optional; only fields sent change): `{ "uiLanguage": "hi", "buddyLanguage": "HINGLISH", "buddyName": "Sakha", "healthDataConsent": true, "aiConsent": false }`.
+- `uiLanguage` `en|hi`; `buddyLanguage` `HINGLISH|HINDI|ENGLISH`; `buddyName` 1–30 characters. Giving a consent sets `consentAt` / `aiConsentAt`; withdrawing keeps existing data but blocks new logging (health) or Pulse Buddy (AI). Response: `MeProfileDto`; message `"Settings updated"`.
+
+##### GET /api/v1/me/goals · PUT /api/v1/me/goals
+
+- `{ "stepGoal": 8000, "sleepGoalMinutes": 450, "waterGoal": 8 }` — defaults 8000 / 450 / 8. PUT: all required; steps 1000–100000, sleep 180–720 minutes, water 1–30 glasses.
+
+##### GET /api/v1/me/membership
+
+- `{ "state": "ACTIVE", "paidUntil": "2026-11-09", "daysLeft": 29, "current": MembershipDto, "upcoming": MembershipDto, "history": [MembershipDto, …] }` (`MembershipDto` as in 13.2.6). `current`/`upcoming`/`daysLeft` may be null.
+
+##### GET /api/v1/me/workout-types
+
+- Active workout types by name: `[ { "id": 5, "name": "Weight training (general)", "metValue": 5.0, "active": true }, … ]`.
+
+##### GET /api/v1/me/logs/daily?date=YYYY-MM-DD
+
+- `date` optional (default today); future dates → 400. Response `DayLogDto`:
+
+```json
+{
+  "date": "2026-10-11",
+  "steps": 10000,
+  "sleepStart": "2026-10-10T17:30:00Z",
+  "sleepEnd": "2026-10-11T01:00:00Z",
+  "sleepMinutes": 450,
+  "waterGlasses": 6,
+  "stepCalories": 400,
+  "workoutCalories": 350,
+  "totalCaloriesBurned": 750,
+  "weightKgUsed": 70,
+  "workouts": [ { "id": 901, "date": "2026-10-11", "workoutTypeId": 5, "workoutTypeName": "Weight training (general)",
+                  "durationMinutes": 60, "caloriesBurned": 350, "source": "MANUAL", "createdAt": "2026-10-11T12:00:00Z" } ],
+  "editable": true
+}
+```
+
+- Values are null when nothing was logged. `sleepStart`/`sleepEnd` are only returned to the member (D14).
+
+##### PUT /api/v1/me/logs/daily/{date}
+
+- Upsert of the day; the body replaces steps, sleep and water (null clears a value):
+
+```json
+{ "steps": 10000, "sleepStart": "2026-10-10T23:00:00+05:30", "sleepEnd": "2026-10-11T06:30:00+05:30", "waterGlasses": 6 }
+```
+
+| Field | Rules |
+|---|---|
+| `steps` | 0–100000 |
+| `sleepStart`, `sleepEnd` | ISO date-times with offset; both or neither; end after start and at most 24 h later; minutes are calculated |
+| `sleepMinutes` | 0–1440; used only when start/end are not sent |
+| `waterGlasses` | 0–30 |
+
+- Response: the updated `DayLogDto`; message `"Saved"`. Errors: 400 (rules, window), 422 `CONSENT_REQUIRED`.
+
+##### POST /api/v1/me/workouts · PUT /api/v1/me/workouts/{id} · DELETE /api/v1/me/workouts/{id}
+
+- POST body: `{ "date": "2026-10-11", "workoutTypeId": 5, "durationMinutes": 60 }` (HTTP 201); PUT body: `{ "workoutTypeId": 5, "durationMinutes": 30 }` (the date stays). Duration 1–600 minutes; the type must be active (else 400 on `workoutTypeId`). Response: `WorkoutDto` with the calculated `caloriesBurned`. DELETE returns no data. Each call recalculates the day's total.
+- Errors: 400 (rules, window, inactive type); 404 (another member's workout); 422 `CONSENT_REQUIRED`.
+
+##### GET /api/v1/me/weights · POST /api/v1/me/weights
+
+- GET `?from=&to=` (default the last 90 days, at most one year): `[ { "date": "2026-10-09", "weightKg": 78.4 } ]`, oldest first.
+- POST body: `{ "date": "2026-10-11", "weightKg": 78.4 }` — 20.0–300.0 kg, one decimal; one weight per day (a second entry replaces it); window D18. Recalculates step calories of the editable days from that date (saved workout calories stay).
+
+##### GET /api/v1/me/progress?range=week|month|3months
+
+- Range of 7, 30 or 90 days ending today (other values → 400). Response `ProgressDto`:
+
+```json
+{
+  "range": "week", "from": "2026-10-05", "to": "2026-10-11",
+  "days": [ { "date": "2026-10-05", "logged": false, "steps": null, "sleepMinutes": null, "waterGlasses": null, "caloriesBurned": 0, "workoutMinutes": 0 } ],
+  "averages": { "loggedDays": 2, "steps": 7000, "sleepMinutes": 420, "waterGlasses": 6, "caloriesBurned": 520, "workoutMinutes": 30 },
+  "goalDays": { "steps": 1, "sleep": 1, "water": 1 },
+  "weights": [ { "date": "2026-10-08", "weightKg": 72.5 } ]
+}
+```
+
+- One `days` point per calendar day. A day is `logged` when it has a daily log or a workout. Averages are over logged days (a value missing on a logged day does not count); null when nothing was logged. `goalDays` counts logged days that met each goal.
+
+#### 13.2.9 Staff health view (M3.3)
+
+##### GET /api/v1/manage/members/{id}/health?from=&to=
+
+- Roles: `GYM_OWNER`, `BRANCH_ADMIN`. Scope is the member's **current** branch (D5): after a transfer the new branch sees the whole history; the old branch gets 404.
+- Range: default the last 30 days ending today; at most 92 days; `from` must not be after `to` (else 400 on `from`).
+- Response `data`:
+
+```json
+{
+  "memberId": 118, "from": "2026-09-12", "to": "2026-10-11", "fitnessGoal": "MUSCLE_GAIN",
+  "days": [ { "date": "2026-09-12", "logged": true, "steps": 8000, "waterGlasses": 8, "caloriesBurned": 600, "workoutMinutes": 45 } ],
+  "averages": { "loggedDays": 18, "steps": 6000, "sleepMinutes": 390, "waterGlasses": 6, "caloriesBurned": 450, "workoutMinutes": 32 },
+  "recentWorkouts": [ { "id": 901, "date": "2026-10-10", "workoutTypeId": 5, "workoutTypeName": "Weight training (general)", "durationMinutes": 45, "caloriesBurned": 200, "source": "MANUAL", "createdAt": "2026-10-10T12:00:00Z" } ],
+  "weights": [ { "date": "2026-10-08", "weightKg": 78.4 } ]
+}
+```
+
+- D14: sleep appears **only** as `averages.sleepMinutes`; `days` have no sleep values and sleep times are never returned to staff. `recentWorkouts` = the 10 most recent in the range.
+
 ### 13.3 Backend changelog (newest first)
 
 | Milestone | What the frontend gets |
 |---|---|
+| M3.3 | Staff activity view of a member (`/manage/members/{id}/health`), sleep only as an average |
+| M3.2 | Member API under `/me`: Home, profile, settings and consents, goals, membership, workout types, daily log (7-day window, consent), workouts, weights, progress; calorie engine (spec 8.4) |
 | M3.1 | Health data model (daily logs, workouts, weights) and Platform Admin workout types with the Appendix A seed. Memberships are now scoped by the member's current branch (D5) |
 | M2.5 | Bulk member import: template, upload with per-row validation, error file (1 hour), set-password emails for imported members; `/set-password` page |
 | M2.4 | Member list (coverage state, search), member detail and basic edits, activate/deactivate (immediate sign-out, member limit), membership history, assign/renew (renewal starts after paid-up coverage), cancel, renewals due |
