@@ -6,34 +6,38 @@
 
 | | |
 |---|---|
-| Version | 1.1 (design baseline + backend API reference) |
+| Version | 1.2 (mobile-first for every role, per-role shells, full screen inventory mapped to every backend endpoint, coverage matrix, backend gaps) |
 | Date | 11 October 2026 |
 | Audience | Frontend developers, UI/UX designers, QA |
 | Backend status | Kept current by the backend team after every milestone. Implemented so far: Phase 1 (auth, gym onboarding, subscriptions, platform admin) and M2.0–M2.3 (rate limits, gym profile, branches, branch admins, branch QR, membership plans, set-password links, member registration and approvals, member management and memberships, bulk import) , Phase 3 (workout types, member health tracking, staff activity view) and Phase 4 (notifications, reminders, dashboards, demo data). Backend MVP complete. See section 13 and `docs/PROGRESS.md` |
-| Scope | Web app Phase 1 (all four roles), installable PWA |
+| Scope | Web app MVP (all four roles plus public pages), installable PWA, designed phone first (360 px) for every role |
 | Stack constraints | Ant Design 5 (theme tokens), React Router, Recharts, react-i18next (en / hi), light + dark mode |
 
 ---
 
 ## 0. How to use this file
 
-**Designers / AI design tools:** read sections 1 to 6 for the visual language, then generate screens from section 8 (screen inventory). Each screen lists its purpose, layout, content, and states. Use the copy given here, not lorem ipsum.
+**Designers and design tools:** read sections 1 to 6 for the visual language, then generate screens from section 8 (screen inventory). Each screen lists its route, shell, purpose, data, actions, states and handled error codes. Design every screen at 360 px first, then the tablet and desktop variants. Use the copy given here, not lorem ipsum.
+
+**Reviewers:** Appendix A is the coverage matrix: every backend endpoint (95 operations) mapped to the role that calls it and the screen route where it is used. Section 14 lists open questions and backend gaps: screens or details that the backend does not support yet and that are therefore **not** designed as if they existed.
 
 **Frontend developers:** section 3 contains the Ant Design `ThemeConfig` and CSS variables ready to paste. Section 7 lists every shared component with props and states. Section 9 maps backend error codes to UI behaviour. Section 13 is the backend API reference: every endpoint the backend supports today, with request and response shapes, roles, rules and errors. Screens in section 8 that need an endpoint not yet listed in section 13 belong to a later milestone; build them only when it appears there.
 
 **QA:** section 10 is the visual acceptance checklist.
 
-**Prompt for an AI design generator (copy as-is):**
+**Brief for a design generator (copy as-is):**
 
 ```
-Design the PulsePort web app using DESIGN.md. Two personalities share one system:
-(1) Member area: mobile-first (360px), app-like, bottom tab bar, warm and motivating,
-built around a "today pulse" ring and a chat buddy that speaks Hinglish.
-(2) Admin area (Platform Admin, Gym Owner, Branch Admin): desktop-first, sidebar,
-dense and calm, Ant Design tables and forms.
+Design the PulsePort web app using DESIGN.md. Every role is designed phone first (360px).
+Two personalities share one system:
+(1) Member area: app-like, bottom tab bar, warm and motivating, built around the
+"today pulse" ring.
+(2) Admin areas (Platform Admin, Gym Owner, Branch Admin): calm and dense. On phones a
+compact top bar plus a 5-item bottom navigation, lists as cards, filters in a bottom
+sheet, sticky primary action. On desktop a sidebar with Ant Design tables and forms.
 Use the Harbour / Pulse / Turmeric palette, Anek (display + numbers) and Mukta (body),
 English and Hindi text, light and dark mode. Start with: Member Home, Member Log,
-Buddy chat, Branch Admin Dashboard, Pending Approvals.
+Branch Admin Dashboard, Pending Approvals (phone), Platform Gym detail (phone).
 ```
 
 ---
@@ -48,7 +52,7 @@ A gym management system for Indian gyms and gym chains, plus a pocket wellness t
 | | Member area (`/app/*`) | Admin areas (`/platform/*`, `/owner/*`, `/branch/*`) |
 |---|---|---|
 | Who | Gym members, mostly on mid-range Android phones, often on mobile data | Gym owners, front-desk managers, the PulsePort team |
-| Device | Phone first (360 to 430 px), installed as PWA | Desktop / laptop first, fully responsive to phone |
+| Device | Phone first (360 to 430 px), installed as PWA | **Phone first as well** (front-desk staff and owners run the gym from a phone). Designed at 360 px, then expanded for tablet (768 px) and desktop (≥ 992 px) |
 | Feeling | A training partner: energetic, warm, celebratory, never preachy | A front desk that runs itself: calm, dense, trustworthy |
 | Job | Log a day in under 30 seconds, see progress, keep the streak | Approve, renew, spot problems (expiring, inactive), act quickly |
 | Boldness | High: big numbers, the pulse ring, colour for wins | Low: neutral surfaces, colour only for status and action |
@@ -65,6 +69,41 @@ A gym management system for Indian gyms and gym chains, plus a pocket wellness t
 5. **Never shame.** No red for "missed" goals. Under-goal progress is shown in neutral, not as failure.
 6. **Speed is a feature.** Skeletons, not spinners. Optimistic updates for logging. Every member screen usable on a slow 4G connection.
 7. **Security lives in the backend.** UI hides what a role cannot do but never relies on it.
+8. **Phone first for every role.** Each screen is designed at 360 px before any larger layout. A desktop layout may add columns and side panels; it never adds a feature the phone layout lacks.
+9. **Design only what the backend supports.** A screen element that needs data or an action the API does not offer is listed in section 14, not drawn.
+
+### 1.5 Craft rules (testable)
+
+These rules turn general interface-quality guidance into checks a reviewer can run on any PulsePort screen. Each one is pass/fail.
+
+**Design read.** PulsePort is a product UI for gym staff and members in India: calm and dense for staff, warm and celebratory for members, phone first for both. It uses Ant Design themed with the tokens in section 3, not a second design system.
+
+**Avoid the templated look.**
+- One accent per surface: Harbour for navigation and primary actions. Pulse and Turmeric only for the member's own effort and achievements (3.1). No gradients, glows, blobs or glassmorphism anywhere.
+- No row of three identical cards as decoration. KPI rows are allowed because the numbers differ in meaning; each `StatCard` links to the list it counts.
+- Cards only where a surface is a real unit (a gym, a branch, a pending registration). Group everything else with spacing and a single divider.
+- One radius scale (3.3). Never mix pill buttons into a square-cornered admin form, except the documented pill uses (log quick buttons, segmented filters, water counter).
+- Colored dots only for real status (the dot inside `StatusTag`). No decorative dots in menus, lists or headings.
+- No eyebrow labels (small upper-case text above headings), no section numbering in the UI, no "Step 1 / Step 2" labels except the import wizard where the sequence is real.
+- Sample data in designs uses realistic Indian names, gyms and numbers from section 13 (Iron Temple Fitness, Koramangala, GYM0007-M0042). No "John Doe", no lorem ipsum, no fake-perfect numbers.
+
+**Copy and typography in the UI.**
+- Sentence case for every label, heading and button (4.1). This is a deliberate project choice and overrides any Title Case guideline.
+- UI strings use a hyphen or a sentence break, never an em dash or en dash as a separator. Ranges are written "1-30", "8-72 characters".
+- Use the single ellipsis character "…" in loading text and placeholders ("Saving…", "Search by name or code…").
+- Numbers: `font-variant-numeric: tabular-nums` in tables, KPIs and timers; dates and numbers formatted with `Intl` (`en-IN` / `hi-IN`), never hard-coded patterns; a non-breaking space between a number and its unit ("8,000 steps", "₹1,500").
+- Long content never breaks a layout: names and emails truncate with an ellipsis in lists (full value in the detail view and in a `title` tooltip on pointer devices), flex children set `min-width: 0`, addresses wrap. Every list design is checked with a 4-character name, a 60-character Devanagari gym name and a 50-character email.
+- Brand names and codes (PulsePort, GYM0007-B01, member codes) are never translated.
+
+**States.** Every data screen designs five states: loading (skeleton shaped like the final layout, never a lone spinner), empty (message plus the action that fills it), error (what happened plus a retry or next step, with the request id), partial (some sections failed: the rest stays usable) and permission/status (the error codes in section 9). Buttons keep their label and show an inline spinner while their request runs; they are enabled until the request starts, then disabled until it ends (no double submit).
+
+**Interaction.**
+- Every pressable element has hover (pointer devices only, `@media (hover: hover) and (pointer: fine)`), pressed (`transform: scale(0.97)`, 120 ms) and focus-visible states, each stronger than the rest state.
+- Destructive actions always ask first (`ConfirmDangerModal` or `ReasonModal`); the confirm button repeats the action name ("Block gym", not "Yes").
+- Filters, tabs, search text and the page number live in the URL query, so back, refresh and shared links restore the view.
+- Forms warn before leaving with unsaved changes (route change or closing a sheet).
+- No gesture-only actions: everything a swipe does also has a visible button.
+
 
 ---
 
@@ -173,7 +212,10 @@ Rules: sentence case everywhere (buttons, labels, headings, tags). **No all-caps
 
 ### 3.3 Spacing, radius, elevation
 
-- **Spacing scale (4 px base):** 4, 8, 12, 16, 20, 24, 32, 40, 48, 64. Page padding: 16 px phone, 24 px tablet, 32 px desktop.
+- **Spacing scale (4 px base):** 4, 8, 12, 16, 20, 24, 32, 40, 48, 64. No other values (no 13 px, no 18 px). Page padding: 16 px phone, 24 px tablet, 32 px desktop.
+- **Vertical rhythm:** 8 px between a label and its field, 16 px between fields, 24 px between sections of a form or page, 32 px between page header and content on desktop (16 px on phone). List cards: 12 px inner padding, 8 px gap between cards.
+- **Touch targets (all roles):** every tappable element is at least 44 × 44 px on touch devices (`pointer: coarse`), including icon buttons, tags that act as filters, table row actions and pagination. With a fine pointer, dense admin tables may use 36 px controls. Adjacent targets keep at least 8 px between hit areas.
+- **Control heights:** 44 px inputs and buttons on phone (AntD `controlHeight` overridden to 44 under `pointer: coarse`), 40 px on desktop, 48 px for the one primary action in a sticky action bar.
 - **Radius hierarchy** (deliberately not one radius for everything):
   - `--pp-radius-sm: 6px` inputs, tags, table chips
   - `--pp-radius-md: 10px` buttons, admin cards, modals
@@ -185,12 +227,14 @@ Rules: sentence case everywhere (buttons, labels, headings, tags). **No all-caps
 
 | Name | Min width | Behaviour |
 |---|---|---|
-| `xs` | 0 | Member baseline 360 px. Admin: sidebar becomes a drawer, tables become card lists |
-| `sm` | 576 | |
-| `md` | 768 | Member content max-width 520 px, centred |
-| `lg` | 992 | Admin sidebar visible (collapsible) |
-| `xl` | 1200 | Admin dashboards go 4-up KPI row |
+| `xs` | 0 | **Design baseline for every role: 360 px.** Admin: compact top bar + bottom navigation, lists as cards, filters in a bottom sheet, drawers open as full-screen sheets, sticky primary action |
+| `sm` | 576 | Admin: KPI grid 2-up stays; sheets become 90% height bottom sheets with rounded top corners |
+| `md` | 768 | Member content max-width 520 px, centred. Admin: bottom navigation is replaced by a 72 px navigation rail (icon + short label); lists may show as a 2-column card grid; drawers open from the right at 480 px |
+| `lg` | 992 | Admin: full sidebar (232 px, collapsible to the rail); lists become tables; filters move inline into the `FilterBar` |
+| `xl` | 1200 | Admin dashboards go 4-up KPI row; detail pages may show a right-hand summary column |
 | `xxl` | 1600 | Admin content max-width 1440 px |
+
+Design and test widths: 360, 390, 768, 1024, 1440 px. Nothing may scroll horizontally at 360 px except an explicit horizontal strip (`ActionStrip`, segmented filters) that shows a partial next item as a scroll hint.
 
 (These match Ant Design's breakpoints so `Grid.useBreakpoint()` works directly.)
 
@@ -289,7 +333,15 @@ Theme selection: `system` (default, follows `prefers-color-scheme`) / `light` / 
   --pp-radius-sm:6px; --pp-radius-md:10px; --pp-radius-lg:18px; --pp-radius-pill:999px;
   --pp-font-display:'Anek Latin','Anek Devanagari','Mukta',system-ui,sans-serif;
   --pp-font-body:'Mukta','Noto Sans Devanagari',system-ui,-apple-system,'Segoe UI',sans-serif;
-  --pp-tabbar-h:64px;
+  --pp-tabbar-h:64px; --pp-topbar-h:56px; --pp-rail-w:72px; --pp-sider-w:232px; --pp-actionbar-h:72px;
+  --pp-touch:44px;
+  /* motion (section 5) */
+  --pp-ease-out:cubic-bezier(0.23,1,0.32,1);
+  --pp-ease-in-out:cubic-bezier(0.77,0,0.175,1);
+  --pp-ease-drawer:cubic-bezier(0.32,0.72,0,1);
+  --pp-dur-press:120ms; --pp-dur-fast:160ms; --pp-dur-base:200ms; --pp-dur-sheet:280ms;
+  /* layers: never use other z-index values */
+  --pp-z-sticky:100; --pp-z-nav:200; --pp-z-sheet:300; --pp-z-modal:400; --pp-z-toast:500;
 }
 :root[data-theme="dark"] {
   --pp-bg:#121D22; --pp-surface:#1A272E; --pp-surface-raised:#22323A;
@@ -303,7 +355,16 @@ Theme selection: `system` (default, follows `prefers-color-scheme`) / `light` / 
 }
 .pp-stat { font-family:var(--pp-font-display); font-variation-settings:'wdth' 87.5; font-weight:700; font-variant-numeric:tabular-nums; }
 :lang(hi) body { line-height:1.6; }
-@media (prefers-reduced-motion: reduce) { *,*::before,*::after { animation-duration:.01ms!important; transition-duration:.01ms!important; } }
+html { color-scheme: light; -webkit-tap-highlight-color: transparent; }
+:root[data-theme="dark"] { color-scheme: dark; }
+button, a, [role="button"] { touch-action: manipulation; }
+:focus-visible { outline:2px solid var(--pp-primary); outline-offset:2px; }
+.pp-sheet, .ant-drawer-body, .ant-modal-wrap { overscroll-behavior: contain; }
+/* Reduced motion: remove movement, keep short opacity/colour fades that help comprehension (section 5) */
+@media (prefers-reduced-motion: reduce) {
+  *,*::before,*::after { animation-duration:.01ms!important; animation-iteration-count:1!important; scroll-behavior:auto!important; }
+  .pp-motion-move { transform:none!important; transition-property:opacity!important; transition-duration:120ms!important; }
+}
 ```
 
 ---
@@ -366,52 +427,129 @@ Theme selection: `system` (default, follows `prefers-color-scheme`) / `light` / 
 
 ## 5. Motion
 
-Restraint: one orchestrated moment per surface, everything else answers a user action.
+Restraint: one orchestrated moment per surface, everything else answers a user action. Before adding any motion, answer "how often will the user see this?" and "what does it explain?". Motion seen tens of times a day (list navigation, tab switches, filter changes) is instant or nearly so; motion that is rare (goal hit, first load of the day) may delight.
+
+**Tokens** (CSS variables in 3.7; AntD `motionDurationMid` stays 0.18 s):
+
+| Token | Value | Use |
+|---|---|---|
+| `--pp-dur-press` | 120 ms | Pressed state (`scale(0.97)`) on buttons, cards, list rows, tabs |
+| `--pp-dur-fast` | 160 ms | Tooltips, dropdowns, popovers, toggles, colour/background changes |
+| `--pp-dur-base` | 200 ms | Modals, toasts, inline expand/collapse |
+| `--pp-dur-sheet` | 280 ms | Bottom sheets, side drawers, navigation drawer |
+| `--pp-ease-out` | `cubic-bezier(0.23, 1, 0.32, 1)` | Everything that enters or responds to a press |
+| `--pp-ease-in-out` | `cubic-bezier(0.77, 0, 0.175, 1)` | Elements moving on screen (ring fill, segment indicator) |
+| `--pp-ease-drawer` | `cubic-bezier(0.32, 0.72, 0, 1)` | Bottom sheets and drawers |
+
+**Rules (each is testable):**
+1. UI motion stays at or below 300 ms. The only longer motions are the Today Pulse first fill (700 ms) and the loading pulse trace loop.
+2. Never `ease-in` for UI; never `transition: all`. List the properties (`transform`, `opacity`, `background-color`, `color`, `border-color`).
+3. Animate only `transform` and `opacity` for movement. Never animate `width`, `height`, `top`, `left`, `margin` or `padding`.
+4. Exits are faster than entries: a sheet opens in 280 ms and closes in 200 ms; a toast enters in 200 ms and leaves in 160 ms.
+5. Nothing appears from `scale(0)`. Entering popovers start at `scale(0.96)` + `opacity: 0` and scale from their trigger (`transform-origin` at the trigger); modals stay centred.
+6. Keyboard-initiated actions (Enter to submit, Esc to close, arrow keys in lists) are not animated beyond the default focus ring.
+7. Interruptible: sheets, toggles and toasts use CSS transitions (not keyframes) so a second tap reverses smoothly. A bottom sheet can be dismissed by dragging down (velocity above 0.11 px/ms closes it regardless of distance) and always also by its close button, the scrim and Esc.
+8. Hover motion only under `@media (hover: hover) and (pointer: fine)`. No hover lift on cards, no scroll-triggered entrances, no parallax, no page transitions (skeletons fill the space).
+9. Stagger only where a list arrives at once and only on first load: 40 ms between items, maximum 6 items staggered, never blocking interaction.
+10. Reduced motion (`prefers-reduced-motion: reduce`): all movement (ring fill, slide-in, scale, trace loop) is removed; short opacity and colour fades (≤ 120 ms) stay because they explain state changes. The Today Pulse ring renders at its final value; the loading trace becomes a static trace with the text "Loading…".
 
 | Where | Motion | Duration / easing |
 |---|---|---|
-| Member Home, first load of the day | Today Pulse ring fills from 0 to value, number counts up | 700 ms, `cubic-bezier(.2,.8,.2,1)`. Only once per day (session flag) |
-| Goal hit / badge earned | Ring segment flashes Turmeric, flame icon pops (scale 1 → 1.15 → 1), short bottom sheet with badge | 400 ms |
-| Log saved | Button morphs to check, toast slides up from above tab bar | 180 ms |
-| Water counter tap | Glass fills one step | 150 ms |
-| Buddy typing | Three-dot pulse inside bubble | Loops until reply |
-| Loading / WakingUp | Pulse trace draws left to right repeatedly | 1.2 s loop |
+| Member Home, first load of the day | Today Pulse ring fills from 0 to value, number counts up | 700 ms, `--pp-ease-in-out`. Only once per day (session flag) |
+| Goal hit | Ring segment flashes Turmeric, a small bottom sheet confirms the goal | 400 ms, `--pp-ease-out` |
+| Log saved | Button label changes to a check, toast slides up from above the tab bar | 160 ms / 200 ms, `--pp-ease-out` |
+| Water counter tap | Glass fills one step | 150 ms, `--pp-ease-out` |
+| Button, card, list row, bottom-nav item pressed | `scale(0.97)` | 120 ms, `--pp-ease-out` |
+| Bottom sheet / drawer | Slides from its edge (`translateY(100%)` / `translateX(100%)`) with a scrim fading to 45% | open 280 ms, close 200 ms, `--pp-ease-drawer` |
+| Bottom navigation active indicator | Indicator pill moves to the new item | 200 ms, `--pp-ease-in-out` |
+| Loading / WakingUp | Pulse trace draws left to right repeatedly | 1.2 s loop, linear; static under reduced motion |
 | Page transitions | None (instant). Skeletons fill the space | — |
 
-No hover lift on cards, no scroll-triggered entrances. All motion disabled under `prefers-reduced-motion`.
+The Buddy typing indicator and badge celebrations belong to Phase 5 (section 14).
 
 ---
 
 ## 6. Layouts
 
-### 6.1 PublicLayout
-Centred column, max-width 480 px (forms) or full-width (landing). Small logo top-left, language toggle (EN / हिं) top-right. Chalk background, white form surface with `radius-lg` on ≥ sm, edge-to-edge on xs.
+Five shells. Every route in section 8 names its shell. All shells are designed at 360 px first.
 
-### 6.2 AdminLayout (Platform, Owner, Branch)
+| Shell | Used by | Phone (< md) | Tablet (md) | Desktop (≥ lg) |
+|---|---|---|---|---|
+| `PublicLayout` | Unauthenticated pages, status pages, forced password change | Edge-to-edge form, sticky primary button | Centred card 480 px | Centred card 480 px; landing full width |
+| `PlatformShell` | `PLATFORM_ADMIN` | Top bar + bottom nav (4 + More) | Navigation rail | Sidebar |
+| `OwnerShell` | `GYM_OWNER` | Top bar with branch scope chip + bottom nav (4 + More) | Navigation rail | Sidebar + branch selector in header |
+| `BranchShell` | `BRANCH_ADMIN` | Top bar with branch name + bottom nav (4 + More) | Navigation rail | Sidebar |
+| `MemberLayout` | `MEMBER` | Top bar + bottom tabs (5) | Same, content max 520 px centred | Same, content max 520 px centred |
+
+The three admin shells share one `AdminLayout` implementation (6.2) configured per role (6.4). The role comes from `GET /auth/me`; a user who opens another role's area gets the in-shell `ErrorResult` 403 with a link to their own home (the backend would answer `FORBIDDEN` anyway).
+
+### 6.1 PublicLayout
+
+- **Phone (360 px):** 56 px top bar with the logo mark and wordmark left and the language switch (EN / हिं, 44 px tall) right. Content edge-to-edge on Chalk with 16 px padding; the form surface has no card border. The primary action sits in a sticky bottom bar (`StickyActionBar`, safe-area aware) once the form is taller than the viewport, so the button is never hidden behind the keyboard: the bar rides above the on-screen keyboard (`visualViewport`), and a focused input scrolls into view with 16 px clearance.
+- **Tablet and desktop:** centred column, max-width 480 px, white surface with `radius-lg` and a 1 px border; the button returns inline at the end of the form. The landing page (`/`) is full width.
+- Status pages (`/pending`, `/rejected`, `/inactive`, `/unavailable`) use the same shell with one illustration (the pulse trace, flat or paused), a heading, one paragraph and at most two actions.
+- Uses `min-height: 100dvh`, never `100vh`.
+
+### 6.2 AdminLayout (anatomy shared by the Platform, Owner and Branch shells)
+
+**Phone, 360 px (design this first):**
+
+```
+┌──────────────────────────────┐
+│ [logo] Page title   🔔3 (RS) │ ← AppTopBar 56px; back arrow replaces logo on detail pages
+│ [Branch: All branches ▾]     │ ← Owner only: scope chip row (40px), hidden on detail pages
+├──────────────────────────────┤
+│ [Grace banner if GRACE]      │ ← StatusBanner, not dismissible, scrolls with content
+│ Search…            [Filter 2]│ ← search + Filter button (opens FilterSheet) with active count
+│ ┌──────────────────────────┐ │
+│ │ Rahul Sharma       Active │ │ ← ListCard: title + StatusTag
+│ │ GYM0007-M0042 · Monthly   │ │   meta line (max one middle dot)
+│ │ Ends 14 Oct, 3 days left  │ │   key value
+│ └──────────────────────────┘ │
+│ ...                          │
+├──────────────────────────────┤
+│ [ Primary action (48px)    ] │ ← StickyActionBar, only when the page has one primary action
+├──────────────────────────────┤
+│  ⌂      ✓4     👥    ↻7   ≡  │ ← BottomNav 64px + safe area: 4 destinations + More
+│ Home Approvals Members Renewals More│
+└──────────────────────────────┘
+```
+
+- **AppTopBar (56 px):** logo mark (top-level pages) or back arrow (detail pages, 44 px target) left; page title (h3, one line, truncates); notification bell with unread badge (`NotificationBell`) and avatar button right. The avatar opens the **Account sheet**: name, role, gym and branch, language (EN / हिं), theme (System / Light / Dark), Change password, Log out.
+- **BottomNav (64 px + `env(safe-area-inset-bottom)`):** exactly four role destinations plus **More**. Icon 24 px above a 12 px label (labels always visible, no icon-only navigation). Count badges (approvals, renewals) use warning-soft with warning text, never red. Active item: filled icon, Harbour text, indicator pill. **More** opens the `MoreSheet`: a bottom sheet listing the remaining destinations as 56 px rows with icons, followed by the Account rows.
+- **Lists:** server lists render as `ListCard` stacks (one card = one record, the whole card is tappable, minimum 44 px tall, chevron right). A **Load more** button at the end (not infinite scroll), so the page number stays in the URL.
+- **Filters:** a search field (always visible) plus a **Filter** button that opens `FilterSheet` (bottom sheet with the filter controls, **Apply** and **Clear** in its sticky footer). Active filters show as removable chips under the search field.
+- **Create / edit forms:** full-screen sheets on phone (route-backed, so Back closes them) with Close (×) and the title in the sheet header and the primary action in a sticky footer.
+- **Detail pages:** header block (name, code, status), then sections as stacked groups; tabs become a horizontally scrollable segmented control pinned under the top bar. Destructive actions sit in a **Danger zone** group at the bottom, never in the top bar.
+- **Row actions:** a More (⋯) icon button (44 px) on each card opens an action sheet; destructive items come last, in danger text.
+- **Downloads** (QR PNG, poster PDF, import template, error file): a full-width secondary button naming the file type ("Download poster (PDF)"); on phone the file goes to the browser download or share flow. The request uses `responseType: 'blob'`; an error response is parsed as the JSON envelope.
+- **KPIs:** 2-column grid of `StatCard`s; charts full width, 200 px tall, with a text summary under them.
+
+**Tablet (md, 768-991 px):** the bottom nav is replaced by a 72 px **navigation rail** on the left (icon + short label, same items; More is the rail's last item and opens a menu). Lists may become a 2-column card grid. Create/edit sheets open as right drawers 480 px wide. Filters stay in the sheet.
+
+**Desktop (≥ lg, 992 px):**
 
 ```
 ┌───────────────────────────────────────────────────────────────────────┐
-│ [≡] PulsePort   Iron Temple Fitness ▾ / Branch: All branches ▾   🔔 3 (AV)│  ← header 56px
+│ [≡] PulsePort   Iron Temple Fitness / Branch: All branches ▾   🔔 3 (RS)│  ← header 56px
 ├──────────────┬────────────────────────────────────────────────────────┤
-│ Dashboard    │ [Grace banner — only when X-Gym-Status: GRACE]          │
+│ Dashboard    │ [Grace banner, only when X-Gym-Status: GRACE]           │
 │ Approvals  4 │  Page title                         [Secondary] [Primary]│
 │ Members      │  ─────────────────────────────────────────────────────  │
-│ Renewals   7 │  Filters row (search, selects, segmented)                │
-│ Inactive     │                                                         │
-│ Import       │  Content (table / cards / form)                          │
-│ Announcements│                                                         │
-│ Attendance   │                                                         │
-│ QR poster    │                                                         │
-│ ──────────── │                                                         │
-│ Settings     │                                                         │
+│ Renewals   7 │  FilterBar (search, selects, segmented) inline           │
+│ Import       │                                                         │
+│ ──────────── │  Content (table / cards / form)                          │
+│ Branches     │                                                         │
+│ ...          │                                                         │
 └──────────────┴────────────────────────────────────────────────────────┘
-  sider 232px (collapsed 72px; drawer on < lg)
+  sider 232px (collapses to the 72px rail)
 ```
 
-- **Header:** logo, context switcher (Gym Owner: branch selector "All branches / Branch name"; Platform Admin: none), notification bell with unread count, avatar menu (profile, language, theme, change password, log out).
-- **Sider:** role-specific menu (section 8). Count badges on Approvals and Renewals use `warning-soft` background with warning text, not red.
-- **Page header:** title (h2) left, actions right. Max two visible buttons; extra actions in a `More` dropdown. Destructive actions never sit in the header — they go in the detail page's "Danger zone" card.
-- **Phone (< lg):** sider → drawer; tables → stacked list cards (name, code, status tag, one key value, chevron); primary action becomes a sticky bottom button.
+- **Header:** logo, context (gym name; Owner: branch selector "All branches / {branch}"), notification bell, avatar menu (same items as the Account sheet).
+- **Sider:** role menu (6.4). Count badges as on phone.
+- **Page header:** title (h2) left, actions right. Max two visible buttons; extra actions in a `More` dropdown. Destructive actions never sit in the header; they go in the detail page's Danger zone.
+- **Lists:** `DataTable` with server pagination; the phone card's fields plus secondary columns.
+- **Create / edit:** right drawer 480 px (forms) or modal (short confirmations).
 
 ### 6.3 MemberLayout
 
@@ -429,10 +567,79 @@ Centred column, max-width 480 px (forms) or full-width (landing). Small logo top
 └──────────────────────────────┘
 ```
 
-- Five tabs: **Home, Log, Buddy, Progress, Profile**. Log tab icon sits in a 44 px Pulse circle (the one filled colour in the bar) because logging is the primary job.
-- Content max-width 520 px centred on ≥ md, so it stays app-like on desktop.
-- Respect `env(safe-area-inset-bottom)` for installed PWA on iPhone.
-- Membership alert and Grace banners appear at the top of Home only, not on every tab.
+- Five tabs: **Home, Log, Buddy, Progress, Profile**. The Log tab icon sits in a 44 px Pulse circle (the one filled colour in the bar) because logging is the primary job. **Buddy** shows a "coming soon" screen until Phase 5 (no backend yet, section 14); it keeps its place so the tab bar does not change later.
+- Content max-width 520 px centred on ≥ md, so it stays app-like on desktop; the tab bar stays at the bottom of the 520 px column.
+- Respect `env(safe-area-inset-bottom)` for the installed PWA on iPhone.
+- The membership alert appears at the top of Home only, not on every tab. Members never see the gym `GRACE` banner.
+- The avatar opens Profile; the bell opens Notifications.
+
+### 6.4 Role shells: navigation, home and what each role must never see
+
+Each admin role gets its own navigation and its own home. Shared screens (approvals, members, renewals, import) are the same components mounted under each role's route prefix; the role changes scope, columns and filters, not the design.
+
+**Platform Admin (`PlatformShell`, `/platform/*`)**
+
+| | |
+|---|---|
+| Home | `/platform` Dashboard |
+| Bottom nav (phone) | Home, Requests (badge `pendingRequests`), Gyms, Renewals (badge `renewalsDueIn15Days`), More |
+| More sheet | Subscription plans, Workout types, Audit log, Settings (with registration QR), Account |
+| Sider (desktop) | Dashboard, Gym requests, Gyms, Renewals due, Subscription plans, Workout types, Audit log, Settings |
+| Header context | "PulsePort admin" (no gym, no branch selector) |
+| Must never see | Member personal or health data (no endpoint exposes it to this role), owner or branch screens, the GRACE banner (Platform Admins are never subject to gym checks) |
+
+**Gym Owner (`OwnerShell`, `/owner/*`)**
+
+| | |
+|---|---|
+| Home | `/owner` Dashboard (whole gym with branch rows) |
+| Bottom nav (phone) | Home, Approvals (badge `pendingApprovals`), Members, Renewals (badge `renewalsDueThisWeek`), More |
+| More sheet | Bulk import, Branches, Branch admins, Membership plans, Gym profile, My subscription, Account |
+| Sider (desktop) | Dashboard, Approvals, Members, Renewals, Bulk import, divider, Branches, Branch admins, Membership plans, divider, Gym profile, My subscription |
+| Header context | Gym name + branch scope selector ("All branches" or one branch). The scope is a URL query (`?branchId=`) applied to dashboard, approvals, members, renewals and import; it is a filter, not a security boundary |
+| Must never see | Platform areas, other gyms, a member's per-day sleep (D14: average only), PulsePort payment notes (not returned), a Branch Admin's temporary password (never returned) |
+
+**Branch Admin (`BranchShell`, `/branch/*`)**
+
+| | |
+|---|---|
+| Home | `/branch` Dashboard (own branch only) |
+| Bottom nav (phone) | Home, Approvals (badge), Members, Renewals (badge), More |
+| More sheet | Bulk import, QR poster, Account |
+| Sider (desktop) | Dashboard, Approvals, Members, Renewals, Bulk import, QR poster |
+| Header context | Gym and own branch name (branch name from `GET /manage/dashboard` → `branchName`); no branch selector, no branch column or filter anywhere |
+| Must never see | Other branches, owner-only screens (branches, branch admins, membership plan management, gym profile, PulsePort subscription, revenue), member sleep detail (D14), any branch selector |
+
+**Member (`MemberLayout`, `/app/*`)**
+
+| | |
+|---|---|
+| Home | `/app` Home |
+| Tabs | Home, Log, Buddy (coming soon), Progress, Profile |
+| Must never see | Any other member's data, any admin shell, the GRACE banner, plan limits, the gym's subscription state |
+
+**GRACE banner copy per role** (`X-Gym-Status: GRACE`, non-dismissible `StatusBanner`, warning tone):
+- Owner: "Your PulsePort subscription has ended. Service continues until {graceEndDate}. Contact PulsePort to renew." (`graceEndDate` from `GET /owner/subscription` → `current`; without it: "Your PulsePort subscription has ended. Contact PulsePort to renew before service pauses.")
+- Branch Admin: "This gym's PulsePort subscription needs renewal. Please tell the gym owner." (no dates: the Branch Admin has no subscription endpoint)
+- Member and Platform Admin: no banner.
+
+### 6.5 Mobile patterns (rules for every admin and member screen)
+
+| Pattern | Rule |
+|---|---|
+| Table → card list | Below lg every `DataTable` renders its `mobileRender`: title (name), `StatusTag` top right, one meta line (code plus one secondary value), one key value line (the number the user acts on: days left, end date, count). Max 4 lines per card |
+| Filters → bottom sheet | Below lg filters live in `FilterSheet`; search stays visible; active filters show as chips; **Apply** is sticky in the sheet footer |
+| Sticky primary action | A page with one primary action shows it in `StickyActionBar` above the bottom nav (48 px button, full width, 16 px side padding). Pages with several equal actions show none sticky |
+| Drawers → full-screen sheets | Below md every drawer and multi-field modal opens full screen with a header (Close, title) and a sticky footer action; Back closes it |
+| Confirmations | Short confirms (`ConfirmDangerModal`, `ReasonModal`) open as bottom sheets on phone, centred modals on desktop |
+| Tabs | Segmented control, horizontally scrollable, sticky under the top bar; tab state in the URL (`?tab=`) |
+| Numbers | KPI grid 2-up on phone, 4-up on xl; `stat-lg` numbers with labels under them |
+| Charts | Full width, 200 px tall on phone, legend below the chart, tooltip on tap; a text summary row always present |
+| Long text | Names truncate in cards (1 line) and wrap in detail headers (max 2 lines); Devanagari gym and branch names may wrap |
+| Phone numbers | Rendered as `tel:` links in member, approval and renewal cards (tap to call from the front desk) |
+| Keyboard | Correct `type` and `inputMode` (`tel` + `numeric` for phones, `email`, `decimal` for amounts and weight, `numeric` for steps and OTP with `autocomplete="one-time-code"`); `autocomplete` on login, registration and password fields; spellcheck off for emails, codes and phones; paste never blocked |
+| Safe areas | Bottom nav, sticky bars and sheets add `env(safe-area-inset-bottom)` |
+| Offline | Thin top bar "You're offline. Changes will need a connection to save." Save buttons disabled |
 
 ---
 
@@ -448,8 +655,8 @@ Build these in `src/components/` (shared) and `src/features/*/components/` (feat
 | `StatCard` | KPI number with label and optional trend / link | `label`, `value`, `unit?`, `delta?`, `to?`, `tone?: 'neutral'\|'attention'` | `attention` tone gets a 3 px left border in warning. Loading → skeleton number |
 | `PageHeader` | Title, breadcrumb, actions | `title`, `subtitle?`, `actions?`, `back?` | Actions collapse to `More` on xs |
 | `ActionStrip` | Admin dashboard "needs action" row (the bold element on admin screens) | `items: {label, count, to}[]` | Horizontal scroll on phone; zero-count items render muted |
-| `FilterBar` | Search + filters for list pages | `search`, `filters[]`, `onChange` | Debounced search (300 ms), filters sync to URL query |
-| `DataTable` | Wrapper on AntD `Table` with server pagination, empty state, phone card fallback | `columns`, `query`, `mobileRender` | Page size 20 default, max 100 |
+| `FilterBar` | Search + filters for list pages | `search`, `filters[]`, `onChange` | Debounced search (300 ms), filters sync to URL query. Below lg: search + Filter button opening `FilterSheet` |
+| `DataTable` | Wrapper on AntD `Table` with server pagination, empty state, phone card fallback | `columns`, `query`, `mobileRender` | Page size 20 default, max 100. Below lg renders `ListCard`s with **Load more**. Numeric columns right-aligned, tabular numerals |
 | `EmptyState` | Pulse-trace line illustration + message + action | `title`, `description`, `action?` | Copy invites action (4.1) |
 | `ConfirmDangerModal` | Destructive confirm | `title`, `consequences[]`, `confirmText`, `requireTyping?: string`, `reasonRequired?` | Danger button disabled until typed name matches exactly (gym delete) or reason ≥ 5 chars |
 | `ReasonModal` | Reject / hold / block / transfer reason input | `title`, `actionLabel`, `minLength` | Textarea, char counter |
@@ -460,6 +667,17 @@ Build these in `src/components/` (shared) and `src/features/*/components/` (feat
 | `LanguageSwitch` | EN / हिं | — | Segmented control |
 | `QRPosterPreview` | Shows QR with gym + branch name, download PNG / PDF | `branchId` | Preview at A4 ratio |
 | `ErrorResult` | Full-page result for 403/404/500 | `code`, `requestId?` | Shows request ID in caption so support can trace |
+| `AppTopBar` | Admin and member top bar (6.2, 6.3) | `title`, `back?`, `scope?` | 56 px; back arrow 44 px target; title truncates to one line; bell + avatar right |
+| `BottomNav` | Phone navigation for every shell | `items[4]`, `more?` | 64 px + safe area; labels always visible; badge counts; active indicator pill moves 200 ms. Replaced by `NavRail` at md and the sider at lg |
+| `NavRail` | Tablet navigation | `items` | 72 px wide, icon + short label, same items as `BottomNav` |
+| `MoreSheet` | Overflow destinations on phone | `items`, `accountItems` | Bottom sheet, 56 px rows, closes on selection, Esc, scrim tap or drag down |
+| `AccountSheet` | Avatar menu | — | Name, role, gym/branch; language, theme, Change password, Log out. Same content as the desktop avatar dropdown |
+| `ListCard` | Phone rendering of a table row | `title`, `status?`, `meta`, `keyValue`, `to?`, `actions?` | Whole card tappable (link, supports open-in-new-tab on desktop), min 44 px, max 4 lines, ⋯ action sheet |
+| `FilterSheet` | Phone filters | `filters[]`, `value`, `onApply` | Bottom sheet; sticky **Apply** / **Clear**; writes to the URL query on Apply |
+| `StickyActionBar` | One primary action on phone | `primary`, `secondary?` | 72 px bar above `BottomNav` or at the bottom of a sheet; 48 px full-width button; keyboard-aware |
+| `ResponsiveSheet` | Create/edit container | `title`, `footer`, `routeKey` | Full-screen sheet < md, right drawer 480 px ≥ md; route-backed so Back closes it; asks before closing with unsaved changes |
+| `DownloadButton` | Binary downloads (QR, poster, template, error file) | `url`, `fileName`, `label` | Fetches as blob with the access token; on error parses the JSON envelope and shows its message; spinner in the button while downloading |
+| `RoleGuard` | Route guard per shell | `roles[]` | Unknown role for the area → in-shell `ErrorResult` 403; no token → `/login?next=` |
 
 ### 7.2 Member components
 
@@ -467,8 +685,8 @@ Build these in `src/components/` (shared) and `src/features/*/components/` (feat
 |---|---|---|
 | `TodayPulse` | **The signature element.** Three concentric rings: outer Steps (Pulse), middle Sleep (sleep indigo), inner Water (water blue). Centre: steps number `stat-xl`, "of 8,000 steps" caption | 220 px on 360 width. Track colour `--pp-border`. Ring stroke 14 / 12 / 10 px, round caps. Over 100% → ring completes and a Turmeric tick appears at 12 o'clock. Tap a ring → jumps to that field on Log tab |
 | `MetricChip` | Small row under the ring: icon + value + goal | Three chips: "7 h 20 m sleep", "5 / 8 glasses", "350 est. kcal". Under-goal = neutral text, never red |
-| `StreakTrace` | Last 14 days as a pulse line: a peak for each logged day, flat for missed | Peaks in Turmeric, current streak number + flame on the right ("5-day streak"). Missed days are flat neutral, never red |
-| `BuddyCard` | Home preview of today's Buddy message | Buddy avatar (speech bubble mark), buddy name, message in `body-lg`, "Chat with {name}" text button |
+| `StreakTrace` (Phase 5, hidden while `streak` is null) | Last 14 days as a pulse line: a peak for each logged day, flat for missed | Peaks in Turmeric, current streak number + flame on the right ("5-day streak"). Missed days are flat neutral, never red |
+| `BuddyCard` (Phase 5, hidden while `buddyMessage` is null) | Home preview of today's Buddy message | Buddy avatar (speech bubble mark), buddy name, message in `body-lg`, "Chat with {name}" text button |
 | `MembershipAlert` | Days-left warning | Shows when ≤ 7 days left: warning-soft card "Your membership ends in 3 days (Mon, 12 Oct). Renew at reception." Expired → muted card + "Renew at reception to keep tracking with your gym" |
 | `QuickStepper` | Big numeric input for steps | 56 px tall input with `stat-lg` digits, +500 / +1000 pill buttons, numeric keyboard (`inputMode="numeric"`), range 0 to 100,000 |
 | `SleepPicker` | Sleep and wake times | Two large time fields ("Slept at", "Woke up at") + computed duration shown live ("7 h 20 m"). Handles crossing midnight |
@@ -476,127 +694,335 @@ Build these in `src/components/` (shared) and `src/features/*/components/` (feat
 | `WorkoutRow` | Add workout | Workout type select (searchable, from `/me/workout-types`) + minutes stepper (1 to 600) + live "≈ 350 est. kcal" caption; list of today's workouts with edit / delete |
 | `WeightInput` | Weight entry | kg with one decimal, shows last value and date |
 | `DatePills` | Choose which day to log | Today + previous 6 days as pills; older dates not shown (7-day edit rule) |
-| `ChatBubble` | Buddy / member message | Member: right, Harbour fill, white text, `radius-lg` with 6 px tail corner. Buddy: left, surface with border, avatar. Max width 80% |
-| `ProposalCard` | Buddy log proposal | Inside the Buddy bubble: "Save this?" title, list of detected values with icons (each editable inline), primary **Save log** + text **Edit in form** + text **Not now**. Out-of-range values shown with danger outline and cannot be saved |
-| `UsageMeter` | Remaining Buddy messages | Small caption above input: "14 of 20 messages left today". At 0: input disabled, limit template message, quick log button |
-| `BadgeTile` | Badge in grid | Earned: Turmeric-soft bg, icon, name, date. Locked: muted outline, how to earn ("Log 7 days in a row") |
-| `ProgressChart` | Recharts wrapper | Range segmented (Week / Month / 3 months); bars for steps, line for weight, bars for sleep; dashed goal line; tooltip with exact values; average row beneath |
+| `ChatBubble` (Phase 5) | Buddy / member message | Member: right, Harbour fill, white text, `radius-lg` with 6 px tail corner. Buddy: left, surface with border, avatar. Max width 80% |
+| `ProposalCard` (Phase 5) | Buddy log proposal | Inside the Buddy bubble: "Save this?" title, list of detected values with icons (each editable inline), primary **Save log** + text **Edit in form** + text **Not now**. Out-of-range values shown with danger outline and cannot be saved |
+| `UsageMeter` (Phase 5) | Remaining Buddy messages | Small caption above input: "14 of 20 messages left today". At 0: input disabled, limit template message, quick log button |
+| `BadgeTile` (Phase 5) | Badge in grid | Earned: Turmeric-soft bg, icon, name, date. Locked: muted outline, how to earn ("Log 7 days in a row") |
+| `ProgressChart` | Recharts wrapper | Range segmented (Week / Month / 3 months); bars for steps, line for weight, bars for sleep; dashed goal line; tooltip with exact values (on tap on touch devices); average row beneath. Days with `logged: false` render as an empty slot, not a zero bar |
 
 ### 7.3 Admin components
 
 | Component | Purpose | Spec |
 |---|---|---|
 | `ApprovalCard` | Pending registration | Name, phone, email, registered date, branch; inline **Plan** select + **Start date** picker (default today) + **Approve member** primary + **Reject** text-danger. Bulk select not in v1 |
-| `MemberHeader` | Member detail top | Avatar initials, name, member code (copyable), status tag, membership tag with days left, branch, actions (Renew, Transfer [owner], Deactivate in More) |
+| `MemberHeader` | Member detail top | Avatar initials, name, member code (copyable), status tag, membership tag with days left, branch, actions (**Renew membership** primary; **Edit** and **Deactivate / Activate** in More). Transfer is a later phase (section 14) |
 | `MemberHealthPanel` | Admin view of member activity | Steps, workouts, est. calories, weight trend charts; **sleep shown as weekly average only** (privacy rule). Caption: "Detailed sleep times are private to the member." |
 | `PlanLimitMeter` | Branch / member usage vs plan | "2 of 3 branches used" progress bar; at limit → warning and "Upgrade plan" info |
-| `GymLifecycleTimeline` | Platform gym detail | Horizontal status path PENDING → ACTIVE → GRACE → BLOCKED with current state highlighted and timestamps |
-| `DangerZone` | Destructive gym actions | Bordered `danger` card at bottom of gym detail: Hold, Block, Export data, Schedule deletion, Delete permanently. Each disabled with tooltip when the state machine forbids it (e.g. "Block the gym before scheduling deletion") |
-| `ImportWizard` | Bulk import | 3 steps (this is a real sequence, so numbering is used): 1 Download template, 2 Upload file (drag-drop, .xlsx, max 5 MB), 3 Result: "142 imported, 6 rejected" + Download rejected rows |
-| `AttendanceDesk` | Check-in by member code | Large code input with autofocus and autocomplete from member list, Check in button, today's live list with Check out actions |
+| `GymLifecycleTimeline` | Platform gym detail | Status path Pending → Active → Grace → Blocked with the current state highlighted and the known timestamps (`createdAt`, `approvedAt`, `blockedAt`). Horizontal on desktop, vertical list on phone |
+| `DangerZone` | Destructive gym actions | Bordered `danger` group at the bottom of gym detail with the actions the backend supports: **Put on hold** (from Active / Grace), **Block gym** (from Active / Grace / On hold), **Activate gym** (from Grace / On hold / Blocked; not destructive, shown in the same group because it reverses them). An action the current status does not allow is hidden, not disabled. Export data, Schedule deletion and Delete permanently have no backend yet (section 14) |
+| `ImportWizard` | Bulk import | 3 steps (this is a real sequence, so numbering is used): 1 Download template, 2 Upload file (file picker on phone, drag-drop on desktop, .xlsx, max 2 MB, max 1000 rows), 3 Result: "142 imported, 6 rejected" + Download rejected rows |
+| `AttendanceDesk` (later phase, no backend) | Check-in by member code | Large code input with autofocus and autocomplete from member list, Check in button, today's live list with Check out actions |
 | `RenewalRow` | Renewals list item | Member, plan, end date, days left (tag: ≤ 1 day danger-soft, ≤ 3 warning-soft, ≤ 7 neutral), **Renew** button opens drawer |
 
 ---
 
 ## 8. Screen inventory
 
-Format per screen: **Route · Purpose · Layout · Content · States**. All screens need loading (skeleton), empty, error and Hindi variants.
+### 8.0 How screens are specified
 
-### 8.1 Public
+Every screen below lists: **route · shell · roles**, then **Purpose**, **Data** (endpoints, section 13), **Phone (360 px)** layout, **Wider** (tablet/desktop changes), **Actions**, **States** (loading / empty / error) and **Errors** (codes handled on that screen in addition to the global handling of section 9). Every screen also needs Hindi, dark mode and the five states of 1.5.
 
-**Landing** · `/` · Sell PulsePort to gym owners.
-- Hero: left-aligned headline "Run every branch of your gym from one place." Sub: "Members join by scanning a QR, log their day in 30 seconds, and stay motivated with a buddy that speaks their language." CTAs: **See pricing**, **Log in**. Right side: a phone frame showing Member Home (TodayPulse) next to a laptop frame showing the Branch dashboard — the product itself is the hero.
-- Sections: How it works (Scan → Approve → Track, a real 3-step sequence), For gym owners, For members, Pulse Buddy (sample Hinglish chat), Pricing (cards from `/public/subscription-plans`: name, monthly/yearly toggle, price in ₹, branches, members, Buddy included yes/no), Contact, footer with Privacy policy and Terms (required before launch).
+Global error handling applies everywhere and is not repeated per screen: `TOKEN_EXPIRED` (silent refresh), `TOKEN_INVALID`, `PASSWORD_CHANGE_REQUIRED`, `ACCOUNT_INACTIVE`, `BRANCH_INACTIVE`, `GYM_ON_HOLD`, `GYM_BLOCKED`, `GYM_PENDING_DELETION`, `ACCOUNT_PENDING`, `GYM_REJECTED`, `FORBIDDEN`, `RATE_LIMITED`, `INTERNAL_ERROR`, offline, and the `X-Gym-Status: GRACE` banner.
 
-**Login** · `/login` · Email or phone + password, **Log in**, Forgot password link. Error inline under form: "Email/phone or password is incorrect." Phone shared by several accounts (`PHONE_LOGIN_AMBIGUOUS`): inline "This phone number is used by more than one account. Log in with your email." Rate-limited (5 attempts per 15 minutes per account): "Too many attempts. Try again in 15 minutes." When the response has `mustChangePassword: true` (first login of a Branch Admin, a reset by the Gym Owner, or the initial Platform Admin), go straight to **Change password**; every other API call returns `PASSWORD_CHANGE_REQUIRED` until it is done.
+Shared screens (approvals, members, member detail, renewals, import) are one design used by two roles: `/owner/...` and `/branch/...`. Differences are listed under **Role differences**.
 
-**Change password (forced)** · `/change-password` · Shown after login when `mustChangePassword` is true, and from Profile / account menu otherwise. Current password, new password (min 8), confirm. On success the response carries a new access token; continue to the role's home.
-
-**Forgot / Reset password** · `/forgot-password` · Step 1 email → always "If an account exists for r***@gmail.com, we've sent a 6-digit code" (the backend never reveals whether the email exists; 3 code requests per hour per email). Step 2: OTP (6 boxes, auto-advance, paste support) + new password + strength hint (min 8 characters). The code expires after 10 minutes and allows 5 attempts; after a successful reset all sessions are signed out and the user logs in again.
-
-**Gym registration** · `/register-gym/:token` · Long form in three sections on one page with sticky section nav on desktop: *Your gym* (name, city, state, address — the backend takes no separate gym phone; the owner's phone is the gym's contact number), *First branch* (name, city, address, phone optional, "Same as gym address" checkbox), *Your account* (owner name, email, 10-digit mobile, password 8–72 characters). On load call `GET /public/gym-registration/{token}`; invalid token → full-page "This registration link is not valid. Ask PulsePort for a new one." Duplicate owner email → field error on email. Success → Approval pending page. Limited to 5 registrations per hour per IP (`RATE_LIMITED`).
-
-**Member join** · `/join/:branchQrToken` · The "front door". Top: branch card with gym name (h1) and branch name + city, plus "Not your branch? Don't submit — ask reception for the right poster." Form: full name, phone (+91 prefix, 10 digits), email, gender (optional), date of birth (optional), password. Consent: required checkbox "I agree to PulsePort storing my health and activity data for my own tracking and my gym's member management" with "Read privacy policy" link. **Join {gym name}**. On load call `GET /public/join/{token}`: unknown token (404) → full-page "This join link is not valid. Ask the gym for the current QR poster."; `acceptingRegistrations: false` → full-page message by `unavailableReason` (`BRANCH_INACTIVE`: "This branch isn't taking registrations. Contact the gym."; `GYM_UNAVAILABLE`: "This gym isn't taking registrations right now."). Submitting without consent returns `CONSENT_REQUIRED` (keep the form, highlight the checkbox); a registered email returns `DUPLICATE` on `email` ("This email already has an account. Log in instead."). Success → Approval pending page with "{gym} · {branch} will review your registration". 5 registrations per hour per network (`RATE_LIMITED`).
-
-**Set password** · `/set-password?token=…` · Opened from the email sent to imported members (and future staff invitations). New password + confirm (8–72 characters), **Set password**. `POST /auth/set-password`; an unknown, used or expired link returns a `token` field error → full-page "This link is invalid or has expired. Ask your gym to send a new one." Success → `/login` with toast "Password set. Log in with your email." Imported members still have to accept the health-data consent before logging activity (Phase 3).
-
-**Approval pending** · `/pending` · Illustration (pulse trace flat line with a dot waiting), "Your registration is waiting for approval", sub: "{Gym/Branch} will review it soon. You'll get an email once you're approved." Log out button.
-
-**Service unavailable** · `/unavailable` · Variant by error code: blocked / on hold / deletion scheduled. "{Gym name}'s PulsePort service is paused. Contact your gym owner." (owner sees: "Contact PulsePort to renew or reactivate.") Log out.
-
-### 8.2 Platform Admin (`/platform/*`)
-
-Sider: Dashboard, Gym requests (count), Gyms, Renewals due (count), Subscription plans, Masters (Workout types, Buddy templates), AI usage, Audit log, Settings.
-
-| Screen | Content |
-|---|---|
-| **Dashboard** | Data: `GET /platform/dashboard` (13.2). ActionStrip: Gym requests (`pendingRequests`), Expiring in 15 days (`renewalsDueIn15Days`), In grace and Blocked (from `gymsByStatus`). KPI row: Total gyms (`totalGyms`, excludes deleted and rejected), Active gyms, Revenue this month (₹), Revenue this year. Chart: gyms by status (horizontal bar). Lists: Renewals due (top 5, from `GET /platform/renewals-due?days=15`), Inactive gyms (`inactiveGymList`, "No logins for 14 days", count `inactiveGyms`). *Not provided by the backend yet:* total members across gyms, monthly revenue series, AI usage — leave these out of the MVP screen |
-| **Gym requests** | List of PENDING gyms (`GET /platform/gyms?status=PENDING`; card per request: gym, city, owner, first branch, submitted). Detail drawer → **Plan** select (active plans only) + **Start date** + optional amount paid and payment note + **Approve gym** / **Reject** (ReasonModal, reason required). Approval issues the gym code and first branch code and emails the owner |
-| **Gyms list** | DataTable: code, name, city, branches, members, plan, expiry, status. Filters: status (segmented), city, search |
-| **Gym detail** | MemberHeader-like gym header + GymLifecycleTimeline. Tabs: Overview (contacts, plan limits used), Branches, Subscription history (table + **Record renewal**), Usage (members, AI). DangerZone at bottom |
-| **Record renewal drawer** | Plan, start date (defaults to day after current end), end date (auto), amount paid (₹), payment note (mode, reference). Toast "Renewal recorded. {Gym} is active until 9 Oct 2027." |
-| **Subscription plans** | Table + create/edit drawer: name, cycle, price, max branches, max members (blank = unlimited), Buddy included switch, Buddy daily limit (disabled when switch off), active switch |
-| **Renewals due** | Days filter (7 / 15 / 30), table with RenewalRow pattern |
-| **Workout types** | Editable table (`/platform/workout-types`): name, MET (one decimal, 0.1–25), active. Seeded with the 20 types of spec Appendix A. Helper text: "Changing a MET value affects workouts logged from now on; saved workouts keep their calories." |
-| **Buddy templates** | Table filtered by category + language; editor shows placeholders as chips ({name}, {steps}, {streak}) and a live preview bubble |
-| **AI usage** | Per gym per day: requests, tokens; date range |
-| **Audit log** | Filters: gym, action, date range. Rows: time, actor (name and role, or "System" for the daily job), action, target, gym. Expandable row shows the `details` object as a readable key/value list (the backend records the changed values and context, not a before/after diff) |
-| **Settings** | Grace days, deletion retention days, chat retention days (numeric inputs with helper text); Registration QR card with QRPosterPreview and download PNG / PDF |
-
-### 8.3 Gym Owner (`/owner/*`)
-
-Sider: Dashboard, Branches, Branch admins, Members, Approvals, Renewals, Membership plans, Transfers, Reports, My subscription + all Branch Admin screens via the header branch selector.
-
-| Screen | Content |
-|---|---|
-| **Dashboard** | Data: `GET /manage/dashboard?branchId=` (13.2.11). Branch selector (All / single). ActionStrip: Pending approvals, Renewals in 7 days (`renewalsDueThisWeek`), Inactive 7+ days (Phase 5; hide until available). KPIs: Active members, New this month, Expiring this week, Active today. Branch comparison table (active members, renewals due, activity rate) with bar sparkline. Activity trend chart (members who logged per day, 30 days) |
-| **Branches** | Card grid (one card per branch — branches are genuinely parallel items): name, code, city, status, attendance switch, **QR poster**, **Edit**, **Deactivate / Activate** (ConfirmDangerModal for deactivate: "Admins and members of {branch} will lose access immediately."). PlanLimitMeter at top from `GET /owner/subscription` (`usage.branchesUsed` / `usage.branchesMax`); **Add branch** disabled at the limit with "Upgrade your plan to add more branches". Only *active* branches count; reactivating a branch also needs a free slot (`PLAN_LIMIT_REACHED`). Member count per branch is not in the branch API yet |
-| **Branch admins** | Table: name, email, branch, status, last login; filters: branch, status. Create drawer: full name, email, phone (optional), branch (active branches only). The admin receives a temporary password by email and must change it at first login; show toast "{name} was added. Sign-in details were emailed." More menu: **Change branch** (signs the admin out everywhere), **Disable / Enable**, **Reset password** (emails a new temporary password, signs the admin out; only for enabled admins). The sign-in email cannot be edited: disable and create a new admin instead |
-| **Members** | DataTable across branches with branch filter; columns: code, name, branch, membership, days left, last active, status. Row action **Transfer** |
-| **Transfer modal** | Member summary, destination branch select, reason (required). If plan is single-branch: inline warning "This member's plan is valid only at {branch}. Assign a plan for {new branch}." + plan select |
-| **Membership plans** | Table: name, access ("This branch only: Arera Colony" / "All branches"), duration, price ₹, status. Drawer form with access radio |
-| **Transfers** | History table |
-| **Reports** | Report cards: Members, Renewals, Branch summary, Activity; each with date range + branch + **Download Excel** / **Download PDF** |
-| **My subscription** | Plan card (name, cycle, expiry, days left), PlanLimitMeters for branches and members, Buddy included, renewal instructions ("Renew by contacting PulsePort. Payment is collected offline.") |
-
-### 8.4 Branch Admin (`/branch/*`)
-
-Sider: Dashboard, Pending approvals, Members, Renewals, Inactive members, Bulk import, Announcements, Attendance (only if enabled), QR poster.
-
-**Dashboard wireframe (desktop):**
+**Navigation map (all roles):**
 
 ```
-┌────────────────────────────────────────────────────────────────────┐
-│ Good morning, Neha · Arera Colony branch                              │
-│ ┌─Needs action────────────────────────────────────────────────────┐ │
-│ │ 4 pending approvals   7 renewals this week   2 end today  12 inactive│ │
-│ └─────────────────────────────────────────────────────────────────┘ │
-│ [Active members 248] [Logged today 96] [New this month 18] [Expired 9]│
-│ ┌ Activity trend (30 days) ──────────────┐ ┌ Ending today ─────────┐ │
-│ │ ▁▂▃▅▆▅▇▆▅▇█▆▅▆▇                        │ │ Rahul S.   Renew      │ │
-│ └────────────────────────────────────────┘ │ Priya K.   Renew      │ │
-│ ┌ Recent registrations ──────────────────────────────────────────┐ │
-└────────────────────────────────────────────────────────────────────┘
+Public ─ /  ─ /login ─ /forgot-password ─ /set-password?token= ─ /register-gym/:token ─ /join/:branchQrToken
+          status: /pending  /rejected  /inactive  /unavailable?reason=  (+ /change-password when forced)
+
+/platform ─┬─ (home) Dashboard
+           ├─ gym-requests ── gym-requests/:gymId (approve | reject)
+           ├─ gyms ── gyms/:gymId (overview | branches | subscriptions) ── gyms/:gymId/renew
+           ├─ renewals
+           ├─ plans ── plans/new, plans/:id
+           ├─ workout-types ── workout-types/new, workout-types/:id
+           ├─ audit-log
+           ├─ settings
+           └─ notifications · account
+
+/owner ────┬─ (home) Dashboard [?branchId]
+           ├─ approvals ── approvals/:memberId/approve
+           ├─ members ── members/:id (overview | membership | activity) ── members/:id/renew, members/:id/edit
+           ├─ renewals
+           ├─ import
+           ├─ branches ── branches/new, branches/:id (+ edit, QR)
+           ├─ branch-admins ── branch-admins/new, branch-admins/:id
+           ├─ plans ── plans/new, plans/:id
+           ├─ gym
+           ├─ subscription
+           └─ notifications · account
+
+/branch ───┬─ (home) Dashboard
+           ├─ approvals ── approvals/:memberId/approve
+           ├─ members ── members/:id (overview | membership | activity) ── members/:id/renew, members/:id/edit
+           ├─ renewals
+           ├─ import
+           ├─ qr
+           └─ notifications · account
+
+/app ──────┬─ (home) Home
+           ├─ log [?date=]
+           ├─ buddy (coming soon)
+           ├─ progress [?range=]
+           ├─ me ── me/edit, me/goals, me/membership, me/settings, me/password
+           └─ notifications
 ```
 
-(Note: the greeting line is the one place a middle dot is acceptable because it separates a name from a context; do not reuse the pattern elsewhere.)
+After login the app routes by `user.role`: `PLATFORM_ADMIN` → `/platform`, `GYM_OWNER` → `/owner`, `BRANCH_ADMIN` → `/branch`, `MEMBER` → `/app`. A `?next=` link is honoured only when it points inside the user's own area.
 
-| Screen | Content |
-|---|---|
-| **Pending approvals** | ApprovalCard list, oldest first (`GET /manage/approvals`): name, phone, email, gender, age from date of birth, registered time, branch (owner view). **Approve** drawer: membership plan (from `GET /manage/membership-plans?active=true`; only plans valid at the member's branch can be chosen), start date (default today; allowed 30 days back to 90 days ahead), end date shown as start + duration − 1, amount ₹ and notes (optional). Toast "{name} approved. Member code {code}." **Reject**: ReasonModal (required, max 500). `PLAN_LIMIT_REACHED` → modal "Your gym has reached its member limit ({n}). Contact the gym owner." Empty: "No pending approvals. New registrations from your branch QR will appear here." + **Download QR poster** |
-| **Members** | DataTable (`GET /manage/members`): code, name, phone, membership tag (`membershipState`) + days left, status. Filters: membership state (Active / Expiring / Expired), status (Active / Inactive), search (name, code, email or phone). "Last log" arrives with health tracking (Phase 3) |
-| **Member detail** | MemberHeader (`GET /manage/members/{id}`); tabs: Overview (contact, emergency contact, profile; **Edit** drawer: name, phone, gender, date of birth, emergency contact — email is read-only; **Deactivate / Activate** with ConfirmDangerModal "{name} will be signed out immediately"), Membership (history from `GET /manage/members/{id}/memberships`, cancelled rows greyed with reason; **Renew membership**; row action **Cancel** with ReasonModal), Activity (MemberHealthPanel from `GET /manage/members/{id}/health?from=&to=`: steps, water, est. calories and workout-minute series, averages, 10 recent workouts, weight trend; sleep shown only as the average — no per-day sleep, D14), Attendance (if enabled, Phase 4) |
-| **Renew drawer** | Plan select (branch + all-branch plans, active only), start date (leave empty to start the day after paid-up coverage ends, or today if expired; an overlapping date returns a `startDate` field error with the first free date), end date = start + duration − 1 shown read-only, amount ₹, notes. Toast "Membership renewed until 12 Jan 2027" |
-| **Renewals** | Segmented: Today / 3 days / 7 days, from `GET /manage/renewals-due?days=3` and `?days=7` (the minimum is `days=1`; for Today show the rows with `daysLeft` 0); RenewalRow list with **Renew** opening the Renew drawer. Renewed members drop off the list |
-| **Inactive members** | Days filter (7 / 14 / 30), list with last active date, phone (tap-to-call on phone), WhatsApp is out of scope so no button |
-| **Bulk import** | ImportWizard (7.3). Step 1: **Download template** (`GET /manage/members/import/template`; columns per spec Appendix D, rules on its Instructions sheet). Step 2: upload (.xlsx only, max 2 MB, max 1000 members; owners choose the branch, Branch Admins import into their own). Step 3 result: "{imported} imported, {rejected} rejected", table of the first 100 rejected rows (row number, email, reason) and **Download error file** (available for 1 hour) to fix and re-upload just those rows. Note: imported members get an email to set their password; Brevo's free plan sends 300 emails per day, so very large imports finish their emails the next day |
-| **Announcements** | List with expiry; create drawer: title, message (max 500), expires on. Owner additionally sees "Send to all branches" switch |
-| **Attendance** | AttendanceDesk; date picker for history |
-| **QR poster** | QRPosterPreview + Download PNG / Download PDF + printing tip "Print on A4 and place at reception at eye level". A Branch Admin can only download their own branch's QR; the Gym Owner can download any branch of the gym |
+### 8.1 Public and status pages (`PublicLayout`, no sign-in)
+
+**App boot and WakingUpScreen** · any route · all
+- Purpose: survive the free-tier cold start and restore the session.
+- Data: `GET /health` (never touches the database), then `POST /auth/refresh` and `GET /auth/me` when a session may exist.
+- Phone: `WakingUpScreen` only if `/health` takes more than 3 s: logo, pulse trace, "Waking up the server, just a few seconds…", retry countdown; after 30 s "Still waking up. Check your connection or try again." + **Try again**. Otherwise a blank Chalk screen with the logo for at most 300 ms, then the route.
+- Errors: refresh `TOKEN_INVALID` → treat as signed out (public routes render, protected routes go to `/login?next=`); `/auth/me` gym/account codes → their status page.
+
+**Landing** · `/` · public
+- Purpose: explain PulsePort to gym owners and show plans.
+- Data: `GET /public/subscription-plans` (active plans).
+- Phone: hero left-aligned: headline "Run every branch of your gym from one place." (max 2 lines at 360 px), sub "Members join by scanning a QR and log their day in 30 seconds." (≤ 20 words), CTAs **See pricing** (primary) and **Log in** (secondary) visible without scrolling; a real screenshot of Member Home below the CTAs (no drawn fake UI). Sections in this order, each with a different layout: How it works (Scan, Approve, Track: a real 3-step sequence, vertical list on phone), For gym owners (screenshot + 3 short points), For members (Today Pulse screenshot), Pricing (plan cards as a horizontal scroll-snap row on phone, grid on desktop: name, monthly/yearly, price in ₹, branches, members, "Pulse Buddy included" yes/no), Contact (email link), footer with Privacy policy and Terms.
+- Wider: hero becomes a split (text left, phone + laptop screenshots right); pricing a grid.
+- States: plans loading → 2 skeleton cards; plans error or empty → hide the pricing grid and show "Contact us for pricing" with the email link (the rest of the page is static).
+- No sign-up button: gyms register only through the platform registration QR (D1). Pulse Buddy is described as "coming soon" until Phase 5.
+
+**Login** · `/login` · public
+- Data: `POST /auth/login`; on success `GET /auth/me` is not needed (login returns `user`).
+- Phone: logo, h1 "Log in", fields **Email or phone** (`autocomplete="username"`, `inputmode="email"`), **Password** (show/hide toggle, `autocomplete="current-password"`), **Log in** full width, link **Forgot password?**. Language switch in the top bar.
+- Actions: log in; forgot password.
+- States: button spinner while submitting; inline error block above the button.
+- Errors: `INVALID_CREDENTIALS` "Email/phone or password is incorrect."; `PHONE_LOGIN_AMBIGUOUS` "This phone number is used by more than one account. Log in with your email."; `RATE_LIMITED` "Too many attempts. Try again in {n} minutes." (from `Retry-After`); `VALIDATION_ERROR` (empty password) on the field; `ACCOUNT_PENDING` → `/pending`; `ACCOUNT_REJECTED` / `GYM_REJECTED` → `/rejected` with the API message as the reason; `ACCOUNT_INACTIVE` / `BRANCH_INACTIVE` → `/inactive`; `GYM_BLOCKED` / `GYM_PENDING_DELETION` → `/unavailable`. `mustChangePassword: true` → `/change-password` (forced).
+
+**Change password** · `/change-password` (forced, `PublicLayout`) and `/{area}/account/password` (voluntary, inside the role shell; member: `/app/me/password`) · all signed-in roles
+- Data: `POST /auth/change-password` (returns a new access token and cookie).
+- Phone: forced variant heading "Set a new password" with "For your security, replace the temporary password before you continue."; fields Current password, New password (8-72 characters, hint under the field), Confirm new password; **Change password**; **Log out** text button (the only other action allowed while forced).
+- Errors: `INVALID_CREDENTIALS` → field error on Current password "Current password is incorrect."; `VALIDATION_ERROR` field errors. Success → toast "Password changed" and the role's home.
+
+**Forgot / reset password** · `/forgot-password` · public
+- Data: `POST /auth/forgot-password`, `POST /auth/reset-password`.
+- Phone: step 1 Email + **Send code**. Always continue to step 2 with "If an account exists for r***@gmail.com, we've sent a 6-digit code." Step 2: OTP (6 boxes, `autocomplete="one-time-code"`, auto-advance, paste fills all boxes) + New password + Confirm + **Reset password**; **Resend code** link enabled after 60 s.
+- Errors: `RATE_LIMITED` (3 codes per hour) "You've asked for too many codes. Try again in {n} minutes."; reset `INVALID_CREDENTIALS` "This code is wrong or has expired. Request a new code." (codes expire after 10 minutes, 5 attempts); `VALIDATION_ERROR` field errors. Success → `/login` with toast "Password reset. Log in with your new password." (all sessions were signed out).
+
+**Set password** · `/set-password?token=…` · public (imported members)
+- Data: `POST /auth/set-password`.
+- Phone: h1 "Set your password", New password + Confirm (8-72 characters), **Set password**.
+- Errors: `VALIDATION_ERROR` on `token` → full-page "This link is invalid or has expired. Ask your gym to send a new one." (see section 14: staff cannot resend yet); other field errors inline. Success → `/login` with toast "Password set. Log in with your email."
+
+**Gym registration** · `/register-gym/:token` · public (prospective owner)
+- Data: `GET /public/gym-registration/{token}` on load; `POST /public/gym-registration/{token}`.
+- Phone: one long form with three groups and a sticky **Register gym** bar: *Your gym* (name, city, state, address; the owner's phone is the gym's contact number), *First branch* (name, city, address, phone optional, "Same as gym address" checkbox), *Your account* (owner name, email, 10-digit mobile with +91 shown as a fixed prefix, password 8-72 characters). A progress hint at the top ("Gym, branch, account") jumps to each group.
+- Wider: centred 480 px column; on ≥ lg a sticky section nav on the left.
+- States: token check → skeleton of the form; invalid token (404) → full-page "This registration link is not valid. Ask PulsePort for a new one."
+- Errors: `DUPLICATE` on owner email; `VALIDATION_ERROR` mapped to nested fields (`owner.email`, `firstBranch.city`), scroll to the first error; `RATE_LIMITED` (5 registrations per hour per network). Success → `/pending?from=registration` "Thanks. PulsePort will review your gym and email {email} once it's approved."
+
+**Member join** · `/join/:branchQrToken` · public (prospective member)
+- Data: `GET /public/join/{token}`; `POST /public/join/{token}`.
+- Phone: branch card at the top (gym name h1, branch name and city) and the line "Not your branch? Don't submit. Ask reception for the right poster." Form: full name, phone (+91 prefix, 10 digits), email, gender (optional, segmented), date of birth (optional, native date input), password; consent checkbox (required) "I agree to PulsePort storing my health and activity data for my own tracking and my gym's member management" + **Read privacy policy**. Sticky **Join {gym name}** (label truncates the gym name at 24 characters).
+- States: token check → skeleton of the branch card; unknown token (404) → "This join link is not valid. Ask the gym for the current QR poster."; `acceptingRegistrations: false` → full-page message by `unavailableReason` (`BRANCH_INACTIVE`: "This branch isn't taking registrations. Contact the gym."; `GYM_UNAVAILABLE`: "This gym isn't taking registrations right now.").
+- Errors: `CONSENT_REQUIRED` (keep the form, highlight the checkbox, move focus to it); `DUPLICATE` on email "This email already has an account. Log in instead." (also for a previously rejected email); `VALIDATION_ERROR`; `RATE_LIMITED`. Success → `/pending?from=join` "{gym} · {branch} will review your registration. You'll get an email once you're approved."
+
+**Approval pending** · `/pending` · owner of a pending gym, pending member
+- Trigger: `ACCOUNT_PENDING` at login or on any request; after registration or join.
+- Phone: flat pulse trace with a waiting dot, "Your registration is waiting for approval", sub by source (gym: "PulsePort will review it soon."; member: "{gym} will review it soon.") + "You'll get an email once you're approved." Actions: **Back to log in** (and **Log out** if a session exists).
+
+**Registration not approved** · `/rejected` · rejected owner or member
+- Trigger: `ACCOUNT_REJECTED` or `GYM_REJECTED`; the API `message` is the reason.
+- Phone: heading "Your registration wasn't approved", the reason in a quoted block, next step (member: "Contact {gym} reception if you think this is a mistake."; owner: "Contact PulsePort if you think this is a mistake."), **Back to log in**.
+
+**Account or branch inactive** · `/inactive?reason=account|branch` · any gym user
+- Trigger: `ACCOUNT_INACTIVE` ("Your account is inactive. Contact your gym.") or `BRANCH_INACTIVE` ("This branch is inactive. Contact your gym owner."). Can happen mid-session. Action: **Log out**.
+
+**Service unavailable** · `/unavailable?reason=blocked|on-hold|pending-deletion` · gym users
+- Trigger: `GYM_BLOCKED`, `GYM_ON_HOLD` (login succeeds, the next call fails), `GYM_PENDING_DELETION`.
+- Phone: icon, heading per reason (blocked: "Service paused"; on hold: "Service on hold"; pending deletion: "This gym is scheduled for deletion"), body by role: members and Branch Admins "{gym}'s PulsePort service is paused. Contact your gym owner."; owner "Contact PulsePort to renew or reactivate." Action: **Log out**. The gym name comes from the stored session if known, else "Your gym".
+
+### 8.2 Platform Admin (`PlatformShell`, `/platform/*`)
+
+**Dashboard** · `/platform`
+- Data: `GET /platform/dashboard`; `GET /platform/renewals-due?days=15&size=5`.
+- Phone: greeting + date; `ActionStrip` (horizontal scroll): Gym requests (`pendingRequests`), Renewals in 15 days (`renewalsDueIn15Days`), In grace (`gymsByStatus.GRACE`), Blocked (`gymsByStatus.BLOCKED`), each linking to the filtered list. KPI grid 2-up: Total gyms (`totalGyms`, excludes deleted and rejected), Active gyms, Revenue this month (₹), Revenue this year (₹). "Gyms by status" as a horizontal bar list with counts (text, not only bars). "Renewals due" top 5 as `ListCard`s + **See all**. "Inactive gyms" (`inactiveGymList`, "No logins for 14 days", `lastLoginAt` null shows "Never") with count `inactiveGyms`.
+- Wider: KPI row 4-up on xl; status chart and the two lists in a 2-column grid.
+- Actions: tap any count or row to open the filtered list or gym detail.
+- States: skeleton matching the grid; empty lists "No renewals due in the next 15 days." / "Every active gym had a login in the last 14 days."; error → `ErrorResult` with **Try again**.
+- Not shown (no backend, section 14): members across gyms, revenue series, AI usage.
+
+**Gym requests** · `/platform/gym-requests` → `/platform/gym-requests/:gymId`
+- Data: `GET /platform/gyms?status=PENDING&sort=createdAt,asc`; detail `GET /platform/gyms/{gymId}`; plans `GET /platform/subscription-plans?active=true`; `PATCH /platform/gyms/{gymId}/approve`; `PATCH /platform/gyms/{gymId}/reject`.
+- Phone: list of `ListCard`s (gym name, city, owner name, submitted "2 days ago"). Detail screen: gym, owner (name, email, phone as `tel:`), first branch, submitted date; `StickyActionBar` with **Approve gym** (primary) and **Reject** (secondary danger text). **Approve gym** opens a sheet: Plan (select, active plans, shows price and limits), Start date (required, defaults to today), Amount paid ₹ (optional, `inputmode="decimal"`), Payment note (optional, 500). **Reject** opens `ReasonModal` (required, max 500, "The owner will see this reason.").
+- Wider: list + detail side by side (master-detail) on ≥ lg.
+- States: empty "No gym requests. New registrations from the PulsePort QR appear here." + **Open registration QR** (to Settings).
+- Errors: `VALIDATION_ERROR` on `planId` / `startDate`; `INVALID_STATUS_TRANSITION` (already decided by someone else) → toast with the API message, refresh the list; `NOT_FOUND` → "This request no longer exists." Success toasts: "Iron Temple Fitness approved. Gym code GYM0007." / "Registration rejected."
+
+**Gyms** · `/platform/gyms`
+- Data: `GET /platform/gyms` with `status`, `city`, `search`, `page`, `sort`.
+- Phone: search ("Search by gym, owner, email or code…"), Filter sheet (status segmented: All, Active, Grace, On hold, Blocked, Pending, Rejected; city text). `ListCard`: name, `StatusTag`, meta "GYM0007 · Bengaluru", key value "Starter Monthly, paid until 31 Oct 2026" (or "No plan").
+- Wider: table columns code, name, owner, city, plan, paid until, status; sortable by name, code, created date.
+- States: empty with filters "No gyms match these filters." + **Clear filters**; empty without filters "No gyms yet."
+- Errors: `VALIDATION_ERROR` (bad filter in a hand-edited URL) → reset filters.
+
+**Gym detail** · `/platform/gyms/:gymId` (`?tab=overview|branches|subscriptions`)
+- Data: `GET /platform/gyms/{gymId}`; `GET /platform/gyms/{gymId}/subscriptions`; `PATCH .../hold`, `.../block`, `.../activate`.
+- Phone: header (name h2, code copyable, `StatusTag`, owner name with `tel:` and `mailto:`), `GymLifecycleTimeline` (vertical), tabs: **Overview** (address, timezone, current subscription card: plan, period, grace end, amount; upcoming subscription if any; usage meters "1 of 1 branches", "0 of 200 members" from `usage`; rejection reason when rejected), **Branches** (cards from `branches`: name, code, city, status), **Subscriptions** (paged history: plan, period, status, amount, payment note, recorded on). `StickyActionBar`: **Record renewal** (only for Active, Grace, On hold, Blocked). Danger zone at the bottom (`DangerZone`).
+- Actions: Record renewal; Put on hold (`ReasonModal`, "Users of {gym} can still log in but will only see that the service is on hold."); Block gym (`ConfirmDangerModal` with reason, consequences "Owner, staff and members can't log in. Data is kept."); Activate gym (optional note; confirms the target status shown by the backend).
+- States: skeleton; 404 → "This gym doesn't exist." + back to Gyms; pending gym → banner "This gym is waiting for approval." + link to its request.
+- Errors: `INVALID_STATUS_TRANSITION` → toast with the API message (e.g. "Coverage has ended. Record a renewal first.") and refresh; `VALIDATION_ERROR` on reason/note.
+
+**Record renewal** · `/platform/gyms/:gymId/renew` (sheet)
+- Data: `GET /platform/subscription-plans?active=true`; `POST /platform/gyms/{gymId}/subscriptions`.
+- Phone: full-screen sheet: Plan (select), Start date (optional; helper "Leave empty to start the day after the current period ends"), end date shown read-only once a plan and start are known (D11), Amount paid ₹ (required), Payment note (mode and reference, optional). Sticky **Record renewal**.
+- Errors: `VALIDATION_ERROR` on `startDate` (overlap, message names the current end date) or `planId`; `PLAN_LIMIT_REACHED` on `planId` ("The gym has 3 active branches but this plan allows 1.") shown under the plan field; `INVALID_STATUS_TRANSITION` toast. Success toast "Renewal recorded. {gym} is active until 9 Oct 2027." and the gym detail refreshes (a held or blocked gym becomes active).
+
+**Renewals due** · `/platform/renewals`
+- Data: `GET /platform/renewals-due?days=7|15|30` (default 15).
+- Phone: segmented 7 / 15 / 30 days; `RenewalRow` cards: gym, plan, end date, days left tag (negative → "In grace, ended 3 days ago"), owner phone `tel:`; tap → gym detail; **Record renewal** in the card's action sheet.
+- States: empty "No gym subscriptions end in the next {n} days."
+
+**Subscription plans** · `/platform/plans` → `/platform/plans/new`, `/platform/plans/:id`
+- Data: `GET /platform/subscription-plans` (`active` filter); `POST`; `PUT /{id}`; `PATCH /{id}/status`.
+- Phone: segmented Active / Inactive / All; cards: name, cycle, price ₹, "3 branches, 500 members" ("Unlimited members" when null), "Pulse Buddy: 20 messages a day" or "No Pulse Buddy", status tag. Sticky **Add plan**. Form sheet: name, billing cycle (segmented Monthly / Yearly), price ₹, max branches, max members (empty = unlimited, helper text), Pulse Buddy included (switch), daily messages per member (disabled when the switch is off). Status switch in the edit sheet with confirm "Gyms can no longer be given this plan. Existing subscriptions are not affected."
+- Wider: table + right drawer.
+- Errors: `DUPLICATE` on name; `PLAN_LIMIT_REACHED` on `maxBranches` ("A gym on this plan already has 2 active branches."); `VALIDATION_ERROR`; `NOT_FOUND`.
+
+**Workout types** · `/platform/workout-types` → `new`, `:id`
+- Data: `GET /platform/workout-types`; `POST`; `PUT /{id}`.
+- Phone: list sorted by name: name, "MET 5.0", Active/Inactive tag; sticky **Add workout type**; sheet with name (max 60), MET value (0.1-25, one decimal, `inputmode="decimal"`), Active switch. Helper text: "Changing a MET value affects workouts logged from now on; saved workouts keep their calories."
+- Wider: inline-editable table.
+- Errors: `DUPLICATE` on name; `VALIDATION_ERROR`; `NOT_FOUND`.
+
+**Audit log** · `/platform/audit-log`
+- Data: `GET /platform/audit-logs` (`gymId`, `action`, `from`, `to`, page); gym picker uses `GET /platform/gyms?search=`.
+- Phone: Filter sheet (gym search-select, action select from the codes in 13.2.4 with readable names, date range); cards: action name, time ("11 Oct, 10:15"), actor ("Rahul Sharma, Platform Admin" or "System"), target and gym; tap expands `details` as a key/value list.
+- Wider: table with expandable rows.
+- States: empty "No audit entries for these filters."
+- Errors: `VALIDATION_ERROR` on `from` ("Start date must be on or before the end date").
+
+**Settings** · `/platform/settings`
+- Data: `GET /platform/settings`; `PUT /platform/settings`; `GET /platform/settings/registration-qr?format=png|pdf`.
+- Phone: form group "Subscription rules": Grace period (0-30 days), Deletion retention (30-365 days), Chat retention (1-30 days), each with helper text ("A new grace period applies to subscriptions recorded from now on."); sticky **Save settings** (enabled only when changed). Group "Gym registration QR": QR preview, the registration URL (copy button), **Download QR (PNG)** and **Download poster (PDF)**, note "This QR never changes. Every registration still needs your approval."
+- Errors: `VALIDATION_ERROR` field errors. Success toast "Settings saved".
+
+### 8.3 Gym Owner (`OwnerShell`, `/owner/*`)
+
+**Dashboard** · `/owner` (`?branchId=`)
+- Data: `GET /manage/dashboard?branchId=`; branch list for the scope selector `GET /owner/branches?size=100`.
+- Phone: greeting + gym name; scope chip "All branches ▾" (bottom sheet of branches). `ActionStrip`: Pending approvals (`pendingApprovals`), Renewals today (`renewalsDueToday`), Renewals this week (`renewalsDueThisWeek`), Expired this month (`expiredThisMonth`). KPI grid: Active members, New this month, Logged today, Expired this month. Activity trend: 14-day bar chart of `membersLogged` with the summary "{avg} members logged per day". Branch comparison (whole-gym view only, from `branches`): one `ListCard` per branch with active members, pending approvals, renewals this week, logged today, and its status tag.
+- Wider: KPI row 4-up, chart and branch table side by side; the branch table is sortable on the client.
+- States: skeleton; no members yet → `EmptyState` "No members yet. Share your branch QR poster to start registrations." + **Open branches**.
+- Errors: `NOT_FOUND` for a stale `branchId` → reset scope to All branches.
+
+**Approvals, Members, Member detail, Renewals, Bulk import** · `/owner/approvals`, `/owner/members`, `/owner/members/:id`, `/owner/renewals`, `/owner/import`
+- Same designs as the Branch Admin screens in 8.4. **Role differences for the owner:** the branch scope applies (`branchId` query on approvals, members, renewals); list cards show the branch name; the member list Filter sheet adds a Branch filter; Bulk import step 2 adds a required **Branch** select (active branches only); approval and renew plan pickers pass the member's branch.
+
+**Branches** · `/owner/branches` → `/owner/branches/new`, `/owner/branches/:id`
+- Data: `GET /owner/branches` (`status` filter); `GET /owner/subscription` for the limit meter; `POST /owner/branches`; `GET /owner/branches/{id}`; `PUT /owner/branches/{id}`; `PATCH /owner/branches/{id}/status`; `PATCH /owner/branches/{id}/settings`; `GET /manage/branches/{id}/qr`; `GET /manage/branches/{id}/qr-poster`.
+- Phone: `PlanLimitMeter` "2 of 3 branches used" (`usage.branchesUsed` / `branchesMax`); branch cards (name, code, city, status). Sticky **Add branch**, disabled at the limit with the reason under it ("Upgrade your plan to add more branches. Contact PulsePort."). Branch detail: header (name, code, status), contact (address, city, phone), **QR poster** group (`QRPosterPreview`, **Download QR (PNG)**, **Download poster (PDF)**, printing tip), Settings group (Attendance switch, see section 14), **Edit** (sheet: name, address, city, phone optional), Danger zone **Deactivate branch** (`ConfirmDangerModal`: "Admins and members of {branch} will lose access immediately.") or **Activate branch**.
+- Wider: card grid (2 columns at md, 3 at xl); detail as a page with a right summary column.
+- States: empty is impossible after approval (the first branch exists); inactive branches show muted with an Inactive tag.
+- Errors: `PLAN_LIMIT_REACHED` (create or reactivate) → modal with the API message + "Contact PulsePort to upgrade."; `INVALID_STATUS_TRANSITION` toast; `VALIDATION_ERROR`; `NOT_FOUND`.
+
+**Branch admins** · `/owner/branch-admins` → `/owner/branch-admins/new`, `/owner/branch-admins/:id`
+- Data: `GET /owner/branch-admins` (`branchId`, `status`); `POST`; `GET /{id}`; `PUT /{id}`; `PATCH /{id}/status`; `POST /{id}/reset-password`; active branches for pickers `GET /owner/branches?status=ACTIVE`.
+- Phone: cards: name, branch, status tag, "Last login 2 days ago" or "Never logged in"; tag "Temporary password" when `mustChangePassword` is true. Filter sheet: branch, status. Sticky **Add branch admin**: sheet with full name, email (sign-in, cannot be changed later: helper text), phone (optional), branch (active branches). Detail: profile, **Edit** (name, phone, branch; changing the branch warns "{name} will be signed out everywhere."), **Reset password** (confirm: "A new temporary password will be emailed. {name} will be signed out."; hidden for disabled admins), Danger zone **Disable** / **Enable**.
+- Errors: `DUPLICATE` on email ("An account with this email already exists"); `VALIDATION_ERROR` on `branchId` ("Choose an active branch"); `INVALID_STATUS_TRANSITION` (reset of a disabled admin, same status); `NOT_FOUND`. Success toasts: "{name} was added. Sign-in details were emailed." / "Password reset. New sign-in details were emailed."
+
+**Membership plans** · `/owner/plans` → `/owner/plans/new`, `/owner/plans/:id`
+- Data: `GET /owner/membership-plans` (`branchId`, `accessType`, `active`); `POST`; `PUT /{id}`; `PATCH /{id}/status`.
+- Phone: Filter sheet (branch, access, active); cards: name, access ("Arera Colony only" / "All branches"), duration ("30 days"), price ₹, status. Sticky **Add plan**: sheet with name (max 80), access (radio: This branch only / All branches; branch select when single-branch, active branches only), duration in days (1-3660), price ₹. Edit sheet: name, duration, price only; access and branch shown read-only with "Create a new plan to change who can use it." Status switch: "Inactive plans stay on existing memberships but can't be given to new ones."
+- Errors: `DUPLICATE` on name (same scope); `VALIDATION_ERROR` on `branchId`; `NOT_FOUND`.
+
+**Gym profile** · `/owner/gym`
+- Data: `GET /owner/gym`; `PUT /owner/gym`.
+- Phone: read-only header (gym code, status tag, timezone); form: gym name, owner name, contact email, contact phone, address, city, state; helper "These are contact details. Your sign-in email doesn't change." Sticky **Save profile**.
+- Errors: `VALIDATION_ERROR`. Success toast "Gym profile saved".
+
+**My subscription** · `/owner/subscription`
+- Data: `GET /owner/subscription`.
+- Phone: plan card (plan name, cycle, price, `StatusTag` of the gym, "Paid until 31 Oct 2026", days left; during grace "Ended {endDate}. Service continues until {graceEndDate}."); upcoming period card when present; `PlanLimitMeter`s for branches and members ("Unlimited" when null); "Pulse Buddy: included / not included"; history list (period, plan, status, amount, paid on); static note "Renew by contacting PulsePort. Payment is collected offline."
+- States: no subscription → `EmptyState` "No active subscription. Contact PulsePort to renew."
+
+### 8.4 Branch Admin (`BranchShell`, `/branch/*`) and shared staff screens
+
+**Dashboard** · `/branch`
+
+**Phone wireframe (360 px):**
+
+```
+┌──────────────────────────────┐
+│ [logo] Dashboard    🔔2 (NN) │
+├──────────────────────────────┤
+│ Good morning, Neha           │ h2
+│ Arera Colony branch          │ caption
+│ ┌ Needs action ───────────── │ ActionStrip, scrolls sideways
+│ │ 4 approvals │ 2 end today │ 7 this week │
+│ [Active 248 ] [Logged today 96]│ KPI grid 2-up
+│ [New 18     ] [Expired 9     ]│
+│ Activity, last 14 days       │
+│ ▁▂▃▅▆▅▇▆▅▇█▆▅▆               │ 200px chart
+│ Avg 88 members a day         │ text summary
+│ Ending today                 │
+│ ┌ Rahul S. · Monthly  Renew ┐│ RenewalRow cards (top 5)
+├──────────────────────────────┤
+│  ⌂    ✓4    👥    ↻7    ≡    │
+└──────────────────────────────┘
+```
+
+- Data: `GET /manage/dashboard`; `GET /manage/renewals-due?days=1&size=5` for "Ending today" (rows with `daysLeft` 0).
+- Wider (desktop): ActionStrip full width, KPI row 4-up, trend chart left and "Ending today" right.
+- States: skeleton matching the layout; a new branch with no members → `EmptyState` "No members yet. Put your QR poster at reception to start registrations." + **Open QR poster**.
+- Not shown (no backend, section 14): inactive members count, recent registrations feed (use the Approvals badge instead).
+
+**Pending approvals** · `/branch/approvals` (owner: `/owner/approvals`) → `.../approvals/:memberId/approve`
+- Data: `GET /manage/approvals` (oldest first); plans `GET /manage/membership-plans?active=true&branchId={member's branch}`; `PATCH /manage/approvals/{memberId}/approve`; `PATCH /manage/approvals/{memberId}/reject`.
+- Phone: `ApprovalCard` list: name, phone (`tel:`), email, gender and age from date of birth, "Registered 2 h ago", branch (owner only). Each card has **Approve** (primary) and **Reject** (danger text). **Approve** opens a full-screen sheet: Membership plan (only plans valid at the member's branch; shows duration and price), Start date (default today; allowed 30 days back to 90 days ahead, picker limited to that window), end date read-only (start + duration − 1), Amount ₹ and Notes (optional). Sticky **Approve member**. **Reject** opens `ReasonModal` (required, max 500, "The member will see this reason when they try to log in.").
+- Wider: card list in 2 columns at md; approve as a right drawer.
+- States: empty "No pending approvals. New registrations from your branch QR will appear here." + **Download QR poster** (Branch Admin) / **Open branches** (owner).
+- Errors: `PLAN_LIMIT_REACHED` → modal "Your gym has reached its member limit ({n}). Contact the gym owner." (owner: "Contact PulsePort to upgrade."); `VALIDATION_ERROR` on `planId` / `startDate`; `INVALID_STATUS_TRANSITION` (already decided) → toast and remove the card; `NOT_FOUND` → toast "This registration is no longer here." and refresh. Success toast "{name} approved. Member code {code}."
+
+**Members** · `/branch/members` (owner: `/owner/members`)
+- Data: `GET /manage/members` (`search`, `status`, `membershipState`, `branchId` owner only, page, sort).
+- Phone: search "Search by name, code, email or phone…"; quick segmented chips under it: All, Active, Expiring, Expired (membership state); Filter sheet adds status (Active / Inactive account) and, for the owner, branch. `ListCard`: name, membership tag (Active / Expiring / Expired) top right, meta "GYM0007-M0042 · Monthly", key value "3 days left" or "Expired". Inactive accounts show a muted Inactive tag instead.
+- Wider: table: code, name, phone, branch (owner), plan, membership state + days left, account status; sort by name, code, approved date.
+- States: empty "No members yet." + **Bulk import** / **Download QR poster**; no search results "No members match '{q}'."
+- Not shown (no backend, section 14): last active / last log date.
+
+**Member detail** · `/branch/members/:id` (owner: `/owner/members/:id`), `?tab=overview|membership|activity`
+- Data: `GET /manage/members/{id}`; `PUT /manage/members/{id}`; `PATCH /manage/members/{id}/status`; `GET /manage/members/{id}/memberships`; `PATCH /manage/memberships/{id}/cancel`; `GET /manage/members/{id}/health?from=&to=`.
+- Phone: `MemberHeader` (initials avatar, name, member code copyable, account status, membership tag with days left, branch, phone `tel:`), sticky **Renew membership**. Tabs:
+  - **Overview:** contact (email read-only, phone), gender, date of birth, emergency contact, height and fitness goal (read-only, set by the member), health-data consent (Given on {date} / Not given), approved on, last login. **Edit** (More menu) opens a sheet: name, phone, gender, date of birth, emergency contact. Danger zone: **Deactivate member** (`ConfirmDangerModal` "{name} will be signed out immediately.") / **Activate member**.
+  - **Membership:** current state card (paid until, days left), history from `GET .../memberships` (plan, period, status, amount, notes; cancelled rows greyed with "Cancelled on {date}: {reason}"); row action **Cancel membership** on active rows (`ReasonModal`).
+  - **Activity:** range segmented 7 / 30 / 90 days (max 92); `MemberHealthPanel`: steps, water, estimated calories and workout minutes per day (bars), averages row (logged days, steps, sleep average, water, calories, workout minutes), 10 recent workouts, weight trend line. Caption: "Detailed sleep times are private to the member." Consent not given → info "{name} hasn't turned on activity tracking yet."
+- States: 404 → "This member doesn't exist or isn't in your branch." + back to Members; Activity with no logs → "No activity logged in this period."
+- Errors: `VALIDATION_ERROR` (edit fields; `from` after `to`); `INVALID_STATUS_TRANSITION` (same status; cancel of a non-active membership); `PLAN_LIMIT_REACHED` on reactivation; `NOT_FOUND`.
+
+**Renew membership** · `.../members/:id/renew` (sheet)
+- Data: `GET /manage/membership-plans?active=true&branchId={member's branch}`; `POST /manage/members/{id}/memberships`.
+- Phone: full-screen sheet: Plan, Start date (empty = "Starts the day after the current membership ends", or today when expired), end date read-only, Amount ₹, Notes. Sticky **Renew membership**.
+- Errors: `VALIDATION_ERROR` on `startDate` (overlap; the message names the first free date) or `planId`; `INVALID_STATUS_TRANSITION` (member inactive: "Activate the member first."). Success toast "Membership renewed until 12 Jan 2027".
+
+**Renewals** · `/branch/renewals` (owner: `/owner/renewals`)
+- Data: `GET /manage/renewals-due?days=1|3|7` (owner adds `branchId`).
+- Phone: segmented Today / 3 days / 7 days (Today = `days=1` rows with `daysLeft` 0); `RenewalRow` cards: name, code, plan, end date, days-left tag (0-1 day danger-soft, 2-3 warning-soft, 4-7 neutral), phone `tel:`, **Renew** button (opens the Renew sheet). Renewed members drop off the list.
+- States: empty "No memberships end {today / in the next 3 days / this week}."
+
+**Bulk import** · `/branch/import` (owner: `/owner/import`)
+- Data: `GET /manage/members/import/template`; `POST /manage/members/import` (multipart, owner `branchId`); `GET /manage/members/import/errors/{id}`.
+- Phone: `ImportWizard` as three stacked steps on one screen: **Download template** (button + "Fill one member per row. Rules are on the Instructions sheet."); **Upload file** (owner: Branch select first; file picker, .xlsx, max 2 MB, max 1000 members; selected file name and size shown; **Import members**); **Result**: "{imported} imported, {rejected} rejected", first rejected rows as cards (row number, email, reason) and **Download error file** ("Available for 1 hour"). Note: "Imported members get an email to set their password. Brevo's free plan sends 300 emails a day, so large imports finish their emails the next day."
+- Wider: steps side by side as a horizontal stepper; rejected rows as a table.
+- States: uploading → progress in the button ("Importing…"); nothing rejected → success state without the error section.
+- Errors: `VALIDATION_ERROR` on `file` (size, format, missing columns, too many rows) shown under the picker; on `branchId` (owner); `PLAN_LIMIT_REACHED` (no subscription) modal; error file `NOT_FOUND` → "This error file has expired. Import the file again to get a new one."
+
+**QR poster** · `/branch/qr` (owner: inside branch detail)
+- Data: `GET /manage/branches/{branchId}/qr` (PNG), `GET /manage/branches/{branchId}/qr-poster` (PDF). The Branch Admin's `branchId` comes from `GET /auth/me`.
+- Phone: `QRPosterPreview` at A4 ratio (full width), **Download poster (PDF)** (primary), **Download QR (PNG)** (secondary), tip "Print on A4 and place it at reception at eye level." and "This QR never changes."
+- Errors: `NOT_FOUND` → "This branch's QR isn't available." (should not happen for the own branch).
 
 **QR poster (PDF, A4 portrait):** generated by the backend (`GET /manage/branches/{id}/qr-poster`), so the frontend only previews and downloads it. Current layout: "PulsePort" wordmark; headline "Scan to join" with the Hindi line "जुड़ने के लिए स्कैन करें"; subtitle "{gym name} · {branch name}"; QR code about 10 × 10 cm; the join URL in small text; three bilingual steps ("Open your phone camera / अपने फ़ोन का कैमरा खोलें", "Scan the QR code / QR कोड स्कैन करें", "Fill the form and wait for approval / फ़ॉर्म भरें और मंज़ूरी का इंतज़ार करें"); tagline "Scan. Join. Track. Thrive." Fonts: Noto Sans and Noto Sans Devanagari, embedded (decision D20), every line centred. A Harbour top band and brand fonts (Anek / Mukta) are a possible later visual refresh of the backend template; agree changes with the backend team. The QR (PNG, `GET /manage/branches/{id}/qr`) never changes for the life of the branch.
 
-### 8.5 Member (`/app/*`)
+### 8.5 Member (`MemberLayout`, `/app/*`)
+
+**Home** · `/app`
 
 **Home wireframe (360 px):**
 
@@ -605,7 +1031,7 @@ Sider: Dashboard, Pending approvals, Members, Renewals, Inactive members, Bulk i
 │ PulsePort            🔔 (RS) │
 │ Good morning, Rohit          │  h1
 │ Fri, 9 Oct                   │  caption
-│ ┌ Membership ends in 3 days ┐│  only when ≤ 7 days
+│ ┌ Membership ends in 3 days ┐│  only when membership.alert
 │                              │
 │        ╭───────────╮         │
 │      ╭─│  6,240    │─╮       │  TodayPulse rings
@@ -613,25 +1039,79 @@ Sider: Dashboard, Pending approvals, Members, Renewals, Inactive members, Bulk i
 │      ╰─╰───────────╯─╯       │
 │ [🌙 7h 20m] [💧 5/8] [🔥 350] │  MetricChips
 │                              │
-│ 🔥 5-day streak  ╱╲_╱╲╱╲_╱╲╱╲ │  StreakTrace (Turmeric)
-│                              │
-│ ┌ Buddy ───────────────────┐ │
-│ │ Kal 9,200 steps! Aaj bhi  │ │
-│ │ waisa hi karte hain 💪    │ │
-│ │ Chat with Buddy          │ │
-│ └──────────────────────────┘ │
-│ Announcements (1)            │
-│ Gym closed on Dussehra, 20 Oct│
+│ Workouts today: 45 min       │  from today.workoutMinutes
+│ [ Log today ]                │  Pulse button, goes to Log
 ├──────────────────────────────┤
 │ ⌂    (＋)   💬    📈    👤    │
 └──────────────────────────────┘
 ```
 
-- Data from one call: `GET /me/home`. Skeleton matches this layout exactly.
-- Not logged yet today: ring empty, centre shows "0 steps" and a **Log today** Pulse button under the ring instead of the chips.
-- Consent missing (`CONSENT_REQUIRED`): Home replaced by a consent card; logging blocked until accepted.
+- Data: one call, `GET /me/home` (name, gym and branch, today's values, goals, consent, membership alert, unread count). Skeleton matches this layout exactly.
+- Phone: as the wireframe. Not logged yet today: ring empty, centre "0 steps", **Log today** under the ring instead of the chips. Membership alert: `EXPIRING` → warning-soft card "Your membership ends in {daysLeft} days ({paidUntil}). Renew at reception."; `EXPIRED` → muted card "Your membership has ended. Renew at reception to keep tracking with your gym."
+- Wider: same column, max 520 px.
+- Consent missing (`healthDataConsent: false`): the ring area is replaced by a consent card ("Turn on activity tracking": what is stored, who sees it: "Your gym sees your steps, workouts and averages. Sleep times stay private.") with **Turn on tracking** (`PUT /me/settings` `healthDataConsent: true`) and **Not now**.
+- Hidden until Phase 5 (`streak` and `buddyMessage` are null): StreakTrace, BuddyCard, announcements.
+- States: error → full-width retry card; everything else in the shell still works.
 
-**Log** · Single scrolling form, sections in order of frequency: DatePills → Steps (QuickStepper, hint "Copy from your phone's health app") → Sleep (SleepPicker) → Water (WaterCounter) → Workouts (WorkoutRow list + **Add workout**) → Weight (WeightInput, collapsed by default). Sticky bottom **Save log** (Pulse fill, white text, full width, above tab bar). Secondary link at top: "Rather type it? Tell Buddy". After save: Buddy reaction toast (template) + streak update. Goal: whole flow in < 30 s. Backend (section 13.2.8): the day is `GET /me/logs/daily?date=`; **Save log** is `PUT /me/logs/daily/{date}` (steps, sleep, water — sending null clears a value), workouts are separate calls (`POST/PUT/DELETE /me/workouts`), weight is `POST /me/weights`. DatePills show today and the 6 previous days only (D18; older days read-only, response `editable: false`). Without health-data consent every save returns `CONSENT_REQUIRED` → open the consent dialog (Settings toggle `healthDataConsent`). Calories are never entered: show `totalCaloriesBurned` as "Est. calories".
+**Log** · `/app/log?date=YYYY-MM-DD`
+- Data: `GET /me/logs/daily?date=`; `PUT /me/logs/daily/{date}`; `GET /me/workout-types`; `POST /me/workouts`, `PUT /me/workouts/{id}`, `DELETE /me/workouts/{id}`; `GET /me/weights` (last value); `POST /me/weights`; goals from `GET /me/home` cache or `GET /me/goals`.
+- Phone: one scrolling form, sections in order of frequency: `DatePills` (today and the 6 previous days) → Steps (`QuickStepper`, hint "Copy from your phone's health app") → Sleep (`SleepPicker`, slept at / woke up at, duration live) → Water (`WaterCounter`, goal from goals) → Workouts (`WorkoutRow` list, **Add workout** sheet: type search-select, minutes 1-600, "≈ 350 est. kcal" preview from MET and last weight; edit and delete per row, delete asks "Remove this workout?") → Weight (`WeightInput`, collapsed, shows "Last: 78.4 kg on 9 Oct"). Sticky **Save log** (Pulse fill) above the tab bar saves steps, sleep and water; workouts and weight save on their own buttons immediately. "Est. calories today: {totalCaloriesBurned}" summary at the top, updated after each save.
+- Wider: same column.
+- States: day loading → section skeletons; `editable: false` (older day opened from Progress) → read-only view with "Only the last 7 days can be changed."; optimistic water and steps updates roll back on error.
+- Errors: `CONSENT_REQUIRED` → consent sheet (as on Home), then retry the save; `VALIDATION_ERROR` on `date` (window) or values (ranges); workout type inactive → field error "This workout type is no longer available."; `NOT_FOUND` on a workout → refresh the day. Success: toast "Saved" above the tab bar.
+
+**Progress** · `/app/progress?range=week|month|3months`
+- Data: `GET /me/progress?range=`.
+- Phone: range segmented (Week / Month / 3 months); averages row ("Avg 6,850 steps a day", "7 h sleep", "6 glasses", "520 est. kcal", "30 min workouts", over `loggedDays` logged days); goal days ("Steps goal met on 3 of 5 logged days"); charts stacked: Steps (bars + dashed goal line), Sleep (bars, hours), Water (bars), Est. calories (bars), Weight (line from `weights`). Tapping a day opens the Log for that date (read-only when older than 7 days).
+- States: nothing logged in the range → `EmptyState` "No logs in this period yet." + **Log today**.
+- Hidden until Phase 5: weekly recap, badges, streak cards.
+
+**Buddy** · `/app/buddy`
+- Phase 5. Shows a calm "coming soon" screen: Buddy mark, "Pulse Buddy is coming soon. You'll be able to log your day by chatting.", **Log today** button. No chat UI is built in the MVP (section 14).
+
+**Profile hub** · `/app/me`
+- Data: `GET /me/profile`.
+- Phone: header (initials avatar, name, member code copyable, gym and branch). Grouped list rows (56 px, chevrons): **Membership** (state tag + "Paid until 14 Oct") → `/app/me/membership`; **Goals** ("8,000 steps, 7 h 30 m sleep, 8 glasses") → `/app/me/goals`; **Personal details** → `/app/me/edit`; **Notifications** (unread count) → `/app/notifications`; **Settings** → `/app/me/settings`; **Change password** → `/app/me/password`; **Install app** (only when not installed; platform-specific instructions sheet); **Log out**.
+- Not shown (no backend, section 14): attendance, download my data, delete account.
+
+**Personal details** · `/app/me/edit`
+- Data: `GET /me/profile`; `PUT /me/profile`.
+- Phone: full name, phone, email (read-only, "Your sign-in email can't be changed"), gender, date of birth, height cm (50-260, one decimal), fitness goal (Weight loss / Muscle gain / General fitness), emergency contact. Sticky **Save details**.
+- Errors: `VALIDATION_ERROR` field errors. Success toast "Details saved".
+
+**Goals** · `/app/me/goals`
+- Data: `GET /me/goals`; `PUT /me/goals`.
+- Phone: three steppers: daily steps (1,000-1,00,000, step 500), sleep (3-12 h in 15-minute steps, sent as minutes 180-720), water (1-30 glasses). **Reset to defaults** text button (8,000 / 7 h 30 m / 8). Sticky **Save goals**.
+- Errors: `VALIDATION_ERROR` per field.
+
+**Membership** · `/app/me/membership`
+- Data: `GET /me/membership`.
+- Phone: state card (Active / Expiring / Expired, paid until, days left), current membership (plan, start, end), upcoming membership if renewed early, history list (plan, period, status; cancelled rows with reason). Note "Renew at reception. Payment is collected by your gym."
+- States: no membership → "You don't have a membership yet. Ask reception to add one."
+
+**Settings** · `/app/me/settings`
+- Data: `PUT /me/settings`; current values from `GET /me/profile`.
+- Phone: App language (English / हिंदी, saved to the account via `uiLanguage` and applied at once), Theme (System / Light / Dark, stored on the device), Activity tracking consent (switch; turning it off asks "New logs will be blocked. Your existing logs are kept." ), Pulse Buddy group (name, language Hinglish / Hindi / English, AI consent switch) shown with the label "Used when Pulse Buddy launches" because the Buddy itself is Phase 5.
+- Errors: `VALIDATION_ERROR` (buddy name 1-30). Each change saves on its own with a small inline "Saved" confirmation.
+
+### 8.6 Shared by every signed-in role
+
+**Notifications** · `/{area}/notifications` (`/platform`, `/owner`, `/branch`, `/app`)
+- Data: `GET /notifications` (`unreadOnly`, page); `GET /notifications/unread-count` (badge, polled every 60 s while visible and after navigation; members also get it in `GET /me/home`); `PATCH /notifications/{id}/read`; `PATCH /notifications/read-all`.
+- Phone: full-screen page (from the bell): segmented All / Unread; rows with type icon, title, message (2 lines, expands on tap), relative time; unread rows have a Harbour-soft background and bold title; tapping marks read and opens the related screen when one exists (`NEW_REGISTRATION` → Approvals, `MEMBERSHIP_EXPIRY` for staff → Renewals, `GYM_SUBSCRIPTION_EXPIRY` / `GYM_STATUS_CHANGED` → My subscription, member types → Membership). **Mark all as read** in the top bar.
+- Wider: right drawer 400 px from the bell (`NotificationDrawer`) with a "See all" link to the page.
+- States: empty "You're all caught up."; titles and messages arrive in English from the backend and are shown as given (section 14).
+- Platform Admin: no notification types target this role today; the bell still shows the empty state.
+
+**Account** · avatar menu / Account sheet (admin shells), Profile hub (member)
+- Data: `GET /auth/me`; `POST /auth/logout`; change password per 8.1.
+- Shows name, email, role, gym and branch (read-only), language and theme switches (staff language is stored on the device only, section 14), **Change password**, **Log out** (revokes the refresh token, clears memory, goes to `/login`).
+
+### 8.7 Later-phase screens (no backend yet, not built in the MVP)
+
+These appeared in earlier drafts. They stay out of the MVP until their endpoints exist (section 14 lists the gap for each): Pulse Buddy chat and proposal card, Buddy templates (platform), AI usage (platform), streaks, badges and weekly recap, announcements, attendance desk and attendance history, inactive members list, member transfers and transfer history, reports, gym data export and deletion, member data download and account deletion, gym branding slot. When one of them is scheduled, its design is added here at the same level of detail as 8.1-8.6.
+
+**Phase 5 reference: Pulse Buddy chat** (kept from the design baseline; build only when the Buddy endpoints exist, then re-check against them):
 
 **Buddy** · Full-height chat. Header: buddy avatar, buddy name, "Your workout buddy" caption, More menu (Clear chat, Settings). Messages list (cursor-load older on scroll up, retained 30 days — caption at top "Chats are kept for 30 days"). Suggestion chips above input on empty chat: "Log today's workout", "Motivate me", "How was my week?". Input: multiline, send button (Harbour), UsageMeter above. States: AI disabled for gym (`AI_DISABLED`) → info card "Pulse Buddy isn't included in your gym's plan." and tab still visible with that card; AI consent not given → consent card explaining anonymised data processing with **Turn on Pulse Buddy** / **Not now**; limit reached; provider failure (template + **Open quick log**).
 
@@ -658,14 +1138,6 @@ Sider: Dashboard, Pending approvals, Members, Renewals, Inactive members, Bulk i
 └──────────────────────────────┘
 ```
 
-**Progress** · Range segmented (Week / Month / 3 months) = `GET /me/progress?range=week|month|3months`. Charts: Steps (bars + goal line), Sleep (bars, hours), Est. calories (bars), Weight (line, from `weights`). Averages row ("Avg 6,850 steps/day", averages over logged days only). Weekly recap card (generated on first open: show skeleton text lines while loading, then Buddy-voiced recap). Badges grid (BadgeTile) with streak stats: current and longest streak.
-
-**Profile** · Header (initials avatar, name, member code copyable, gym + branch). Groups as list rows with chevrons:
-- Membership: plan, ends on, days left, history.
-- Goals: steps, sleep, water.
-- Settings: App language (English / हिंदी), Theme (System / Light / Dark), Buddy language (Hinglish / Hindi / English), Buddy name (max 30 chars), Pulse Buddy on/off, Consents (view, withdraw AI consent).
-- Notifications, Attendance (if enabled), Install app (shows platform-specific instructions when not installed), Download my data, Delete account (ConfirmDangerModal: "Your gym will process the request. Your data will be permanently deleted."), Change password, Log out.
-
 ---
 
 ## 9. System states and error mapping
@@ -673,74 +1145,85 @@ Sider: Dashboard, Pending approvals, Members, Renewals, Inactive members, Bulk i
 | Backend signal | UI behaviour |
 |---|---|
 | `/health` > 3 s on app load | `WakingUpScreen`, retry with backoff (1 s, 2 s, 4 s, 8 s), after 30 s show "Still waking up. Check your connection or try again." + **Try again** |
-| `TOKEN_EXPIRED` | Silent refresh, retry once; parallel requests queued. If refresh fails → `/login` with toast "Your session ended. Log in again." |
+| `TOKEN_EXPIRED` | Silent refresh, retry once; parallel requests queued; refresh calls serialised (also across tabs). If refresh fails → `/login` with toast "Your session ended. Log in again." |
 | `TOKEN_INVALID` (401) | No refresh attempt for the failed call. Clear the in-memory token, try one silent refresh on the next navigation; if that fails → `/login`. The backend sends it when the token is malformed or revoked, and also when the account changed since sign-in (moved to another branch, password reset by the gym owner): show the API `message` as a toast, e.g. "Your branch has changed. Please sign in again." |
+| `INVALID_CREDENTIALS` (401) | Never a session problem: inline form error only (login, reset code, current password) |
 | `PASSWORD_CHANGE_REQUIRED` (403) | Redirect `/change-password`; only change-password, `/auth/me` and logout work until it is done |
 | `PHONE_LOGIN_AMBIGUOUS` (400) | Inline on the login form: "This phone number is used by more than one account. Log in with your email." |
-| `GYM_REJECTED` (403) | Full page: "Your gym registration wasn't approved" + reason from API |
-| `INVALID_STATUS_TRANSITION` (422) | Toast with the API `message` (e.g. "Branch is already INACTIVE", "Coverage has ended. Record a renewal first."); refresh the record |
 | `ACCOUNT_PENDING` | Redirect `/pending` |
-| `ACCOUNT_REJECTED` | Full page: "Your registration wasn't approved" + reason from API + "Contact {gym} reception" |
-| `ACCOUNT_INACTIVE` | Full page: "Your account is inactive. Contact your gym." Can arrive in the middle of a session: disabling an account takes effect on the user's next request |
-| `GYM_BLOCKED` / `GYM_ON_HOLD` / `GYM_PENDING_DELETION` | Redirect `/unavailable` with variant |
-| `X-Gym-Status: GRACE` | Non-dismissible warning StatusBanner in AdminLayout: "Your PulsePort subscription expired on 9 Oct. Service continues until 16 Oct. Renew to avoid interruption." Members see nothing |
-| `BRANCH_INACTIVE` | Full page: "This branch is inactive. Contact your gym owner." Returned at login, at refresh and on any request (Branch Admins and Members of a deactivated branch, effective immediately) |
-| `FORBIDDEN` | `ErrorResult` 403 "You don't have access to this page." + Go to dashboard |
-| `NOT_FOUND` | `ErrorResult` 404 / inline "This member doesn't exist or isn't in your branch." |
-| `VALIDATION_ERROR` | Field errors from `fieldErrors[]` mapped to form fields; scroll to first error |
-| `DUPLICATE` | Field-level error on the duplicated field |
-| `PLAN_LIMIT_REACHED` (422) | Modal with the API `message` (e.g. "Your plan allows 3 active branches. Upgrade your plan to add more.") + "Contact PulsePort to upgrade." Also returned when the gym has no current subscription |
-| `CONSENT_REQUIRED` | Open consent dialog |
-| `AI_DISABLED` | Buddy info card (8.5) |
-| `AI_LIMIT_REACHED` | Limit template bubble + quick log button |
-| `RATE_LIMITED` (429) | Read the `Retry-After` header (seconds). Login: inline "Too many attempts. Try again in {n} minutes." Elsewhere: toast with the API `message` — either "Too many requests…" (a rate limit) or "The server is busy. Please try again in a few seconds." (overload guard). For GET requests, retry once automatically after `Retry-After` when it is 5 s or less; never auto-retry POST/PUT/PATCH |
-| `INTERNAL_ERROR` | Toast / ErrorResult "Something failed on our side. Try again. Ref: {requestId}" |
-| Offline (navigator.onLine false) | Thin top bar "You're offline. Changes will need a connection to save." Disable Save buttons |
+| `ACCOUNT_REJECTED` / `GYM_REJECTED` | Redirect `/rejected`: "Your registration wasn't approved" + the API `message` as the reason + next step by role |
+| `ACCOUNT_INACTIVE` | Redirect `/inactive?reason=account`: "Your account is inactive. Contact your gym." Can arrive in the middle of a session: disabling an account takes effect on the user's next request |
+| `BRANCH_INACTIVE` | Redirect `/inactive?reason=branch`: "This branch is inactive. Contact your gym owner." Returned at login, at refresh and on any request (Branch Admins and Members of a deactivated branch, effective immediately) |
+| `GYM_BLOCKED` / `GYM_ON_HOLD` / `GYM_PENDING_DELETION` | Redirect `/unavailable` with `reason` = `blocked`, `on-hold` or `pending-deletion` (8.1). `GYM_ON_HOLD` arrives on the first call after a successful login |
+| `X-Gym-Status: GRACE` | Non-dismissible warning `StatusBanner` in the Owner and Branch shells with the role copy of 6.4. Members and the Platform Admin see nothing |
+| `INVALID_STATUS_TRANSITION` (422) | Toast with the API `message` (e.g. "Branch is already INACTIVE", "Coverage has ended. Record a renewal first."); refresh the record |
+| `FORBIDDEN` | In-shell `ErrorResult` 403 "You don't have access to this page." + **Go to your home** |
+| `NOT_FOUND` | In-shell `ErrorResult` 404 for a page, or the inline message the screen defines (e.g. "This member doesn't exist or isn't in your branch."). Out-of-scope records are always 404, never 403 |
+| `VALIDATION_ERROR` | Field errors from `fieldErrors[]` mapped to form fields (nested paths such as `owner.email`); focus and scroll to the first error; messages translated by field and constraint in Hindi mode. Without `fieldErrors`: toast with the API message |
+| `DUPLICATE` (409) | Field-level error on the duplicated field |
+| `PLAN_LIMIT_REACHED` (422) | Modal (bottom sheet on phone) with the API `message` (e.g. "Your plan allows 3 active branches. Upgrade your plan to add more.") + "Contact PulsePort to upgrade." (Branch Admin: "Contact the gym owner."). When it carries `fieldErrors` on a form field (platform plan and renewal forms), show it under that field instead |
+| `CONSENT_REQUIRED` (422) | Member: open the consent sheet, retry the save after consent. Join page: highlight the consent checkbox |
+| `AI_DISABLED` / `AI_LIMIT_REACHED` | Reserved for Phase 5 (Pulse Buddy); not returned by the MVP backend |
+| `RATE_LIMITED` (429) | Read the `Retry-After` header (seconds). Login: inline "Too many attempts. Try again in {n} minutes." Elsewhere: toast with the API `message`, either "Too many requests…" (a rate limit) or "The server is busy. Please try again in a few seconds." (overload guard). For GET requests, retry once automatically after `Retry-After` when it is 5 s or less; never auto-retry POST/PUT/PATCH/DELETE |
+| `INTERNAL_ERROR` | Toast or `ErrorResult` "Something failed on our side. Try again. Ref: {requestId}" |
+| Offline (`navigator.onLine` false) | Thin top bar "You're offline. Changes will need a connection to save." Disable Save buttons |
 
-**Toasts:** AntD `message`, top-centre on desktop, bottom above tab bar on member phone. Success 2.5 s, error stays 5 s. **Notifications (in-app)** use the drawer, never toasts.
+**Toasts:** AntD `message` in a polite live region (`role="status"`). Desktop: top-centre. Phone (all shells): bottom, 8 px above the bottom navigation or sticky action bar. Success 2.5 s, error stays 5 s and can be dismissed. Toasts pause while the tab is hidden. **Notifications (in-app)** use the notification page or drawer, never toasts.
 
 ---
 
 ## 10. Accessibility and quality floor
 
-- WCAG 2.1 AA contrast (see 3.1 contrast rule). Never convey status by colour alone: StatusTag always has text; ring values always have numbers.
-- Touch targets ≥ 44 × 44 px in member area, ≥ 36 px in admin.
-- Visible focus ring: 2 px `--pp-primary` outline, 2 px offset, on every interactive element (do not remove AntD focus styles).
-- All charts have a text summary (averages row) and accessible table fallback via `aria-describedby`.
-- Forms: labels always visible (no placeholder-only fields), errors linked via `aria-describedby`.
-- `prefers-reduced-motion` respected (3.7).
-- Hindi: test every screen with `hi.json`; no fixed-width buttons; allow labels to wrap to two lines in tables.
-- Performance: member route bundle < 250 KB gzipped (lazy-load admin areas and Recharts); fonts via `display=swap`, preconnect to Google Fonts; LCP < 2.5 s on Moto G-class device on 4G.
-- PWA: install prompt shown on Profile → Install app and once on Home after 3rd visit (dismissible, not repeated for 30 days).
+- WCAG 2.1 AA contrast (see 3.1 contrast rule) in light and dark mode, including placeholders, helper text, disabled-looking but enabled controls and focus rings. Never convey status by colour alone: `StatusTag` always has text; ring values always have numbers.
+- Touch targets ≥ 44 × 44 px on touch devices for every role (3.3); ≥ 36 px only for dense admin tables with a fine pointer.
+- Visible focus ring: 2 px `--pp-primary` outline, 2 px offset, via `:focus-visible` on every interactive element (do not remove AntD focus styles). Sticky top bars, bottom navigation and sticky action bars must never cover the focused element (`scroll-padding-top: 72px; scroll-padding-bottom: 152px` on phone).
+- Semantics: buttons for actions, links for navigation (list cards are links, so they open in a new tab with modifier-click on desktop); no clickable `div`s. One `h1` per page (the page title), headings in order. A "Skip to content" link is the first focusable element in every shell.
+- Icon-only buttons (bell, avatar, back, ⋯, close, show password) have an `aria-label` in the UI language; decorative icons are `aria-hidden`.
+- Bottom sheets and modals: focus moves into the sheet on open, is trapped while open, returns to the trigger on close; Esc closes; the page behind is `inert`; `overscroll-behavior: contain`.
+- Bottom navigation is a `nav` landmark with `aria-current="page"` on the active item; count badges have text alternatives ("4 pending approvals").
+- All charts have a text summary (averages row) and an accessible table fallback via `aria-describedby`.
+- Forms: labels always visible above the field (no placeholder-only fields), errors below the field and linked via `aria-describedby`, `aria-invalid` on errored fields; on submit, focus the first error. Required fields marked with text "(required)" or all-required forms say so once at the top.
+- Async results (toasts, saved confirmations, import result) are announced through a polite live region.
+- `prefers-reduced-motion` respected (section 5); `prefers-color-scheme` followed when the theme is System; `<meta name="theme-color">` matches `--pp-bg` per theme.
+- Zoom is never disabled (no `maximum-scale` or `user-scalable=no`); layouts work at 200% text zoom.
+- Hindi: test every screen with `hi.json`; no fixed-width buttons; allow labels to wrap to two lines in tables and cards; Devanagari line height +2 px (3.2).
+- Performance: member route bundle < 250 KB gzipped (lazy-load admin areas and Recharts); fonts via `display=swap`, preconnect to Google Fonts; LCP < 2.5 s, INP < 200 ms and CLS < 0.1 on a Moto G-class device on 4G; lists over 50 visible rows are paginated (never render hundreds of cards).
+- PWA: install prompt shown on Profile → Install app and once on Home after the 3rd visit (dismissible, not repeated for 30 days).
 
 ---
 
 ## 11. Visual QA checklist (per screen, part of Definition of Done)
 
-- [ ] Works at 360 px, 768 px and 1440 px
+- [ ] Designed and checked at 360 px first, then 768 px and 1440 px; no horizontal scroll at 360 px
+- [ ] Correct shell and navigation for the role (6.4); nothing from "must never see" is visible
 - [ ] Light and dark mode both checked; no hard-coded colours
-- [ ] English and Hindi both checked; no clipped or overflowing text
-- [ ] Loading skeleton, empty state, error state implemented
-- [ ] Copy follows section 4 (sentence case, action-named buttons, no "Submit")
+- [ ] English and Hindi both checked; no clipped or overflowing text; long-name worst case checked (1.5)
+- [ ] Loading skeleton, empty state, error state, permission/status state implemented
+- [ ] Touch targets ≥ 44 px; sticky action bar and sheets clear of the safe area and the keyboard
+- [ ] Copy follows section 4 and 1.5 (sentence case, action-named buttons, no "Submit", no em dash, "…" for loading)
 - [ ] Status shown with `StatusTag`, display names from 4.4
 - [ ] Pulse colour used only for member effort; Turmeric only for streaks/badges
-- [ ] Destructive actions use `ConfirmDangerModal`
-- [ ] Keyboard navigation and visible focus
-- [ ] Error codes handled per section 9
+- [ ] Destructive actions use `ConfirmDangerModal` or `ReasonModal`
+- [ ] Keyboard navigation, visible focus, focus trapped and restored in sheets
+- [ ] Motion uses the section 5 tokens and is removed under reduced motion
+- [ ] Error codes handled per section 9 and the screen's own list in section 8
+- [ ] Every endpoint the screen uses appears in Appendix A against this route
 
 ---
 
 ## 12. Design deliverables and priority (aligns with spec roadmap)
 
+Every screen is delivered as a 360 px frame first, then 768 px and 1440 px.
+
 | Priority | Phase | Screens to design first |
 |---|---|---|
-| P0 | 0 | Tokens, theme, logo, layouts (Public, Admin, Member), StatusTag, StatCard, DataTable, EmptyState, WakingUpScreen |
-| P1 | 1 (MVP) | Login, forgot password, gym registration, member join, pending, unavailable; Platform: dashboard, gym requests, gyms, gym detail, plans, renewals, settings, audit log; Owner: dashboard, branches, branch admins, membership plans, my subscription; Branch: dashboard, approvals, members, member detail, renewals, bulk import, QR poster; Member: Home, Log, Progress (charts), Profile |
-| P2 | 2 | Buddy chat + proposal card + consent, streaks and badges, inactive members, announcements, attendance, transfers |
-| P3 | 3 | Reports, platform analytics and AI usage, data export / deletion, gym branding slot |
+| P0 | 0 | Tokens, theme, logo, shells (Public, Platform, Owner, Branch, Member) at 360 / 768 / 1440, BottomNav, NavRail, MoreSheet, FilterSheet, StickyActionBar, ResponsiveSheet, ListCard, StatusTag, StatCard, DataTable, EmptyState, WakingUpScreen |
+| P1 | MVP (F2-F4) | Public: login, change password, forgot/reset, set password, gym registration, member join, pending, rejected, inactive, unavailable, landing. Platform: dashboard, gym requests, gyms, gym detail, record renewal, renewals, subscription plans, workout types, audit log, settings. Owner: dashboard, branches and branch detail, branch admins, membership plans, gym profile, my subscription. Shared staff: approvals, members, member detail (overview, membership, activity), renew, renewals, bulk import, QR poster. Member: Home, Log, Progress, Buddy (coming soon), Profile hub, personal details, goals, membership, settings. All roles: notifications, account |
+| P2 | Phase 5 (F6) | Buddy chat + proposal card + consent, streaks and badges, weekly recap, retention features, transfers (only after their endpoints exist) |
+| P3 | Phase 6 (F7) | Reports, data export / deletion, gym branding slot (only after their endpoints exist) |
 
 ### Figma / file structure suggestion
-`00 Foundations` (colour, type, spacing, icons) → `01 Components` (shared, member, admin) → `02 Public` → `03 Platform` → `04 Owner` → `05 Branch` → `06 Member` → `07 States` (errors, empty, loading, Hindi, dark).
+`00 Foundations` (colour, type, spacing, motion, icons) → `01 Components` (shared, mobile navigation, member, admin) → `02 Public` → `03 Platform` → `04 Owner` → `05 Branch` → `06 Member` → `07 States` (errors, empty, loading, Hindi, dark). Each page holds the 360 px frame on the left and the wider frames to its right.
 
 ---
 
@@ -925,7 +1408,7 @@ All of these return HTTP 429 with `errorCode: "RATE_LIMITED"` and a `Retry-After
 | Login per account | `POST /auth/login`, keyed on the lower-cased `identifier` (or `email`, then `phone`) from the body | **5 failed attempts per 15 min** | all 5 return together 15 min after the window started |
 | Login per IP | `POST /auth/login` | **30 failed attempts per 15 min** | same |
 | Forgot password | `POST /auth/forgot-password`, keyed on the lower-cased `email` | **3 per hour** | intervally |
-| Public registration | `POST /api/v1/public/gym-registration/**` (and the future `/public/join/**`), per client IP | **5 per hour** | intervally |
+| Public registration | `POST /api/v1/public/gym-registration/**` (and `/public/join/**`), per client IP | **5 per hour** | intervally |
 | General API, signed in | every `/api/v1/**` call except health, per user | **120 per minute** (`API_RATE_LIMIT_PER_USER`) | gradual (greedy) |
 | General API, anonymous | every `/api/v1/**` call except health, per client IP | **60 per minute** (`API_RATE_LIMIT_PER_IP`) | gradual (greedy) |
 
@@ -964,7 +1447,7 @@ Overload protection (D24):
 | `VALIDATION_ERROR` | 400 (405 for wrong method) | Bean Validation, malformed body, bad parameter type, unknown sort field, body too large, business validation (unknown/inactive plan, inactive branch, overlapping start date, `from` after `to`, bad `format`, `days` out of range). |
 | `DUPLICATE` | 409 | Email already registered (gym registration, Branch Admin); plan name already used. |
 | `PLAN_LIMIT_REACHED` | 422 | Branch create/reactivate beyond the plan's `maxBranches` or without a current plan; recording a plan with fewer branches than the gym uses; lowering a plan's `maxBranches` below a gym's usage. |
-| `CONSENT_REQUIRED` | 422 | Not returned yet (reserved for member features). |
+| `CONSENT_REQUIRED` | 422 | Member join without consent; every member health write (`PUT /me/logs/daily/{date}`, workouts, weights) while `healthDataConsent` is false. |
 | `AI_DISABLED` | 403 | Not returned yet (reserved for AI Buddy). |
 | `AI_LIMIT_REACHED` | 429 | Not returned yet (reserved for AI Buddy). |
 | `RATE_LIMITED` | 429 | Rate limits and overload, see 13.1.5. Always with `Retry-After`. |
@@ -974,7 +1457,7 @@ Overload protection (D24):
 | `GYM_REJECTED` | 403 | Login, or a request with a stale token, when the gym is `REJECTED`. (A rejected owner normally gets `ACCOUNT_REJECTED` first.) |
 | `INTERNAL_ERROR` | 500 | Unexpected server error. |
 
-The frontend redirects `ACCOUNT_PENDING`, `GYM_BLOCKED`, `GYM_ON_HOLD`, `GYM_PENDING_DELETION` to public pages (CLAUDE.md). `ACCOUNT_REJECTED`, `GYM_REJECTED`, `ACCOUNT_INACTIVE` and `BRANCH_INACTIVE` also need a user-facing message; the code does not prescribe a page.
+The frontend redirects `ACCOUNT_PENDING`, `GYM_BLOCKED`, `GYM_ON_HOLD`, `GYM_PENDING_DELETION` to public pages (project rules). `ACCOUNT_REJECTED`, `GYM_REJECTED`, `ACCOUNT_INACTIVE` and `BRANCH_INACTIVE` go to `/rejected` and `/inactive` (sections 8.1 and 9).
 
 #### 13.1.7 Roles and URL areas
 
@@ -986,9 +1469,11 @@ The frontend redirects `ACCOUNT_PENDING`, `GYM_BLOCKED`, `GYM_ON_HOLD`, `GYM_PEN
 | `/api/v1/platform/**` | `PLATFORM_ADMIN` | `403 FORBIDDEN` | `401 TOKEN_INVALID` |
 | `/api/v1/owner/**` | `GYM_OWNER` | `403 FORBIDDEN` | `401 TOKEN_INVALID` |
 | `/api/v1/manage/**` | `GYM_OWNER`, `BRANCH_ADMIN` | `403 FORBIDDEN` | `401 TOKEN_INVALID` |
+| `/api/v1/me/**` | `MEMBER` | `403 FORBIDDEN` | `401 TOKEN_INVALID` |
+| `/api/v1/notifications/**` | any signed-in role (own notifications only) | – | `401 TOKEN_INVALID` |
 | `/api/v1/internal/**` | caller with the `X-Cron-Key` secret (not the frontend) | – | `401 INVALID_CREDENTIALS` without a valid key |
 
-The role check runs before request validation, so a caller without the role never sees validation errors. `MEMBER` has no endpoints yet apart from `/auth/**`.
+The role check runs before request validation, so a caller without the role never sees validation errors. `MEMBER` uses `/auth/**`, `/api/v1/me/**` (members only) and `/api/v1/notifications/**` (every signed-in role).
 
 Tenant scoping: the gym (and, for Branch Admins, the branch) always comes from the access token, never from the request. Lists are filtered centrally. A single resource of another gym (or, for a Branch Admin, another branch of the same gym) returns **`404 NOT_FOUND`, never 403**, exactly like a non-existent id. Filter parameters that point outside the caller's scope (e.g. `?branchId=` of another gym) simply return an empty list.
 
@@ -996,7 +1481,7 @@ Tenant scoping: the gym (and, for Branch Admins, the branch) always comes from t
 
 ### 13.2 Endpoints
 
-Endpoint count: 48.
+Endpoint count: 95 operations on 77 paths (matches `docs/openapi.json`; Appendix A maps each one to a role and a screen).
 
 Common sample data used below: gym "Iron Temple Fitness" (`GYM0007`), Bengaluru, Karnataka; owner Rahul Sharma; branches Koramangala (`GYM0007-B01`) and Indiranagar (`GYM0007-B02`); Branch Admin Priya Nair.
 
@@ -1055,7 +1540,7 @@ Shared response object `UserSummaryDto`:
 - `role`: `PLATFORM_ADMIN` | `GYM_OWNER` | `BRANCH_ADMIN` | `MEMBER`.
 - `gymId`: null for `PLATFORM_ADMIN`. `branchId`: set for `BRANCH_ADMIN` (and members), null for owners and the platform admin.
 - `userCode`: never set by any current flow (reserved for member codes such as `GYM0007-M0001`); expect null.
-- `status`: `PENDING` | `ACTIVE` | `REJECTED` | `INACTIVE`. `uiLanguage`: `en` | `hi` (no endpoint changes it yet).
+- `status`: `PENDING` | `ACTIVE` | `REJECTED` | `INACTIVE`. `uiLanguage`: `en` | `hi` (members change it with `PUT /me/settings`; no endpoint changes it for staff or the Platform Admin, see section 14).
 
 ##### POST /api/v1/auth/login
 
@@ -3005,6 +3490,149 @@ Every notification is created at most once per user and event (deduplicated on a
 | M2.1 | Gym profile, branches (plan limit, QR token), Branch Admins (emailed temporary password), branch QR PNG and poster; account and branch changes take effect on the next request (`ACCOUNT_INACTIVE`, `BRANCH_INACTIVE`, `TOKEN_INVALID`) |
 | M2.0 | General rate limits (120/min per user, 60/min per anonymous IP), overload answers (`RATE_LIMITED` + `Retry-After`), 1 MB body limit |
 | Phase 1 | Auth (login, refresh cookie, logout, forgot/reset/change password, me), public gym registration, Platform Admin (dashboard, gyms, approvals, status actions, subscription plans, subscriptions and renewals, renewals due, settings and registration QR, audit log), owner subscription, daily job |
+
+---
+
+## 14. Open questions and backend gaps
+
+Screens and details the MVP design does **not** draw because the backend does not support them yet. Each needs either a backend change or a product decision before it is designed. Numbered for reference in reviews.
+
+**Backend gaps (a screen would need an endpoint or field that does not exist):**
+
+| # | Gap | Effect on the design today |
+|---|---|---|
+| G1 | No way for staff or the Platform Admin to save their UI language (`uiLanguage` is changed only by `PUT /me/settings` for members) | Staff language is stored on the device only and does not follow them to another phone |
+| G2 | No profile endpoint for staff: owners, Branch Admins and the Platform Admin cannot edit their own name or phone | Account sheet is read-only apart from language, theme, password and log out |
+| G3 | No way to resend a set-password link to an imported member (links expire after 72 hours) | Expired link page tells the member to ask the gym, but staff have no button for it; staff can only re-import (which fails as a duplicate) |
+| G4 | Branch Admins have no endpoint for their own branch details (name, code); only `GET /manage/dashboard` returns `branchName`, and `GET /auth/me` returns only `branchId` | Branch shell header loads the name from the dashboard call; suggest adding branch name to `/auth/me` |
+| G5 | Platform gym list has no branch or member counts | Columns removed from the Gyms list; counts appear only in gym detail (`usage`) |
+| G6 | Members list has no last-active or last-log date | "Last active" column and an inactive-members list are not designed |
+| G7 | Platform dashboard has no members-across-gyms total, revenue series or AI usage | Not shown |
+| G8 | Gym deletion lifecycle (schedule deletion, cancel, delete permanently) and gym data export | Danger zone shows only Put on hold, Block and Activate |
+| G9 | Member branch transfers (M5.5) | No Transfer action, transfer modal or transfer history |
+| G10 | Announcements, attendance (check-in desk and history), inactive members, reports | Not designed for the MVP (8.7) |
+| G11 | Pulse Buddy (chat, proposals, usage limits, templates, AI usage), streaks, badges, weekly recap | Buddy tab shows "coming soon"; Home hides streak and Buddy card; settings for Buddy name, language and AI consent are saved but marked "Used when Pulse Buddy launches" |
+| G12 | Member "download my data" and "delete my account" (Phase 6 data rights) | Not in the member Profile |
+| G13 | Rejected member registrations cannot be listed by staff (approvals lists only pending) | No "Rejected" tab on Approvals |
+| G14 | Owners have no audit trail of their own staff's actions (audit log is Platform Admin only) | Not designed |
+| G15 | Gym branding (logo, name in the member header, spec 11.7) | `GymBrandSlot` stays empty |
+
+**Open questions (product decisions needed):**
+
+| # | Question | Default used in this design until answered |
+|---|---|---|
+| Q1 | Should the branch **Attendance** switch (`PATCH /owner/branches/{id}/settings`) be visible in the MVP, given that no attendance feature exists yet? | Shown in branch detail with the helper "Attendance check-in arrives in a later release." |
+| Q2 | Notification titles and messages are written by the backend in English. Should Hindi users see English text, or should the frontend render text from the notification `type` and data? | Shown as given (English) |
+| Q3 | Should the member Buddy tab be visible as "coming soon" (F4 plan) or hidden until Phase 5? | Visible with "coming soon" |
+| Q4 | Owner GRACE banner: should it link to My subscription, and should a Branch Admin see it at all? | Owner banner links to My subscription; Branch Admin sees a short notice to tell the owner |
+| Q5 | Landing page pricing: show both monthly and yearly plans from `/public/subscription-plans`, or only monthly? | Both, grouped by billing cycle with a toggle |
+| Q6 | The OwnerShell scope selector: should the chosen branch persist across sessions (device storage) or reset to All branches at each sign-in? | Kept in the URL only; resets to All branches at sign-in |
+
+---
+
+## Appendix A. Coverage matrix: every endpoint → role → screen
+
+One row per backend operation (95, from `docs/openapi.json` and the controllers). "Shell-wide" means the call is made by the shell or the API client rather than one screen. Owner and Branch Admin routes for the shared `/manage` endpoints are both listed.
+
+| # | Method and path | Role(s) | Screen route(s) (section) |
+|---|---|---|---|
+| 1 | GET /health | public | App boot, `WakingUpScreen` (8.1) |
+| 2 | POST /auth/login | public | `/login` (8.1) |
+| 3 | POST /auth/refresh | all signed-in (cookie) | Shell-wide: app boot and `TOKEN_EXPIRED` retry (8.1, 9) |
+| 4 | POST /auth/logout | all signed-in | Account sheet (admin shells), `/app/me` Log out, forced `/change-password` (8.6) |
+| 5 | POST /auth/forgot-password | public | `/forgot-password` step 1 (8.1) |
+| 6 | POST /auth/reset-password | public | `/forgot-password` step 2 (8.1) |
+| 7 | POST /auth/set-password | public (imported member) | `/set-password` (8.1) |
+| 8 | POST /auth/change-password | all signed-in | `/change-password` (forced), `/{platform,owner,branch}/account/password`, `/app/me/password` (8.1) |
+| 9 | GET /auth/me | all signed-in | Shell-wide: app boot, `RoleGuard`, Account sheet, Branch Admin QR (8.1, 8.4, 8.6) |
+| 10 | GET /public/gym-registration/{token} | public | `/register-gym/:token` load (8.1) |
+| 11 | POST /public/gym-registration/{token} | public | `/register-gym/:token` submit (8.1) |
+| 12 | GET /public/subscription-plans | public | `/` Landing pricing (8.1) |
+| 13 | GET /public/join/{branchQrToken} | public | `/join/:branchQrToken` load (8.1) |
+| 14 | POST /public/join/{branchQrToken} | public | `/join/:branchQrToken` submit (8.1) |
+| 15 | GET /platform/dashboard | PLATFORM_ADMIN | `/platform` (8.2) |
+| 16 | GET /platform/gyms | PLATFORM_ADMIN | `/platform/gyms`, `/platform/gym-requests` (status PENDING), audit-log gym picker (8.2) |
+| 17 | GET /platform/gyms/{gymId} | PLATFORM_ADMIN | `/platform/gyms/:gymId`, `/platform/gym-requests/:gymId` (8.2) |
+| 18 | PATCH /platform/gyms/{gymId}/approve | PLATFORM_ADMIN | `/platform/gym-requests/:gymId` Approve gym (8.2) |
+| 19 | PATCH /platform/gyms/{gymId}/reject | PLATFORM_ADMIN | `/platform/gym-requests/:gymId` Reject (8.2) |
+| 20 | PATCH /platform/gyms/{gymId}/hold | PLATFORM_ADMIN | `/platform/gyms/:gymId` Danger zone, Put on hold (8.2) |
+| 21 | PATCH /platform/gyms/{gymId}/block | PLATFORM_ADMIN | `/platform/gyms/:gymId` Danger zone, Block gym (8.2) |
+| 22 | PATCH /platform/gyms/{gymId}/activate | PLATFORM_ADMIN | `/platform/gyms/:gymId` Danger zone, Activate gym (8.2) |
+| 23 | GET /platform/gyms/{gymId}/subscriptions | PLATFORM_ADMIN | `/platform/gyms/:gymId?tab=subscriptions` (8.2) |
+| 24 | POST /platform/gyms/{gymId}/subscriptions | PLATFORM_ADMIN | `/platform/gyms/:gymId/renew` Record renewal (8.2) |
+| 25 | GET /platform/renewals-due | PLATFORM_ADMIN | `/platform/renewals`, `/platform` top 5 (8.2) |
+| 26 | GET /platform/audit-logs | PLATFORM_ADMIN | `/platform/audit-log` (8.2) |
+| 27 | GET /platform/settings | PLATFORM_ADMIN | `/platform/settings` (8.2) |
+| 28 | PUT /platform/settings | PLATFORM_ADMIN | `/platform/settings` Save settings (8.2) |
+| 29 | GET /platform/settings/registration-qr | PLATFORM_ADMIN | `/platform/settings` Download QR / poster (8.2) |
+| 30 | GET /platform/subscription-plans | PLATFORM_ADMIN | `/platform/plans`; plan pickers in Approve gym and Record renewal (8.2) |
+| 31 | POST /platform/subscription-plans | PLATFORM_ADMIN | `/platform/plans/new` (8.2) |
+| 32 | PUT /platform/subscription-plans/{id} | PLATFORM_ADMIN | `/platform/plans/:id` (8.2) |
+| 33 | PATCH /platform/subscription-plans/{id}/status | PLATFORM_ADMIN | `/platform/plans/:id` status switch (8.2) |
+| 34 | GET /platform/workout-types | PLATFORM_ADMIN | `/platform/workout-types` (8.2) |
+| 35 | POST /platform/workout-types | PLATFORM_ADMIN | `/platform/workout-types/new` (8.2) |
+| 36 | PUT /platform/workout-types/{id} | PLATFORM_ADMIN | `/platform/workout-types/:id` (8.2) |
+| 37 | GET /owner/gym | GYM_OWNER | `/owner/gym` (8.3) |
+| 38 | PUT /owner/gym | GYM_OWNER | `/owner/gym` Save profile (8.3) |
+| 39 | GET /owner/subscription | GYM_OWNER | `/owner/subscription`; limit meter on `/owner/branches`; GRACE banner dates (6.4, 8.3) |
+| 40 | GET /owner/branches | GYM_OWNER | `/owner/branches`; scope selector; branch pickers (branch admins, plans, import) (8.3) |
+| 41 | POST /owner/branches | GYM_OWNER | `/owner/branches/new` (8.3) |
+| 42 | GET /owner/branches/{id} | GYM_OWNER | `/owner/branches/:id` (8.3) |
+| 43 | PUT /owner/branches/{id} | GYM_OWNER | `/owner/branches/:id` Edit (8.3) |
+| 44 | PATCH /owner/branches/{id}/status | GYM_OWNER | `/owner/branches/:id` Deactivate / Activate branch (8.3) |
+| 45 | PATCH /owner/branches/{id}/settings | GYM_OWNER | `/owner/branches/:id` Attendance switch (8.3, Q1) |
+| 46 | GET /owner/branch-admins | GYM_OWNER | `/owner/branch-admins` (8.3) |
+| 47 | POST /owner/branch-admins | GYM_OWNER | `/owner/branch-admins/new` (8.3) |
+| 48 | GET /owner/branch-admins/{id} | GYM_OWNER | `/owner/branch-admins/:id` (8.3) |
+| 49 | PUT /owner/branch-admins/{id} | GYM_OWNER | `/owner/branch-admins/:id` Edit (8.3) |
+| 50 | PATCH /owner/branch-admins/{id}/status | GYM_OWNER | `/owner/branch-admins/:id` Disable / Enable (8.3) |
+| 51 | POST /owner/branch-admins/{id}/reset-password | GYM_OWNER | `/owner/branch-admins/:id` Reset password (8.3) |
+| 52 | GET /owner/membership-plans | GYM_OWNER | `/owner/plans` (8.3) |
+| 53 | POST /owner/membership-plans | GYM_OWNER | `/owner/plans/new` (8.3) |
+| 54 | PUT /owner/membership-plans/{id} | GYM_OWNER | `/owner/plans/:id` (8.3) |
+| 55 | PATCH /owner/membership-plans/{id}/status | GYM_OWNER | `/owner/plans/:id` status switch (8.3) |
+| 56 | GET /manage/dashboard | GYM_OWNER, BRANCH_ADMIN | `/owner`, `/branch`; Branch shell header branch name (6.4, 8.3, 8.4) |
+| 57 | GET /manage/branches/{id}/qr | GYM_OWNER, BRANCH_ADMIN | `/owner/branches/:id` QR group, `/branch/qr` (8.3, 8.4) |
+| 58 | GET /manage/branches/{id}/qr-poster | GYM_OWNER, BRANCH_ADMIN | `/owner/branches/:id` QR group, `/branch/qr` (8.3, 8.4) |
+| 59 | GET /manage/membership-plans | GYM_OWNER, BRANCH_ADMIN | Plan picker in `.../approvals/:memberId/approve` and `.../members/:id/renew` (8.4) |
+| 60 | GET /manage/approvals | GYM_OWNER, BRANCH_ADMIN | `/owner/approvals`, `/branch/approvals` (8.4) |
+| 61 | PATCH /manage/approvals/{memberId}/approve | GYM_OWNER, BRANCH_ADMIN | `.../approvals/:memberId/approve` (8.4) |
+| 62 | PATCH /manage/approvals/{memberId}/reject | GYM_OWNER, BRANCH_ADMIN | `/owner/approvals`, `/branch/approvals` Reject (8.4) |
+| 63 | GET /manage/members | GYM_OWNER, BRANCH_ADMIN | `/owner/members`, `/branch/members` (8.4) |
+| 64 | GET /manage/members/{id} | GYM_OWNER, BRANCH_ADMIN | `/owner/members/:id`, `/branch/members/:id` (8.4) |
+| 65 | PUT /manage/members/{id} | GYM_OWNER, BRANCH_ADMIN | `.../members/:id/edit` (8.4) |
+| 66 | PATCH /manage/members/{id}/status | GYM_OWNER, BRANCH_ADMIN | `.../members/:id` Deactivate / Activate member (8.4) |
+| 67 | GET /manage/members/{id}/memberships | GYM_OWNER, BRANCH_ADMIN | `.../members/:id?tab=membership` (8.4) |
+| 68 | POST /manage/members/{id}/memberships | GYM_OWNER, BRANCH_ADMIN | `.../members/:id/renew`; Renew from `.../renewals` and dashboard (8.4) |
+| 69 | PATCH /manage/memberships/{id}/cancel | GYM_OWNER, BRANCH_ADMIN | `.../members/:id?tab=membership` Cancel membership (8.4) |
+| 70 | GET /manage/renewals-due | GYM_OWNER, BRANCH_ADMIN | `/owner/renewals`, `/branch/renewals`; "Ending today" on `/branch` (8.4) |
+| 71 | GET /manage/members/{id}/health | GYM_OWNER, BRANCH_ADMIN | `.../members/:id?tab=activity` (8.4) |
+| 72 | GET /manage/members/import/template | GYM_OWNER, BRANCH_ADMIN | `/owner/import`, `/branch/import` step 1 (8.4) |
+| 73 | POST /manage/members/import | GYM_OWNER, BRANCH_ADMIN | `/owner/import`, `/branch/import` step 2 (8.4) |
+| 74 | GET /manage/members/import/errors/{id} | GYM_OWNER, BRANCH_ADMIN | `/owner/import`, `/branch/import` result, Download error file (8.4) |
+| 75 | GET /me/home | MEMBER | `/app` (8.5) |
+| 76 | GET /me/profile | MEMBER | `/app/me`, `/app/me/edit`, `/app/me/settings` (8.5) |
+| 77 | PUT /me/profile | MEMBER | `/app/me/edit` (8.5) |
+| 78 | PUT /me/settings | MEMBER | `/app/me/settings`; consent card on `/app` and consent sheet on `/app/log` (8.5) |
+| 79 | GET /me/goals | MEMBER | `/app/me/goals`; goal lines on `/app/log` (8.5) |
+| 80 | PUT /me/goals | MEMBER | `/app/me/goals` (8.5) |
+| 81 | GET /me/membership | MEMBER | `/app/me/membership` (8.5) |
+| 82 | GET /me/workout-types | MEMBER | `/app/log` Add workout (8.5) |
+| 83 | GET /me/logs/daily | MEMBER | `/app/log` (8.5) |
+| 84 | PUT /me/logs/daily/{date} | MEMBER | `/app/log` Save log (8.5) |
+| 85 | POST /me/workouts | MEMBER | `/app/log` Add workout (8.5) |
+| 86 | PUT /me/workouts/{id} | MEMBER | `/app/log` edit workout (8.5) |
+| 87 | DELETE /me/workouts/{id} | MEMBER | `/app/log` remove workout (8.5) |
+| 88 | GET /me/weights | MEMBER | `/app/log` Weight section (last value) (8.5) |
+| 89 | POST /me/weights | MEMBER | `/app/log` Save weight (8.5) |
+| 90 | GET /me/progress | MEMBER | `/app/progress` (8.5) |
+| 91 | GET /notifications | all signed-in | `/{platform,owner,branch,app}/notifications`, `NotificationDrawer` (8.6) |
+| 92 | GET /notifications/unread-count | all signed-in | Shell-wide: `NotificationBell` badge (8.6) |
+| 93 | PATCH /notifications/{id}/read | all signed-in | Notifications row tap (8.6) |
+| 94 | PATCH /notifications/read-all | all signed-in | Notifications Mark all as read (8.6) |
+| 95 | POST /internal/jobs/daily | none in the frontend (external scheduler with `X-Cron-Key`) | No screen by design; its effects reach users as notifications, GRACE banner and status pages |
+
+Every operation except #95 maps to at least one screen; #95 is server-to-server only.
 
 ---
 
