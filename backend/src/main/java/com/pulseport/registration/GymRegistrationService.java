@@ -8,6 +8,7 @@ import com.pulseport.common.ErrorCode;
 import com.pulseport.gym.Branch;
 import com.pulseport.gym.BranchRepository;
 import com.pulseport.gym.BranchStatus;
+import com.pulseport.gym.MemberQrTokens;
 import com.pulseport.gym.Gym;
 import com.pulseport.gym.GymRepository;
 import com.pulseport.gym.GymStatus;
@@ -24,11 +25,9 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.security.SecureRandom;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.Comparator;
-import java.util.HexFormat;
 import java.util.List;
 import java.util.Locale;
 
@@ -41,8 +40,6 @@ import java.util.Locale;
 @RequiredArgsConstructor
 @Slf4j
 public class GymRegistrationService {
-
-    private static final SecureRandom SECURE_RANDOM = new SecureRandom();
 
     private final PlatformSettingsRepository platformSettingsRepository;
     private final SubscriptionPlanRepository subscriptionPlanRepository;
@@ -91,7 +88,7 @@ public class GymRegistrationService {
                 .city(firstBranch.city().trim())
                 .phone(firstBranch.phone() != null ? firstBranch.phone() : owner.phone())
                 .status(BranchStatus.INACTIVE)
-                .memberQrToken(newQrToken())
+                .memberQrToken(MemberQrTokens.newToken())
                 .createdAt(now)
                 .build());
 
@@ -124,12 +121,6 @@ public class GymRegistrationService {
     }
 
     /** Fixed branch QR token: 32 random bytes as 64 hex characters. */
-    static String newQrToken() {
-        byte[] bytes = new byte[32];
-        SECURE_RANDOM.nextBytes(bytes);
-        return HexFormat.of().formatHex(bytes);
-    }
-
     private static BusinessException duplicateEmail() {
         return new BusinessException(ErrorCode.DUPLICATE, "An account with this email already exists",
                 List.of(new ApiResponse.FieldErrorItem("owner.email", "Email is already registered")));
