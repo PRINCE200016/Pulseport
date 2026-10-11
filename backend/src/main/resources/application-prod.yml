@@ -1,4 +1,8 @@
 spring:
+  # Skip the slow schema check at startup; the CI smoke test runs the image with ddl-auto=validate
+  jpa:
+    hibernate:
+      ddl-auto: none
   # Migrations use Neon's direct (non-pooled) endpoint when FLYWAY_URL is set, as Neon recommends for
   # schema changes; the application pool always uses the pooled DATABASE_URL.
   flyway:

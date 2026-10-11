@@ -72,6 +72,7 @@ jobs:
 
       # The image must start with the prod profile from environment variables alone. The Brevo key is
       # a placeholder: the smoke test sends no email, so the real Brevo API is never called.
+      # ddl-auto=validate: prod skips the check to start faster, so it runs here against the migrations.
       - name: Start the image with the prod profile
         run: |
           # A fresh database of its own, so nothing left by the test run can affect the result.
@@ -92,6 +93,7 @@ jobs:
             -e PLATFORM_ADMIN_INITIAL_PASSWORD='AdminCi2026!' \
             -e MAIL_FROM=noreply@pulseport.com \
             -e BREVO_API_KEY=ci-placeholder-not-a-real-key \
+            -e SPRING_JPA_HIBERNATE_DDL_AUTO=validate \
             pulseport-backend:ci
 
       - name: Smoke test the running image
