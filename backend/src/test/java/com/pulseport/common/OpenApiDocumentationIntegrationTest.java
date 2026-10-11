@@ -87,6 +87,12 @@ class OpenApiDocumentationIntegrationTest extends IntegrationTestSupport {
             "PUT /api/v1/owner/membership-plans/{id}",
             "PATCH /api/v1/owner/membership-plans/{id}/status",
             "GET /api/v1/manage/membership-plans",
+            // M2.3
+            "GET /api/v1/public/join/{branchQrToken}",
+            "POST /api/v1/public/join/{branchQrToken}",
+            "GET /api/v1/manage/approvals",
+            "PATCH /api/v1/manage/approvals/{memberId}/approve",
+            "PATCH /api/v1/manage/approvals/{memberId}/reject",
             "POST /api/v1/internal/jobs/daily");
 
     @Autowired
