@@ -1,0 +1,41 @@
+/* Shared account screens (Design.md 8.6). Tokens only, phone first. */
+
+.pp-notifications__filter { align-self: flex-start; }
+.pp-notifications { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+
+.pp-notification {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 12px;
+  border: 1px solid var(--pp-border);
+  border-radius: var(--pp-radius-md);
+  background: var(--pp-surface);
+  color: var(--pp-text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.pp-notification--unread { background: var(--pp-primary-soft); border-color: transparent; }
+@media (hover: hover) and (pointer: fine) {
+  .pp-notification:hover { border-color: var(--pp-border-strong); }
+}
+.pp-notification__icon { flex: none; font-size: 20px; line-height: 24px; color: var(--pp-primary); }
+.pp-notification__body { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1; }
+.pp-notification__title { font-weight: 500; overflow-wrap: anywhere; }
+.pp-notification--unread .pp-notification__title { font-weight: 700; }
+.pp-notification__message {
+  color: var(--pp-text-secondary);
+  font-size: 14px;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.pp-notification__message--open { -webkit-line-clamp: unset; display: block; }
+.pp-notification__time { color: var(--pp-text-tertiary); font-size: 12px; line-height: 16px; }
+
+.pp-account-password { max-width: 480px; }

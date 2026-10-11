@@ -1,1 +1,20 @@
-{}
+{
+  "account2": {
+    "password": {
+      "title": "Change password"
+    },
+    "notifications": {
+      "title": "Notifications",
+      "filterLabel": "Show",
+      "all": "All",
+      "unread": "Unread",
+      "markAll": "Mark all as read",
+      "markedAll": "All notifications marked as read",
+      "empty": "You're all caught up.",
+      "emptyUnread": "No unread notifications.",
+      "unreadLabel": "Unread",
+      "showMore": "Show more",
+      "showLess": "Show less"
+    }
+  }
+}
