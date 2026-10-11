@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /**
  * Checks how the real application YAML resolves the Flyway connection in the prod profile, without
@@ -26,16 +27,22 @@ class FlywayConnectionConfigTest {
     static class Empty {
     }
 
+    /**
+     * Values are passed as command-line arguments, which outrank OS environment variables, so the
+     * result does not depend on DATABASE_URL or FLYWAY_URL being set on the machine (CI sets
+     * DATABASE_URL).
+     */
     private static Environment prodEnvironment(String... extra) {
-        List<String> properties = new ArrayList<>(List.of(
-                "DATABASE_URL=" + POOLED, "DATABASE_USERNAME=neondb_owner", "DATABASE_PASSWORD=secret",
-                "JWT_SECRET=x", "OTP_SECRET=x", "CRON_SECRET=x"));
-        properties.addAll(List.of(extra));
+        List<String> args = new ArrayList<>(List.of(
+                "--DATABASE_URL=" + POOLED, "--DATABASE_USERNAME=neondb_owner", "--DATABASE_PASSWORD=secret",
+                "--JWT_SECRET=x", "--OTP_SECRET=x", "--CRON_SECRET=x"));
+        for (String property : extra) {
+            args.add("--" + property);
+        }
         try (ConfigurableApplicationContext context = new SpringApplicationBuilder(Empty.class)
                 .web(WebApplicationType.NONE)
                 .profiles("prod")
-                .properties(properties.toArray(String[]::new))
-                .run()) {
+                .run(args.toArray(String[]::new))) {
             return context.getEnvironment();
         }
     }
@@ -52,6 +59,8 @@ class FlywayConnectionConfigTest {
 
     @Test
     void migrationsFallBackToThePooledUrlWithATransactionalLock() {
+        // An argument cannot unset an environment variable, so the fallback is only observable without it
+        assumeTrue(System.getenv("FLYWAY_URL") == null, "FLYWAY_URL is set in this environment");
         Environment env = prodEnvironment();
 
         assertThat(env.getProperty("spring.flyway.url")).isEqualTo(POOLED);
