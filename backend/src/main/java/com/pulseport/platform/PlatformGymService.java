@@ -153,6 +153,10 @@ public class PlatformGymService {
     private GymStatusResponse activate(Long gymId, String note) {
         Gym gym = gymRepository.findByIdForUpdate(gymId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND, "Gym not found"));
+        if (gym.getStatus() != GymStatus.ACTIVE && !GymAction.ACTIVATE.isAllowedFrom(gym.getStatus())) {
+            // e.g. PENDING (approve instead) or REJECTED: say so, rather than talk about coverage
+            throw new BusinessException(ErrorCode.INVALID_STATUS_TRANSITION, "Cannot activate a gym that is " + gym.getStatus());
+        }
         LocalDate today = LocalDate.now(clock.withZone(ZoneId.of(gym.getTimezone())));
 
         GymAction action;

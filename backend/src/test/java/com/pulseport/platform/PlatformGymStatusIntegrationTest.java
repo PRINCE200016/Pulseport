@@ -198,6 +198,18 @@ class PlatformGymStatusIntegrationTest extends IntegrationTestSupport {
     }
 
     @Test
+    @org.junit.jupiter.api.DisplayName("activating a PENDING or REJECTED gym names the status instead of talking about coverage")
+    void activatePendingOrRejected() throws Exception {
+        for (GymStatus status : List.of(GymStatus.PENDING, GymStatus.REJECTED)) {
+            Gym gym = createGym(status);
+            mockMvc.perform(patch(PATH, gym.getId(), "activate").header("Authorization", adminToken))
+                    .andExpect(status().isUnprocessableEntity())
+                    .andExpect(jsonPath("$.errorCode").value("INVALID_STATUS_TRANSITION"))
+                    .andExpect(jsonPath("$.message").value("Cannot activate a gym that is " + status));
+        }
+    }
+
+    @Test
     @DisplayName("activate: a GRACE gym still within grace has nothing to activate -> 422")
     void activateGraceWithinGrace() throws Exception {
         Gym gym = gymEnding(GRACE, TODAY.minusDays(2));
