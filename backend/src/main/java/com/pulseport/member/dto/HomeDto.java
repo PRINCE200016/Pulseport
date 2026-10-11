@@ -1,5 +1,6 @@
 package com.pulseport.member.dto;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import com.pulseport.membership.MembershipState;
 
 import java.time.LocalDate;
@@ -16,5 +17,6 @@ public record HomeDto(Long memberId, String fullName, String memberCode, String 
                         int workoutMinutes) {}
 
     /** alert is true when the membership has expired or ends within 7 days. */
+    @Schema(name = "HomeMembership")
     public record Membership(MembershipState state, LocalDate paidUntil, Long daysLeft, String planName, boolean alert) {}
 }

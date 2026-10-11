@@ -7,6 +7,8 @@ import io.swagger.v3.oas.annotations.Operation;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.context.annotation.ClassPathScanningCandidateComponentProvider;
+import org.springframework.core.type.filter.AssignableTypeFilter;
 import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.servlet.mvc.method.RequestMappingInfo;
 import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
@@ -240,6 +242,26 @@ class OpenApiDocumentationIntegrationTest extends IntegrationTestSupport {
             refs.add(node.get("$ref").asText());
         }
         node.elements().forEachRemaining(child -> collectRefs(child, refs));
+    }
+
+    /** springdoc names schemas by simple class name and silently merges equal names (e.g. two "Usage"). */
+    @Test
+    void apiRecordsHaveUniqueSchemaNames() throws Exception {
+        var scanner = new ClassPathScanningCandidateComponentProvider(false);
+        scanner.addIncludeFilter(new AssignableTypeFilter(Record.class));
+        Map<String, List<String>> byName = new java.util.TreeMap<>();
+        for (var candidate : scanner.findCandidateComponents("com.pulseport")) {
+            Class<?> type = Class.forName(candidate.getBeanClassName());
+            if (!type.getName().contains(".dto.")) {
+                continue;
+            }
+            io.swagger.v3.oas.annotations.media.Schema schema =
+                    type.getAnnotation(io.swagger.v3.oas.annotations.media.Schema.class);
+            String name = schema != null && !schema.name().isBlank() ? schema.name() : type.getSimpleName();
+            byName.computeIfAbsent(name, k -> new ArrayList<>()).add(type.getName());
+        }
+        byName.values().removeIf(types -> types.size() < 2);
+        assertThat(byName).as("records sharing an OpenAPI schema name; add @Schema(name = ...)").isEmpty();
     }
 
     @Test

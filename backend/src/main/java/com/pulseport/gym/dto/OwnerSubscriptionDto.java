@@ -1,5 +1,6 @@
 package com.pulseport.gym.dto;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import com.pulseport.gym.GymStatus;
 import com.pulseport.gym.SubscriptionStatus;
 import com.pulseport.platform.BillingCycle;
@@ -40,5 +41,6 @@ public record OwnerSubscriptionDto(
                          SubscriptionStatus status, long daysLeft, BigDecimal amountPaid, LocalDate paidOn) {}
 
     /** Max values are null without a plan; maxMembers is null for unlimited. */
+    @Schema(name = "OwnerUsage")
     public record Usage(long branchesUsed, Integer branchesMax, long membersUsed, Integer membersMax) {}
 }

@@ -5982,7 +5982,7 @@
             "content": {
               "*/*": {
                 "schema": {
-                  "$ref": "#/components/schemas/ApiResponsePageResponseRenewalDueDto"
+                  "$ref": "#/components/schemas/ApiResponsePageResponseMemberRenewalDueDto"
                 }
               }
             }
@@ -10765,13 +10765,34 @@
             "format": "date"
           },
           "usage": {
-            "$ref": "#/components/schemas/Usage"
+            "$ref": "#/components/schemas/OwnerUsage"
           },
           "subscriptions": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Period"
             }
+          }
+        }
+      },
+      "OwnerUsage": {
+        "type": "object",
+        "properties": {
+          "branchesUsed": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "branchesMax": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "membersUsed": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "membersMax": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -11177,7 +11198,24 @@
           }
         }
       },
-      "DayPoint": {
+      "GoalDays": {
+        "type": "object",
+        "properties": {
+          "steps": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "sleep": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "water": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "ProgressDayPoint": {
         "type": "object",
         "properties": {
           "date": {
@@ -11209,23 +11247,6 @@
           }
         }
       },
-      "GoalDays": {
-        "type": "object",
-        "properties": {
-          "steps": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "sleep": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "water": {
-            "type": "integer",
-            "format": "int32"
-          }
-        }
-      },
       "ProgressDto": {
         "type": "object",
         "properties": {
@@ -11243,7 +11264,7 @@
           "days": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/DayPoint"
+              "$ref": "#/components/schemas/ProgressDayPoint"
             }
           },
           "averages": {
@@ -11378,7 +11399,7 @@
             "type": "boolean"
           },
           "membership": {
-            "$ref": "#/components/schemas/Membership"
+            "$ref": "#/components/schemas/HomeMembership"
           },
           "unreadNotifications": {
             "type": "integer",
@@ -11390,6 +11411,33 @@
           },
           "buddyMessage": {
             "type": "string"
+          }
+        }
+      },
+      "HomeMembership": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "EXPIRING",
+              "EXPIRED"
+            ]
+          },
+          "paidUntil": {
+            "type": "string",
+            "format": "date"
+          },
+          "daysLeft": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "planName": {
+            "type": "string"
+          },
+          "alert": {
+            "type": "boolean"
           }
         }
       },
@@ -11416,6 +11464,99 @@
             "format": "int32"
           },
           "workoutMinutes": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "ApiResponsePageResponseMemberRenewalDueDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "#/components/schemas/PageResponseMemberRenewalDueDto"
+          },
+          "message": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "fieldErrors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldErrorItem"
+            }
+          },
+          "requestId": {
+            "type": "string"
+          }
+        }
+      },
+      "MemberRenewalDueDto": {
+        "type": "object",
+        "properties": {
+          "memberId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "memberCode": {
+            "type": "string"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "branchId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "branchName": {
+            "type": "string"
+          },
+          "membershipId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "planName": {
+            "type": "string"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "daysLeft": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "PageResponseMemberRenewalDueDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MemberRenewalDueDto"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "size": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalItems": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "totalPages": {
             "type": "integer",
             "format": "int32"
           }
@@ -11584,6 +11725,34 @@
           },
           "requestId": {
             "type": "string"
+          }
+        }
+      },
+      "DayPoint": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "logged": {
+            "type": "boolean"
+          },
+          "steps": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "waterGlasses": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "caloriesBurned": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "workoutMinutes": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },

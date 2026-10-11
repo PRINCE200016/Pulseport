@@ -1,5 +1,6 @@
 package com.pulseport.health.dto;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -10,6 +11,7 @@ import java.util.List;
 public record ProgressDto(String range, LocalDate from, LocalDate to, List<DayPoint> days, Averages averages,
                           GoalDays goalDays, List<WeightDto> weights) {
 
+    @Schema(name = "ProgressDayPoint")
     public record DayPoint(LocalDate date, boolean logged, Integer steps, Integer sleepMinutes, Integer waterGlasses,
                            int caloriesBurned, int workoutMinutes) {}
 

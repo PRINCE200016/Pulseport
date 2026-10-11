@@ -2960,8 +2960,18 @@ export interface components {
             upcoming?: components["schemas"]["Period"];
             /** Format: date */
             paidUntil?: string;
-            usage?: components["schemas"]["Usage"];
+            usage?: components["schemas"]["OwnerUsage"];
             subscriptions?: components["schemas"]["Period"][];
+        };
+        OwnerUsage: {
+            /** Format: int64 */
+            branchesUsed?: number;
+            /** Format: int32 */
+            branchesMax?: number;
+            /** Format: int64 */
+            membersUsed?: number;
+            /** Format: int32 */
+            membersMax?: number;
         };
         Period: {
             /** Format: int64 */
@@ -3110,7 +3120,15 @@ export interface components {
             /** Format: int32 */
             workoutMinutes?: number;
         };
-        DayPoint: {
+        GoalDays: {
+            /** Format: int32 */
+            steps?: number;
+            /** Format: int32 */
+            sleep?: number;
+            /** Format: int32 */
+            water?: number;
+        };
+        ProgressDayPoint: {
             /** Format: date */
             date?: string;
             logged?: boolean;
@@ -3125,21 +3143,13 @@ export interface components {
             /** Format: int32 */
             workoutMinutes?: number;
         };
-        GoalDays: {
-            /** Format: int32 */
-            steps?: number;
-            /** Format: int32 */
-            sleep?: number;
-            /** Format: int32 */
-            water?: number;
-        };
         ProgressDto: {
             range?: string;
             /** Format: date */
             from?: string;
             /** Format: date */
             to?: string;
-            days?: components["schemas"]["DayPoint"][];
+            days?: components["schemas"]["ProgressDayPoint"][];
             averages?: components["schemas"]["Averages"];
             goalDays?: components["schemas"]["GoalDays"];
             weights?: components["schemas"]["WeightDto"][];
@@ -3183,12 +3193,22 @@ export interface components {
             today?: components["schemas"]["Today"];
             goals?: components["schemas"]["GoalsDto"];
             healthDataConsent?: boolean;
-            membership?: components["schemas"]["Membership"];
+            membership?: components["schemas"]["HomeMembership"];
             /** Format: int32 */
             unreadNotifications?: number;
             /** Format: int32 */
             streak?: number;
             buddyMessage?: string;
+        };
+        HomeMembership: {
+            /** @enum {string} */
+            state?: "ACTIVE" | "EXPIRING" | "EXPIRED";
+            /** Format: date */
+            paidUntil?: string;
+            /** Format: int64 */
+            daysLeft?: number;
+            planName?: string;
+            alert?: boolean;
         };
         Today: {
             logged?: boolean;
@@ -3202,6 +3222,42 @@ export interface components {
             caloriesBurned?: number;
             /** Format: int32 */
             workoutMinutes?: number;
+        };
+        ApiResponsePageResponseMemberRenewalDueDto: {
+            success?: boolean;
+            data?: components["schemas"]["PageResponseMemberRenewalDueDto"];
+            message?: string;
+            errorCode?: string;
+            fieldErrors?: components["schemas"]["FieldErrorItem"][];
+            requestId?: string;
+        };
+        MemberRenewalDueDto: {
+            /** Format: int64 */
+            memberId?: number;
+            memberCode?: string;
+            fullName?: string;
+            phone?: string;
+            /** Format: int64 */
+            branchId?: number;
+            branchName?: string;
+            /** Format: int64 */
+            membershipId?: number;
+            planName?: string;
+            /** Format: date */
+            endDate?: string;
+            /** Format: int64 */
+            daysLeft?: number;
+        };
+        PageResponseMemberRenewalDueDto: {
+            items?: components["schemas"]["MemberRenewalDueDto"][];
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            size?: number;
+            /** Format: int64 */
+            totalItems?: number;
+            /** Format: int32 */
+            totalPages?: number;
         };
         ApiResponsePageResponseMemberListItemDto: {
             success?: boolean;
@@ -3260,6 +3316,19 @@ export interface components {
             errorCode?: string;
             fieldErrors?: components["schemas"]["FieldErrorItem"][];
             requestId?: string;
+        };
+        DayPoint: {
+            /** Format: date */
+            date?: string;
+            logged?: boolean;
+            /** Format: int32 */
+            steps?: number;
+            /** Format: int32 */
+            waterGlasses?: number;
+            /** Format: int32 */
+            caloriesBurned?: number;
+            /** Format: int32 */
+            workoutMinutes?: number;
         };
         MemberHealthDto: {
             /** Format: int64 */
@@ -7592,7 +7661,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponsePageResponseRenewalDueDto"];
+                    "*/*": components["schemas"]["ApiResponsePageResponseMemberRenewalDueDto"];
                 };
             };
             /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
