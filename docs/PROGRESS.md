@@ -16,7 +16,7 @@ See `docs/MASTER_PLAN.md` for milestone scope. Statuses: TODO, IN_PROGRESS, WAIT
 | M2.0      | DONE   | 2026-10-11 | 364 | Added at the user's request: forged X-Forwarded-For fix; per-user/per-IP API budget; overload guard (10 at once, fast 429 + Retry-After); body, pool, query and transaction limits; graceful shutdown; k6 load test with measured capacity (D24, D25) |
 | M2.1      | DONE   | 2026-10-11 | 395 | Gym profile; branches with plan limit and fixed QR tokens; Branch Admins with emailed temporary passwords; branch QR PNG and bilingual poster; account and branch changes take effect on the next request (D26, D27); shaped-width poster centring (D20) |
 | M2.2      | DONE   | 2026-10-11 | 408 | V5 member data model; membership plans (owner manage, staff read); set-password links; review fixes: login limit counts failures only, shared-phone leak, 72-char passwords, activate message, sort allow-list (D28). M2.2–M4.4 pre-approved by the user; stop at GATE F0 |
-| M2.3      | TODO   |      |               |       |
+| M2.3      | DONE   | 2026-10-11 | 415 | Public join page and member registration with consent; approvals (member code, first membership, gym-wide member limit) and rejections with emails; fixed a branch-filtered member-limit count (D29) |
 | M2.4      | TODO   |      |               |       |
 | M2.5      | TODO   |      |               |       |
 | M3.1      | TODO   |      |               |       |
