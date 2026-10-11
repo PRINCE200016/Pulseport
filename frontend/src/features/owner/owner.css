@@ -1,0 +1,87 @@
+/* Owner-only screens (Design.md 8.3). Tokens and the 4 px spacing scale only; phone first. */
+
+.pp-narrow { max-width: 720px; }
+.pp-inline-meta { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 8px; min-width: 0; }
+.pp-truncate { display: inline-block; max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
+.pp-button-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.pp-button-row > .ant-btn { flex: 1 1 160px; }
+@media (min-width: 768px) {
+  .pp-button-row > .ant-btn { flex: 0 0 auto; }
+}
+.pp-sticky-stack { display: flex; flex-direction: column; gap: 4px; }
+.pp-sticky-stack > .ant-btn { min-height: 48px; }
+
+/* Detail pages: one column on phone, a right summary column from xl */
+.pp-detail__columns { display: flex; flex-direction: column; gap: 24px; }
+.pp-detail__main, .pp-detail__side { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+@media (min-width: 1200px) {
+  .pp-detail__columns { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 32px; }
+}
+
+/* QR preview */
+.pp-qr-preview {
+  display: grid;
+  place-items: center;
+  width: 208px;
+  height: 208px;
+  padding: 16px;
+  border: 1px solid var(--pp-border);
+  border-radius: var(--pp-radius-md);
+  background: #FFFFFF; /* a QR code needs a light quiet zone in dark mode too */
+}
+.pp-qr-preview img { display: block; width: 176px; height: 176px; image-rendering: pixelated; }
+.pp-qr-preview .pp-muted { color: #52646C; text-align: center; font-size: 13px; }
+
+/* Switch with a label and helper text; the whole row is the hit area */
+.pp-switch-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px; cursor: pointer; }
+.pp-switch-row__text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+
+.pp-radio-stack { display: flex; flex-direction: column; gap: 8px; }
+.pp-radio-stack .ant-radio-wrapper { min-height: 44px; align-items: center; }
+.pp-readonly { color: var(--pp-text); overflow-wrap: anywhere; }
+.pp-readonly-group { display: flex; flex-direction: column; gap: 8px; padding-bottom: 16px; border-bottom: 1px solid var(--pp-border); }
+
+.pp-warning-note {
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: var(--pp-radius-md);
+  border-left: 3px solid var(--pp-warning);
+  background: var(--pp-warning-soft);
+  color: var(--pp-text);
+}
+
+.pp-temp-tag.ant-tag { margin: 0; border-radius: var(--pp-radius-sm); background: var(--pp-warning-soft); border-color: transparent; color: var(--pp-text); }
+
+/* Plan limit meter (Design.md 7.3) */
+.pp-limit { display: flex; flex-direction: column; gap: 8px; }
+.pp-limit__label { font-weight: 500; font-variant-numeric: tabular-nums; }
+.pp-limit__track { position: relative; height: 8px; overflow: hidden; border-radius: var(--pp-radius-pill); background: var(--pp-border); }
+.pp-limit__fill {
+  position: absolute;
+  inset: 0;
+  transform-origin: left center;
+  background: var(--pp-primary);
+  transition: transform var(--pp-dur-base) var(--pp-ease-out);
+}
+.pp-limit--full .pp-limit__fill { background: var(--pp-warning); }
+.pp-limit__note { color: var(--pp-text-secondary); font-size: 13px; line-height: 18px; }
+.pp-plan-limit__message { margin: 0; font-weight: 600; }
+
+/* Subscription */
+.pp-sub-card { display: flex; flex-direction: column; gap: 12px; }
+.pp-sub-card__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.pp-sub-card__title { margin: 0; min-width: 0; font-size: 22px; line-height: 28px; font-weight: 600; overflow-wrap: anywhere; }
+.pp-sub-card__paid { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
+.pp-sub-card__days { font-size: 32px; line-height: 36px; }
+.pp-sub-card .pp-muted { margin: 0; }
+
+.pp-history { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.pp-history > li + li { border-top: 1px solid var(--pp-border); }
+.pp-history__row { display: flex; flex-direction: column; gap: 2px; padding: 12px 0; }
+.pp-history__top { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+.pp-history__plan { min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pp-history__meta { color: var(--pp-text-secondary); font-size: 14px; line-height: 20px; font-variant-numeric: tabular-nums; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pp-limit__fill { transition: none; }
+}
