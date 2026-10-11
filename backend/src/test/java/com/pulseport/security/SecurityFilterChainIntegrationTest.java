@@ -44,13 +44,14 @@ class SecurityFilterChainIntegrationTest extends IntegrationTestSupport {
     void filterOrder() {
         List<Class<?>> chain = securityFilterChain.getFilters().stream().<Class<?>>map(Object::getClass).toList();
         List<Class<? extends Filter>> expected = List.of(
-                RequestIdFilter.class, RateLimitFilter.class, JwtAuthFilter.class,
-                MustChangePasswordFilter.class, TenantFilterEnabler.class, SubscriptionGuardFilter.class);
+                RequestIdFilter.class, OverloadProtectionFilter.class, RateLimitFilter.class, JwtAuthFilter.class,
+                ApiRateLimitFilter.class, MustChangePasswordFilter.class, TenantFilterEnabler.class,
+                SubscriptionGuardFilter.class);
 
         List<Integer> positions = expected.stream().map(chain::indexOf).toList();
         assertThat(positions).doesNotContain(-1);
         assertThat(positions).isSorted();
-        assertThat(positions.get(5) - positions.get(0)).isEqualTo(5); // contiguous
+        assertThat(positions.get(7) - positions.get(0)).isEqualTo(7); // contiguous
     }
 
     @Test
@@ -59,9 +60,10 @@ class SecurityFilterChainIntegrationTest extends IntegrationTestSupport {
         var registrations = applicationContext.getBeansOfType(FilterRegistrationBean.class).values().stream()
                 .filter(r -> r.getFilter() instanceof RequestIdFilter || r.getFilter() instanceof RateLimitFilter
                         || r.getFilter() instanceof JwtAuthFilter || r.getFilter() instanceof MustChangePasswordFilter
-                        || r.getFilter() instanceof TenantFilterEnabler || r.getFilter() instanceof SubscriptionGuardFilter)
+                        || r.getFilter() instanceof TenantFilterEnabler || r.getFilter() instanceof SubscriptionGuardFilter
+                        || r.getFilter() instanceof OverloadProtectionFilter || r.getFilter() instanceof ApiRateLimitFilter)
                 .toList();
-        assertThat(registrations).hasSize(6).allMatch(r -> !r.isEnabled());
+        assertThat(registrations).hasSize(8).allMatch(r -> !r.isEnabled());
     }
 
     // ── JSON envelope on every rejection ──────────────────────────────────────────

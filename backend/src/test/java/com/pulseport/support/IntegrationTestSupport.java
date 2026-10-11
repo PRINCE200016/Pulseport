@@ -11,6 +11,7 @@ import com.pulseport.gym.GymStatus;
 import com.pulseport.gym.GymRepository;
 import com.pulseport.platform.PlatformSettingsRepository;
 import com.pulseport.platform.SubscriptionPlanRepository;
+import com.pulseport.security.ApiRateLimitFilter;
 import com.pulseport.security.GymStatusCache;
 import com.pulseport.security.RateLimitFilter;
 import com.pulseport.security.Role;
@@ -87,6 +88,7 @@ public abstract class IntegrationTestSupport {
     @Autowired protected BranchRepository branchRepository;
     @Autowired protected PasswordEncoder passwordEncoder;
     @Autowired protected RateLimitFilter rateLimitFilter;
+    @Autowired protected ApiRateLimitFilter apiRateLimitFilter;
     @Autowired protected GymStatusCache gymStatusCache;
     @Autowired protected PlatformSettingsRepository platformSettingsRepository;
     @Autowired protected SubscriptionPlanRepository subscriptionPlanRepository;
@@ -94,6 +96,7 @@ public abstract class IntegrationTestSupport {
     @BeforeEach
     void resetSharedState() {
         rateLimitFilter.reset();
+        apiRateLimitFilter.reset();
     }
 
     protected static String unique(String prefix) {

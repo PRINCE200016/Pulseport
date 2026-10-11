@@ -31,10 +31,14 @@ import java.util.List;
  * <ol>
  *   <li>{@link RequestIdFilter}: assigns X-Request-Id; converts any exception escaping a later
  *       filter into the JSON error envelope.</li>
+ *   <li>{@link OverloadProtectionFilter}: caps requests processed at once and rejects oversized
+ *       bodies (RATE_LIMITED 429 with Retry-After / VALIDATION_ERROR 400), before any other work.</li>
  *   <li>{@link RateLimitFilter}: Bucket4j limits on login and forgot-password (RATE_LIMITED, 429).
  *       Runs before authentication so rejected requests cost no BCrypt or token work.</li>
  *   <li>{@link JwtAuthFilter}: validates the access token, fills TenantContext and the
  *       SecurityContext (TOKEN_EXPIRED / TOKEN_INVALID, 401).</li>
+ *   <li>{@link ApiRateLimitFilter}: general budget per signed-in user, or per IP when anonymous
+ *       (RATE_LIMITED, 429). Runs after authentication so it can key on the user.</li>
  *   <li>{@link MustChangePasswordFilter}: while the token claim mcp=true, only change-password,
  *       me and logout are allowed (PASSWORD_CHANGE_REQUIRED, 403).</li>
  *   <li>{@link TenantFilterEnabler}: binds a per-request EntityManager with the Hibernate
@@ -54,23 +58,29 @@ import java.util.List;
 public class SecurityConfig {
 
     private final RequestIdFilter requestIdFilter;
+    private final OverloadProtectionFilter overloadProtectionFilter;
     private final RateLimitFilter rateLimitFilter;
     private final JwtAuthFilter jwtAuthFilter;
+    private final ApiRateLimitFilter apiRateLimitFilter;
     private final MustChangePasswordFilter mustChangePasswordFilter;
     private final TenantFilterEnabler tenantFilterEnabler;
     private final SubscriptionGuardFilter subscriptionGuardFilter;
     private final String frontendOrigin;
 
     public SecurityConfig(RequestIdFilter requestIdFilter,
+                          OverloadProtectionFilter overloadProtectionFilter,
                           RateLimitFilter rateLimitFilter,
                           JwtAuthFilter jwtAuthFilter,
+                          ApiRateLimitFilter apiRateLimitFilter,
                           MustChangePasswordFilter mustChangePasswordFilter,
                           TenantFilterEnabler tenantFilterEnabler,
                           SubscriptionGuardFilter subscriptionGuardFilter,
                           @Value("${app.cors.frontend-origin:http://localhost:5173}") String frontendOrigin) {
         this.requestIdFilter = requestIdFilter;
+        this.overloadProtectionFilter = overloadProtectionFilter;
         this.rateLimitFilter = rateLimitFilter;
         this.jwtAuthFilter = jwtAuthFilter;
+        this.apiRateLimitFilter = apiRateLimitFilter;
         this.mustChangePasswordFilter = mustChangePasswordFilter;
         this.tenantFilterEnabler = tenantFilterEnabler;
         this.subscriptionGuardFilter = subscriptionGuardFilter;
@@ -114,13 +124,16 @@ public class SecurityConfig {
                         .anyRequest().authenticated()
                 );
 
-        // Order: RequestIdFilter -> RateLimitFilter -> JwtAuthFilter -> MustChangePasswordFilter
-        //        -> TenantFilterEnabler -> SubscriptionGuardFilter   (see class Javadoc)
+        // Order: RequestIdFilter -> OverloadProtectionFilter -> RateLimitFilter -> JwtAuthFilter
+        //        -> ApiRateLimitFilter -> MustChangePasswordFilter -> TenantFilterEnabler
+        //        -> SubscriptionGuardFilter   (see class Javadoc)
         http
                 .addFilterBefore(requestIdFilter, UsernamePasswordAuthenticationFilter.class)
-                .addFilterAfter(rateLimitFilter, RequestIdFilter.class)
+                .addFilterAfter(overloadProtectionFilter, RequestIdFilter.class)
+                .addFilterAfter(rateLimitFilter, OverloadProtectionFilter.class)
                 .addFilterAfter(jwtAuthFilter, RateLimitFilter.class)
-                .addFilterAfter(mustChangePasswordFilter, JwtAuthFilter.class)
+                .addFilterAfter(apiRateLimitFilter, JwtAuthFilter.class)
+                .addFilterAfter(mustChangePasswordFilter, ApiRateLimitFilter.class)
                 .addFilterAfter(tenantFilterEnabler, MustChangePasswordFilter.class)
                 .addFilterAfter(subscriptionGuardFilter, TenantFilterEnabler.class);
 
@@ -130,6 +143,16 @@ public class SecurityConfig {
     @Bean
     public FilterRegistrationBean<RequestIdFilter> requestIdFilterRegistration() {
         return disableServletRegistration(requestIdFilter);
+    }
+
+    @Bean
+    public FilterRegistrationBean<OverloadProtectionFilter> overloadProtectionFilterRegistration() {
+        return disableServletRegistration(overloadProtectionFilter);
+    }
+
+    @Bean
+    public FilterRegistrationBean<ApiRateLimitFilter> apiRateLimitFilterRegistration() {
+        return disableServletRegistration(apiRateLimitFilter);
     }
 
     @Bean
@@ -172,7 +195,7 @@ public class SecurityConfig {
         configuration.setAllowedOrigins(origins);
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(List.of("Authorization", "Content-Type", "X-Cron-Key", "X-Request-Id", "Accept"));
-        configuration.setExposedHeaders(List.of("X-Request-Id", "X-Gym-Status"));
+        configuration.setExposedHeaders(List.of("X-Request-Id", "X-Gym-Status", "Retry-After"));
         configuration.setAllowCredentials(true);
         configuration.setMaxAge(3600L);
 
