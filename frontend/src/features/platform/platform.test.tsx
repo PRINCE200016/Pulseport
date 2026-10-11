@@ -1,0 +1,180 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { createMemoryRouter, RouterProvider } from 'react-router-dom';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { App as AntdApp } from 'antd';
+import { AxiosError, type InternalAxiosRequestConfig } from 'axios';
+import '../../i18n/i18n';
+import { apiClient } from '../../api/axios';
+import { signIn } from '../../test/render';
+import { platformRoutes } from './routes';
+import { periodEnd } from './api';
+
+type Reply = { status?: number; data?: unknown };
+type Handler = (config: InternalAxiosRequestConfig) => Reply | undefined;
+
+/** Answers API calls from `handler`; anything unhandled is a 404 envelope. */
+const useServer = (handler: Handler) => {
+  const adapter = vi.fn(async (config: InternalAxiosRequestConfig) => {
+    const reply = handler(config) ?? { status: 404, data: { success: false, errorCode: 'NOT_FOUND', message: 'Not found' } };
+    const status = reply.status ?? 200;
+    const data = status < 400 ? { success: true, data: reply.data } : reply.data;
+    const response = { status, data, headers: {}, config, statusText: '' };
+    if (status >= 400) throw new AxiosError('failed', String(status), config, null, response);
+    return response;
+  });
+  apiClient.defaults.adapter = adapter;
+  return adapter;
+};
+
+const renderPlatform = (path: string) => {
+  signIn('PLATFORM_ADMIN');
+  const router = createMemoryRouter([{ path: '/platform', children: platformRoutes }], { initialEntries: [path] });
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return render(
+    <QueryClientProvider client={client}>
+      <AntdApp>
+        <RouterProvider router={router} />
+      </AntdApp>
+    </QueryClientProvider>,
+  );
+};
+
+const page = <T,>(items: T[]) => ({ items, page: 0, size: 20, totalItems: items.length, totalPages: items.length ? 1 : 0 });
+
+const gym = (status: string) => ({
+  id: 7,
+  gymCode: status === 'PENDING' ? null : 'GYM0007',
+  name: 'Iron Temple Fitness',
+  ownerName: 'Rahul Sharma',
+  email: 'rahul.sharma@irontemple.in',
+  phone: '9876543210',
+  address: '4th Block, 80 Feet Road',
+  city: 'Bengaluru',
+  state: 'Karnataka',
+  timezone: 'Asia/Kolkata',
+  status,
+  createdAt: '2026-09-28T06:12:45Z',
+  approvedAt: status === 'PENDING' ? null : '2026-10-01T05:00:00Z',
+  owner: { id: 41, fullName: 'Rahul Sharma', email: 'rahul.sharma@irontemple.in', phone: '9876543210', status: 'ACTIVE' },
+  branches: [{ id: 11, branchCode: 'GYM0007-B01', name: 'Koramangala', city: 'Bengaluru', phone: '9876543210', status: 'ACTIVE' }],
+  usage: { activeBranches: 1, maxBranches: 1, activeMembers: 0, maxMembers: 200 },
+  currentSubscription: null,
+  upcomingSubscription: null,
+});
+
+afterEach(() => vi.restoreAllMocks());
+
+describe('platform dashboard', () => {
+  it('renders the KPIs and the needs-action counts from the API', async () => {
+    useServer((config) => {
+      if (config.url === '/platform/dashboard')
+        return {
+          data: {
+            gymsByStatus: { PENDING: 3, ACTIVE: 42, REJECTED: 2, GRACE: 4, ON_HOLD: 1, BLOCKED: 2, DELETION_SCHEDULED: 0, DELETED: 0 },
+            totalGyms: 52,
+            pendingRequests: 3,
+            revenue: { thisMonth: 45980, thisYear: 512340, currency: 'INR' },
+            renewalsDueIn15Days: 6,
+            inactiveGyms: 1,
+            inactiveGymList: [{ id: 12, gymCode: 'GYM0012', name: 'Shakti Fitness', lastLoginAt: null }],
+          },
+        };
+      if (config.url === '/platform/renewals-due') return { data: page([]) };
+      return undefined;
+    });
+    renderPlatform('/platform');
+
+    expect(await screen.findByText('52')).toBeInTheDocument();
+    expect(screen.getByText('₹45,980')).toBeInTheDocument();
+    expect(screen.getByText('₹5,12,340')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /3\s*Gym requests/ })).toHaveAttribute('href', '/platform/gym-requests');
+    expect(screen.getByRole('link', { name: /6\s*Renewals in 15 days/ })).toHaveAttribute('href', '/platform/renewals?days=15');
+    expect(screen.getByText('Last login: Never')).toBeInTheDocument();
+    expect(await screen.findByText('No renewals due in the next 15 days.')).toBeInTheDocument();
+  });
+});
+
+describe('gym detail danger zone', () => {
+  it.each([
+    ['ACTIVE', ['Put on hold', 'Block gym'], ['Activate gym']],
+    ['GRACE', ['Put on hold', 'Block gym', 'Activate gym'], []],
+    ['ON_HOLD', ['Block gym', 'Activate gym'], ['Put on hold']],
+    ['BLOCKED', ['Activate gym'], ['Put on hold', 'Block gym']],
+  ])('%s shows only the allowed actions', async (status, shown, hidden) => {
+    useServer((config) => (config.url === '/platform/gyms/7' ? { data: gym(status) } : undefined));
+    renderPlatform('/platform/gyms/7');
+
+    const zone = (await screen.findByRole('heading', { name: 'Danger zone' })).closest('section')!;
+    for (const name of shown) expect(within(zone).getByRole('button', { name })).toBeInTheDocument();
+    for (const name of hidden) expect(within(zone).queryByRole('button', { name })).not.toBeInTheDocument();
+  });
+
+  it('hides the danger zone and Record renewal for a pending gym', async () => {
+    useServer((config) => (config.url === '/platform/gyms/7' ? { data: gym('PENDING') } : undefined));
+    renderPlatform('/platform/gyms/7');
+
+    expect(await screen.findByText('This gym is waiting for approval.')).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Danger zone' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Record renewal' })).not.toBeInTheDocument();
+  });
+});
+
+describe('gym request', () => {
+  it('requires a reason before rejecting and sends it', async () => {
+    const user = userEvent.setup();
+    const adapter = useServer((config) => {
+      if (config.url === '/platform/gyms/7' && config.method === 'get') return { data: gym('PENDING') };
+      if (config.url === '/platform/gyms') return { data: page([]) };
+      if (config.url === '/platform/gyms/7/reject') return { data: { id: 7, status: 'REJECTED' } };
+      return undefined;
+    });
+    renderPlatform('/platform/gym-requests/7');
+
+    await user.click(await screen.findByRole('button', { name: 'Reject' }));
+    const confirm = await screen.findByRole('button', { name: 'Reject registration' });
+    expect(confirm).toBeDisabled();
+
+    await user.type(screen.getByLabelText(/^Reason/), 'Gym address could not be verified.');
+    expect(confirm).toBeEnabled();
+    await user.click(confirm);
+
+    await waitFor(() => expect(adapter.mock.calls.some(([c]) => c.url === '/platform/gyms/7/reject')).toBe(true));
+    const call = adapter.mock.calls.find(([c]) => c.url === '/platform/gyms/7/reject')![0];
+    expect(JSON.parse(call.data as string)).toEqual({ reason: 'Gym address could not be verified.' });
+  });
+});
+
+describe('plan form', () => {
+  it('shows server field errors under their fields', async () => {
+    const user = userEvent.setup();
+    useServer((config) => {
+      if (config.url === '/platform/subscription-plans' && config.method === 'get') return { data: page([]) };
+      if (config.url === '/platform/subscription-plans' && config.method === 'post')
+        return {
+          status: 409,
+          data: { success: false, errorCode: 'DUPLICATE', message: 'A plan with this name already exists', fieldErrors: [{ field: 'name', message: 'Name is already used' }] },
+        };
+      return undefined;
+    });
+    renderPlatform('/platform/plans/new');
+
+    const sheet = await screen.findByRole('dialog');
+    await user.type(within(sheet).getByLabelText('Name'), 'Starter Monthly');
+    await user.type(within(sheet).getByLabelText('Price (₹)'), '999');
+    await user.type(within(sheet).getByLabelText('Maximum branches'), '1');
+    await user.click(within(sheet).getByRole('button', { name: 'Add plan' }));
+
+    expect(await within(sheet).findByText('Name is already used')).toBeInTheDocument();
+    expect(within(sheet).getByLabelText('Name')).toHaveAttribute('aria-invalid', 'true');
+  });
+});
+
+describe('subscription period (D11)', () => {
+  it('ends a day before the same date next month or year, clamping short months', () => {
+    expect(periodEnd('2026-10-01', 'MONTHLY')).toBe('2026-10-31');
+    expect(periodEnd('2026-11-01', 'YEARLY')).toBe('2027-10-31');
+    expect(periodEnd('2027-01-31', 'MONTHLY')).toBe('2027-02-27');
+  });
+});

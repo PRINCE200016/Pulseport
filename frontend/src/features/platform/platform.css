@@ -1,0 +1,146 @@
+/* Platform Admin screens (Design.md 8.2). Tokens only; spacing on the 4 px scale; phone first. */
+
+.pp-flush { margin: 0; }
+.pp-tabular { font-variant-numeric: tabular-nums; }
+.pp-break { overflow-wrap: anywhere; }
+.pp-truncate { display: inline-block; max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
+.pp-cell-stack { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.pp-code { font-variant-numeric: tabular-nums; font-weight: 600; }
+
+/* Horizontal strip for segmented controls that may exceed 360 px: scrolls, never the page */
+.pp-scroll-x { max-width: 100%; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+.pp-scroll-x::-webkit-scrollbar { display: none; }
+.pp-filter-select { width: 100%; min-width: 0; }
+@media (min-width: 992px) {
+  .pp-filter-select { width: 200px; }
+}
+
+/* Dashboard: status and lists in 2 columns from lg */
+.pp-dash-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
+@media (min-width: 992px) {
+  .pp-dash-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+}
+
+/* Gyms by status: text first, the bar only supports it */
+.pp-bars { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.pp-bars__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 12px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: var(--pp-radius-md);
+  color: var(--pp-text);
+  text-decoration: none;
+  transition: background-color var(--pp-dur-fast) var(--pp-ease-out);
+}
+.pp-bars__count { font-weight: 600; }
+.pp-bars__track { grid-column: 1 / -1; height: 6px; border-radius: var(--pp-radius-pill); background: var(--pp-border); overflow: hidden; }
+.pp-bars__fill { display: block; height: 100%; border-radius: inherit; background: var(--pp-primary); }
+@media (hover: hover) and (pointer: fine) {
+  .pp-bars__row:hover { background: var(--pp-primary-soft); }
+}
+
+/* Days-left tag (RenewalRow) */
+.pp-days { display: inline-block; padding: 0 8px; border-radius: var(--pp-radius-sm); font-size: 14px; line-height: 24px; font-variant-numeric: tabular-nums; }
+.pp-days--danger { background: var(--pp-danger-soft); color: var(--pp-danger); }
+.pp-days--warning { background: var(--pp-warning-soft); color: var(--pp-warning); }
+.pp-days--neutral { background: var(--pp-muted-soft); color: var(--pp-text); }
+.pp-days--plain { padding: 0; color: var(--pp-text-secondary); }
+
+/* Row action sheet */
+.pp-row-actions.ant-btn { min-width: 44px; min-height: 44px; }
+.pp-action-list { display: flex; flex-direction: column; gap: 8px; }
+
+/* Master-detail (gym requests) from lg */
+.pp-master-detail { display: grid; grid-template-columns: minmax(280px, 360px) minmax(0, 1fr); gap: 24px; align-items: start; }
+.pp-master-detail__detail { min-width: 0; padding-left: 24px; border-left: 1px solid var(--pp-border); }
+.pp-selected .pp-list-card { border-color: var(--pp-primary); background: var(--pp-primary-soft); }
+.pp-detail-title { margin: 0; font-family: var(--pp-font-display); font-size: 22px; line-height: 28px; font-weight: 600; overflow-wrap: anywhere; }
+.pp-detail-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+
+/* Gym detail header: name wraps to 2 lines on phone; from lg the page header shows it */
+.pp-gym-head { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.pp-gym-head__name {
+  margin: 0;
+  font-family: var(--pp-font-display);
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 600;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+@media (min-width: 992px) {
+  .pp-gym-head__name { display: none; }
+}
+
+/* Tabs as a segmented control pinned under the top bar on phone (Design.md 6.5) */
+.pp-tabs-bar { position: sticky; top: var(--pp-topbar-h); z-index: var(--pp-z-sticky); margin-inline: -16px; padding: 8px 16px; background: var(--pp-bg); }
+@media (min-width: 992px) {
+  .pp-tabs-bar { position: static; margin: 0; padding: 0; background: none; }
+}
+
+.pp-surface__title { margin: 0 0 12px; font-size: 15px; font-weight: 600; }
+.pp-grid-md-2 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+@media (min-width: 768px) {
+  .pp-grid-md-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Lifecycle timeline: vertical on phone, horizontal from lg */
+.pp-timeline { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.pp-timeline__step { display: grid; grid-template-columns: 12px minmax(0, 1fr); column-gap: 12px; align-items: center; color: var(--pp-text-tertiary); }
+.pp-timeline__marker { width: 12px; height: 12px; border-radius: var(--pp-radius-pill); border: 2px solid var(--pp-border-strong); background: var(--pp-surface); }
+.pp-timeline__time { grid-column: 2; font-size: 13px; color: var(--pp-text-secondary); font-variant-numeric: tabular-nums; }
+.pp-timeline__step--done { color: var(--pp-text-secondary); }
+.pp-timeline__step--done .pp-timeline__marker { border-color: var(--pp-primary); background: var(--pp-primary); }
+.pp-timeline__step--current { color: var(--pp-text); font-weight: 600; }
+.pp-timeline__step--current .pp-timeline__marker { border-color: var(--pp-primary); box-shadow: 0 0 0 4px var(--pp-primary-soft); }
+@media (min-width: 992px) {
+  .pp-timeline { flex-direction: row; gap: 0; }
+  .pp-timeline__step { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; position: relative; padding-top: 4px; }
+  .pp-timeline__step:not(:last-child)::after { content: ''; position: absolute; top: 9px; left: 20px; right: 8px; height: 2px; background: var(--pp-border); }
+  .pp-timeline__step--done:not(:last-child)::after { background: var(--pp-primary); }
+}
+
+/* Plan limit meter */
+.pp-meter { display: flex; flex-direction: column; gap: 8px; }
+.pp-meter__text { display: flex; justify-content: space-between; gap: 12px; }
+.pp-meter__track { height: 8px; border-radius: var(--pp-radius-pill); background: var(--pp-border); overflow: hidden; }
+.pp-meter__fill { display: block; height: 100%; border-radius: inherit; background: var(--pp-primary); }
+.pp-meter__track--limit .pp-meter__fill { background: var(--pp-warning); }
+
+/* Danger zone */
+.pp-danger { display: flex; flex-direction: column; gap: 16px; }
+.pp-danger__row { display: flex; flex-direction: column; gap: 12px; padding-top: 16px; border-top: 1px solid var(--pp-border); }
+.pp-danger__text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.pp-danger__label { font-weight: 600; }
+.pp-danger__row > .ant-btn { align-self: stretch; min-height: 44px; }
+@media (min-width: 768px) {
+  .pp-danger__row { flex-direction: row; align-items: center; justify-content: space-between; }
+  .pp-danger__row > .ant-btn { align-self: auto; }
+}
+
+.pp-switch-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 16px; border-top: 1px solid var(--pp-border); }
+
+/* Audit details disclosure */
+.pp-audit-card .pp-list-card__body { grid-template-columns: minmax(0, 1fr); }
+.pp-audit-details summary { min-height: 44px; display: flex; align-items: center; color: var(--pp-primary); cursor: pointer; }
+.pp-audit-details[open] summary { margin-bottom: 8px; }
+.pp-audit-details .pp-kv { font-size: 13px; }
+@media (min-width: 992px) {
+  .pp-audit-details summary { min-height: 32px; }
+}
+
+/* Settings */
+.pp-form-narrow { max-width: 560px; }
+.pp-qr-block { display: flex; flex-direction: column; gap: 16px; align-items: flex-start; }
+.pp-qr-block__text { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.pp-qr { width: 200px; height: 200px; border: 1px solid var(--pp-border); border-radius: var(--pp-radius-md); background: #fff; } /* QR codes scan reliably only on white, in both themes */
+.pp-download-row { display: flex; flex-direction: column; gap: 8px; }
+@media (min-width: 576px) {
+  .pp-qr-block { flex-direction: row; }
+  .pp-download-row { flex-direction: row; }
+  .pp-download-row > .ant-btn { flex: 1; }
+}

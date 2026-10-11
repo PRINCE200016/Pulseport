@@ -1,7 +1,56 @@
+import { lazy, Suspense, type ComponentType } from 'react';
 import type { RouteObject } from 'react-router-dom';
-import { planned } from '../planned';
+import { PageSkeleton } from '../../components/ui/Page';
 
-/** /platform/* children (Design.md 8.2). */
-export const platformRoutes: RouteObject[] = planned('F2', ['', 'gym-requests', 'gym-requests/:gymId', 'gyms', 'gyms/:gymId',
-  'gyms/:gymId/renew', 'renewals', 'plans', 'plans/new', 'plans/:id', 'workout-types', 'workout-types/new', 'workout-types/:id',
-  'audit-log', 'settings']);
+type Variant = Parameters<typeof PageSkeleton>[0]['variant'];
+
+/** Lazily loaded screen with a skeleton shaped like it (Design.md 7.1 PageSkeleton); sheets (null) load over their page. */
+const page = (load: () => Promise<{ default: ComponentType }>, variant: Variant | null = 'list') => {
+  const Screen = lazy(load);
+  return (
+    <Suspense fallback={variant && <PageSkeleton variant={variant} />}>
+      <Screen />
+    </Suspense>
+  );
+};
+
+const named = <K extends string>(load: () => Promise<Record<K, ComponentType>>, name: K) => () => load().then((m) => ({ default: m[name] }));
+
+const gymRequests = () => import('./GymRequests');
+const plans = () => import('./Plans');
+const workoutTypes = () => import('./WorkoutTypes');
+
+/** /platform/* children (Design.md 8.2). Sheets are child routes so Back closes them. */
+export const platformRoutes: RouteObject[] = [
+  { index: true, element: page(() => import('./Dashboard'), 'dashboard') },
+  {
+    path: 'gym-requests',
+    element: page(gymRequests),
+    children: [{ path: ':gymId', element: page(named(gymRequests, 'GymRequestDetail'), 'detail') }],
+  },
+  { path: 'gyms', element: page(() => import('./Gyms')) },
+  {
+    path: 'gyms/:gymId',
+    element: page(() => import('./GymDetail'), 'detail'),
+    children: [{ path: 'renew', element: page(() => import('./RenewSheet'), null) }],
+  },
+  { path: 'renewals', element: page(() => import('./Renewals')) },
+  {
+    path: 'plans',
+    element: page(plans),
+    children: [
+      { path: 'new', element: page(named(plans, 'PlanSheet'), null) },
+      { path: ':id', element: page(named(plans, 'PlanSheet'), null) },
+    ],
+  },
+  {
+    path: 'workout-types',
+    element: page(workoutTypes),
+    children: [
+      { path: 'new', element: page(named(workoutTypes, 'WorkoutTypeSheet'), null) },
+      { path: ':id', element: page(named(workoutTypes, 'WorkoutTypeSheet'), null) },
+    ],
+  },
+  { path: 'audit-log', element: page(() => import('./AuditLog')) },
+  { path: 'settings', element: page(() => import('./Settings'), 'form') },
+];
