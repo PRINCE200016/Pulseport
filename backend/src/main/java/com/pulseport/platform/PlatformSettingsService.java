@@ -1,9 +1,9 @@
 package com.pulseport.platform;
 
 import com.pulseport.audit.Audited;
+import com.pulseport.common.PublicUrls;
 import com.pulseport.platform.dto.PlatformSettingsDto;
 import com.pulseport.platform.dto.UpdatePlatformSettingsRequest;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -16,15 +16,13 @@ public class PlatformSettingsService {
 
     private final PlatformSettingsRepository platformSettingsRepository;
     private final Clock clock;
-    private final String publicBaseUrl;
+    private final PublicUrls publicUrls;
 
-    public PlatformSettingsService(PlatformSettingsRepository platformSettingsRepository,
-                                   Clock clock,
-                                   @Value("${app.public-base-url}") String publicBaseUrl) {
+    public PlatformSettingsService(PlatformSettingsRepository platformSettingsRepository, Clock clock,
+                                   PublicUrls publicUrls) {
         this.platformSettingsRepository = platformSettingsRepository;
         this.clock = clock;
-        this.publicBaseUrl = publicBaseUrl.endsWith("/")
-                ? publicBaseUrl.substring(0, publicBaseUrl.length() - 1) : publicBaseUrl;
+        this.publicUrls = publicUrls;
     }
 
     @Transactional(readOnly = true)
@@ -52,7 +50,7 @@ public class PlatformSettingsService {
     }
 
     private String registrationUrl(PlatformSettings settings) {
-        return publicBaseUrl + "/register-gym/" + settings.getGymRegistrationToken();
+        return publicUrls.gymRegistration(settings.getGymRegistrationToken());
     }
 
     private PlatformSettingsDto toDto(PlatformSettings settings) {

@@ -1,0 +1,32 @@
+package com.pulseport.common;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+
+/**
+ * Links to frontend pages that the backend puts into QR codes and emails, built from
+ * {@code app.public-base-url} (env PUBLIC_BASE_URL). Paths match the frontend routes in spec 10.
+ */
+@Component
+public class PublicUrls {
+
+    private final String base;
+
+    public PublicUrls(@Value("${app.public-base-url}") String publicBaseUrl) {
+        this.base = publicBaseUrl.endsWith("/") ? publicBaseUrl.substring(0, publicBaseUrl.length() - 1) : publicBaseUrl;
+    }
+
+    /** Platform gym registration page (fixed QR, BR-01). */
+    public String gymRegistration(String token) {
+        return base + "/register-gym/" + token;
+    }
+
+    /** Member self-registration page of one branch (fixed branch QR, BR-02). */
+    public String branchJoin(String memberQrToken) {
+        return base + "/join/" + memberQrToken;
+    }
+
+    public String login() {
+        return base + "/login";
+    }
+}

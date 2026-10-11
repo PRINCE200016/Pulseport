@@ -1,8 +1,8 @@
 package com.pulseport.gym;
 
+import com.pulseport.common.PublicUrls;
 import com.pulseport.notification.EmailService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
@@ -30,15 +30,12 @@ public final class BranchAdminCredentialsEvents {
     public static class EmailListener {
 
         private final EmailService emailService;
-
-        @Value("${app.public-base-url}")
-        private String publicBaseUrl;
+        private final PublicUrls publicUrls;
 
         @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
         public void onCredentialsIssued(CredentialsIssued event) {
-            String base = publicBaseUrl.endsWith("/") ? publicBaseUrl.substring(0, publicBaseUrl.length() - 1) : publicBaseUrl;
             emailService.sendBranchAdminCredentials(event.email(), event.fullName(), event.gymName(), event.branchName(),
-                    base + "/login", event.temporaryPassword(), event.reset());
+                    publicUrls.login(), event.temporaryPassword(), event.reset());
         }
     }
 }
