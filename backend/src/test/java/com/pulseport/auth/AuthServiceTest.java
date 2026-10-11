@@ -159,13 +159,31 @@ class AuthServiceTest {
         }
 
         @Test
+        @DisplayName("shared phone with a wrong password is INVALID_CREDENTIALS, never revealing the phone is shared")
+        void loginSharedPhoneWrongPassword() {
+            User user1 = User.builder().id(1L).email("user1@gym.com").phone("9876543210").passwordHash("h1").build();
+            User user2 = User.builder().id(2L).email("user2@gym.com").phone("9876543210").passwordHash("h2").build();
+            when(userRepository.findByEmailIgnoreCase("9876543210")).thenReturn(Optional.empty());
+            when(userRepository.findAllByPhone("9876543210")).thenReturn(List.of(user1, user2));
+            when(passwordEncoder.matches(eq("guess"), any())).thenReturn(false);
+
+            LoginRequest request = LoginRequest.builder().phone("9876543210").password("guess").build();
+
+            assertThatThrownBy(() -> authService.login(request))
+                    .isInstanceOf(BusinessException.class)
+                    .satisfies(ex -> assertThat(((BusinessException) ex).getErrorCode()).isEqualTo(ErrorCode.INVALID_CREDENTIALS));
+        }
+
+        @Test
         @DisplayName("phone login when multiple users match returns PHONE_LOGIN_AMBIGUOUS (400)")
         void loginAmbiguousPhone() {
-            User user1 = User.builder().id(1L).email("user1@gym.com").phone("9876543210").build();
-            User user2 = User.builder().id(2L).email("user2@gym.com").phone("9876543210").build();
+            User user1 = User.builder().id(1L).email("user1@gym.com").phone("9876543210").passwordHash("h1").build();
+            User user2 = User.builder().id(2L).email("user2@gym.com").phone("9876543210").passwordHash("h2").build();
 
             when(userRepository.findByEmailIgnoreCase("9876543210")).thenReturn(Optional.empty());
             when(userRepository.findAllByPhone("9876543210")).thenReturn(List.of(user1, user2));
+            lenient().when(passwordEncoder.matches("password123", "h1")).thenReturn(false);
+            when(passwordEncoder.matches("password123", "h2")).thenReturn(true);
 
             LoginRequest request = LoginRequest.builder()
                     .phone("9876543210")

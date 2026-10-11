@@ -79,7 +79,7 @@ public class AuthService {
             throw new BusinessException(ErrorCode.INVALID_CREDENTIALS);
         }
 
-        Optional<User> userOpt = resolveUserByIdentifier(identifier);
+        Optional<User> userOpt = resolveUserByIdentifier(identifier, request.getPassword());
         if (userOpt.isEmpty()) {
             // Constant-time defense: run dummy BCrypt check so timing does not leak non-existence
             passwordEncoder.matches(request.getPassword(), dummyPasswordHash());
@@ -173,7 +173,13 @@ public class AuthService {
         return hash;
     }
 
-    private Optional<User> resolveUserByIdentifier(String identifier) {
+    /**
+     * Email, or a phone number that belongs to exactly one account. A phone shared by several
+     * accounts is PHONE_LOGIN_AMBIGUOUS only when the password matches one of them; otherwise it is
+     * INVALID_CREDENTIALS, so the error never reveals that a number is shared to someone who does
+     * not know a password.
+     */
+    private Optional<User> resolveUserByIdentifier(String identifier, String password) {
         if (identifier.contains("@")) {
             return userRepository.findByEmailIgnoreCase(identifier);
         }
@@ -187,7 +193,9 @@ public class AuthService {
         // Otherwise check phone numbers
         List<User> usersByPhone = userRepository.findAllByPhone(identifier);
         if (usersByPhone.size() > 1) {
-            throw new BusinessException(ErrorCode.PHONE_LOGIN_AMBIGUOUS);
+            boolean knowsAPassword = usersByPhone.stream()
+                    .anyMatch(u -> u.getPasswordHash() != null && passwordEncoder.matches(password, u.getPasswordHash()));
+            throw new BusinessException(knowsAPassword ? ErrorCode.PHONE_LOGIN_AMBIGUOUS : ErrorCode.INVALID_CREDENTIALS);
         }
         if (usersByPhone.size() == 1) {
             return Optional.of(usersByPhone.get(0));
