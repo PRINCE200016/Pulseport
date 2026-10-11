@@ -29,7 +29,8 @@ import java.util.concurrent.TimeUnit;
  *   <li>public registration (gym via platform QR, member via branch QR): 5 / hour per IP (D7).</li>
  * </ul>
  * The per-account bucket is keyed on the identifier only, so rotating X-Forwarded-For values
- * cannot reset it. The per-IP bucket is looser because a whole gym often shares one Wi-Fi IP.
+ * cannot reset it. Per-IP buckets use {@link ClientIpResolver}, which ignores the client-supplied
+ * part of X-Forwarded-For. The per-IP bucket is looser because a whole gym often shares one Wi-Fi IP.
  * Buckets are in-memory, which is correct for the single free-tier instance.
  */
 @Component
@@ -50,6 +51,11 @@ public class RateLimitFilter extends OncePerRequestFilter {
     private final Cache<String, Bucket> loginIpBuckets = newCache(LOGIN_WINDOW);
     private final Cache<String, Bucket> otpBuckets = newCache(OTP_WINDOW);
     private final Cache<String, Bucket> registrationBuckets = newCache(REGISTRATION_WINDOW);
+    private final ClientIpResolver clientIpResolver;
+
+    public RateLimitFilter(ClientIpResolver clientIpResolver) {
+        this.clientIpResolver = clientIpResolver;
+    }
 
     @Override
     protected void doFilterInternal(HttpServletRequest request,
@@ -67,7 +73,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
             CachedBodyHttpServletRequest wrapped = new CachedBodyHttpServletRequest(request);
             String account = extractIdentifierFromJson(wrapped.getCachedBody()).toLowerCase();
 
-            Bucket ipBucket = loginIpBuckets.get(extractClientIp(request), k -> newBucket(LOGIN_PER_IP, LOGIN_WINDOW));
+            Bucket ipBucket = loginIpBuckets.get(clientIpResolver.resolve(request), k -> newBucket(LOGIN_PER_IP, LOGIN_WINDOW));
             Bucket accountBucket = loginAccountBuckets.get(account, k -> newBucket(LOGIN_PER_ACCOUNT, LOGIN_WINDOW));
             if (rejectIfExhausted(ipBucket, response) || rejectIfExhausted(accountBucket, response)) {
                 return;
@@ -89,7 +95,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
         }
 
         if (SecurityPaths.isPublicRegistration(path)) {
-            Bucket bucket = registrationBuckets.get(extractClientIp(request), k -> newBucket(REGISTRATIONS_PER_IP, REGISTRATION_WINDOW));
+            Bucket bucket = registrationBuckets.get(clientIpResolver.resolve(request), k -> newBucket(REGISTRATIONS_PER_IP, REGISTRATION_WINDOW));
             if (rejectIfExhausted(bucket, response)) {
                 return;
             }
@@ -146,14 +152,5 @@ public class RateLimitFilter extends OncePerRequestFilter {
             // Malformed JSON shares the "unknown" bucket; the controller will reject it anyway.
         }
         return "unknown";
-    }
-
-    /** First X-Forwarded-For entry (set by the Vercel/Render proxies), else the socket address. */
-    private String extractClientIp(HttpServletRequest request) {
-        String xForwardedFor = request.getHeader("X-Forwarded-For");
-        if (xForwardedFor != null && !xForwardedFor.isBlank()) {
-            return xForwardedFor.split(",")[0].trim();
-        }
-        return request.getRemoteAddr() != null ? request.getRemoteAddr() : "unknown";
     }
 }
