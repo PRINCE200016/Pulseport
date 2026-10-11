@@ -152,6 +152,18 @@ public class EmailService {
                 """.formatted(fullName, gymName, memberCode, link), true));
     }
 
+    /** The email side of an in-app notification (status changes, reminders). */
+    @Async("mailTaskExecutor")
+    public void sendNotification(String toEmail, String title, String message) {
+        deliver(new EmailMessage(toEmail, "PulsePort - " + title, """
+                %s
+
+                %s
+
+                - PulsePort Team
+                """.formatted(title, message), false));
+    }
+
     private void deliver(EmailMessage message) {
         try {
             emailSender.send(message);

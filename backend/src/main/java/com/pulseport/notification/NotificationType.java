@@ -1,0 +1,19 @@
+package com.pulseport.notification;
+
+/** Notification types (spec Appendix C). Some are emitted only from later phases. */
+public enum NotificationType {
+    GYM_APPROVED,
+    GYM_REJECTED,
+    GYM_SUBSCRIPTION_EXPIRY,
+    GYM_STATUS_CHANGED,
+    NEW_REGISTRATION,
+    MEMBER_APPROVED,
+    MEMBER_REJECTED,
+    MEMBERSHIP_EXPIRY,
+    MEMBERSHIP_EXPIRED,
+    INACTIVITY_NUDGE,
+    LOG_REMINDER,
+    ANNOUNCEMENT,
+    BADGE_EARNED,
+    WEEKLY_RECAP_READY
+}
