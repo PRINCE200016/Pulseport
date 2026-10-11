@@ -27,4 +27,11 @@ public interface UserRepository extends JpaRepository<User, Long>, JpaSpecificat
     java.util.List<User> findAllByPhone(String phone);
 
     long countByGymIdAndRoleAndStatus(Long gymId, Role role, String status);
+
+    /**
+     * Active members of the whole gym for the max_members check. Native SQL on purpose: Hibernate
+     * filters do not apply, so a Branch Admin's branch filter cannot shrink the count to one branch.
+     */
+    @Query(value = "SELECT COUNT(*) FROM users WHERE gym_id = :gymId AND role = 'MEMBER' AND status = 'ACTIVE'", nativeQuery = true)
+    long countActiveMembersOfGym(@Param("gymId") Long gymId);
 }

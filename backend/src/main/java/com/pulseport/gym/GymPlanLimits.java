@@ -1,5 +1,6 @@
 package com.pulseport.gym;
 
+import com.pulseport.auth.UserRepository;
 import com.pulseport.common.ApiResponse;
 import com.pulseport.common.BusinessException;
 import com.pulseport.common.ErrorCode;
@@ -25,6 +26,7 @@ public class GymPlanLimits {
     private final GymSubscriptionRepository gymSubscriptionRepository;
     private final SubscriptionPlanRepository subscriptionPlanRepository;
     private final BranchRepository branchRepository;
+    private final UserRepository userRepository;
     private final Clock clock;
 
     public Optional<SubscriptionPlan> currentPlan(Gym gym) {
@@ -33,6 +35,25 @@ public class GymPlanLimits {
                 .stream().filter(s -> s.getStatus() == SubscriptionStatus.ACTIVE).toList();
         GymSubscription current = SubscriptionCoverage.of(active, today).current();
         return current == null ? Optional.empty() : subscriptionPlanRepository.findById(current.getPlanId());
+    }
+
+    /**
+     * Throws PLAN_LIMIT_REACHED (422) unless the gym can have one more active member (max_members;
+     * null means unlimited). Call it with the gym row locked, like {@link #requireRoomForActiveBranch}.
+     */
+    public void requireRoomForActiveMember(Gym gym) {
+        SubscriptionPlan plan = currentPlan(gym).orElseThrow(() -> new BusinessException(ErrorCode.PLAN_LIMIT_REACHED,
+                "Your gym has no active subscription. Contact PulsePort to renew."));
+        if (plan.getMaxMembers() == null) {
+            return;
+        }
+        long active = userRepository.countActiveMembersOfGym(gym.getId());
+        if (active >= plan.getMaxMembers()) {
+            throw new BusinessException(ErrorCode.PLAN_LIMIT_REACHED,
+                    "Your plan allows %d active members. Upgrade your plan to approve more.".formatted(plan.getMaxMembers()),
+                    List.of(new ApiResponse.FieldErrorItem("members", "Plan limit of %d active members reached"
+                            .formatted(plan.getMaxMembers()))));
+        }
     }
 
     /**
