@@ -98,6 +98,40 @@ public class EmailService {
                 """.formatted(fullName, intro, loginUrl, toEmail, temporaryPassword), true));
     }
 
+    @Async("mailTaskExecutor")
+    public void sendMemberApproved(String toEmail, String fullName, String gymName, String branchName, String memberCode,
+                                   String planName, LocalDate membershipEndDate, String loginUrl) {
+        deliver(new EmailMessage(toEmail, "PulsePort - Welcome to " + gymName, """
+                Hello %s,
+
+                Your membership at %s (%s) has been approved.
+
+                Member code: %s
+                Plan: %s
+                Valid until: %s
+
+                Sign in at %s with the email and password you registered with.
+
+                - PulsePort Team
+                """.formatted(fullName, gymName, branchName, memberCode, planName, DATE.format(membershipEndDate), loginUrl),
+                false));
+    }
+
+    @Async("mailTaskExecutor")
+    public void sendMemberRejected(String toEmail, String fullName, String gymName, String reason) {
+        deliver(new EmailMessage(toEmail, "PulsePort - Registration update from " + gymName, """
+                Hello %s,
+
+                Your registration at %s was not approved.
+
+                Reason: %s
+
+                Please contact the gym reception if you have questions.
+
+                - PulsePort Team
+                """.formatted(fullName, gymName, reason), false));
+    }
+
     private void deliver(EmailMessage message) {
         try {
             emailSender.send(message);
