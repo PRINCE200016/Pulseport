@@ -102,7 +102,8 @@ app:
       per-user-per-minute: ${API_RATE_LIMIT_PER_USER:120}
       per-ip-per-minute: ${API_RATE_LIMIT_PER_IP:60}
   overload:
-    max-concurrent-requests: ${MAX_CONCURRENT_REQUESTS:40}
+    # About 2x the database pool; chosen from load tests at 0.1 and 0.5 CPU (see DEPLOYMENT.md)
+    max-concurrent-requests: ${MAX_CONCURRENT_REQUESTS:10}
     queue-wait: 2s
     max-body-bytes: 1048576
 

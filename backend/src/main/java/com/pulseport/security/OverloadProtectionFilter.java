@@ -43,7 +43,7 @@ public class OverloadProtectionFilter extends OncePerRequestFilter {
     private final Duration queueWait;
     private final long maxBodyBytes;
 
-    public OverloadProtectionFilter(@Value("${app.overload.max-concurrent-requests:40}") int maxConcurrent,
+    public OverloadProtectionFilter(@Value("${app.overload.max-concurrent-requests:10}") int maxConcurrent,
                                     @Value("${app.overload.queue-wait:2s}") Duration queueWait,
                                     @Value("${app.overload.max-body-bytes:1048576}") long maxBodyBytes) {
         this.permits = new Semaphore(maxConcurrent, true);
