@@ -24,9 +24,9 @@ See `docs/MASTER_PLAN.md` for milestone scope. Statuses: TODO, IN_PROGRESS, WAIT
 | M3.3      | DONE   | 2026-10-11 | 453 | Staff activity view with sleep as an average only (D14); D5 scope after transfer. Phase 3 complete |
 | M4.1      | DONE   | 2026-10-11 | 457 | Notifications (V7): list, unread count, mark read; emitted for gym decisions/status changes, new registrations, member decisions (D33) |
 | M4.2      | DONE   | 2026-10-11 | 473 | Daily job: subscription and membership reminders, membership expiry; exactly once (D33) |
-| M4.3      | TODO   |      |               |       |
-| M4.4      | TODO   |      |               |       |
-| GATE F0   | TODO   |      |               | Design intake – user provides design |
+| M4.3      | DONE   | 2026-10-11 | 476 | Owner/branch dashboard (/manage/dashboard) with per-branch rows and 14-day activity trend; inactive gyms on the platform dashboard (D34) |
+| M4.4      | DONE   | 2026-10-11 | 478 | Demo data (scripts/seed-demo.sh/.ps1, never in prod) and docs/openapi.json; backend MVP complete; Design.md updated through M4.4 |
+| GATE F0   | WAITING |      |               | Design intake – waiting for the user's design material and approval |
 | F1–F5     | TODO   |      |               |       |
 | M5.1–M5.5 | TODO   |      |               |       |
 | F6        | TODO   |      |               |       |

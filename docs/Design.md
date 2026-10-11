@@ -9,7 +9,7 @@
 | Version | 1.1 (design baseline + backend API reference) |
 | Date | 11 October 2026 |
 | Audience | Frontend developers, UI/UX designers, QA |
-| Backend status | Kept current by the backend team after every milestone. Implemented so far: Phase 1 (auth, gym onboarding, subscriptions, platform admin) and M2.0–M2.3 (rate limits, gym profile, branches, branch admins, branch QR, membership plans, set-password links, member registration and approvals, member management and memberships, bulk import) , Phase 3 (workout types, member health tracking, staff activity view) and M4.1–M4.2 (notifications, reminders). See section 13 and `docs/PROGRESS.md` |
+| Backend status | Kept current by the backend team after every milestone. Implemented so far: Phase 1 (auth, gym onboarding, subscriptions, platform admin) and M2.0–M2.3 (rate limits, gym profile, branches, branch admins, branch QR, membership plans, set-password links, member registration and approvals, member management and memberships, bulk import) , Phase 3 (workout types, member health tracking, staff activity view) and Phase 4 (notifications, reminders, dashboards, demo data). Backend MVP complete. See section 13 and `docs/PROGRESS.md` |
 | Scope | Web app Phase 1 (all four roles), installable PWA |
 | Stack constraints | Ant Design 5 (theme tokens), React Router, Recharts, react-i18next (en / hi), light + dark mode |
 
@@ -530,7 +530,7 @@ Sider: Dashboard, Gym requests (count), Gyms, Renewals due (count), Subscription
 
 | Screen | Content |
 |---|---|
-| **Dashboard** | Data: `GET /platform/dashboard` (13.2). ActionStrip: Gym requests (`pendingRequests`), Expiring in 15 days (`renewalsDueIn15Days`), In grace and Blocked (from `gymsByStatus`). KPI row: Total gyms (`totalGyms`, excludes deleted and rejected), Active gyms, Revenue this month (₹), Revenue this year. Chart: gyms by status (horizontal bar). List: Renewals due (top 5, from `GET /platform/renewals-due?days=15`). *Not provided by the backend yet:* total members across gyms, monthly revenue series, inactive gyms, AI usage — leave these out of the MVP screen |
+| **Dashboard** | Data: `GET /platform/dashboard` (13.2). ActionStrip: Gym requests (`pendingRequests`), Expiring in 15 days (`renewalsDueIn15Days`), In grace and Blocked (from `gymsByStatus`). KPI row: Total gyms (`totalGyms`, excludes deleted and rejected), Active gyms, Revenue this month (₹), Revenue this year. Chart: gyms by status (horizontal bar). Lists: Renewals due (top 5, from `GET /platform/renewals-due?days=15`), Inactive gyms (`inactiveGymList`, "No logins for 14 days", count `inactiveGyms`). *Not provided by the backend yet:* total members across gyms, monthly revenue series, AI usage — leave these out of the MVP screen |
 | **Gym requests** | List of PENDING gyms (`GET /platform/gyms?status=PENDING`; card per request: gym, city, owner, first branch, submitted). Detail drawer → **Plan** select (active plans only) + **Start date** + optional amount paid and payment note + **Approve gym** / **Reject** (ReasonModal, reason required). Approval issues the gym code and first branch code and emails the owner |
 | **Gyms list** | DataTable: code, name, city, branches, members, plan, expiry, status. Filters: status (segmented), city, search |
 | **Gym detail** | MemberHeader-like gym header + GymLifecycleTimeline. Tabs: Overview (contacts, plan limits used), Branches, Subscription history (table + **Record renewal**), Usage (members, AI). DangerZone at bottom |
@@ -549,7 +549,7 @@ Sider: Dashboard, Branches, Branch admins, Members, Approvals, Renewals, Members
 
 | Screen | Content |
 |---|---|
-| **Dashboard** | Branch selector (All / single). ActionStrip: Pending approvals, Renewals in 7 days, Inactive 7+ days. KPIs: Active members, New this month, Expiring this week, Active today. Branch comparison table (active members, renewals due, activity rate) with bar sparkline. Activity trend chart (members who logged per day, 30 days) |
+| **Dashboard** | Data: `GET /manage/dashboard?branchId=` (13.2.11). Branch selector (All / single). ActionStrip: Pending approvals, Renewals in 7 days (`renewalsDueThisWeek`), Inactive 7+ days (Phase 5; hide until available). KPIs: Active members, New this month, Expiring this week, Active today. Branch comparison table (active members, renewals due, activity rate) with bar sparkline. Activity trend chart (members who logged per day, 30 days) |
 | **Branches** | Card grid (one card per branch — branches are genuinely parallel items): name, code, city, status, attendance switch, **QR poster**, **Edit**, **Deactivate / Activate** (ConfirmDangerModal for deactivate: "Admins and members of {branch} will lose access immediately."). PlanLimitMeter at top from `GET /owner/subscription` (`usage.branchesUsed` / `usage.branchesMax`); **Add branch** disabled at the limit with "Upgrade your plan to add more branches". Only *active* branches count; reactivating a branch also needs a free slot (`PLAN_LIMIT_REACHED`). Member count per branch is not in the branch API yet |
 | **Branch admins** | Table: name, email, branch, status, last login; filters: branch, status. Create drawer: full name, email, phone (optional), branch (active branches only). The admin receives a temporary password by email and must change it at first login; show toast "{name} was added. Sign-in details were emailed." More menu: **Change branch** (signs the admin out everywhere), **Disable / Enable**, **Reset password** (emails a new temporary password, signs the admin out; only for enabled admins). The sign-in email cannot be edited: disable and create a new admin instead |
 | **Members** | DataTable across branches with branch filter; columns: code, name, branch, membership, days left, last active, status. Row action **Transfer** |
@@ -746,7 +746,7 @@ Sider: Dashboard, Pending approvals, Members, Renewals, Inactive members, Bulk i
 
 ## 13. Backend API reference
 
-This section describes the backend as implemented on `master` (up to milestone M4.2). It is written for frontend developers. Field names are the exact Java record/class field names (Jackson default camelCase). Where the code is ambiguous this is stated explicitly.
+This section describes the backend as implemented on `master` (up to milestone M4.4: backend MVP complete). It is written for frontend developers. Field names are the exact Java record/class field names (Jackson default camelCase). Where the code is ambiguous this is stated explicitly.
 
 ### 13.1 Conventions
 
@@ -1451,6 +1451,7 @@ Audit action codes that can currently appear in the audit log (useful for the `a
 ```
 
 - `gymsByStatus` always contains every `GymStatus` key, zero counts included. `totalGyms` excludes `DELETED` and `REJECTED`. `revenue` sums `amountPaid` of non-cancelled subscriptions **recorded** (by `createdAt`) in the current calendar month/year, India time. `renewalsDueIn15Days` uses the same rule as `GET /platform/renewals-due?days=15`. `asOf` is today in Asia/Kolkata.
+- From M4.3 the response also has `inactiveGyms` (count of `ACTIVE`/`GRACE` gyms where nobody — owner, staff or member — logged in during the last 14 days) and `inactiveGymList`: up to 10 of them, longest inactive first, e.g. `[ { "id": 12, "gymCode": "GYM0012", "name": "Shakti Fitness", "lastLoginAt": null } ]` (`lastLoginAt` null = never).
 - Errors: generic only.
 
 ##### GET /api/v1/platform/gyms
@@ -2753,43 +2754,6 @@ Not called by the frontend; documented for completeness. Called once a day by an
 - `status`: `RUNNING` | `SUCCESS` | `PARTIAL_FAILURE`. When `alreadyRan` is true, `steps` are those of the earlier run (empty if it is still running).
 - Errors: 401 `INVALID_CREDENTIALS` – "Invalid cron key" (header missing or wrong).
 
-#### 13.2.10 Notifications (M4.1)
-
-Roles: every signed-in user (each sees only their own notifications; another user's id is 404).
-
-`NotificationDto`: `{ "id": 7001, "type": "MEMBERSHIP_EXPIRY", "title": "Membership ends in 3 days", "message": "Your membership at Iron Temple ends on 2026-10-14. Renew at the reception to keep going.", "read": false, "createdAt": "2026-10-11T00:30:00Z", "readAt": null }`
-
-Titles and messages are written by the backend in English (Phase 1–4); show them as given.
-
-| `type` | Recipient | When | Email too |
-|---|---|---|---|
-| `GYM_APPROVED` / `GYM_REJECTED` | Gym Owner | Platform decision | yes (separate approval/rejection email) |
-| `GYM_STATUS_CHANGED` | Gym Owner | Grace, hold, block, deletion scheduled, service restored | yes |
-| `GYM_SUBSCRIPTION_EXPIRY` | Gym Owner | 15, 7, 1 day(s) before coverage ends (daily job) | yes |
-| `NEW_REGISTRATION` | Branch Admins of the branch + Gym Owner | A member registered from the branch QR | no |
-| `MEMBER_APPROVED` / `MEMBER_REJECTED` | Member | Staff decision | yes (separate email) |
-| `MEMBERSHIP_EXPIRY` | Member (email + in-app) and Branch Admins of the member's branch (in-app) | 7, 3, 1 day(s) before the end (daily job) | member only |
-| `MEMBERSHIP_EXPIRED` | Member | End date passed and no renewal covers today (daily job) | no |
-| `INACTIVITY_NUDGE`, `LOG_REMINDER`, `ANNOUNCEMENT`, `BADGE_EARNED`, `WEEKLY_RECAP_READY` | — | Reserved for later phases | — |
-
-Every notification is created at most once per user and event (deduplicated on a key such as `MEMBERSHIP_EXPIRY:551:7`), so job reruns never repeat them.
-
-##### GET /api/v1/notifications
-
-- Query: `unreadOnly` (default false), `page`, `size` (default 20, max 100). Always newest first. Response `data`: `PageResponse` of `NotificationDto`.
-
-##### GET /api/v1/notifications/unread-count
-
-- Response `data`: `{ "count": 3 }`. Also returned as `unreadNotifications` in `GET /me/home`.
-
-##### PATCH /api/v1/notifications/{id}/read
-
-- Marks one as read (idempotent). Response: the `NotificationDto`. Errors: 404 `NOT_FOUND` (unknown or another user's).
-
-##### PATCH /api/v1/notifications/read-all
-
-- Response `data`: `{ "updated": 4 }` (how many were unread).
-
 #### 13.2.8 Member (`/api/v1/me`) (M3.2)
 
 Roles: `MEMBER` only (owners, Branch Admins and the Platform Admin get 403). Every endpoint works on the caller's own data (D4): there is never a member id in the path, and someone else's workout id is 404. "Today" is the date in the gym's timezone.
@@ -2945,10 +2909,90 @@ Roles: `MEMBER` only (owners, Branch Admins and the Platform Admin get 403). Eve
 
 - D14: sleep appears **only** as `averages.sleepMinutes`; `days` have no sleep values and sleep times are never returned to staff. `recentWorkouts` = the 10 most recent in the range.
 
+#### 13.2.10 Notifications (M4.1)
+
+Roles: every signed-in user (each sees only their own notifications; another user's id is 404).
+
+`NotificationDto`: `{ "id": 7001, "type": "MEMBERSHIP_EXPIRY", "title": "Membership ends in 3 days", "message": "Your membership at Iron Temple ends on 2026-10-14. Renew at the reception to keep going.", "read": false, "createdAt": "2026-10-11T00:30:00Z", "readAt": null }`
+
+Titles and messages are written by the backend in English (Phase 1–4); show them as given.
+
+| `type` | Recipient | When | Email too |
+|---|---|---|---|
+| `GYM_APPROVED` / `GYM_REJECTED` | Gym Owner | Platform decision | yes (separate approval/rejection email) |
+| `GYM_STATUS_CHANGED` | Gym Owner | Grace, hold, block, deletion scheduled, service restored | yes |
+| `GYM_SUBSCRIPTION_EXPIRY` | Gym Owner | 15, 7, 1 day(s) before coverage ends (daily job) | yes |
+| `NEW_REGISTRATION` | Branch Admins of the branch + Gym Owner | A member registered from the branch QR | no |
+| `MEMBER_APPROVED` / `MEMBER_REJECTED` | Member | Staff decision | yes (separate email) |
+| `MEMBERSHIP_EXPIRY` | Member (email + in-app) and Branch Admins of the member's branch (in-app) | 7, 3, 1 day(s) before the end (daily job) | member only |
+| `MEMBERSHIP_EXPIRED` | Member | End date passed and no renewal covers today (daily job) | no |
+| `INACTIVITY_NUDGE`, `LOG_REMINDER`, `ANNOUNCEMENT`, `BADGE_EARNED`, `WEEKLY_RECAP_READY` | — | Reserved for later phases | — |
+
+Every notification is created at most once per user and event (deduplicated on a key such as `MEMBERSHIP_EXPIRY:551:7`), so job reruns never repeat them.
+
+##### GET /api/v1/notifications
+
+- Query: `unreadOnly` (default false), `page`, `size` (default 20, max 100). Always newest first. Response `data`: `PageResponse` of `NotificationDto`.
+
+##### GET /api/v1/notifications/unread-count
+
+- Response `data`: `{ "count": 3 }`. Also returned as `unreadNotifications` in `GET /me/home`.
+
+##### PATCH /api/v1/notifications/{id}/read
+
+- Marks one as read (idempotent). Response: the `NotificationDto`. Errors: 404 `NOT_FOUND` (unknown or another user's).
+
+##### PATCH /api/v1/notifications/read-all
+
+- Response `data`: `{ "updated": 4 }` (how many were unread).
+
+#### 13.2.11 Dashboards (M4.3)
+
+##### GET /api/v1/manage/dashboard?branchId=
+
+- Roles: `GYM_OWNER`, `BRANCH_ADMIN`. A Branch Admin always gets their own branch (`branchId` ignored). An owner gets the whole gym (with per-branch `branches` rows) or, with `branchId`, one branch of the gym (another gym's branch → 404). Member figures follow the member's **current** branch (D5); dates are in the gym's timezone.
+- Response `data`:
+
+```json
+{
+  "date": "2026-10-11",
+  "branchId": null,
+  "branchName": null,
+  "activeMembers": 248,
+  "pendingApprovals": 4,
+  "renewalsDueToday": 2,
+  "renewalsDueThisWeek": 7,
+  "expiredThisMonth": 9,
+  "newMembersThisMonth": 18,
+  "loggedToday": 96,
+  "activityTrend": [ { "date": "2026-09-28", "membersLogged": 81 }, { "date": "2026-10-11", "membersLogged": 96 } ],
+  "branches": [
+    { "branchId": 11, "branchName": "Koramangala", "status": "ACTIVE", "activeMembers": 150, "pendingApprovals": 3, "renewalsDueThisWeek": 4, "loggedToday": 60 }
+  ]
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `activeMembers` / `pendingApprovals` | members with status `ACTIVE` / `PENDING` |
+| `renewalsDueToday` / `renewalsDueThisWeek` | as `GET /manage/renewals-due` with `days` covering today / the next 7 days (today included), counted per member |
+| `expiredThisMonth` | `ACTIVE` members whose membership ended between the 1st of the month and yesterday and who are not covered from today on |
+| `newMembersThisMonth` | members approved (or imported) since the 1st of the month |
+| `loggedToday` | members with a daily log today (any workout also creates the day's log) |
+| `activityTrend` | 14 points, oldest first, ending today: members who logged that day |
+| `branches` | owner whole-gym view only: one row per branch (active and inactive branches); empty otherwise |
+
+#### 13.2.12 Demo data and OpenAPI file (M4.4)
+
+- **Demo data** for frontend work: start the database (`docker compose up -d db`), then run `scripts/seed-demo.sh` or `scripts\seed-demo.ps1`. It creates 2 gyms (Iron Temple with branches Kothrud and Baner, Shakti Fitness with Arera Colony), plans, 30 members (one `PENDING`) with memberships that are expired, ending today, ending this week and later, and 30 days of activity. Accounts (password `Demo@Pulse2026`): owner `owner@irontemple.demo`, branch admins `kothrud@irontemple.demo`, `baner@irontemple.demo`, owner `owner@shakti.demo`, admin `arera@shakti.demo`, members `*@member.demo` (see the members list). Running it again changes nothing. It refuses to run with the prod profile.
+- **OpenAPI file:** `docs/openapi.json` is the exported OpenAPI 3 document of every endpoint (77 paths, 95 operations); generate typed clients or mocks from it. Swagger UI is at `/swagger-ui.html` in the dev profile only.
+
 ### 13.3 Backend changelog (newest first)
 
 | Milestone | What the frontend gets |
 |---|---|
+| M4.4 | Demo data scripts (`scripts/seed-demo.*`) and `docs/openapi.json`; backend MVP complete |
+| M4.3 | Owner/branch dashboard (`/manage/dashboard`) with per-branch rows and 14-day trend; inactive gyms on the platform dashboard |
 | M4.2 | Daily job: subscription reminders (15/7/1 days), membership expiry (EXPIRED + notice), membership reminders (7/3/1 days, member + branch admins); every reminder exactly once |
 | M4.1 | In-app notifications for every role (`/notifications`), emitted for gym decisions and status changes, new registrations and member decisions; Home shows the real unread count |
 | M3.3 | Staff activity view of a member (`/manage/members/{id}/health`), sleep only as an average |
