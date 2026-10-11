@@ -14,8 +14,8 @@ See `docs/MASTER_PLAN.md` for milestone scope. Statuses: TODO, IN_PROGRESS, WAIT
 | M1.4      | DONE   | 2026-10-11 | 312    | Daily job: ordered steps, per-gym transactions, ACTIVE->GRACE->BLOCKED, subscription expiry, retryable PARTIAL_FAILURE |
 | M1.5      | DONE   | 2026-10-11 | 345 | Staging deployed by the user (Neon + Render, Singapore); smoke test passed. Email over Brevo HTTP API (D21); OpenAPI complete with security schemes and a completeness test; prod Docker image verified (env vars only) and smoke-tested in CI; smoke-test scripts; Flyway over the Neon direct endpoint (D23); DEPLOYMENT.md for Neon/Render Singapore and Brevo |
 | M2.0      | DONE   | 2026-10-11 | 364 | Added at the user's request: forged X-Forwarded-For fix; per-user/per-IP API budget; overload guard (10 at once, fast 429 + Retry-After); body, pool, query and transaction limits; graceful shutdown; k6 load test with measured capacity (D24, D25) |
-| M2.1      | WAITING_APPROVAL | 2026-10-11 | 395 | Gym profile; branches with plan limit and fixed QR tokens; Branch Admins with emailed temporary passwords; branch QR PNG and bilingual poster; account and branch changes take effect on the next request (D26, D27); shaped-width poster centring (D20) |
-| M2.2      | TODO   |      |               |       |
+| M2.1      | DONE   | 2026-10-11 | 395 | Gym profile; branches with plan limit and fixed QR tokens; Branch Admins with emailed temporary passwords; branch QR PNG and bilingual poster; account and branch changes take effect on the next request (D26, D27); shaped-width poster centring (D20) |
+| M2.2      | DONE   | 2026-10-11 | 409 | V5 member data model; membership plans (owner manage, staff read); set-password links; review fixes: login limit counts failures only, shared-phone leak, 72-char passwords, activate message, sort allow-list (D28). M2.2–M4.4 pre-approved by the user; stop at GATE F0 |
 | M2.3      | TODO   |      |               |       |
 | M2.4      | TODO   |      |               |       |
 | M2.5      | TODO   |      |               |       |
