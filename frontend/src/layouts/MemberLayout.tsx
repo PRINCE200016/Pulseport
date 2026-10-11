@@ -9,6 +9,7 @@ import { OfflineBar } from '../components/StatusBanner';
 import { Logo } from '../components/brand/PulseTrace';
 import { initials } from '../components/AccountSheet';
 import './shell.css';
+import '../i18n/strings/member';
 
 const TABS = [
   { to: '/app', labelKey: 'nav.home', icon: <HomeOutlined /> },

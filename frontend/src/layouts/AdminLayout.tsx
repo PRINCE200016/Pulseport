@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
-import { Menu } from 'antd';
+import { Badge, Menu } from 'antd';
+import { useQuery } from '@tanstack/react-query';
+import { http, type Schemas } from '../api/http';
+import { formatDay } from '../utils/format';
 import { ArrowLeftOutlined, EllipsisOutlined } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
 import { useAuthStore, homeFor } from '../store/authStore';
@@ -13,6 +16,7 @@ import { OfflineBar, StatusBanner } from '../components/StatusBanner';
 import { Logo } from '../components/brand/PulseTrace';
 import { useChromeBack, useChromeTitle } from '../app/chrome';
 import './shell.css';
+import '../i18n/strings/admin';
 
 /**
  * One implementation for the Platform, Owner and Branch shells (Design.md 6.2, 6.4): bottom nav on
@@ -39,12 +43,20 @@ export const AdminLayout = ({ role }: { role: StaffRole }) => {
     document.title = `${title} · PulsePort`;
   }, [title]);
 
-  const navEntries = primary.map((item) => ({
-    to: item.to,
-    label: t(item.shortKey ?? item.labelKey),
-    icon: item.icon,
-    active: isActive(item, pathname, home),
-  }));
+  const counts = useNavCounts(role);
+  const badgeFor = (to: string) => counts[to];
+
+  const navEntries = primary.map((item) => {
+    const badge = badgeFor(item.to);
+    return {
+      to: item.to,
+      label: t(item.shortKey ?? item.labelKey),
+      icon: item.icon,
+      active: isActive(item, pathname, home),
+      badge: badge?.count,
+      badgeLabel: badge ? t(badge.labelKey, { count: badge.count }) : undefined,
+    };
+  });
   const more = {
     label: t('nav.more'),
     icon: <EllipsisOutlined />,
@@ -53,10 +65,15 @@ export const AdminLayout = ({ role }: { role: StaffRole }) => {
   };
 
   // GRACE banner copy per role (6.4); Platform Admins are never subject to gym checks
+  const graceEnd = useGraceEndDate(role === 'GYM_OWNER' && gymStatus === 'GRACE');
   const graceCopy =
-    gymStatus === 'GRACE' && role !== 'PLATFORM_ADMIN'
-      ? t(role === 'GYM_OWNER' ? 'grace.owner' : 'grace.branchAdmin')
-      : null;
+    gymStatus !== 'GRACE' || role === 'PLATFORM_ADMIN'
+      ? null
+      : role === 'BRANCH_ADMIN'
+        ? t('grace.branchAdmin')
+        : graceEnd
+          ? t('grace.ownerUntil', { date: formatDay(graceEnd) })
+          : t('grace.owner');
 
   return (
     <div className="pp-shell pp-shell--admin">
@@ -73,7 +90,22 @@ export const AdminLayout = ({ role }: { role: StaffRole }) => {
           selectedKeys={current ? [current.to] : []}
           items={items.flatMap((item) => [
             ...(item.groupStart ? [{ type: 'divider' as const, key: `${item.to}-divider` }] : []),
-            { key: item.to, icon: item.icon, label: <Link to={item.to}>{t(item.labelKey)}</Link> },
+            {
+              key: item.to,
+              icon: item.icon,
+              label: (
+                <Link to={item.to} className="pp-sider__link">
+                  {t(item.labelKey)}
+                  {!!badgeFor(item.to)?.count && (
+                    <Badge
+                      count={badgeFor(item.to)!.count}
+                      className="pp-sider__badge"
+                      aria-label={t(badgeFor(item.to)!.labelKey, { count: badgeFor(item.to)!.count })}
+                    />
+                  )}
+                </Link>
+              ),
+            },
           ])}
         />
       </aside>
@@ -161,3 +193,47 @@ export const AdminLayout = ({ role }: { role: StaffRole }) => {
     </div>
   );
 };
+
+type NavCount = { count: number; labelKey: string };
+
+/**
+ * Count badges on Approvals/Requests and Renewals (Design.md 6.2, 6.4), from the dashboard each role
+ * already has. Refreshed every minute while the page is visible.
+ */
+const useNavCounts = (role: StaffRole): Record<string, NavCount | undefined> => {
+  const platform = role === 'PLATFORM_ADMIN';
+  const { data } = useQuery({
+    queryKey: ['nav-counts', role],
+    queryFn: async () => {
+      if (platform) {
+        const d = await http.get<Schemas['PlatformDashboardDto']>('/platform/dashboard');
+        return { requests: d.pendingRequests ?? 0, renewals: d.renewalsDueIn15Days ?? 0 };
+      }
+      const d = await http.get<Schemas['ManageDashboardDto']>('/manage/dashboard');
+      return { requests: d.pendingApprovals ?? 0, renewals: d.renewalsDueThisWeek ?? 0 };
+    },
+    staleTime: 60_000,
+    refetchInterval: 60_000,
+    refetchIntervalInBackground: false,
+  });
+  if (!data) return {};
+  const home = homeFor(role);
+  return platform
+    ? {
+        [`${home}/gym-requests`]: { count: data.requests, labelKey: 'nav.badgeRequests' },
+        [`${home}/renewals`]: { count: data.renewals, labelKey: 'nav.badgeRenewals' },
+      }
+    : {
+        [`${home}/approvals`]: { count: data.requests, labelKey: 'nav.badgeApprovals' },
+        [`${home}/renewals`]: { count: data.renewals, labelKey: 'nav.badgeRenewals' },
+      };
+};
+
+/** The owner banner names the date service continues until, when the subscription says so. */
+const useGraceEndDate = (enabled: boolean) =>
+  useQuery({
+    queryKey: ['owner', 'subscription'],
+    queryFn: () => http.get<Schemas['OwnerSubscriptionDto']>('/owner/subscription'),
+    enabled,
+    staleTime: 5 * 60_000,
+  }).data?.current?.graceEndDate;

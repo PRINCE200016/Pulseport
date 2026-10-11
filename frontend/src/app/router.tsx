@@ -78,7 +78,12 @@ export const routes: RouteObject[] = [
         </Area>
       </RoleGuard>
     ),
-    children: [...memberRoutes, ...accountRoutes(), { path: '*', element: <ErrorResult code={404} home="/app" /> }],
+    // Members change their password at /app/me/password; only notifications are shared
+    children: [
+      ...memberRoutes,
+      ...accountRoutes().filter((route) => route.path === 'notifications'),
+      { path: '*', element: <ErrorResult code={404} home="/app" /> },
+    ],
   },
   { element: <PublicLayout />, children: [{ path: '*', element: <ErrorResult code={404} /> }] },
 ];

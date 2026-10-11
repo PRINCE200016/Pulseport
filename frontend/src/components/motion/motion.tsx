@@ -1,5 +1,5 @@
 import { Children, type ReactNode } from 'react';
-import { domMax, LazyMotion, m, MotionConfig, type Transition } from 'motion/react';
+import { LazyMotion, m, MotionConfig, type Transition } from 'motion/react';
 
 // Design.md section 5 tokens as Motion transitions. UI motion stays at or below 300 ms and moves
 // only transform and opacity.
@@ -15,13 +15,16 @@ export const motionTokens = {
   sheet: { duration: 0.28, ease: EASE_DRAWER },
 } satisfies Record<string, Transition>;
 
+// Loaded after first paint: keeps the animation engine (with shared layout) out of the main bundle
+const loadFeatures = () => import('./features').then((mod) => mod.default);
+
 /**
  * Loads the DOM features including shared layout (the moving nav indicator) and follows the OS
  * reduced-motion setting:
  * transforms are dropped, opacity fades stay (Design.md 5 rule 10).
  */
 export const MotionProvider = ({ children }: { children: ReactNode }) => (
-  <LazyMotion features={domMax} strict>
+  <LazyMotion features={loadFeatures} strict>
     <MotionConfig reducedMotion="user" transition={motionTokens.base}>
       {children}
     </MotionConfig>

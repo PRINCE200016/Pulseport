@@ -14,3 +14,6 @@
     border-radius: var(--pp-radius-lg);
   }
 }
+
+/* Public pages have no bottom navigation: the sticky action bar sits on the safe-area edge */
+.pp-public .pp-sticky-actions { bottom: 0; padding-bottom: calc(12px + var(--pp-safe-bottom)); }

@@ -75,7 +75,10 @@ apiClient.interceptors.response.use(
     const apiError = toApiError(error);
 
     // Account and gym states leave the signed-in area for their status page
-    const statusRoute = statusRouteFor(apiError.code);
+    // Public forms (join, gym registration) show these codes in place, e.g. "This branch isn't
+    // taking registrations", so only signed-in requests leave for a status page
+    const isPublic = !!config?.url?.startsWith('/public/');
+    const statusRoute = isPublic ? null : statusRouteFor(apiError.code);
     if (statusRoute) {
       if (apiError.code === 'PASSWORD_CHANGE_REQUIRED') useAuthStore.getState().setMustChangePassword(true);
       navigateTo(statusRoute, { replace: true, state: { message: apiError.message } });

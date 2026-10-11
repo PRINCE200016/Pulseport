@@ -70,6 +70,12 @@ describe('API client', () => {
     expect(navigate).toHaveBeenCalledWith(route, { replace: true, state: { message: `${code} message` } });
   });
 
+  it('leaves public form errors to the page instead of routing to a status page', async () => {
+    useServer(() => error(403, 'BRANCH_INACTIVE'));
+    await expect(apiClient.post('/public/join/abc', {})).rejects.toBeInstanceOf(AxiosError);
+    expect(navigate).not.toHaveBeenCalled();
+  });
+
   it('retries a rate-limited GET once when Retry-After is short', async () => {
     let calls = 0;
     const adapter = useServer(() => (++calls === 1 ? error(429, 'RATE_LIMITED', { 'retry-after': '0' }) : { status: 200 }));

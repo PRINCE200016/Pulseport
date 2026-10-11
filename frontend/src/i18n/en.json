@@ -43,7 +43,13 @@
     "buddy": "Buddy",
     "progress": "Progress",
     "profile": "Profile",
-    "back": "Back"
+    "back": "Back",
+    "badgeRequests_one": "{{count}} gym request waiting",
+    "badgeRequests_other": "{{count}} gym requests waiting",
+    "badgeApprovals_one": "{{count}} pending approval",
+    "badgeApprovals_other": "{{count}} pending approvals",
+    "badgeRenewals_one": "{{count}} renewal due",
+    "badgeRenewals_other": "{{count}} renewals due"
   },
   "roles": {
     "PLATFORM_ADMIN": "Platform admin",
@@ -69,7 +75,8 @@
   },
   "grace": {
     "owner": "Your PulsePort subscription has ended. Contact PulsePort to renew before service pauses.",
-    "branchAdmin": "This gym's PulsePort subscription needs renewal. Please tell the gym owner."
+    "branchAdmin": "This gym's PulsePort subscription needs renewal. Please tell the gym owner.",
+    "ownerUntil": "Your PulsePort subscription has ended. Service continues until {{date}}. Contact PulsePort to renew."
   },
   "system": {
     "offline": "You're offline. Changes will need a connection to save."
@@ -110,7 +117,9 @@
       "gym": "PulsePort will review it soon.",
       "member": "Your gym will review it soon.",
       "any": "It will be reviewed soon.",
-      "email": "You'll get an email once you're approved."
+      "email": "You'll get an email once you're approved.",
+      "emailTo": "We'll email {{email}} once it's approved.",
+      "memberAt": "{{reviewer}} will review your registration."
     },
     "rejected": {
       "title": "Your registration wasn't approved",

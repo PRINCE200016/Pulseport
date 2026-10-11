@@ -44,11 +44,15 @@ export const PendingPage = () => {
   const { t } = useTranslation();
   const [params] = useSearchParams();
   const from = params.get('from');
+  // Registration passes the owner's email; join passes the gym and branch (8.1)
+  const state = useLocation().state as { email?: string; gym?: string; branch?: string } | null;
+  const email = state?.email;
+  const reviewer = state?.gym ? [state.gym, state.branch].filter(Boolean).join(' · ') : null;
   return (
     <StatusPage title={t('status.pending.title')}>
       <p className="pp-status__body">
-        {from === 'join' ? t('status.pending.member') : from === 'registration' ? t('status.pending.gym') : t('status.pending.any')}{' '}
-        {t('status.pending.email')}
+        {from === 'join' ? (reviewer ? t('status.pending.memberAt', { reviewer }) : t('status.pending.member')) : from === 'registration' ? t('status.pending.gym') : t('status.pending.any')}{' '}
+        {email ? t('status.pending.emailTo', { email }) : t('status.pending.email')}
       </p>
       <LeaveAction />
     </StatusPage>

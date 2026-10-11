@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useId, useState, type ReactNode } from 'react';
 import { useBlocker } from 'react-router-dom';
 import { App, Button, Drawer, Input, Modal, Tag } from 'antd';
 import { CloseOutlined, DownloadOutlined, FilterOutlined, SearchOutlined } from '@ant-design/icons';
@@ -190,7 +190,7 @@ export const ResponsiveSheet = ({ open = true, title, onClose, footer, children,
 };
 
 /** Bottom sheet on phone, centred modal from md (Design.md 6.5 Confirmations). */
-const ConfirmSurface = ({
+export const ConfirmSurface = ({
   open,
   title,
   onClose,
@@ -275,6 +275,8 @@ interface ReasonModalProps {
   maxLength?: number;
   loading?: boolean;
   danger?: boolean;
+  /** Field label; defaults to "Reason". minLength 0 makes the note optional. */
+  label?: string;
   onSubmit: (reason: string) => void;
   onCancel: () => void;
 }
@@ -289,10 +291,12 @@ export const ReasonModal = ({
   maxLength = 500,
   loading,
   danger = true,
+  label,
   onSubmit,
   onCancel,
 }: ReasonModalProps) => {
   const { t } = useTranslation();
+  const inputId = useId();
   const [reason, setReason] = useState('');
   useEffect(() => setReason(''), [open]);
   const tooShort = reason.trim().length < minLength;
@@ -313,27 +317,36 @@ export const ReasonModal = ({
       }
     >
       {description && <p className="pp-muted">{description}</p>}
-      <label className="pp-field">
-        <span className="pp-field__label">{t('confirm.reason')}</span>
+      <div className="pp-field">
+        <label className="pp-field__label" htmlFor={inputId}>
+          {label ?? t('confirm.reason')}
+          {minLength === 0 && <span className="pp-field__optional"> {t('form.optional')}</span>}
+        </label>
         <Input.TextArea
+          id={inputId}
           value={reason}
           onChange={(e) => setReason(e.target.value)}
           maxLength={maxLength}
           showCount
           autoSize={{ minRows: 3, maxRows: 6 }}
-          aria-describedby="pp-reason-hint"
+          aria-describedby={minLength > 0 ? `${inputId}-hint` : undefined}
         />
-        <span id="pp-reason-hint" className="pp-field__hint">
-          {t('confirm.reasonHint', { min: minLength })}
-        </span>
-      </label>
+        {minLength > 0 && (
+          <span id={`${inputId}-hint`} className="pp-field__hint">
+            {t('confirm.reasonHint', { min: minLength })}
+          </span>
+        )}
+      </div>
     </ConfirmSurface>
   );
 };
 
 interface DownloadButtonProps {
   url: string;
+  /** Fallback name; the server's Content-Disposition filename wins when present. */
   fileName: string;
+  /** Screen-specific text per error code, e.g. an expired import error file (NOT_FOUND). */
+  errorText?: Partial<Record<string, string>>;
   label: string;
   block?: boolean;
   type?: 'primary' | 'default';
@@ -343,7 +356,7 @@ interface DownloadButtonProps {
  * Binary downloads (QR, poster, template, error file): fetched as a blob with the access token; an
  * error body is parsed as the JSON envelope and shown (Design.md 6.2, 7.1).
  */
-export const DownloadButton = ({ url, fileName, label, block, type = 'default' }: DownloadButtonProps) => {
+export const DownloadButton = ({ url, fileName, errorText, label, block, type = 'default' }: DownloadButtonProps) => {
   const { message } = App.useApp();
   const { t } = useTranslation();
   const [busy, setBusy] = useState(false);
@@ -354,20 +367,24 @@ export const DownloadButton = ({ url, fileName, label, block, type = 'default' }
       const href = URL.createObjectURL(response.data);
       const link = document.createElement('a');
       link.href = href;
-      link.download = fileName;
+      link.download = fileNameFrom(response.headers['content-disposition']) ?? fileName;
       link.click();
       setTimeout(() => URL.revokeObjectURL(href), 1000);
     } catch (error) {
-      let text = toApiError(error).message;
+      const apiError = toApiError(error);
+      let code = apiError.code;
+      let text = apiError.message;
       const body = (error as { response?: { data?: Blob } }).response?.data;
       if (body instanceof Blob) {
         try {
-          text = JSON.parse(await body.text()).message ?? text;
+          const parsed = JSON.parse(await body.text());
+          text = parsed.message ?? text;
+          code = parsed.errorCode ?? code;
         } catch {
           // not JSON: keep the generic message
         }
       }
-      void message.error(text ?? t('errors.generic'), 5);
+      void message.error(errorText?.[code] ?? text ?? t('errors.generic'), 5);
     } finally {
       setBusy(false);
     }
@@ -377,4 +394,12 @@ export const DownloadButton = ({ url, fileName, label, block, type = 'default' }
       {label}
     </Button>
   );
+};
+
+/** filename*=UTF-8''… or filename="…" from a Content-Disposition header. */
+export const fileNameFrom = (header?: string): string | undefined => {
+  if (!header) return undefined;
+  const star = /filename\*=UTF-8''([^;]+)/i.exec(header);
+  if (star) return decodeURIComponent(star[1]!.trim());
+  return /filename="?([^";]+)"?/i.exec(header)?.[1]?.trim();
 };
