@@ -4,6 +4,8 @@ import com.pulseport.auth.dto.*;
 import com.pulseport.common.BusinessException;
 import com.pulseport.notification.EmailService;
 import com.pulseport.common.ErrorCode;
+import com.pulseport.gym.BranchStatus;
+import com.pulseport.security.AccountStateCache;
 import com.pulseport.security.GymStatusCache;
 import com.pulseport.security.JwtService;
 import com.pulseport.security.RefreshTokenService;
@@ -57,6 +59,9 @@ class AuthServiceTest {
     @Mock
     private GymStatusCache gymStatusCache;
 
+    @Mock
+    private AccountStateCache accountStateCache;
+
     private OtpProperties otpProperties;
     private Clock fixedClock;
     private AuthService authService;
@@ -75,8 +80,11 @@ class AuthServiceTest {
                 otpProperties,
                 environment,
                 fixedClock,
-                gymStatusCache
+                gymStatusCache,
+                accountStateCache
         );
+        // Branch users belong to an active branch unless a test says otherwise
+        lenient().when(accountStateCache.branchStatus(any())).thenReturn(Optional.of(BranchStatus.ACTIVE));
     }
 
     @Nested
@@ -223,6 +231,25 @@ class AuthServiceTest {
             LoginRequest request = LoginRequest.builder().email("m@gym.com").password("pw").build();
 
             assertThat(authService.login(request).response().accessToken()).isEqualTo("token");
+        }
+
+        @Test
+        @DisplayName("member of a deactivated branch cannot log in (BRANCH_INACTIVE)")
+        void loginInactiveBranchRejected() {
+            User user = User.builder()
+                    .id(13L).email("m2@gym.com").role(Role.MEMBER).gymId(4L).branchId(9L)
+                    .status("ACTIVE").passwordHash("hash").build();
+            when(userRepository.findByEmailIgnoreCase("m2@gym.com")).thenReturn(Optional.of(user));
+            when(passwordEncoder.matches("pw", "hash")).thenReturn(true);
+            when(gymStatusCache.getStatus(4L)).thenReturn("ACTIVE");
+            when(accountStateCache.branchStatus(9L)).thenReturn(Optional.of(BranchStatus.INACTIVE));
+
+            LoginRequest request = LoginRequest.builder().email("m2@gym.com").password("pw").build();
+
+            assertThatThrownBy(() -> authService.login(request))
+                    .isInstanceOf(BusinessException.class)
+                    .satisfies(ex -> assertThat(((BusinessException) ex).getErrorCode()).isEqualTo(ErrorCode.BRANCH_INACTIVE));
+            verify(refreshTokenService, never()).create(any());
         }
 
         @Test

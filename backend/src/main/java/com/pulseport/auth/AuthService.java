@@ -2,8 +2,10 @@ package com.pulseport.auth;
 
 import com.pulseport.auth.dto.*;
 import com.pulseport.common.BusinessException;
-import com.pulseport.notification.EmailService;
 import com.pulseport.common.ErrorCode;
+import com.pulseport.gym.BranchStatus;
+import com.pulseport.notification.EmailService;
+import com.pulseport.security.AccountStateCache;
 import com.pulseport.security.GymStatusCache;
 import com.pulseport.security.JwtService;
 import com.pulseport.security.RefreshTokenService;
@@ -47,6 +49,7 @@ public class AuthService {
     private final Environment environment;
     private final Clock clock;
     private final GymStatusCache gymStatusCache;
+    private final AccountStateCache accountStateCache;
 
     /**
      * Hash checked when the account does not exist, so an unknown identifier costs the same BCrypt
@@ -108,6 +111,7 @@ public class AuthService {
         // 3. Gym status (spec 4.6): BLOCKED / DELETION_SCHEDULED block login. ON_HOLD and GRACE may
         //    log in; SubscriptionGuardFilter handles them on every request.
         rejectLoginForBlockedGym(user);
+        rejectInactiveBranch(user);
 
         user.setLastLoginAt(Instant.now(clock));
         userRepository.save(user);
@@ -131,6 +135,14 @@ public class AuthService {
         );
 
         return new LoginAuthResult(loginResponse, rawRefreshToken);
+    }
+
+    /** Branch Admins and Members of a deactivated branch cannot sign in or refresh (BR-13). */
+    private void rejectInactiveBranch(User user) {
+        if ((user.getRole() == Role.BRANCH_ADMIN || user.getRole() == Role.MEMBER) && user.getBranchId() != null
+                && accountStateCache.branchStatus(user.getBranchId()).orElse(BranchStatus.INACTIVE) != BranchStatus.ACTIVE) {
+            throw new BusinessException(ErrorCode.BRANCH_INACTIVE);
+        }
     }
 
     private void rejectLoginForBlockedGym(User user) {
@@ -197,6 +209,7 @@ public class AuthService {
         if (!"ACTIVE".equalsIgnoreCase(user.getStatus())) {
             throw new BusinessException(ErrorCode.ACCOUNT_INACTIVE, "User account is not active");
         }
+        rejectInactiveBranch(user);
 
         String newAccessToken = jwtService.createAccessToken(
                 user.getId(),
@@ -283,6 +296,7 @@ public class AuthService {
         userRepository.save(user);
 
         refreshTokenService.revokeAllForUser(user.getId());
+        accountStateCache.evictUser(user.getId());
     }
 
     @Transactional
@@ -305,6 +319,7 @@ public class AuthService {
         // End every other session, then give this one a fresh access token (mcp=false) and a fresh
         // refresh token, so the revocation above does not log the caller out at the next refresh.
         refreshTokenService.revokeAllForUser(user.getId());
+        accountStateCache.evictUser(user.getId());
 
         String accessToken = jwtService.createAccessToken(
                 user.getId(),
