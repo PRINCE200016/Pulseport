@@ -41,12 +41,12 @@ public class QrCodeService {
         this.fonts = fonts;
     }
 
-    /** PNG of a QR code for {@code content}; medium error correction, quiet zone of 2 modules. */
+    /** PNG of a QR code for {@code content}; medium error correction, the standard 4-module quiet zone. */
     public byte[] png(String content, int size) {
         try {
             BitMatrix matrix = new QRCodeWriter().encode(content, BarcodeFormat.QR_CODE, size, size,
                     Map.of(EncodeHintType.ERROR_CORRECTION, ErrorCorrectionLevel.M,
-                            EncodeHintType.MARGIN, 2,
+                            EncodeHintType.MARGIN, 4,
                             EncodeHintType.CHARACTER_SET, "UTF-8"));
             ByteArrayOutputStream out = new ByteArrayOutputStream();
             MatrixToImageWriter.writeToStream(matrix, "PNG", out);

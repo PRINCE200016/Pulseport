@@ -70,7 +70,7 @@ class ManageBranchQrIntegrationTest extends IntegrationTestSupport {
         assertThat(response.getHeader("Content-Disposition")).contains("pulseport-" + branch.getBranchCode().toLowerCase() + "-qr.png");
         var image = ImageIO.read(new ByteArrayInputStream(response.getContentAsByteArray()));
         String decoded = new MultiFormatReader().decode(new BinaryBitmap(new HybridBinarizer(
-                new BufferedImageLuminanceSource(image)))).getText();
+                new BufferedImageLuminanceSource(image))), com.pulseport.report.QrCodeDecodeTest.HINTS).getText();
         String base = publicBaseUrl.endsWith("/") ? publicBaseUrl.substring(0, publicBaseUrl.length() - 1) : publicBaseUrl;
         assertThat(decoded).isEqualTo(base + "/join/" + branch.getMemberQrToken());
     }
