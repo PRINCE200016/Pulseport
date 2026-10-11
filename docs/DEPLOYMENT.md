@@ -173,6 +173,25 @@ The address in `MAIL_FROM` must be a sender Brevo has verified, otherwise Brevo 
 5. Free instances sleep after about 15 minutes without traffic; the first request afterwards takes
    up to a minute. The smoke test waits for this.
 
+### Cold starts and builds on the free tier
+
+- **Keep-alive.** `.github/workflows/keep-alive.yml` pings `/api/v1/health` every 10 minutes (the
+  endpoint never touches the database). Turn it on by setting the repository variable
+  `KEEPALIVE_URLS` to the health URL; it does nothing while the variable is unset. Ping one service
+  per Render workspace: an always-awake service uses about 744 of the 750 free hours a month.
+- **Neon is not kept awake.** It suspends after about 5 minutes idle and wakes in about a second on
+  the next query; Hikari waits up to 5 seconds for a connection (D24), which covers the wake-up.
+  Keeping it awake would use up the free compute hours.
+- **Startup time.** Startup on 0.1 CPU is CPU bound and must open the port before Render's port scan
+  gives up. The image ships a Class Data Sharing archive (`app.jsa`) made by a training run at build
+  time, and the prod profile skips the Hibernate schema check (the CI smoke test runs the image with
+  `ddl-auto=validate` instead). Measured locally at 0.1 CPU: 416 s → 262 s until the port opens.
+- **Build mirror.** Maven Central rate-limits Render's shared build IPs (HTTP 429), so the Docker
+  build resolves dependencies from Google's public mirror of Maven Central
+  (`backend/maven-settings-docker.xml`). Local and CI builds still use Maven Central.
+- **Table cleanup.** The daily job's last step deletes refresh tokens, password-reset OTPs and
+  set-password links that expired more than 7 days ago.
+
 ### Daily job (optional on staging)
 
 Scheduled work runs only when something calls the internal endpoint; there are no in-app timers:

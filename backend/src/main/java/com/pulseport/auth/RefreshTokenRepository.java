@@ -22,4 +22,9 @@ public interface RefreshTokenRepository extends JpaRepository<RefreshToken, Long
     int revokeAllActiveByUserId(@Param("userId") Long userId, @Param("now") Instant now);
 
     void deleteByUserId(Long userId);
+
+    /** Daily cleanup: rows that expired before the cutoff can never be used again. */
+    @Modifying
+    @Query("DELETE FROM RefreshToken t WHERE t.expiresAt < :cutoff")
+    int deleteExpiredBefore(@Param("cutoff") Instant cutoff);
 }

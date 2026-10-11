@@ -72,7 +72,8 @@ class SubscriptionEngineIntegrationTest extends IntegrationTestSupport {
         assertThat(result.alreadyRan()).isFalse();
         assertThat(result.steps()).extracting(StepResult::step).containsExactly(
                 StartGracePeriodStep.NAME, BlockAfterGraceStep.NAME, ExpireSubscriptionsStep.NAME,
-                "SUBSCRIPTION_EXPIRY_REMINDERS", "MEMBERSHIPS_EXPIRED", "MEMBERSHIP_EXPIRY_REMINDERS");
+                "SUBSCRIPTION_EXPIRY_REMINDERS", "MEMBERSHIPS_EXPIRED", "MEMBERSHIP_EXPIRY_REMINDERS",
+                DeleteExpiredTokensStep.NAME);
 
         assertStatus(endedYesterday, GymStatus.GRACE);
         assertStatus(endsToday, GymStatus.ACTIVE);

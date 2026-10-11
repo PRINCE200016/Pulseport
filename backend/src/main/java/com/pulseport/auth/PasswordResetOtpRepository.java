@@ -26,4 +26,9 @@ public interface PasswordResetOtpRepository extends JpaRepository<PasswordResetO
     @Modifying
     @Query("UPDATE PasswordResetOtp o SET o.usedAt = :now WHERE LOWER(o.email) = LOWER(:email) AND o.usedAt IS NULL")
     int invalidateAllUnusedByEmail(@Param("email") String email, @Param("now") Instant now);
+
+    /** Daily cleanup: rows that expired before the cutoff can never be used again. */
+    @Modifying
+    @Query("DELETE FROM PasswordResetOtp t WHERE t.expiresAt < :cutoff")
+    int deleteExpiredBefore(@Param("cutoff") Instant cutoff);
 }

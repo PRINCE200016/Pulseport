@@ -1,0 +1,43 @@
+# Keeps free-tier web services awake by pinging a health endpoint that does not touch the database.
+# Reusable: set the repository variable KEEPALIVE_URLS (Settings > Secrets and variables > Actions >
+# Variables) to one or more space-separated URLs, e.g.
+#   https://pulseport-api-staging.onrender.com/api/v1/health
+# With the variable unset the workflow does nothing.
+#
+# Limits to know:
+# - Render free gives 750 instance hours per workspace per month; one service pinged all month uses
+#   about 744, so ping only one service per workspace.
+# - GitHub may delay scheduled runs by several minutes and disables schedules in repositories with
+#   no activity for 60 days.
+# - The database is deliberately not pinged: Neon wakes in about a second on the first query, and
+#   keeping it awake would use up the free compute hours.
+name: Keep alive
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    if: ${{ vars.KEEPALIVE_URLS != '' }}
+    steps:
+      - name: Ping health endpoints
+        env:
+          URLS: ${{ vars.KEEPALIVE_URLS }}
+        run: |
+          status=0
+          for url in $URLS; do
+            # A sleeping Render service needs up to about a minute to wake: retry before failing
+            if curl -fsS --retry 3 --retry-delay 20 --retry-all-errors --max-time 90 -o /dev/null "$url"; then
+              echo "UP $url"
+            else
+              echo "::warning::$url did not answer"
+              status=1
+            fi
+          done
+          exit $status

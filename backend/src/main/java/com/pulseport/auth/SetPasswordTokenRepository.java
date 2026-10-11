@@ -23,4 +23,9 @@ public interface SetPasswordTokenRepository extends JpaRepository<SetPasswordTok
     @Modifying
     @Query("UPDATE SetPasswordToken t SET t.usedAt = :now WHERE t.userId = :userId AND t.usedAt IS NULL")
     int retireUnused(@Param("userId") Long userId, @Param("now") Instant now);
+
+    /** Daily cleanup: rows that expired before the cutoff can never be used again. */
+    @Modifying
+    @Query("DELETE FROM SetPasswordToken t WHERE t.expiresAt < :cutoff")
+    int deleteExpiredBefore(@Param("cutoff") Instant cutoff);
 }
