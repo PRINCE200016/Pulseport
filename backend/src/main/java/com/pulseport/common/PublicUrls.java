@@ -26,6 +26,11 @@ public class PublicUrls {
         return base + "/join/" + memberQrToken;
     }
 
+    /** Page that sets a password from a single-use link (imported members, staff). */
+    public String setPassword(String token) {
+        return base + "/set-password?token=" + token;
+    }
+
     public String login() {
         return base + "/login";
     }

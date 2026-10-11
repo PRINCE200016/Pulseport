@@ -22,6 +22,7 @@
         <jjwt.version>0.12.6</jjwt.version>
         <bucket4j.version>8.10.1</bucket4j.version>
         <springdoc.version>2.6.0</springdoc.version>
+        <fastexcel.version>0.18.4</fastexcel.version>
         <zxing.version>3.5.3</zxing.version>
         <openpdf.version>2.0.3</openpdf.version>
         <pdfbox.version>3.0.3</pdfbox.version>
@@ -102,6 +103,17 @@
         </dependency>
 
         <!-- OpenAPI / Swagger -->
+        <!-- Streaming .xlsx read/write with a small memory footprint (bulk import, reports) -->
+        <dependency>
+            <groupId>org.dhatim</groupId>
+            <artifactId>fastexcel</artifactId>
+            <version>${fastexcel.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.dhatim</groupId>
+            <artifactId>fastexcel-reader</artifactId>
+            <version>${fastexcel.version}</version>
+        </dependency>
         <dependency>
             <groupId>org.springdoc</groupId>
             <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>

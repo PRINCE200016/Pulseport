@@ -57,6 +57,19 @@ public class GymPlanLimits {
     }
 
     /**
+     * How many more active members the gym may have: empty when unlimited; PLAN_LIMIT_REACHED when the
+     * gym has no current subscription. Call it with the gym row locked.
+     */
+    public java.util.OptionalLong remainingMemberSlots(Gym gym) {
+        SubscriptionPlan plan = currentPlan(gym).orElseThrow(() -> new BusinessException(ErrorCode.PLAN_LIMIT_REACHED,
+                "Your gym has no active subscription. Contact PulsePort to renew."));
+        if (plan.getMaxMembers() == null) {
+            return java.util.OptionalLong.empty();
+        }
+        return java.util.OptionalLong.of(Math.max(0, plan.getMaxMembers() - userRepository.countActiveMembersOfGym(gym.getId())));
+    }
+
+    /**
      * Throws PLAN_LIMIT_REACHED (422) unless the gym can have one more active branch. Call it with the
      * gym row locked ({@link GymRepository#findByIdForUpdate}) so concurrent requests cannot both
      * take the last slot.

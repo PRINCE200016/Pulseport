@@ -132,6 +132,26 @@ public class EmailService {
                 """.formatted(fullName, gymName, reason), false));
     }
 
+    /**
+     * Invitation for a member imported by the gym. Sensitive: the link holds a single-use token
+     * that lets the reader set the account's password.
+     */
+    @Async("mailTaskExecutor")
+    public void sendSetPasswordLink(String toEmail, String fullName, String gymName, String memberCode, String link) {
+        deliver(new EmailMessage(toEmail, "PulsePort - Set your password for " + gymName, """
+                Hello %s,
+
+                %s has added you to PulsePort. Your member code is %s.
+
+                Set your password here (the link works once and expires in 72 hours):
+                %s
+
+                Then sign in with this email address and your new password.
+
+                - PulsePort Team
+                """.formatted(fullName, gymName, memberCode, link), true));
+    }
+
     private void deliver(EmailMessage message) {
         try {
             emailSender.send(message);
