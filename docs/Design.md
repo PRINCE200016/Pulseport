@@ -3516,6 +3516,11 @@ Screens and details the MVP design does **not** draw because the backend does no
 | G13 | Rejected member registrations cannot be listed by staff (approvals lists only pending) | No "Rejected" tab on Approvals |
 | G14 | Owners have no audit trail of their own staff's actions (audit log is Platform Admin only) | Not designed |
 | G15 | Gym branding (logo, name in the member header, spec 11.7) | `GymBrandSlot` stays empty |
+| G16 | No contact email and no privacy policy or terms pages (found while building F2/F4) | Landing contact reads `VITE_CONTACT_EMAIL`; the join consent links `VITE_PRIVACY_URL`; both hidden while unset |
+| G17 | No `GET /platform/subscription-plans/{id}`, `GET /platform/workout-types/{id}` or `GET /owner/membership-plans/{id}` | Edit sheets find the record in the list (one page of 100) |
+| G18 | A Branch Admin has no endpoint that returns the gym name | Branch QR preview shows the branch name only |
+| G19 | `/me/home` has no gym time zone | Sleep times are sent with the phone's UTC offset (phone and gym assumed in the same zone) |
+| G20 | Server field-error messages are English only | Shown as given in Hindi mode (13.1.1 asks for translation by field and constraint) |
 
 **Open questions (product decisions needed):**
 

@@ -317,18 +317,39 @@ latency of served requests exceeds 2 s. `rejected_busy` counts safe "try again" 
 
 ---
 
-## 7. Vercel (frontend, later milestones)
+## 7. Vercel (frontend)
 
-Not deployed in Phase 1. When the frontend milestones start:
+1. Vercel → **Add New** → **Project** → import `PRINCE200016/Pulseport`.
+2. Settings:
 
-1. Import the repository → Root directory `frontend` → Framework preset Vite.
-2. The frontend calls the relative path `/api/v1`; `frontend/vercel.json` rewrites `/api/*` to the
-   Render service. Set its destination to the staging service URL before deploying.
-3. Set the backend's `FRONTEND_ORIGIN` and `PUBLIC_BASE_URL` to the Vercel URL.
-4. Set `TRUSTED_PROXY_HOPS=2` and repeat the check in section 6.2.
+   | Setting          | Value |
+   |------------------|-------|
+   | Root directory   | `frontend` |
+   | Framework preset | Vite |
+   | Build command    | `npm run build` |
+   | Output directory | `dist` |
+   | Node.js version  | 22.x |
+
+3. **Environment variables** (all optional, build time):
+
+   | Variable             | Value |
+   |----------------------|-------|
+   | `VITE_CONTACT_EMAIL` | Address shown on the landing page (contact section and the pricing fallback). Without it the page shows no email link |
+   | `VITE_PRIVACY_URL`   | Privacy policy URL linked from the member join consent. Without it the link is hidden |
+
+4. The frontend always calls the relative path `/api/v1`. `frontend/vercel.json` rewrites `/api/*`
+   to the Render staging service, so the browser sees one origin: the refresh-token cookie is
+   first-party and CORS is not involved. Point the rewrite at another service only by editing
+   `vercel.json` (Vercel rewrites cannot read environment variables).
+5. On Render, set `FRONTEND_ORIGIN` and `PUBLIC_BASE_URL` to the Vercel URL (QR codes and emailed
+   links use `PUBLIC_BASE_URL`), and `TRUSTED_PROXY_HOPS=2`; then repeat the check in section 6.2.
+6. `vercel.json` also sets security headers (no framing, no MIME sniffing, strict referrer, no
+   camera/microphone/location) and caching: hashed files under `/assets` are cached for a year,
+   while `index.html` and the service worker are always revalidated so a new deploy reaches
+   installed PWAs on their next visit.
 
 `.github/workflows/deploy.yml` triggers on a branch named `main`; the repository uses `master`, so
-it does not run. Staging deploys through Render's auto-deploy instead.
+it does not run. Staging deploys through Render's and Vercel's auto-deploy instead.
 
 ---
 
