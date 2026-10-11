@@ -93,6 +93,15 @@ class OpenApiDocumentationIntegrationTest extends IntegrationTestSupport {
             "GET /api/v1/manage/approvals",
             "PATCH /api/v1/manage/approvals/{memberId}/approve",
             "PATCH /api/v1/manage/approvals/{memberId}/reject",
+            // M2.4
+            "GET /api/v1/manage/members",
+            "GET /api/v1/manage/members/{id}",
+            "PUT /api/v1/manage/members/{id}",
+            "PATCH /api/v1/manage/members/{id}/status",
+            "GET /api/v1/manage/members/{id}/memberships",
+            "POST /api/v1/manage/members/{id}/memberships",
+            "PATCH /api/v1/manage/memberships/{id}/cancel",
+            "GET /api/v1/manage/renewals-due",
             "POST /api/v1/internal/jobs/daily");
 
     @Autowired

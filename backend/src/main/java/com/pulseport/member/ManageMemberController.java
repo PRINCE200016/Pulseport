@@ -1,0 +1,99 @@
+package com.pulseport.member;
+
+import com.pulseport.common.ApiResponse;
+import com.pulseport.common.PageResponse;
+import com.pulseport.member.dto.MemberDetailDto;
+import com.pulseport.member.dto.MemberListItemDto;
+import com.pulseport.member.dto.MemberStatusRequest;
+import com.pulseport.member.dto.UpdateMemberRequest;
+import com.pulseport.membership.MembershipService;
+import com.pulseport.membership.MembershipState;
+import com.pulseport.membership.dto.AssignMembershipRequest;
+import com.pulseport.membership.dto.MembershipDto;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/v1/manage/members")
+@RequiredArgsConstructor
+@Tag(name = "Manage - members", description = "Members and their memberships (Gym Owner: all branches; Branch Admin: own branch)")
+public class ManageMemberController {
+
+    private final MemberManagementService memberManagementService;
+    private final MembershipService membershipService;
+
+    @GetMapping
+    @PreAuthorize("hasAnyRole('GYM_OWNER', 'BRANCH_ADMIN')")
+    @Operation(summary = "List members",
+            description = "Approved members (ACTIVE and INACTIVE). Filters: status, branchId (Gym Owner only; a Branch Admin "
+                    + "always gets their own branch), membershipState=ACTIVE|EXPIRING|EXPIRED (coverage today), search (name, "
+                    + "member code, email or phone). Sort: fullName, userCode, createdAt, approvedAt, id.")
+    public ApiResponse<PageResponse<MemberListItemDto>> list(
+            @RequestParam(required = false) MemberStatusRequest.Status status,
+            @RequestParam(required = false) Long branchId,
+            @RequestParam(required = false) MembershipState membershipState,
+            @RequestParam(required = false) String search,
+            @PageableDefault(size = 20, sort = "fullName", direction = Sort.Direction.ASC) Pageable pageable) {
+        return ApiResponse.success(memberManagementService.list(status, branchId, membershipState, search, pageable));
+    }
+
+    @GetMapping("/{id}")
+    @PreAuthorize("hasAnyRole('GYM_OWNER', 'BRANCH_ADMIN')")
+    @Operation(summary = "Member detail", description = "Account, profile and coverage today. 404 outside the caller's scope.")
+    public ApiResponse<MemberDetailDto> get(@PathVariable Long id) {
+        return ApiResponse.success(memberManagementService.get(id));
+    }
+
+    @PutMapping("/{id}")
+    @PreAuthorize("hasAnyRole('GYM_OWNER', 'BRANCH_ADMIN')")
+    @Operation(summary = "Update basic member details",
+            description = "Full name, phone, gender, date of birth and emergency contact. The sign-in email cannot change.")
+    public ApiResponse<MemberDetailDto> update(@PathVariable Long id, @Valid @RequestBody UpdateMemberRequest request) {
+        return ApiResponse.success(memberManagementService.update(id, request), "Member updated");
+    }
+
+    @PatchMapping("/{id}/status")
+    @PreAuthorize("hasAnyRole('GYM_OWNER', 'BRANCH_ADMIN')")
+    @Operation(summary = "Activate or deactivate a member",
+            description = "Deactivating signs the member out at once. Reactivating counts against the gym's member limit "
+                    + "(422 PLAN_LIMIT_REACHED).")
+    public ApiResponse<MemberDetailDto> changeStatus(@PathVariable Long id, @Valid @RequestBody MemberStatusRequest request) {
+        return ApiResponse.success(memberManagementService.changeStatus(id, request.status()), "Member status updated");
+    }
+
+    @GetMapping("/{id}/memberships")
+    @PreAuthorize("hasAnyRole('GYM_OWNER', 'BRANCH_ADMIN')")
+    @Operation(summary = "Membership history", description = "Newest first, including cancelled memberships.")
+    public ApiResponse<List<MembershipDto>> memberships(@PathVariable Long id) {
+        return ApiResponse.success(membershipService.history(id));
+    }
+
+    @PostMapping("/{id}/memberships")
+    @ResponseStatus(HttpStatus.CREATED)
+    @PreAuthorize("hasAnyRole('GYM_OWNER', 'BRANCH_ADMIN')")
+    @Operation(summary = "Assign or renew a membership",
+            description = "By default starts the day after the member's paid-up coverage ends (renewal), or today if none. "
+                    + "An explicit startDate must not overlap an active membership.")
+    public ApiResponse<MembershipDto> assign(@PathVariable Long id, @Valid @RequestBody AssignMembershipRequest request) {
+        return ApiResponse.success(membershipService.assign(id, request), "Membership saved");
+    }
+}
