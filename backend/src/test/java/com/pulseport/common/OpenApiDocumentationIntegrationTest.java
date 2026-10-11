@@ -30,8 +30,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  */
 class OpenApiDocumentationIntegrationTest extends IntegrationTestSupport {
 
-    /** Phase 1 endpoints ("METHOD path"); a new endpoint must be added here deliberately. */
-    private static final Set<String> PHASE_1 = Set.of(
+    /** Every API endpoint ("METHOD path"); a new endpoint must be added here deliberately. */
+    private static final Set<String> ENDPOINTS = Set.of(
             "GET /api/v1/health",
             "POST /api/v1/auth/login",
             "POST /api/v1/auth/refresh",
@@ -63,6 +63,23 @@ class OpenApiDocumentationIntegrationTest extends IntegrationTestSupport {
             "PATCH /api/v1/platform/subscription-plans/{id}/status",
             "GET /api/v1/platform/audit-logs",
             "GET /api/v1/owner/subscription",
+            // M2.1
+            "GET /api/v1/owner/gym",
+            "PUT /api/v1/owner/gym",
+            "GET /api/v1/owner/branches",
+            "POST /api/v1/owner/branches",
+            "GET /api/v1/owner/branches/{id}",
+            "PUT /api/v1/owner/branches/{id}",
+            "PATCH /api/v1/owner/branches/{id}/status",
+            "PATCH /api/v1/owner/branches/{id}/settings",
+            "GET /api/v1/owner/branch-admins",
+            "POST /api/v1/owner/branch-admins",
+            "GET /api/v1/owner/branch-admins/{id}",
+            "PUT /api/v1/owner/branch-admins/{id}",
+            "PATCH /api/v1/owner/branch-admins/{id}/status",
+            "POST /api/v1/owner/branch-admins/{id}/reset-password",
+            "GET /api/v1/manage/branches/{id}/qr",
+            "GET /api/v1/manage/branches/{id}/qr-poster",
             "POST /api/v1/internal/jobs/daily");
 
     @Autowired
@@ -86,11 +103,11 @@ class OpenApiDocumentationIntegrationTest extends IntegrationTestSupport {
     }
 
     @Test
-    void documentsExactlyThePhaseOneEndpoints() throws Exception {
+    void documentsExactlyTheKnownEndpoints() throws Exception {
         Set<String> documented = new TreeSet<>(operations(spec()).keySet());
         documented.removeIf(key -> key.contains("/api/v1/test/"));
 
-        assertThat(documented).containsExactlyInAnyOrderElementsOf(PHASE_1);
+        assertThat(documented).containsExactlyInAnyOrderElementsOf(ENDPOINTS);
     }
 
     @Test
