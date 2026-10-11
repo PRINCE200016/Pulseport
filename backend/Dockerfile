@@ -23,7 +23,8 @@ FROM eclipse-temurin:21-jre-alpine
 ENV SPRING_PROFILES_ACTIVE=prod
 
 # Sized for a 512 MB free instance; override with the JAVA_TOOL_OPTIONS env var on the host
-ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75.0 -Xss512k -XX:+UseSerialGC -XX:TieredStopAtLevel=1"
+# ExitOnOutOfMemoryError: a JVM out of memory is unreliable; exit so Render restarts it cleanly
+ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75.0 -Xss512k -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -XX:+ExitOnOutOfMemoryError"
 
 WORKDIR /app
 
