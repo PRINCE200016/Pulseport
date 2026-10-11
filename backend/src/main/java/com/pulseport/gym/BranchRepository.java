@@ -13,7 +13,7 @@ public interface BranchRepository extends JpaRepository<Branch, Long> {
 
     long countByGymId(Long gymId);
 
-    long countByGymIdAndStatus(Long gymId, String status);
+    long countByGymIdAndStatus(Long gymId, BranchStatus status);
 
     Optional<Branch> findByMemberQrToken(String memberQrToken);
 

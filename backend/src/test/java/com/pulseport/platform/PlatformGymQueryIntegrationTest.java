@@ -2,6 +2,7 @@ package com.pulseport.platform;
 
 import com.pulseport.auth.User;
 import com.pulseport.gym.Branch;
+import com.pulseport.gym.BranchStatus;
 import com.pulseport.gym.Gym;
 import com.pulseport.gym.GymStatus;
 import com.pulseport.gym.GymSubscription;
@@ -111,7 +112,7 @@ class PlatformGymQueryIntegrationTest extends IntegrationTestSupport {
         User owner = createUser(Role.GYM_OWNER, gym.getId(), null, "ACTIVE", null);
         Branch main = activeBranch(gym);
         Branch closed = createBranch(gym);
-        closed.setStatus("INACTIVE");
+        closed.setStatus(BranchStatus.INACTIVE);
         branchRepository.save(closed);
         createUser(Role.MEMBER, gym.getId(), main.getId(), "ACTIVE", null);
         createUser(Role.MEMBER, gym.getId(), main.getId(), "ACTIVE", null);
@@ -172,7 +173,7 @@ class PlatformGymQueryIntegrationTest extends IntegrationTestSupport {
 
     private Branch activeBranch(Gym gym) {
         Branch branch = createBranch(gym);
-        branch.setStatus("ACTIVE");
+        branch.setStatus(BranchStatus.ACTIVE);
         return branchRepository.save(branch);
     }
 

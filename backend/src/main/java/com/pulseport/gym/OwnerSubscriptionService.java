@@ -52,7 +52,7 @@ public class OwnerSubscriptionService {
         SubscriptionPlan plan = coverage.current() != null ? plans.get(coverage.current().getPlanId()) : null;
 
         OwnerSubscriptionDto.Usage usage = new OwnerSubscriptionDto.Usage(
-                branchRepository.countByGymIdAndStatus(gymId, "ACTIVE"),
+                branchRepository.countByGymIdAndStatus(gymId, BranchStatus.ACTIVE),
                 plan != null ? plan.getMaxBranches() : null,
                 userRepository.countByGymIdAndRoleAndStatus(gymId, Role.MEMBER, "ACTIVE"),
                 plan != null ? plan.getMaxMembers() : null);

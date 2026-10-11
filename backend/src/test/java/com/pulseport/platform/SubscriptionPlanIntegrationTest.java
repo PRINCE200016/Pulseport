@@ -3,6 +3,7 @@ package com.pulseport.platform;
 import com.jayway.jsonpath.JsonPath;
 import com.pulseport.audit.AuditLog;
 import com.pulseport.audit.AuditLogRepository;
+import com.pulseport.gym.BranchStatus;
 import com.pulseport.gym.Gym;
 import com.pulseport.gym.GymStatus;
 import com.pulseport.gym.GymSubscription;
@@ -132,7 +133,7 @@ class SubscriptionPlanIntegrationTest extends IntegrationTestSupport {
         Gym gym = createGym(GymStatus.ACTIVE);
         for (int i = 0; i < 3; i++) {
             var branch = createBranch(gym);
-            branch.setStatus("ACTIVE");
+            branch.setStatus(BranchStatus.ACTIVE);
             branchRepository.save(branch);
         }
         gymSubscriptionRepository.save(GymSubscription.builder().gymId(gym.getId()).planId(planId)

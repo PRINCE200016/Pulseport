@@ -7,6 +7,7 @@ import com.pulseport.common.CodeGenerator;
 import com.pulseport.common.ErrorCode;
 import com.pulseport.gym.Branch;
 import com.pulseport.gym.BranchRepository;
+import com.pulseport.gym.BranchStatus;
 import com.pulseport.gym.Gym;
 import com.pulseport.gym.GymAction;
 import com.pulseport.gym.GymRepository;
@@ -71,7 +72,7 @@ public class PlatformGymService {
         Branch firstBranch = firstBranch(gymId);
         String branchCode = codeGenerator.nextBranchCode(gymId, gymCode);
         firstBranch.setBranchCode(branchCode);
-        firstBranch.setStatus("ACTIVE");
+        firstBranch.setStatus(BranchStatus.ACTIVE);
         branchRepository.save(firstBranch);
 
         User owner = owner(gymId);

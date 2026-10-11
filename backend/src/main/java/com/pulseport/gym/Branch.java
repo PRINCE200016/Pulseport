@@ -39,9 +39,10 @@ public class Branch {
     @Column(name = "phone", length = 20)
     private String phone;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 10)
     @Builder.Default
-    private String status = "ACTIVE"; // ACTIVE, INACTIVE
+    private BranchStatus status = BranchStatus.ACTIVE;
 
     @Column(name = "member_qr_token", nullable = false, unique = true, length = 64)
     private String memberQrToken;

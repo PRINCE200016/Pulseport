@@ -7,6 +7,7 @@ import com.pulseport.common.ErrorCode;
 import com.pulseport.common.PageResponse;
 import com.pulseport.gym.Branch;
 import com.pulseport.gym.BranchRepository;
+import com.pulseport.gym.BranchStatus;
 import com.pulseport.gym.Gym;
 import com.pulseport.gym.GymRepository;
 import com.pulseport.gym.GymStatus;
@@ -86,7 +87,7 @@ public class PlatformGymQueryService {
                         b.getPhone(), b.getStatus(), Boolean.TRUE.equals(b.getAttendanceEnabled()), b.getCreatedAt()))
                 .toList();
         GymDetailDto.Usage usage = new GymDetailDto.Usage(
-                branchRepository.countByGymIdAndStatus(gymId, "ACTIVE"),
+                branchRepository.countByGymIdAndStatus(gymId, BranchStatus.ACTIVE),
                 currentPlan != null ? currentPlan.getMaxBranches() : null,
                 userRepository.countByGymIdAndRoleAndStatus(gymId, Role.MEMBER, "ACTIVE"),
                 currentPlan != null ? currentPlan.getMaxMembers() : null);

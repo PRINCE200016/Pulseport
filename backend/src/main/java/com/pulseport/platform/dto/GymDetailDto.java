@@ -1,5 +1,6 @@
 package com.pulseport.platform.dto;
 
+import com.pulseport.gym.BranchStatus;
 import com.pulseport.gym.GymStatus;
 
 import java.time.Instant;
@@ -35,7 +36,7 @@ public record GymDetailDto(
     public record Owner(Long id, String fullName, String email, String phone, String status, Instant lastLoginAt) {}
 
     public record BranchSummary(Long id, String branchCode, String name, String city, String phone,
-                                String status, boolean attendanceEnabled, Instant createdAt) {}
+                                BranchStatus status, boolean attendanceEnabled, Instant createdAt) {}
 
     /** Max values come from the current plan; null means no plan or unlimited members. */
     public record Usage(long activeBranches, Integer maxBranches, long activeMembers, Integer maxMembers) {}

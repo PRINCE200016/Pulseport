@@ -6,6 +6,7 @@ import com.pulseport.common.BusinessException;
 import com.pulseport.common.ErrorCode;
 import com.pulseport.common.PageResponse;
 import com.pulseport.common.PlatformTime;
+import com.pulseport.gym.BranchStatus;
 import com.pulseport.gym.RenewalDueRow;
 import com.pulseport.platform.dto.RenewalDueDto;
 import org.springframework.data.domain.PageRequest;
@@ -103,7 +104,7 @@ public class GymSubscriptionService {
         }
 
         SubscriptionPlan plan = subscriptionPlanService.requireAssignable(request.planId());
-        long activeBranches = branchRepository.countByGymIdAndStatus(gymId, "ACTIVE");
+        long activeBranches = branchRepository.countByGymIdAndStatus(gymId, BranchStatus.ACTIVE);
         if (plan.getMaxBranches() < activeBranches) {
             throw new BusinessException(ErrorCode.PLAN_LIMIT_REACHED,
                     "The gym has %d active branches but this plan allows %d. Deactivate branches or choose a larger plan."

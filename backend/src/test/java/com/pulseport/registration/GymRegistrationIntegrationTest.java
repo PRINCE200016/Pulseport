@@ -2,6 +2,7 @@ package com.pulseport.registration;
 
 import com.pulseport.auth.User;
 import com.pulseport.gym.Branch;
+import com.pulseport.gym.BranchStatus;
 import com.pulseport.gym.Gym;
 import com.pulseport.gym.GymStatus;
 import com.pulseport.platform.BillingCycle;
@@ -61,7 +62,7 @@ class GymRegistrationIntegrationTest extends IntegrationTestSupport {
         assertThat(gym.getOwnerName()).isEqualTo("Asha Kulkarni");
 
         Branch branch = branchRepository.findByGymId(gym.getId()).get(0);
-        assertThat(branch.getStatus()).isEqualTo("INACTIVE");
+        assertThat(branch.getStatus()).isEqualTo(BranchStatus.INACTIVE);
         assertThat(branch.getBranchCode()).isNull();
         assertThat(branch.getMemberQrToken()).matches("[0-9a-f]{64}");
 

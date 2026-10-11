@@ -7,6 +7,7 @@ import com.pulseport.auth.User;
 import com.pulseport.common.BusinessException;
 import com.pulseport.common.ErrorCode;
 import com.pulseport.gym.Branch;
+import com.pulseport.gym.BranchStatus;
 import com.pulseport.gym.Gym;
 import com.pulseport.gym.GymStatus;
 import com.pulseport.gym.GymSubscription;
@@ -89,7 +90,7 @@ class PlatformGymApprovalIntegrationTest extends IntegrationTestSupport {
         assertThat(gym.getStatus()).isEqualTo(GymStatus.ACTIVE);
         assertThat(gym.getApprovedAt()).isNotNull();
         Branch branch = branchRepository.findByGymId(gymId).get(0);
-        assertThat(branch.getStatus()).isEqualTo("ACTIVE");
+        assertThat(branch.getStatus()).isEqualTo(BranchStatus.ACTIVE);
         assertThat(branch.getBranchCode()).isEqualTo(gymCode + "-B01");
         User owner = userRepository.findByEmailIgnoreCase(email).orElseThrow();
         assertThat(owner.getStatus()).isEqualTo("ACTIVE");

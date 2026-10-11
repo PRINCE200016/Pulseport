@@ -7,6 +7,7 @@ import com.pulseport.common.BusinessException;
 import com.pulseport.common.ErrorCode;
 import com.pulseport.gym.Branch;
 import com.pulseport.gym.BranchRepository;
+import com.pulseport.gym.BranchStatus;
 import com.pulseport.gym.Gym;
 import com.pulseport.gym.GymRepository;
 import com.pulseport.gym.GymStatus;
@@ -89,7 +90,7 @@ public class GymRegistrationService {
                 .address(trimToNull(firstBranch.address()))
                 .city(firstBranch.city().trim())
                 .phone(firstBranch.phone() != null ? firstBranch.phone() : owner.phone())
-                .status("INACTIVE")
+                .status(BranchStatus.INACTIVE)
                 .memberQrToken(newQrToken())
                 .createdAt(now)
                 .build());

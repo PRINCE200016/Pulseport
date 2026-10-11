@@ -4,6 +4,7 @@ import com.pulseport.audit.AuditLog;
 import com.pulseport.audit.AuditLogRepository;
 import com.pulseport.auth.User;
 import com.pulseport.gym.Branch;
+import com.pulseport.gym.BranchStatus;
 import com.pulseport.gym.Gym;
 import com.pulseport.gym.GymStatus;
 import com.pulseport.gym.GymSubscription;
@@ -235,7 +236,7 @@ class GymSubscriptionIntegrationTest extends IntegrationTestSupport {
     private void activeBranches(Gym gym, int count) {
         for (int i = 0; i < count; i++) {
             Branch branch = createBranch(gym);
-            branch.setStatus("ACTIVE");
+            branch.setStatus(BranchStatus.ACTIVE);
             branchRepository.save(branch);
         }
     }

@@ -7,6 +7,7 @@ import com.pulseport.common.ErrorCode;
 import com.pulseport.common.PageResponse;
 import com.pulseport.common.PlatformTime;
 import com.pulseport.gym.BranchRepository;
+import com.pulseport.gym.BranchStatus;
 import com.pulseport.gym.GymSubscriptionRepository;
 import com.pulseport.gym.SubscriptionStatus;
 import com.pulseport.platform.dto.SubscriptionPlanDto;
@@ -114,7 +115,7 @@ public class SubscriptionPlanService {
     private long highestActiveBranchCountOnPlan(Long planId) {
         return gymSubscriptionRepository
                 .findGymIdsWithCurrentPlan(planId, SubscriptionStatus.ACTIVE, PlatformTime.today(clock)).stream()
-                .mapToLong(gymId -> branchRepository.countByGymIdAndStatus(gymId, "ACTIVE"))
+                .mapToLong(gymId -> branchRepository.countByGymIdAndStatus(gymId, BranchStatus.ACTIVE))
                 .max().orElse(0);
     }
 
