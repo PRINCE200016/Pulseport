@@ -73,6 +73,11 @@ the new one works.
    | `DATABASE_URL`      | `jdbc:postgresql://ep-xxxx-pooler.ap-southeast-1.aws.neon.tech/neondb?sslmode=require` |
    | `DATABASE_USERNAME` | `neondb_owner`                                                                     |
    | `DATABASE_PASSWORD` | the password shown by Neon                                                         |
+   | `FLYWAY_URL`        | Same URL **without** `-pooler` in the host (Neon's direct endpoint), e.g. `jdbc:postgresql://ep-xxxx.ap-southeast-1.aws.neon.tech/neondb?sslmode=require` |
+
+   The application always uses the pooled `DATABASE_URL`. Flyway migrations use the direct
+   `FLYWAY_URL`, as Neon recommends for schema changes. `FLYWAY_URL` is optional: without it,
+   Flyway uses the pooled URL with a transaction-scoped lock, which also works through the pooler.
 
 5. Do not create tables by hand. Flyway creates the schema on the first start of the backend.
 
@@ -139,6 +144,7 @@ The address in `MAIL_FROM` must be a sender Brevo has verified, otherwise Brevo 
    | `DATABASE_URL`                    | JDBC pooled URL from section 2 |
    | `DATABASE_USERNAME`               | `neondb_owner` |
    | `DATABASE_PASSWORD`               | Neon password |
+   | `FLYWAY_URL`                      | Recommended: direct (non-pooled) JDBC URL from section 2, used only for migrations |
    | `JWT_SECRET`                      | Base64, at least 32 bytes decoded (see section 7) |
    | `OTP_SECRET`                      | Base64 random value (see section 7) |
    | `CRON_SECRET`                     | Random value, at least 32 characters (see section 7) |
@@ -152,7 +158,7 @@ The address in `MAIL_FROM` must be a sender Brevo has verified, otherwise Brevo 
    | `MAIL_FROM_NAME`                  | `PulsePort` (optional) |
    | `JWT_ACCESS_TTL_MIN`              | `15` (optional) |
    | `JWT_REFRESH_TTL_DAYS`            | `30` (optional) |
-   | `JAVA_TOOL_OPTIONS`               | Optional; the image already sets `-XX:MaxRAMPercentage=75.0 -Xss512k -XX:+UseSerialGC -XX:TieredStopAtLevel=1` |
+   | `JAVA_TOOL_OPTIONS`               | Optional; the image already sets `-XX:MaxRAMPercentage=75.0 -Xss512k -XX:+UseSerialGC -XX:TieredStopAtLevel=1` (D22). Do not override on the free instance. |
 
    The prod profile fails fast at startup, with a clear message in the Render log, when a required
    secret is missing, when `MAIL_PROVIDER` is not `BREVO`, or when `BREVO_API_KEY` or `MAIL_FROM` is
