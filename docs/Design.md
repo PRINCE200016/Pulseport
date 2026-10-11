@@ -9,7 +9,7 @@
 | Version | 1.1 (design baseline + backend API reference) |
 | Date | 11 October 2026 |
 | Audience | Frontend developers, UI/UX designers, QA |
-| Backend status | Kept current by the backend team after every milestone. Implemented so far: Phase 1 (auth, gym onboarding, subscriptions, platform admin) and M2.0–M2.3 (rate limits, gym profile, branches, branch admins, branch QR, membership plans, set-password links, member registration and approvals, member management and memberships, bulk import) and Phase 3 (workout types, member health tracking, staff activity view). See section 13 and `docs/PROGRESS.md` |
+| Backend status | Kept current by the backend team after every milestone. Implemented so far: Phase 1 (auth, gym onboarding, subscriptions, platform admin) and M2.0–M2.3 (rate limits, gym profile, branches, branch admins, branch QR, membership plans, set-password links, member registration and approvals, member management and memberships, bulk import) , Phase 3 (workout types, member health tracking, staff activity view) and M4.1–M4.2 (notifications, reminders). See section 13 and `docs/PROGRESS.md` |
 | Scope | Web app Phase 1 (all four roles), installable PWA |
 | Stack constraints | Ant Design 5 (theme tokens), React Router, Recharts, react-i18next (en / hi), light + dark mode |
 
@@ -456,7 +456,7 @@ Build these in `src/components/` (shared) and `src/features/*/components/` (feat
 | `StatusBanner` | Full-width top banner | `tone`, `message`, `action?`, `dismissible?` | Grace banner is **not** dismissible |
 | `WakingUpScreen` | Cold-start screen | — | Logo + animated pulse trace + "Waking up the server, just a few seconds…" + retry countdown. Appears only if `/health` takes > 3 s |
 | `PageSkeleton` | Skeleton per layout | `variant: 'table'\|'dashboard'\|'form'\|'memberHome'` | Never use a lone spinner for page loads |
-| `NotificationBell` + `NotificationDrawer` | Unread count + list | — | Drawer right on desktop, full screen on phone; "Mark all as read" |
+| `NotificationBell` + `NotificationDrawer` | Unread count + list | — | Drawer right on desktop, full screen on phone; "Mark all as read". Data: `GET /notifications/unread-count` (poll every 60 s while visible, and after each navigation), `GET /notifications`, `PATCH /notifications/{id}/read` on open, `PATCH /notifications/read-all`. Icon per `type` (13.2.10) |
 | `LanguageSwitch` | EN / हिं | — | Segmented control |
 | `QRPosterPreview` | Shows QR with gym + branch name, download PNG / PDF | `branchId` | Preview at A4 ratio |
 | `ErrorResult` | Full-page result for 403/404/500 | `code`, `requestId?` | Shows request ID in caption so support can trace |
@@ -746,7 +746,7 @@ Sider: Dashboard, Pending approvals, Members, Renewals, Inactive members, Bulk i
 
 ## 13. Backend API reference
 
-This section describes the backend as implemented on `master` (up to milestone M3.3). It is written for frontend developers. Field names are the exact Java record/class field names (Jackson default camelCase). Where the code is ambiguous this is stated explicitly.
+This section describes the backend as implemented on `master` (up to milestone M4.2). It is written for frontend developers. Field names are the exact Java record/class field names (Jackson default camelCase). Where the code is ambiguous this is stated explicitly.
 
 ### 13.1 Conventions
 
@@ -2731,7 +2731,8 @@ Not called by the frontend; documented for completeness. Called once a day by an
 
 - Auth: header `X-Cron-Key` must equal `CRON_SECRET` (constant-time comparison). No JWT. Subject to the anonymous 60/min per-IP limit.
 - Body: none.
-- Runs, in order, for today's date in Asia/Kolkata: `GYMS_TO_GRACE` (ACTIVE gyms without coverage today → GRACE, audit `GYM_GRACE_STARTED`; ACTIVE gyms with no subscription are reported as warnings and audited once as `GYMS_WITHOUT_SUBSCRIPTION`), `GYMS_TO_BLOCKED` (GRACE gyms past their grace end → BLOCKED, audit `GYM_AUTO_BLOCKED`), `SUBSCRIPTIONS_EXPIRED` (ACTIVE subscriptions past their grace end → EXPIRED, one audit row with the count). Audits use actor `SYSTEM`.
+- Runs, in order, for today's date in Asia/Kolkata: `GYMS_TO_GRACE` (ACTIVE gyms without coverage today → GRACE, audit `GYM_GRACE_STARTED`; ACTIVE gyms with no subscription are reported as warnings and audited once as `GYMS_WITHOUT_SUBSCRIPTION`), `GYMS_TO_BLOCKED` (GRACE gyms past their grace end → BLOCKED, audit `GYM_AUTO_BLOCKED`), `SUBSCRIPTIONS_EXPIRED` (ACTIVE subscriptions past their grace end → EXPIRED, one audit row with the count), and from M4.2: `SUBSCRIPTION_EXPIRY_REMINDERS` (owners of ACTIVE gyms whose paid-up coverage ends in 15, 7 or 1 day(s): email + in-app), `MEMBERSHIPS_EXPIRED` (ACTIVE memberships whose end date has passed → EXPIRED; the member gets an in-app notice unless a renewal still covers them), `MEMBERSHIP_EXPIRY_REMINDERS` (ACTIVE members whose membership ends in 7, 3 or 1 day(s) or today and who have not renewed: email + in-app to the member, in-app to the Branch Admins of the member's current branch). Audits use actor `SYSTEM`. Status changes made by the job notify the owner as described in 13.2.10.
+- Reminders are deduplicated per threshold: a day the job did not run is caught up by the next threshold (e.g. 6 days left → the 7-day reminder), and no reminder is ever sent twice. Subscription reminders include the paid-until date in their key, so a renewal starts a new series.
 - Idempotent per date: a date that ended in `SUCCESS` (or is currently `RUNNING`, less than 30 minutes old) is not run again; a `PARTIAL_FAILURE` date may be retried.
 - Response `data` (HTTP 200; message `"Daily job completed"`, `"Daily job completed with failures"` or `"Daily job already ran for 2026-10-11"`):
 
@@ -2751,6 +2752,43 @@ Not called by the frontend; documented for completeness. Called once a day by an
 
 - `status`: `RUNNING` | `SUCCESS` | `PARTIAL_FAILURE`. When `alreadyRan` is true, `steps` are those of the earlier run (empty if it is still running).
 - Errors: 401 `INVALID_CREDENTIALS` – "Invalid cron key" (header missing or wrong).
+
+#### 13.2.10 Notifications (M4.1)
+
+Roles: every signed-in user (each sees only their own notifications; another user's id is 404).
+
+`NotificationDto`: `{ "id": 7001, "type": "MEMBERSHIP_EXPIRY", "title": "Membership ends in 3 days", "message": "Your membership at Iron Temple ends on 2026-10-14. Renew at the reception to keep going.", "read": false, "createdAt": "2026-10-11T00:30:00Z", "readAt": null }`
+
+Titles and messages are written by the backend in English (Phase 1–4); show them as given.
+
+| `type` | Recipient | When | Email too |
+|---|---|---|---|
+| `GYM_APPROVED` / `GYM_REJECTED` | Gym Owner | Platform decision | yes (separate approval/rejection email) |
+| `GYM_STATUS_CHANGED` | Gym Owner | Grace, hold, block, deletion scheduled, service restored | yes |
+| `GYM_SUBSCRIPTION_EXPIRY` | Gym Owner | 15, 7, 1 day(s) before coverage ends (daily job) | yes |
+| `NEW_REGISTRATION` | Branch Admins of the branch + Gym Owner | A member registered from the branch QR | no |
+| `MEMBER_APPROVED` / `MEMBER_REJECTED` | Member | Staff decision | yes (separate email) |
+| `MEMBERSHIP_EXPIRY` | Member (email + in-app) and Branch Admins of the member's branch (in-app) | 7, 3, 1 day(s) before the end (daily job) | member only |
+| `MEMBERSHIP_EXPIRED` | Member | End date passed and no renewal covers today (daily job) | no |
+| `INACTIVITY_NUDGE`, `LOG_REMINDER`, `ANNOUNCEMENT`, `BADGE_EARNED`, `WEEKLY_RECAP_READY` | — | Reserved for later phases | — |
+
+Every notification is created at most once per user and event (deduplicated on a key such as `MEMBERSHIP_EXPIRY:551:7`), so job reruns never repeat them.
+
+##### GET /api/v1/notifications
+
+- Query: `unreadOnly` (default false), `page`, `size` (default 20, max 100). Always newest first. Response `data`: `PageResponse` of `NotificationDto`.
+
+##### GET /api/v1/notifications/unread-count
+
+- Response `data`: `{ "count": 3 }`. Also returned as `unreadNotifications` in `GET /me/home`.
+
+##### PATCH /api/v1/notifications/{id}/read
+
+- Marks one as read (idempotent). Response: the `NotificationDto`. Errors: 404 `NOT_FOUND` (unknown or another user's).
+
+##### PATCH /api/v1/notifications/read-all
+
+- Response `data`: `{ "updated": 4 }` (how many were unread).
 
 #### 13.2.8 Member (`/api/v1/me`) (M3.2)
 
@@ -2911,6 +2949,8 @@ Roles: `MEMBER` only (owners, Branch Admins and the Platform Admin get 403). Eve
 
 | Milestone | What the frontend gets |
 |---|---|
+| M4.2 | Daily job: subscription reminders (15/7/1 days), membership expiry (EXPIRED + notice), membership reminders (7/3/1 days, member + branch admins); every reminder exactly once |
+| M4.1 | In-app notifications for every role (`/notifications`), emitted for gym decisions and status changes, new registrations and member decisions; Home shows the real unread count |
 | M3.3 | Staff activity view of a member (`/manage/members/{id}/health`), sleep only as an average |
 | M3.2 | Member API under `/me`: Home, profile, settings and consents, goals, membership, workout types, daily log (7-day window, consent), workouts, weights, progress; calorie engine (spec 8.4) |
 | M3.1 | Health data model (daily logs, workouts, weights) and Platform Admin workout types with the Appendix A seed. Memberships are now scoped by the member's current branch (D5) |
