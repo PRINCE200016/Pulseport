@@ -1,13 +1,51 @@
-import type { RouteObject } from 'react-router-dom';
+import { lazy, Suspense } from 'react';
+import { Outlet, type RouteObject } from 'react-router-dom';
 import type { StaffRole } from '../../layouts/roleNav';
-import { planned } from '../planned';
+import { PageSkeleton } from '../../components/ui/Page';
+import { StaffRoleContext } from './api';
+
+const page = <K extends string>(load: () => Promise<Record<K, React.ComponentType>>, name: K) =>
+  lazy(() => load().then((m) => ({ default: m[name] })));
+
+const DashboardPage = page(() => import('./DashboardPage'), 'DashboardPage');
+const ApprovalsPage = page(() => import('./ApprovalsPage'), 'ApprovalsPage');
+const ApproveSheet = page(() => import('./ApproveSheet'), 'ApproveSheet');
+const MembersPage = page(() => import('./MembersPage'), 'MembersPage');
+const MemberDetailPage = page(() => import('./MemberDetailPage'), 'MemberDetailPage');
+const RenewRoute = page(() => import('./RenewSheet'), 'RenewRoute');
+const EditMemberSheet = page(() => import('./EditMemberSheet'), 'EditMemberSheet');
+const RenewalsPage = page(() => import('./RenewalsPage'), 'RenewalsPage');
+const ImportPage = page(() => import('./ImportPage'), 'ImportPage');
+const QrPage = page(() => import('./QrPage'), 'QrPage');
 
 /**
  * Screens shared by the Owner and Branch shells (Design.md 8.4): one design, mounted under each
  * role's prefix. The role changes scope, columns and filters, not the design.
  */
 export const staffRoutes = (role: Exclude<StaffRole, 'PLATFORM_ADMIN'>): RouteObject[] => [
-  ...planned('F3', ['', 'approvals', 'approvals/:memberId/approve', 'members', 'members/:id', 'members/:id/renew',
-    'members/:id/edit', 'renewals', 'import']),
-  ...(role === 'BRANCH_ADMIN' ? planned('F3', ['qr']) : []),
+  {
+    element: (
+      <StaffRoleContext.Provider value={role}>
+        <Suspense fallback={<PageSkeleton variant="list" />}>
+          <Outlet />
+        </Suspense>
+      </StaffRoleContext.Provider>
+    ),
+    children: [
+      { index: true, element: <DashboardPage /> },
+      { path: 'approvals', element: <ApprovalsPage />, children: [{ path: ':memberId/approve', element: <ApproveSheet /> }] },
+      { path: 'members', element: <MembersPage /> },
+      {
+        path: 'members/:id',
+        element: <MemberDetailPage />,
+        children: [
+          { path: 'renew', element: <RenewRoute /> },
+          { path: 'edit', element: <EditMemberSheet /> },
+        ],
+      },
+      { path: 'renewals', element: <RenewalsPage /> },
+      { path: 'import', element: <ImportPage /> },
+      ...(role === 'BRANCH_ADMIN' ? [{ path: 'qr', element: <QrPage /> }] : []),
+    ],
+  },
 ];

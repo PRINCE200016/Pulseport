@@ -1,1 +1,269 @@
-{}
+{
+  "staff": {
+    "call": "Call {{name}}",
+    "common": {
+      "openBranches": "Open branches",
+      "openQr": "Open QR poster"
+    },
+    "scope": {
+      "label": "Branch",
+      "all": "All branches",
+      "inactive": "{{name}} (inactive)"
+    },
+    "coverage": {
+      "ACTIVE": "Active",
+      "EXPIRING": "Expiring",
+      "EXPIRED": "Expired"
+    },
+    "days": {
+      "today": "Ends today",
+      "left_one": "{{count}} day left",
+      "left_other": "{{count}} days left"
+    },
+    "gender": {
+      "MALE": "Male",
+      "FEMALE": "Female",
+      "OTHER": "Other"
+    },
+    "goal": {
+      "WEIGHT_LOSS": "Weight loss",
+      "MUSCLE_GAIN": "Muscle gain",
+      "FITNESS": "General fitness"
+    },
+    "limit": {
+      "title": "Member limit reached",
+      "owner": "Contact PulsePort to upgrade.",
+      "branch": "Contact the gym owner."
+    },
+    "plan": {
+      "label": "Membership plan",
+      "placeholder": "Choose a plan…",
+      "option": "{{name}} · {{days}} days · {{price}}",
+      "none": "No active plans for this branch. Ask the gym owner to add one."
+    },
+    "form": {
+      "amount": "Amount paid",
+      "notes": "Notes",
+      "endDate": "End date",
+      "endPending": "Choose a plan to see the end date",
+      "planRequired": "Choose a membership plan."
+    },
+    "dashboard": {
+      "title": "Dashboard",
+      "greeting": {
+        "morning": "Good morning, {{name}}",
+        "afternoon": "Good afternoon, {{name}}",
+        "evening": "Good evening, {{name}}"
+      },
+      "needsAction": "Needs action",
+      "pendingApprovals": "Pending approvals",
+      "endToday": "End today",
+      "endThisWeek": "End this week",
+      "expiredThisMonth": "Expired this month",
+      "activeMembers": "Active members",
+      "newThisMonth": "New this month",
+      "loggedToday": "Logged today",
+      "activity": "Activity, last 14 days",
+      "avgLogged_one": "Avg {{value}} member logged per day",
+      "avgLogged_other": "Avg {{value}} members logged per day",
+      "branches": "Branches",
+      "branchMeta": "{{active}} active · {{pending}} pending",
+      "branchKey": "{{renewals}} renewals this week · {{logged}} logged today",
+      "endingToday": "Ending today",
+      "emptyTitle": "No members yet.",
+      "emptyOwner": "Share your branch QR poster to start registrations.",
+      "emptyBranch": "Put your QR poster at reception to start registrations."
+    },
+    "approvals": {
+      "title": "Pending approvals",
+      "approve": "Approve member",
+      "approveTitle": "Approve {{name}}",
+      "reject": "Reject",
+      "rejectTitle": "Reject {{name}}?",
+      "rejectHint": "The member will see this reason when they try to log in.",
+      "registered": "Registered {{when}}",
+      "age_one": "{{count}} year",
+      "age_other": "{{count}} years",
+      "start": "Start date",
+      "startHint": "From 30 days ago to 90 days ahead.",
+      "approved": "{{name}} approved. Member code {{code}}.",
+      "rejected": "Registration of {{name}} rejected",
+      "gone": "This registration is no longer here.",
+      "emptyTitle": "No pending approvals.",
+      "emptyBody": "New registrations from your branch QR will appear here."
+    },
+    "members": {
+      "title": "Members",
+      "search": "Search by name, code, email or phone…",
+      "searchLabel": "Search members",
+      "code": "Member code",
+      "name": "Name",
+      "phone": "Phone",
+      "branch": "Branch",
+      "plan": "Plan",
+      "coverage": "Membership",
+      "account": "Account",
+      "empty": "No members yet.",
+      "noMatch": "No members match '{{q}}'."
+    },
+    "member": {
+      "tabs": {
+        "overview": "Overview",
+        "membership": "Membership",
+        "activity": "Activity"
+      },
+      "more": "More actions",
+      "copyCode": "Copy member code",
+      "copied": "Copied",
+      "notFound": "This member doesn't exist or isn't in your branch.",
+      "backToMembers": "Back to members",
+      "contact": "Details",
+      "email": "Email",
+      "gender": "Gender",
+      "dob": "Date of birth",
+      "emergency": "Emergency contact",
+      "height": "Height",
+      "cm": "{{value}} cm",
+      "goal": "Fitness goal",
+      "consent": "Health data consent",
+      "consentGiven": "Given on {{date}}",
+      "consentNot": "Not given",
+      "approvedOn": "Approved on",
+      "lastLogin": "Last login",
+      "never": "Never logged in",
+      "dangerZone": "Danger zone",
+      "deactivate": "Deactivate member",
+      "deactivateHint": "The member is signed out at once and can't log in until activated again.",
+      "deactivateTitle": "Deactivate {{name}}?",
+      "deactivateBody": "{{name}} will be signed out immediately.",
+      "deactivated": "{{name}} deactivated",
+      "activate": "Activate member",
+      "activateHint": "Activating counts towards your gym's member limit.",
+      "activated": "{{name}} activated"
+    },
+    "membership": {
+      "current": "Current membership",
+      "paidUntil": "Paid until",
+      "daysLeft": "Days left",
+      "noneCurrent": "No membership covers today.",
+      "history": "History",
+      "empty": "No memberships yet.",
+      "period": "{{from}} to {{to}}",
+      "cancelledOn": "Cancelled on {{date}}: {{reason}}",
+      "cancel": "Cancel membership",
+      "cancelTitle": "Cancel the {{plan}} membership?",
+      "cancelled": "Membership cancelled"
+    },
+    "health": {
+      "range": "Period",
+      "days_one": "{{count}} day",
+      "days_other": "{{count}} days",
+      "noConsent": "{{name}} hasn't turned on activity tracking yet.",
+      "empty": "No activity logged in this period.",
+      "averages": "Averages",
+      "avg": {
+        "loggedDays": "Logged days",
+        "steps": "Steps a day",
+        "sleep": "Sleep, average",
+        "water": "Water a day",
+        "calories": "Est. calories a day",
+        "workout": "Workout a day"
+      },
+      "loggedDays_one": "{{value}} day",
+      "loggedDays_other": "{{value}} days",
+      "sleepPrivate": "Detailed sleep times are private to the member.",
+      "perDay": "Per day",
+      "metricLabel": "Measure",
+      "metric": {
+        "steps": "Steps",
+        "waterGlasses": "Water",
+        "caloriesBurned": "Est. calories",
+        "workoutMinutes": "Workout"
+      },
+      "unit": {
+        "steps": "steps",
+        "waterGlasses": "glasses",
+        "caloriesBurned": "kcal",
+        "workoutMinutes": "min"
+      },
+      "summary": "{{metric}} average: {{value}} {{unit}} a day",
+      "weight": "Weight",
+      "weightSummary": "Latest {{value}} kg on {{date}}",
+      "workouts": "Recent workouts",
+      "noWorkouts": "No workouts in this period."
+    },
+    "edit": {
+      "title": "Edit member",
+      "name": "Full name",
+      "nameLength": "Use 2-120 characters.",
+      "emergencyFormat": "Use 7-14 digits, with an optional + at the start.",
+      "emailFixed": "Sign-in email {{email}} can't be changed.",
+      "submit": "Save member",
+      "saved": "Member updated"
+    },
+    "renew": {
+      "title": "Renew membership",
+      "titleFor": "Renew {{name}}",
+      "submit": "Renew membership",
+      "start": "Start date",
+      "startHintRenew": "Leave empty to start the day after the current membership ends.",
+      "startHintToday": "Leave empty to start today.",
+      "done": "Membership renewed until {{date}}",
+      "inactive": "Activate the member first."
+    },
+    "renewals": {
+      "title": "Renewals",
+      "rangeLabel": "Ending within",
+      "range": {
+        "1": "Today",
+        "3": "3 days",
+        "7": "7 days"
+      },
+      "ends": "Ends {{date}}",
+      "renew": "Renew",
+      "empty": {
+        "1": "No memberships end today.",
+        "3": "No memberships end in the next 3 days.",
+        "7": "No memberships end this week."
+      }
+    },
+    "import": {
+      "title": "Bulk import",
+      "step1": "Download template",
+      "step1Body": "Fill one member per row. Rules are on the Instructions sheet.",
+      "template": "Download template (Excel)",
+      "step2": "Upload file",
+      "branch": "Branch",
+      "branchPlaceholder": "Choose a branch…",
+      "branchRequired": "Choose the branch to import into.",
+      "pick": "Choose an .xlsx file",
+      "drop": "Drop an .xlsx file here or click to choose",
+      "limits": "Excel (.xlsx), up to 2 MB and 1,000 members.",
+      "wrongType": "Choose an Excel file (.xlsx).",
+      "tooLarge": "This file is larger than 2 MB.",
+      "selected": "{{name}} · {{size}}",
+      "submit": "Import members",
+      "importing": "Importing…",
+      "emailNote": "Imported members get an email to set their password. Brevo's free plan sends 300 emails a day, so large imports finish their emails the next day.",
+      "step3": "Result",
+      "noResult": "The result appears here after the import.",
+      "counts": "{{imported}} imported, {{rejected}} rejected",
+      "rejectedRows": "Rejected rows",
+      "row": "Row {{row}}",
+      "downloadRejected": "Download rejected rows",
+      "errorFileHint": "Available for 1 hour."
+    },
+    "qr": {
+      "title": "QR poster",
+      "previewLabel": "Poster preview",
+      "scanToJoin": "Scan to join",
+      "alt": "Join QR code for {{branch}}",
+      "steps": "Open your phone camera, scan the QR code, then fill the form and wait for approval.",
+      "downloadPoster": "Download poster (PDF)",
+      "downloadQr": "Download QR (PNG)",
+      "tipPrint": "Print on A4 and place it at reception at eye level.",
+      "tipFixed": "This QR never changes.",
+      "notFound": "This branch's QR isn't available."
+    }
+  }
+}

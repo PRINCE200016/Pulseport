@@ -1,0 +1,217 @@
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { createMemoryRouter, RouterProvider } from 'react-router-dom';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { App as AntdApp } from 'antd';
+import { AxiosError, type InternalAxiosRequestConfig } from 'axios';
+import { MotionGlobalConfig } from 'motion/react';
+import '../../i18n/i18n';
+import { apiClient } from '../../api/axios';
+import { MotionProvider } from '../../components/motion/motion';
+import { signIn } from '../../test/render';
+import { isoToday } from '../../utils/format';
+import { staffRoutes } from './routes';
+import { daysLeftTone } from './components';
+
+type Reply = { status?: number; data?: unknown };
+type Handler = (config: InternalAxiosRequestConfig) => Reply | undefined;
+
+/** Fake backend: each handler answers or passes; unknown calls fail with 404. */
+const useServer = (handler: Handler) => {
+  const adapter = vi.fn(async (config: InternalAxiosRequestConfig) => {
+    const reply = handler(config) ?? { status: 404, data: { success: false, errorCode: 'NOT_FOUND', message: `No mock for ${config.url}` } };
+    const status = reply.status ?? 200;
+    const body = status >= 400 ? reply.data : { success: true, data: reply.data };
+    const response = { status, data: body, headers: {}, config, statusText: '' };
+    if (status >= 400) throw new AxiosError('failed', String(status), config, null, response);
+    return response;
+  });
+  apiClient.defaults.adapter = adapter;
+  return adapter;
+};
+
+const page = <T,>(items: T[]) => ({ items, page: 0, size: 20, totalItems: items.length, totalPages: items.length ? 1 : 0 });
+
+const renderStaff = (role: 'GYM_OWNER' | 'BRANCH_ADMIN', path: string) => {
+  signIn(role, { branchId: role === 'BRANCH_ADMIN' ? 11 : null, fullName: 'Priya Nair' });
+  const base = role === 'GYM_OWNER' ? '/owner' : '/branch';
+  const router = createMemoryRouter([{ path: base, children: staffRoutes(role) }], { initialEntries: [path] });
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return render(
+    <QueryClientProvider client={client}>
+      <AntdApp>
+        <MotionProvider>
+          <RouterProvider router={router} />
+        </MotionProvider>
+      </AntdApp>
+    </QueryClientProvider>,
+  );
+};
+
+const LONG = { timeout: 5000 };
+
+beforeAll(() => {
+  MotionGlobalConfig.skipAnimations = true;
+  // jsdom has no ResizeObserver; Recharts' ResponsiveContainer needs one
+  globalThis.ResizeObserver ??= class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  } as unknown as typeof ResizeObserver;
+});
+afterEach(() => vi.restoreAllMocks());
+
+describe('approvals', () => {
+  it('approves with the chosen plan and start date, then the card leaves', async () => {
+    let approved = false;
+    let body: Record<string, unknown> | null = null;
+    useServer((config) => {
+      if (config.url === '/manage/approvals')
+        return {
+          data: page(
+            approved
+              ? []
+              : [{ id: 118, fullName: 'Rahul Sharma', phone: '9876543210', email: 'rahul@example.com', branchId: 11, branchName: 'Koramangala', registeredAt: new Date().toISOString() }],
+          ),
+        };
+      if (config.url === '/manage/membership-plans')
+        return { data: page([{ id: 31, name: 'Monthly', durationDays: 30, price: 1500, active: true }]) };
+      if (config.url === '/manage/approvals/118/approve' && config.method === 'patch') {
+        approved = true;
+        body = JSON.parse(config.data as string);
+        return { data: { memberId: 118, fullName: 'Rahul Sharma', memberCode: 'GYM0007-M0042', status: 'ACTIVE' } };
+      }
+      return undefined;
+    });
+    renderStaff('BRANCH_ADMIN', '/branch/approvals');
+
+    const card = await screen.findByRole('article', { name: 'Rahul Sharma' }, LONG);
+    expect(within(card).getByRole('link', { name: '9876543210' })).toHaveAttribute('href', 'tel:9876543210');
+    fireEvent.click(within(card).getByRole('button', { name: 'Approve member' }));
+
+    const sheet = await screen.findByRole('dialog', {}, LONG);
+    fireEvent.mouseDown(await within(sheet).findByRole('combobox', { name: 'Membership plan' }, LONG));
+    fireEvent.click(await screen.findByText(/Monthly · 30/, {}, LONG));
+    fireEvent.click(within(sheet).getByRole('button', { name: 'Approve member' }));
+
+    await waitFor(() => expect(body).toEqual({ planId: 31, startDate: isoToday() }), LONG);
+    await waitFor(() => expect(screen.queryByRole('article', { name: 'Rahul Sharma' })).not.toBeInTheDocument(), LONG);
+  });
+});
+
+describe('branch scope', () => {
+  const members = () =>
+    useServer((config) => {
+      if (config.url === '/manage/members') return { data: page([{ id: 1, fullName: 'Rahul Sharma', memberCode: 'GYM0007-M0042', phone: '9876543210', status: 'ACTIVE', membershipState: 'ACTIVE', daysLeft: 12, branchName: 'Koramangala' }]) };
+      if (config.url === '/owner/branches') return { data: page([{ id: 11, name: 'Koramangala', status: 'ACTIVE' }]) };
+      return undefined;
+    });
+
+  it('shows the branch selector to the owner', async () => {
+    members();
+    renderStaff('GYM_OWNER', '/owner/members');
+    expect(await screen.findByText('Rahul Sharma', {}, LONG)).toBeInTheDocument();
+    expect(screen.getByLabelText('Branch')).toBeInTheDocument();
+    expect(screen.getByText(/Koramangala/)).toBeInTheDocument();
+  });
+
+  it('never shows a branch selector or branch name to a branch admin', async () => {
+    const adapter = members();
+    renderStaff('BRANCH_ADMIN', '/branch/members');
+    expect(await screen.findByText('Rahul Sharma', {}, LONG)).toBeInTheDocument();
+    expect(screen.queryByLabelText('Branch')).not.toBeInTheDocument();
+    expect(screen.queryByText(/Koramangala/)).not.toBeInTheDocument();
+    expect(adapter.mock.calls.some(([c]) => c.url === '/owner/branches')).toBe(false);
+  });
+});
+
+describe('member activity', () => {
+  it('shows sleep only as an average with the privacy caption', async () => {
+    useServer((config) => {
+      if (config.url === '/manage/members/118')
+        return { data: { id: 118, fullName: 'Rahul Sharma', memberCode: 'GYM0007-M0042', status: 'ACTIVE', profile: { healthDataConsent: true } } };
+      if (config.url === '/manage/members/118/health')
+        return {
+          data: {
+            memberId: 118,
+            days: [{ date: isoToday(), logged: true, steps: 8000, sleepMinutes: 999 }],
+            averages: { loggedDays: 1, steps: 8000, sleepMinutes: 390, waterGlasses: 6, caloriesBurned: 450, workoutMinutes: 32 },
+            recentWorkouts: [],
+            weights: [],
+          },
+        };
+      return undefined;
+    });
+    renderStaff('BRANCH_ADMIN', '/branch/members/118?tab=activity');
+
+    expect(await screen.findByText('Detailed sleep times are private to the member.', {}, LONG)).toBeInTheDocument();
+    expect(screen.getByText('6 h 30 m')).toBeInTheDocument();
+    expect(screen.queryByText(/16 h 39 m|999/)).not.toBeInTheDocument();
+  });
+});
+
+describe('bulk import', () => {
+  it('shows the counts and the rejected-rows download', async () => {
+    let uploaded: unknown = null;
+    useServer((config) => {
+      if (config.url === '/manage/members/import' && config.method === 'post') {
+        uploaded = config.data;
+        return {
+          data: {
+            imported: 2,
+            rejected: 6,
+            errorFileId: 'abc123',
+            errors: [{ row: 4, email: 'bad.phone@example.com', reason: 'Phone must be a 10-digit Indian mobile number' }],
+          },
+        };
+      }
+      return undefined;
+    });
+    const { container } = renderStaff('BRANCH_ADMIN', '/branch/import');
+    await screen.findByText('Upload file', {}, LONG);
+
+    const input = container.querySelector('input[type="file"]') as HTMLInputElement;
+    fireEvent.change(input, { target: { files: [new File(['x'], 'members.xlsx')] } });
+    fireEvent.click(await screen.findByRole('button', { name: 'Import members' }));
+
+    expect(await screen.findByText('2 imported, 6 rejected', {}, LONG)).toBeInTheDocument();
+    expect(uploaded).toBeInstanceOf(FormData);
+    expect(screen.getByText('Phone must be a 10-digit Indian mobile number')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Download rejected rows/ })).toBeInTheDocument();
+  });
+
+  it('rejects a file that is not .xlsx before uploading', async () => {
+    useServer(() => undefined);
+    const { container } = renderStaff('BRANCH_ADMIN', '/branch/import');
+    await screen.findByText('Upload file', {}, LONG);
+    fireEvent.change(container.querySelector('input[type="file"]')!, { target: { files: [new File(['x'], 'members.csv')] } });
+    expect(await screen.findByText('Choose an Excel file (.xlsx).')).toBeInTheDocument();
+  });
+});
+
+describe('renewals', () => {
+  it('maps days left to tag tones: 0-1 danger, 2-3 warning, 4+ neutral', () => {
+    expect([0, 1, 2, 3, 4, 7].map(daysLeftTone)).toEqual(['danger', 'danger', 'warning', 'warning', 'neutral', 'neutral']);
+  });
+
+  it('renders each row with its days-left tag and a call link', async () => {
+    useServer((config) =>
+      config.url === '/manage/renewals-due'
+        ? {
+            data: page([
+              { memberId: 1, membershipId: 1, fullName: 'Asha Rao', phone: '9000000001', daysLeft: 0, endDate: isoToday() },
+              { memberId: 2, membershipId: 2, fullName: 'Vikram Singh', phone: '9000000002', daysLeft: 3, endDate: isoToday() },
+              { memberId: 3, membershipId: 3, fullName: 'Neha Joshi', phone: '9000000003', daysLeft: 6, endDate: isoToday() },
+            ]),
+          }
+        : undefined,
+    );
+    renderStaff('BRANCH_ADMIN', '/branch/renewals');
+
+    const tag = async (name: string) => within(await screen.findByRole('article', { name }, LONG)).getByText(/Ends today|left/);
+    expect(await tag('Asha Rao')).toHaveClass('pp-status-tag--danger');
+    expect(await tag('Vikram Singh')).toHaveClass('pp-status-tag--warning');
+    expect(await tag('Neha Joshi')).toHaveClass('pp-staff-tag--neutral');
+    expect(screen.getByRole('link', { name: '9000000002' })).toHaveAttribute('href', 'tel:9000000002');
+  });
+});

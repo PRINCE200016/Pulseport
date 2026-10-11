@@ -1,0 +1,192 @@
+import { useEffect, useId, useState } from 'react';
+import { Button, Select, Upload } from 'antd';
+import { InboxOutlined } from '@ant-design/icons';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
+import { http } from '../../api/http';
+import { toApiError } from '../../api/errors';
+import { PageHeader } from '../../components/ui/Page';
+import { DownloadButton } from '../../components/ui/controls';
+import { useIsCompact } from '../../components/ui/data';
+import { FadeIn } from '../../components/motion/motion';
+import { useUrlState } from '../../hooks/useUrlState';
+import { formatNumber } from '../../utils/format';
+import { invalidateStaff, useOwnerBranches, useStaff, type ImportResult } from './api';
+import { BranchScope, usePlanLimitModal } from './components';
+
+const MAX_BYTES = 2 * 1024 * 1024;
+
+const fileSize = (bytes: number) =>
+  bytes < 1024 * 1024 ? `${formatNumber(Math.ceil(bytes / 1024))} KB` : `${formatNumber(bytes / 1024 / 1024, { maximumFractionDigits: 1 })} MB`;
+
+/** Bulk import as three real steps (Design.md 7.3 ImportWizard, 8.4). */
+export const ImportPage = () => {
+  const { t } = useTranslation();
+  const { isOwner } = useStaff();
+  const compact = useIsCompact();
+  const client = useQueryClient();
+  const planLimit = usePlanLimitModal();
+  const { values } = useUrlState(['branchId'] as const);
+  const branches = useOwnerBranches(isOwner);
+  const [branchId, setBranchId] = useState<string>(values.branchId);
+  const [file, setFile] = useState<File | null>(null);
+  const [errors, setErrors] = useState<{ file?: string; branchId?: string }>({});
+  const [result, setResult] = useState<ImportResult | null>(null);
+  const branchFieldId = useId();
+  useEffect(() => setBranchId(values.branchId), [values.branchId]);
+
+  const upload = useMutation({
+    mutationFn: () => {
+      const body = new FormData();
+      body.append('file', file!);
+      return http.post<ImportResult>('/manage/members/import', body, {
+        params: isOwner ? { branchId } : undefined,
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
+    },
+    onSuccess: (data) => {
+      setResult(data);
+      setFile(null);
+      invalidateStaff(client);
+    },
+    onError: (error) => {
+      const apiError = toApiError(error);
+      if (apiError.code === 'PLAN_LIMIT_REACHED') return void planLimit(apiError.message);
+      const byField = Object.fromEntries(apiError.fieldErrors.map((f) => [f.field, f.message]));
+      setErrors(
+        byField.file || byField.branchId
+          ? byField
+          : apiError.code === 'NOT_FOUND'
+            ? { branchId: apiError.message }
+            : { file: apiError.message ?? t('errors.generic') },
+      );
+    },
+  });
+
+  const pick = (picked: File) => {
+    setResult(null);
+    if (!picked.name.toLowerCase().endsWith('.xlsx')) setErrors({ file: t('staff.import.wrongType') });
+    else if (picked.size > MAX_BYTES) setErrors({ file: t('staff.import.tooLarge') });
+    else {
+      setErrors({});
+      setFile(picked);
+    }
+    return false;
+  };
+
+  const start = () => {
+    if (isOwner && !branchId) return setErrors({ branchId: t('staff.import.branchRequired') });
+    upload.mutate();
+  };
+
+  const activeBranches = (branches.data?.items ?? []).filter((b) => b.status === 'ACTIVE');
+
+  return (
+    <div className="pp-page">
+      <PageHeader title={t('staff.import.title')} />
+      <BranchScope />
+      <ol className="pp-import-steps">
+        <li className="pp-import-step">
+          <h2 className="pp-import-step__title">{t('staff.import.step1')}</h2>
+          <p className="pp-muted">{t('staff.import.step1Body')}</p>
+          <DownloadButton url="/manage/members/import/template" fileName="pulseport-member-import-template.xlsx" label={t('staff.import.template')} block />
+        </li>
+
+        <li className="pp-import-step">
+          <h2 className="pp-import-step__title">{t('staff.import.step2')}</h2>
+          {isOwner && (
+            <div className="pp-field">
+              <label className="pp-field__label" htmlFor={branchFieldId}>
+                {t('staff.import.branch')}
+              </label>
+              <Select
+                id={branchFieldId}
+                value={branchId || undefined}
+                placeholder={t('staff.import.branchPlaceholder')}
+                loading={branches.isLoading}
+                status={errors.branchId ? 'error' : undefined}
+                aria-invalid={!!errors.branchId}
+                onChange={(v: string) => {
+                  setBranchId(v);
+                  setErrors((e) => ({ ...e, branchId: undefined }));
+                }}
+                options={activeBranches.map((b) => ({ value: String(b.id), label: b.name }))}
+              />
+              {errors.branchId && (
+                <span className="pp-field__error" role="alert">
+                  {errors.branchId}
+                </span>
+              )}
+            </div>
+          )}
+          <div className="pp-field">
+            <Upload.Dragger
+              accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+              multiple={false}
+              showUploadList={false}
+              beforeUpload={pick}
+              className="pp-import-drop"
+            >
+              <InboxOutlined className="pp-import-drop__icon" aria-hidden="true" />
+              <span className="pp-import-drop__text">{compact ? t('staff.import.pick') : t('staff.import.drop')}</span>
+              <span className="pp-field__hint">{t('staff.import.limits')}</span>
+            </Upload.Dragger>
+            {file && <p className="pp-import-file">{t('staff.import.selected', { name: file.name, size: fileSize(file.size) })}</p>}
+            {errors.file && (
+              <span className="pp-field__error" role="alert">
+                {errors.file}
+              </span>
+            )}
+          </div>
+          <Button type="primary" size="large" block disabled={!file} loading={upload.isPending} onClick={start}>
+            {upload.isPending ? t('staff.import.importing') : t('staff.import.submit')}
+          </Button>
+          <p className="pp-field__hint">{t('staff.import.emailNote')}</p>
+        </li>
+
+        <li className="pp-import-step" aria-live="polite">
+          <h2 className="pp-import-step__title">{t('staff.import.step3')}</h2>
+          {result ? <ImportResultView result={result} /> : <p className="pp-muted">{t('staff.import.noResult')}</p>}
+        </li>
+      </ol>
+    </div>
+  );
+};
+
+const ImportResultView = ({ result }: { result: ImportResult }) => {
+  const { t } = useTranslation();
+  const rows = result.errors ?? [];
+  return (
+    <FadeIn className="pp-import-result">
+      <p className="pp-import-result__counts pp-stat">
+        {t('staff.import.counts', { imported: formatNumber(result.imported ?? 0), rejected: formatNumber(result.rejected ?? 0) })}
+      </p>
+      {!!result.rejected && (
+        <>
+          <ul className="pp-staff-rows" aria-label={t('staff.import.rejectedRows')}>
+            {rows.slice(0, 10).map((r) => (
+              <li key={r.row}>
+                <span>
+                  {t('staff.import.row', { row: r.row })}
+                  {r.email && <span className="pp-muted pp-staff-truncate"> · {r.email}</span>}
+                </span>
+                <span className="pp-muted">{r.reason}</span>
+              </li>
+            ))}
+          </ul>
+          {result.errorFileId && (
+            <>
+              <DownloadButton
+                url={`/manage/members/import/errors/${result.errorFileId}`}
+                fileName="pulseport-import-errors.xlsx"
+                label={t('staff.import.downloadRejected')}
+                block
+              />
+              <p className="pp-field__hint">{t('staff.import.errorFileHint')}</p>
+            </>
+          )}
+        </>
+      )}
+    </FadeIn>
+  );
+};
