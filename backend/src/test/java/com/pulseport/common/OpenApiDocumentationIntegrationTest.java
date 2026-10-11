@@ -80,6 +80,13 @@ class OpenApiDocumentationIntegrationTest extends IntegrationTestSupport {
             "POST /api/v1/owner/branch-admins/{id}/reset-password",
             "GET /api/v1/manage/branches/{id}/qr",
             "GET /api/v1/manage/branches/{id}/qr-poster",
+            // M2.2
+            "POST /api/v1/auth/set-password",
+            "GET /api/v1/owner/membership-plans",
+            "POST /api/v1/owner/membership-plans",
+            "PUT /api/v1/owner/membership-plans/{id}",
+            "PATCH /api/v1/owner/membership-plans/{id}/status",
+            "GET /api/v1/manage/membership-plans",
             "POST /api/v1/internal/jobs/daily");
 
     @Autowired
