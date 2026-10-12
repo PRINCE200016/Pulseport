@@ -1,7 +1,7 @@
 import axios from 'axios';
 import { API_BASE_URL, apiClient, refreshAccessToken } from '../api/axios';
 import { statusRouteFor, toApiError, type ApiEnvelope } from '../api/errors';
-import { useAuthStore, type AuthUser } from '../store/authStore';
+import { hasSessionHint, useAuthStore, type AuthUser } from '../store/authStore';
 
 /** Backoff between /health attempts while a free-tier server wakes up (Design.md 9). */
 export const HEALTH_BACKOFF_MS = [1000, 2000, 4000, 8000];
@@ -22,6 +22,10 @@ export const pingHealth = async (): Promise<boolean> => {
  */
 export const restoreSession = async (): Promise<{ redirect: string; message?: string } | null> => {
   const store = useAuthStore.getState();
+  if (!hasSessionHint()) {
+    store.logout();
+    return null;
+  }
   try {
     await refreshAccessToken();
   } catch (error) {
