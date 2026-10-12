@@ -1,8 +1,7 @@
 # Keeps free-tier web services awake by pinging a health endpoint that does not touch the database.
-# Reusable: set the repository variable KEEPALIVE_URLS (Settings > Secrets and variables > Actions >
-# Variables) to one or more space-separated URLs, e.g.
-#   https://pulseport-api-staging.onrender.com/api/v1/health
-# With the variable unset the workflow does nothing.
+# Pings the Render staging backend by default. To ping other or more services, set the repository
+# variable KEEPALIVE_URLS (Settings > Secrets and variables > Actions > Variables) to space-separated
+# URLs; it replaces the default.
 #
 # Limits to know:
 # - Render free gives 750 instance hours per workspace per month; one service pinged all month uses
@@ -15,7 +14,8 @@ name: Keep alive
 
 on:
   schedule:
-    - cron: "*/10 * * * *"
+    # Every 5 minutes; Render sleeps a free service after 15 minutes without traffic
+    - cron: "*/5 * * * *"
   workflow_dispatch:
 
 permissions: {}
@@ -24,11 +24,10 @@ jobs:
   ping:
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    if: ${{ vars.KEEPALIVE_URLS != '' }}
     steps:
       - name: Ping health endpoints
         env:
-          URLS: ${{ vars.KEEPALIVE_URLS }}
+          URLS: ${{ vars.KEEPALIVE_URLS || 'https://pulseport-api-staging.onrender.com/api/v1/health' }}
         run: |
           status=0
           for url in $URLS; do
