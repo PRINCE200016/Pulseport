@@ -170,6 +170,8 @@ class OpenApiDocumentationIntegrationTest extends IntegrationTestSupport {
             "POST /api/v1/manage/members",
             "POST /api/v1/platform/gyms",
             "POST /api/v1/platform/settings/test-email",
+            // M6.1
+            "GET /api/v1/owner/reports/{type}",
             "POST /api/v1/internal/jobs/daily");
 
     @Autowired
