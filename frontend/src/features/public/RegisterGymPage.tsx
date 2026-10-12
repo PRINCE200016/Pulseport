@@ -2,9 +2,10 @@ import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Button } from 'antd';
 import { useQuery } from '@tanstack/react-query';
-import { useForm, useWatch } from 'react-hook-form';
+import { useForm, useWatch, type Control, type UseFormSetValue } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { http, type Schemas } from '../../api/http';
 import { toApiError } from '../../api/errors';
@@ -16,19 +17,133 @@ import { PulseTrace } from '../../components/brand/PulseTrace';
 import { AuthHeading, INDIAN_MOBILE, retryMinutes } from './shared';
 import './public-screens.css';
 
-type Values = {
+export type GymRegistrationValues = {
   gym: { name: string; city: string; state: string; address: string };
   firstBranch: { name: string; city: string; address: string; phone: string; sameAsGym: boolean };
-  owner: { fullName: string; email: string; phone: string; password: string };
+  owner: { fullName: string; email: string; phone: string; password?: string };
 };
 
-const defaults: Values = {
+export const gymRegistrationDefaults: GymRegistrationValues = {
   gym: { name: '', city: '', state: '', address: '' },
   firstBranch: { name: '', city: '', address: '', phone: '', sameAsGym: false },
   owner: { fullName: '', email: '', phone: '', password: '' },
 };
 
 const blankToUndefined = (value: string) => value.trim() || undefined;
+
+/** Registration rules, shared with the Platform Admin's Add gym sheet (which has no owner password). */
+export const gymRegistrationSchema = (t: TFunction, withPassword: boolean) => {
+  const required = (max: number) => z.string().trim().min(1, t('form.required')).max(max, t('public.register.tooLong', { max }));
+  const optional = (max: number) => z.string().max(max, t('public.register.tooLong', { max }));
+  return z.object({
+    gym: z.object({ name: required(120), city: required(100), state: required(100), address: optional(255) }),
+    firstBranch: z.object({
+      name: required(120),
+      city: required(100),
+      address: optional(255),
+      phone: z.string().refine((v) => !v || INDIAN_MOBILE.test(v), t('form.invalidPhone')),
+      sameAsGym: z.boolean(),
+    }),
+    owner: z.object({
+      fullName: z.string().trim().min(2, t('public.register.nameLength')).max(120, t('public.register.nameLength')),
+      email: z.string().trim().min(1, t('form.required')).email(t('form.invalidEmail')).max(160, t('public.register.tooLong', { max: 160 })),
+      phone: z.string().regex(INDIAN_MOBILE, t('form.invalidPhone')),
+      password: withPassword ? z.string().min(8, t('form.passwordLength')).max(72, t('form.passwordLength')) : z.string().optional(),
+    }),
+  });
+};
+
+/** Copies the gym's address and city into the branch while "same as gym" is ticked. */
+export const useSameAsGym = (control: Control<GymRegistrationValues>, setValue: UseFormSetValue<GymRegistrationValues>, submitted: boolean) => {
+  const [sameAsGym, gymAddress, gymCity] = useWatch({ control, name: ['firstBranch.sameAsGym', 'gym.address', 'gym.city'] });
+  useEffect(() => {
+    if (!sameAsGym) return;
+    setValue('firstBranch.address', gymAddress, { shouldValidate: submitted });
+    setValue('firstBranch.city', gymCity, { shouldValidate: submitted });
+  }, [sameAsGym, gymAddress, gymCity, setValue, submitted]);
+  return sameAsGym;
+};
+
+/** Request body without the owner password: trimmed, blanks left out. */
+export const registrationBody = ({ gym, firstBranch, owner }: GymRegistrationValues): Schemas['CreateGymRequest'] => ({
+  gym: { name: gym.name.trim(), city: gym.city.trim(), state: gym.state.trim(), address: blankToUndefined(gym.address) },
+  firstBranch: {
+    name: firstBranch.name.trim(),
+    city: firstBranch.city.trim(),
+    address: blankToUndefined(firstBranch.address),
+    phone: blankToUndefined(firstBranch.phone),
+  },
+  owner: { fullName: owner.fullName.trim(), email: owner.email.trim(), phone: owner.phone },
+});
+
+const phoneProps = { type: 'tel', inputMode: 'numeric', maxLength: 10, prefix: '+91' } as const;
+
+/** The gym, first branch and owner groups (Design.md 8.1); the password only for self-registration. */
+export const GymRegistrationFields = ({
+  control,
+  sameAsGym,
+  withPassword = false,
+}: {
+  control: Control<GymRegistrationValues>;
+  sameAsGym: boolean;
+  withPassword?: boolean;
+}) => {
+  const { t } = useTranslation();
+  return (
+    <>
+      <fieldset className="pp-form-group" id="pp-reg-gym">
+        <legend className="pp-form-group__title">{t('public.register.gymGroup')}</legend>
+        <TextField control={control} name="gym.name" label={t('public.register.gymName')} autoComplete="organization" />
+        <TextField control={control} name="gym.city" label={t('public.register.gymCity')} autoComplete="address-level2" />
+        <TextField control={control} name="gym.state" label={t('public.register.gymState')} autoComplete="address-level1" />
+        <TextField control={control} name="gym.address" label={t('public.register.gymAddress')} required={false} autoComplete="street-address" />
+      </fieldset>
+
+      <fieldset className="pp-form-group" id="pp-reg-branch">
+        <legend className="pp-form-group__title">{t('public.register.branchGroup')}</legend>
+        <TextField control={control} name="firstBranch.name" label={t('public.register.branchName')} hint={t('public.register.branchNameHint')} autoComplete="off" />
+        <CheckboxField control={control} name="firstBranch.sameAsGym" label={t('public.register.sameAsGym')} />
+        <TextField control={control} name="firstBranch.city" label={t('public.register.branchCity')} disabled={sameAsGym} autoComplete="off" />
+        <TextField control={control} name="firstBranch.address" label={t('public.register.branchAddress')} required={false} disabled={sameAsGym} autoComplete="off" />
+        <TextField
+          control={control}
+          name="firstBranch.phone"
+          label={t('public.register.branchPhone')}
+          hint={t('public.register.branchPhoneHint')}
+          required={false}
+          autoComplete="off"
+          {...phoneProps}
+        />
+      </fieldset>
+
+      <fieldset className="pp-form-group" id="pp-reg-account">
+        <legend className="pp-form-group__title">{t('public.register.accountGroup')}</legend>
+        <TextField control={control} name="owner.fullName" label={t('public.register.ownerName')} autoComplete="name" />
+        <TextField
+          control={control}
+          name="owner.email"
+          label={t('public.register.ownerEmail')}
+          hint={t('public.register.ownerEmailHint')}
+          type="email"
+          inputMode="email"
+          autoComplete="email"
+          spellCheck={false}
+        />
+        <TextField
+          control={control}
+          name="owner.phone"
+          label={t('public.register.ownerPhone')}
+          hint={t('public.register.gymContactHint')}
+          autoComplete="tel-national"
+          {...phoneProps}
+        />
+        {withPassword && (
+          <PasswordField control={control} name="owner.password" label={t('public.register.ownerPassword')} hint={t('public.changePassword.hint')} />
+        )}
+      </fieldset>
+    </>
+  );
+};
 
 /** /register-gym/:token, from the platform registration QR (Design.md 8.1). */
 export const RegisterGymPage = () => {
@@ -59,37 +174,13 @@ const RegisterGymForm = ({ token }: { token: string }) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [alert, setAlert] = useState<string | null>(null);
+  const schema = useMemo(() => gymRegistrationSchema(t, true), [t]);
 
-  const schema = useMemo(() => {
-    const required = (max: number) => z.string().trim().min(1, t('form.required')).max(max, t('public.register.tooLong', { max }));
-    const optional = (max: number) => z.string().max(max, t('public.register.tooLong', { max }));
-    const mobile = z.string().regex(INDIAN_MOBILE, t('form.invalidPhone'));
-    return z.object({
-      gym: z.object({ name: required(120), city: required(100), state: required(100), address: optional(255) }),
-      firstBranch: z.object({
-        name: required(120),
-        city: required(100),
-        address: optional(255),
-        phone: z.string().refine((v) => !v || INDIAN_MOBILE.test(v), t('form.invalidPhone')),
-        sameAsGym: z.boolean(),
-      }),
-      owner: z.object({
-        fullName: z.string().trim().min(2, t('public.register.nameLength')).max(120, t('public.register.nameLength')),
-        email: z.string().trim().min(1, t('form.required')).email(t('form.invalidEmail')).max(160, t('public.register.tooLong', { max: 160 })),
-        phone: mobile,
-        password: z.string().min(8, t('form.passwordLength')).max(72, t('form.passwordLength')),
-      }),
-    });
-  }, [t]);
-
-  const { control, handleSubmit, setError, setValue, formState } = useForm<Values>({ resolver: zodResolver(schema), defaultValues: defaults });
-  const [sameAsGym, gymAddress, gymCity] = useWatch({ control, name: ['firstBranch.sameAsGym', 'gym.address', 'gym.city'] });
-
-  useEffect(() => {
-    if (!sameAsGym) return;
-    setValue('firstBranch.address', gymAddress, { shouldValidate: formState.isSubmitted });
-    setValue('firstBranch.city', gymCity, { shouldValidate: formState.isSubmitted });
-  }, [sameAsGym, gymAddress, gymCity, setValue, formState.isSubmitted]);
+  const { control, handleSubmit, setError, setValue, formState } = useForm<GymRegistrationValues>({
+    resolver: zodResolver(schema),
+    defaultValues: gymRegistrationDefaults,
+  });
+  const sameAsGym = useSameAsGym(control, setValue, formState.isSubmitted);
 
   // A long form: closing the tab by accident asks first (Design.md 1.5)
   const guard = formState.isDirty && !formState.isSubmitSuccessful;
@@ -100,18 +191,10 @@ const RegisterGymForm = ({ token }: { token: string }) => {
     return () => window.removeEventListener('beforeunload', warn);
   }, [guard]);
 
-  const onSubmit = async ({ gym, firstBranch, owner }: Values) => {
+  const onSubmit = async (values: GymRegistrationValues) => {
     setAlert(null);
-    const body: Schemas['GymRegistrationRequest'] = {
-      gym: { name: gym.name.trim(), city: gym.city.trim(), state: gym.state.trim(), address: blankToUndefined(gym.address) },
-      firstBranch: {
-        name: firstBranch.name.trim(),
-        city: firstBranch.city.trim(),
-        address: blankToUndefined(firstBranch.address),
-        phone: blankToUndefined(firstBranch.phone),
-      },
-      owner: { fullName: owner.fullName.trim(), email: owner.email.trim(), phone: owner.phone, password: owner.password },
-    };
+    const base = registrationBody(values);
+    const body: Schemas['GymRegistrationRequest'] = { ...base, owner: { ...base.owner, password: values.owner.password ?? '' } };
     try {
       await http.post<Schemas['GymRegistrationResponse']>(`/public/gym-registration/${encodeURIComponent(token)}`, body);
       navigate('/pending?from=registration', { replace: true, state: { email: body.owner.email } });
@@ -123,8 +206,6 @@ const RegisterGymForm = ({ token }: { token: string }) => {
     }
   };
 
-  const phoneProps = { type: 'tel', inputMode: 'numeric', maxLength: 10, prefix: '+91' } as const;
-
   return (
     <div className="pp-auth">
       <AuthHeading title={t('public.register.title')}>{t('public.register.intro')}</AuthHeading>
@@ -135,55 +216,7 @@ const RegisterGymForm = ({ token }: { token: string }) => {
       </nav>
       <p className="pp-muted pp-auth__note">{t('public.allRequired')}</p>
       <form className="pp-auth__form" onSubmit={handleSubmit(onSubmit)} noValidate>
-        <fieldset className="pp-form-group" id="pp-reg-gym">
-          <legend className="pp-form-group__title">{t('public.register.gymGroup')}</legend>
-          <TextField control={control} name="gym.name" label={t('public.register.gymName')} autoComplete="organization" />
-          <TextField control={control} name="gym.city" label={t('public.register.gymCity')} autoComplete="address-level2" />
-          <TextField control={control} name="gym.state" label={t('public.register.gymState')} autoComplete="address-level1" />
-          <TextField control={control} name="gym.address" label={t('public.register.gymAddress')} required={false} autoComplete="street-address" />
-        </fieldset>
-
-        <fieldset className="pp-form-group" id="pp-reg-branch">
-          <legend className="pp-form-group__title">{t('public.register.branchGroup')}</legend>
-          <TextField control={control} name="firstBranch.name" label={t('public.register.branchName')} hint={t('public.register.branchNameHint')} autoComplete="off" />
-          <CheckboxField control={control} name="firstBranch.sameAsGym" label={t('public.register.sameAsGym')} />
-          <TextField control={control} name="firstBranch.city" label={t('public.register.branchCity')} disabled={sameAsGym} autoComplete="off" />
-          <TextField control={control} name="firstBranch.address" label={t('public.register.branchAddress')} required={false} disabled={sameAsGym} autoComplete="off" />
-          <TextField
-            control={control}
-            name="firstBranch.phone"
-            label={t('public.register.branchPhone')}
-            hint={t('public.register.branchPhoneHint')}
-            required={false}
-            autoComplete="off"
-            {...phoneProps}
-          />
-        </fieldset>
-
-        <fieldset className="pp-form-group" id="pp-reg-account">
-          <legend className="pp-form-group__title">{t('public.register.accountGroup')}</legend>
-          <TextField control={control} name="owner.fullName" label={t('public.register.ownerName')} autoComplete="name" />
-          <TextField
-            control={control}
-            name="owner.email"
-            label={t('public.register.ownerEmail')}
-            hint={t('public.register.ownerEmailHint')}
-            type="email"
-            inputMode="email"
-            autoComplete="email"
-            spellCheck={false}
-          />
-          <TextField
-            control={control}
-            name="owner.phone"
-            label={t('public.register.ownerPhone')}
-            hint={t('public.register.gymContactHint')}
-            autoComplete="tel-national"
-            {...phoneProps}
-          />
-          <PasswordField control={control} name="owner.password" label={t('public.register.ownerPassword')} hint={t('public.changePassword.hint')} />
-        </fieldset>
-
+        <GymRegistrationFields control={control} sameAsGym={sameAsGym} withPassword />
         <FormAlert>{alert}</FormAlert>
         <StickyActionBar>
           <Button type="primary" htmlType="submit" size="large" loading={formState.isSubmitting}>

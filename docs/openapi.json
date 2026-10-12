@@ -2247,6 +2247,229 @@
         ]
       }
     },
+    "/api/v1/platform/settings/test-email": {
+      "post": {
+        "tags": [
+          "Platform - settings"
+        ],
+        "summary": "Send a test email to yourself",
+        "description": "Sends a short email synchronously to the calling admin's own address through the configured provider. Returns delivered=true with the masked recipient, or delivered=false with the provider's reason (never the API key). 429 RATE_LIMITED after 5 per hour per admin.",
+        "operationId": "testEmail",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseTestEmailResultDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/platform/gyms": {
+      "get": {
+        "tags": [
+          "Platform - gyms"
+        ],
+        "summary": "List gyms",
+        "description": "Filters: status, city (exact, case-insensitive), search (name, owner, email, phone or gym code). Paginated, newest first by default; size up to 100.",
+        "operationId": "list_2",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PENDING",
+                "ACTIVE",
+                "REJECTED",
+                "GRACE",
+                "ON_HOLD",
+                "BLOCKED",
+                "DELETION_SCHEDULED",
+                "DELETED"
+              ]
+            }
+          },
+          {
+            "name": "city",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "pageable",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Pageable"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponsePageResponseGymListItemDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Platform - gyms"
+        ],
+        "summary": "Add a gym",
+        "description": "Same payload as the public registration without the owner password. Creates the gym PENDING (approve it as usual) and emails the owner a set-password link. 409 DUPLICATE on owner.email.",
+        "operationId": "create_2",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateGymRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseGymDetailDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/api/v1/platform/gyms/{gymId}/subscriptions": {
       "get": {
         "tags": [
@@ -2508,7 +2731,7 @@
         ],
         "summary": "Create a buddy template",
         "description": "Category, language, condition (default ANY) and text of up to 500 characters. Allowed placeholders: {buddy_name}, {streak}, {days}, {steps}; anything else is 400 VALIDATION_ERROR.",
-        "operationId": "create_2",
+        "operationId": "create_3",
         "requestBody": {
           "content": {
             "application/json": {
@@ -2669,7 +2892,7 @@
         ],
         "summary": "Create a membership plan",
         "description": "SINGLE_BRANCH needs branchId (an active branch of the gym); ALL_BRANCHES must not have one. 409 DUPLICATE if a plan with the same name exists for the same branch or the whole gym.",
-        "operationId": "create_3",
+        "operationId": "create_4",
         "requestBody": {
           "content": {
             "application/json": {
@@ -2891,7 +3114,7 @@
         ],
         "summary": "Add a branch",
         "description": "Issues the branch code (D16) and a fixed member QR token. 422 PLAN_LIMIT_REACHED when the gym already has as many active branches as its plan allows.",
-        "operationId": "create_4",
+        "operationId": "create_5",
         "requestBody": {
           "content": {
             "application/json": {
@@ -3044,7 +3267,7 @@
         ],
         "summary": "Add a Branch Admin",
         "description": "Creates the account for an active branch of the caller's gym and emails a temporary password; the admin must change it at first sign-in. 409 DUPLICATE if the email is already registered.",
-        "operationId": "create_5",
+        "operationId": "create_6",
         "requestBody": {
           "content": {
             "application/json": {
@@ -3406,6 +3629,180 @@
               "*/*": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiResponseBuddyChatResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/manage/members": {
+      "get": {
+        "tags": [
+          "Manage - members"
+        ],
+        "summary": "List members",
+        "description": "Approved members (ACTIVE and INACTIVE). Filters: status, branchId (Gym Owner only; a Branch Admin always gets their own branch), membershipState=ACTIVE|EXPIRING|EXPIRED (coverage today), search (name, member code, email or phone). Sort: fullName, userCode, createdAt, approvedAt, id.",
+        "operationId": "list_9",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ACTIVE",
+                "INACTIVE"
+              ]
+            }
+          },
+          {
+            "name": "branchId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "membershipState",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ACTIVE",
+                "EXPIRING",
+                "EXPIRED"
+              ]
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "pageable",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Pageable"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponsePageResponseMemberListItemDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Manage - members"
+        ],
+        "summary": "Add a member",
+        "description": "Creates an ACTIVE member with a member code in an active branch (Gym Owner: branchId required; Branch Admin: own branch, another branch is 404) and emails a set-password link. Optional first membership follows the assign rules. 409 DUPLICATE on email (any account) or phone (a member of this gym); 422 PLAN_LIMIT_REACHED when the gym's member limit is reached.",
+        "operationId": "create_7",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateMemberRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseMemberDetailDto"
                 }
               }
             }
@@ -3826,7 +4223,7 @@
         ],
         "summary": "Post an announcement",
         "description": "Gym Owner: branchId, or none for every branch. Branch Admin: always their own branch (another branchId is 404). expiresAt defaults to 30 days, at most 90 days ahead. Active members addressed get an in-app ANNOUNCEMENT notification.",
-        "operationId": "create_6",
+        "operationId": "create_8",
         "requestBody": {
           "content": {
             "application/json": {
@@ -5938,107 +6335,6 @@
         ]
       }
     },
-    "/api/v1/platform/gyms": {
-      "get": {
-        "tags": [
-          "Platform - gyms"
-        ],
-        "summary": "List gyms",
-        "description": "Filters: status, city (exact, case-insensitive), search (name, owner, email, phone or gym code). Paginated, newest first by default; size up to 100.",
-        "operationId": "list_2",
-        "parameters": [
-          {
-            "name": "status",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "PENDING",
-                "ACTIVE",
-                "REJECTED",
-                "GRACE",
-                "ON_HOLD",
-                "BLOCKED",
-                "DELETION_SCHEDULED",
-                "DELETED"
-              ]
-            }
-          },
-          {
-            "name": "city",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "search",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "pageable",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/Pageable"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponsePageResponseGymListItemDto"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
-      }
-    },
     "/api/v1/platform/gyms/{gymId}": {
       "get": {
         "tags": [
@@ -6922,7 +7218,7 @@
           "Member - me"
         ],
         "summary": "Home screen in one call",
-        "description": "Today's activity, goals, consent flag, membership alert, unread notifications and the current streak in days (today not logged yet keeps it; a missed day resets it to 0). buddyMessage is Pulsy's template message: a morning greeting (or a comeback nudge after 7+ idle days) before today's first log, afterwards a streak, goal or log reaction.",
+        "description": "Today's activity, goals, consent flag, membership alert, unread notifications and the current streak in days (today not logged yet keeps it; a missed day resets it to 0). buddyMessage is Pulsy's template message: a morning greeting (or a comeback nudge after more than 7 idle days) before today's first log, afterwards a streak, goal or log reaction.",
         "operationId": "home",
         "responses": {
           "200": {
@@ -7471,115 +7767,6 @@
               "*/*": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiResponsePageResponseMembershipPlanDto"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
-      }
-    },
-    "/api/v1/manage/members": {
-      "get": {
-        "tags": [
-          "Manage - members"
-        ],
-        "summary": "List members",
-        "description": "Approved members (ACTIVE and INACTIVE). Filters: status, branchId (Gym Owner only; a Branch Admin always gets their own branch), membershipState=ACTIVE|EXPIRING|EXPIRED (coverage today), search (name, member code, email or phone). Sort: fullName, userCode, createdAt, approvedAt, id.",
-        "operationId": "list_9",
-        "parameters": [
-          {
-            "name": "status",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "ACTIVE",
-                "INACTIVE"
-              ]
-            }
-          },
-          {
-            "name": "branchId",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "integer",
-              "format": "int64"
-            }
-          },
-          {
-            "name": "membershipState",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "ACTIVE",
-                "EXPIRING",
-                "EXPIRED"
-              ]
-            }
-          },
-          {
-            "name": "search",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "pageable",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/Pageable"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponsePageResponseMemberListItemDto"
                 }
               }
             }
@@ -10246,41 +10433,14 @@
           }
         }
       },
-      "RecordSubscriptionRequest": {
-        "required": [
-          "amountPaid",
-          "planId"
-        ],
-        "type": "object",
-        "properties": {
-          "planId": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "startDate": {
-            "type": "string",
-            "format": "date"
-          },
-          "amountPaid": {
-            "minimum": 0,
-            "exclusiveMinimum": false,
-            "type": "number"
-          },
-          "paymentNote": {
-            "maxLength": 500,
-            "minLength": 0,
-            "type": "string"
-          }
-        }
-      },
-      "ApiResponseRecordSubscriptionResponse": {
+      "ApiResponseTestEmailResultDto": {
         "type": "object",
         "properties": {
           "success": {
             "type": "boolean"
           },
           "data": {
-            "$ref": "#/components/schemas/RecordSubscriptionResponse"
+            "$ref": "#/components/schemas/TestEmailResultDto"
           },
           "message": {
             "type": "string"
@@ -10296,6 +10456,217 @@
           },
           "requestId": {
             "type": "string"
+          }
+        }
+      },
+      "TestEmailResultDto": {
+        "type": "object",
+        "properties": {
+          "delivered": {
+            "type": "boolean"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
+      "CreateGymRequest": {
+        "required": [
+          "firstBranch",
+          "gym",
+          "owner"
+        ],
+        "type": "object",
+        "properties": {
+          "gym": {
+            "$ref": "#/components/schemas/GymDetails"
+          },
+          "firstBranch": {
+            "$ref": "#/components/schemas/BranchDetails"
+          },
+          "owner": {
+            "$ref": "#/components/schemas/OwnerContact"
+          }
+        }
+      },
+      "OwnerContact": {
+        "required": [
+          "email",
+          "fullName",
+          "phone"
+        ],
+        "type": "object",
+        "properties": {
+          "fullName": {
+            "maxLength": 120,
+            "minLength": 2,
+            "type": "string"
+          },
+          "email": {
+            "maxLength": 160,
+            "minLength": 0,
+            "type": "string"
+          },
+          "phone": {
+            "pattern": "^[6-9]\\d{9}$",
+            "type": "string"
+          }
+        }
+      },
+      "ApiResponseGymDetailDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "#/components/schemas/GymDetailDto"
+          },
+          "message": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "fieldErrors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldErrorItem"
+            }
+          },
+          "requestId": {
+            "type": "string"
+          }
+        }
+      },
+      "BranchSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "branchCode": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "INACTIVE"
+            ]
+          },
+          "attendanceEnabled": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "GymDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "gymCode": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "ownerName": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "timezone": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "ACTIVE",
+              "REJECTED",
+              "GRACE",
+              "ON_HOLD",
+              "BLOCKED",
+              "DELETION_SCHEDULED",
+              "DELETED"
+            ]
+          },
+          "rejectionReason": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "approvedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "blockedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "deletionScheduledAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "owner": {
+            "$ref": "#/components/schemas/Owner"
+          },
+          "branches": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BranchSummary"
+            }
+          },
+          "usage": {
+            "$ref": "#/components/schemas/Usage"
+          },
+          "currentSubscription": {
+            "$ref": "#/components/schemas/GymSubscriptionDto"
+          },
+          "upcomingSubscription": {
+            "$ref": "#/components/schemas/GymSubscriptionDto"
+          },
+          "paidUntil": {
+            "type": "string",
+            "format": "date"
           }
         }
       },
@@ -10357,6 +10728,105 @@
           "createdAt": {
             "type": "string",
             "format": "date-time"
+          }
+        }
+      },
+      "Owner": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "lastLoginAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "Usage": {
+        "type": "object",
+        "properties": {
+          "activeBranches": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "maxBranches": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "activeMembers": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "maxMembers": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "RecordSubscriptionRequest": {
+        "required": [
+          "amountPaid",
+          "planId"
+        ],
+        "type": "object",
+        "properties": {
+          "planId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "amountPaid": {
+            "minimum": 0,
+            "exclusiveMinimum": false,
+            "type": "number"
+          },
+          "paymentNote": {
+            "maxLength": 500,
+            "minLength": 0,
+            "type": "string"
+          }
+        }
+      },
+      "ApiResponseRecordSubscriptionResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "#/components/schemas/RecordSubscriptionResponse"
+          },
+          "message": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "fieldErrors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldErrorItem"
+            }
+          },
+          "requestId": {
+            "type": "string"
           }
         }
       },
@@ -10774,6 +11244,49 @@
             "maxLength": 500,
             "minLength": 0,
             "type": "string"
+          }
+        }
+      },
+      "CreateMemberRequest": {
+        "required": [
+          "email",
+          "fullName",
+          "phone"
+        ],
+        "type": "object",
+        "properties": {
+          "fullName": {
+            "maxLength": 120,
+            "minLength": 2,
+            "type": "string"
+          },
+          "phone": {
+            "pattern": "^[6-9]\\d{9}$",
+            "type": "string"
+          },
+          "email": {
+            "maxLength": 160,
+            "minLength": 0,
+            "type": "string"
+          },
+          "gender": {
+            "type": "string",
+            "enum": [
+              "MALE",
+              "FEMALE",
+              "OTHER"
+            ]
+          },
+          "dateOfBirth": {
+            "type": "string",
+            "format": "date"
+          },
+          "branchId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "membership": {
+            "$ref": "#/components/schemas/AssignMembershipRequest"
           }
         }
       },
@@ -12417,203 +12930,6 @@
             "format": "int64"
           },
           "totalPages": {
-            "type": "integer",
-            "format": "int32"
-          }
-        }
-      },
-      "ApiResponseGymDetailDto": {
-        "type": "object",
-        "properties": {
-          "success": {
-            "type": "boolean"
-          },
-          "data": {
-            "$ref": "#/components/schemas/GymDetailDto"
-          },
-          "message": {
-            "type": "string"
-          },
-          "errorCode": {
-            "type": "string"
-          },
-          "fieldErrors": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/FieldErrorItem"
-            }
-          },
-          "requestId": {
-            "type": "string"
-          }
-        }
-      },
-      "BranchSummary": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "branchCode": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          },
-          "city": {
-            "type": "string"
-          },
-          "phone": {
-            "type": "string"
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "ACTIVE",
-              "INACTIVE"
-            ]
-          },
-          "attendanceEnabled": {
-            "type": "boolean"
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time"
-          }
-        }
-      },
-      "GymDetailDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "gymCode": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          },
-          "ownerName": {
-            "type": "string"
-          },
-          "email": {
-            "type": "string"
-          },
-          "phone": {
-            "type": "string"
-          },
-          "address": {
-            "type": "string"
-          },
-          "city": {
-            "type": "string"
-          },
-          "state": {
-            "type": "string"
-          },
-          "timezone": {
-            "type": "string"
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "PENDING",
-              "ACTIVE",
-              "REJECTED",
-              "GRACE",
-              "ON_HOLD",
-              "BLOCKED",
-              "DELETION_SCHEDULED",
-              "DELETED"
-            ]
-          },
-          "rejectionReason": {
-            "type": "string"
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "approvedAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "blockedAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "deletionScheduledAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "owner": {
-            "$ref": "#/components/schemas/Owner"
-          },
-          "branches": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/BranchSummary"
-            }
-          },
-          "usage": {
-            "$ref": "#/components/schemas/Usage"
-          },
-          "currentSubscription": {
-            "$ref": "#/components/schemas/GymSubscriptionDto"
-          },
-          "upcomingSubscription": {
-            "$ref": "#/components/schemas/GymSubscriptionDto"
-          },
-          "paidUntil": {
-            "type": "string",
-            "format": "date"
-          }
-        }
-      },
-      "Owner": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "fullName": {
-            "type": "string"
-          },
-          "email": {
-            "type": "string"
-          },
-          "phone": {
-            "type": "string"
-          },
-          "status": {
-            "type": "string"
-          },
-          "lastLoginAt": {
-            "type": "string",
-            "format": "date-time"
-          }
-        }
-      },
-      "Usage": {
-        "type": "object",
-        "properties": {
-          "activeBranches": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "maxBranches": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "activeMembers": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "maxMembers": {
             "type": "integer",
             "format": "int32"
           }

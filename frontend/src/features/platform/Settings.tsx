@@ -12,7 +12,10 @@ import { toast } from '../../app/navigation';
 import { PageHeader, PageSkeleton } from '../../components/ui/Page';
 import { QueryError } from '../../components/ui/data';
 import { DownloadButton, StickyActionBar } from '../../components/ui/controls';
-import { applyServerErrors, NumberField } from '../../components/form/form';
+import { applyServerErrors, FormAlert, NumberField } from '../../components/form/form';
+import { toApiError } from '../../api/errors';
+import { useAuthStore } from '../../store/authStore';
+import type { Schemas } from '../../api/http';
 import { invalidatePlatform, keys, api, type Settings } from './api';
 import { useUnsavedGuard } from './shared';
 import './platform.css';
@@ -39,6 +42,43 @@ const QrPreview = ({ alt }: { alt: string }) => {
   if (qr.isLoading) return <Skeleton.Image active className="pp-qr" />;
   if (!qr.data) return null;
   return <img src={qr.data} alt={alt} className="pp-qr" width={200} height={200} />;
+};
+
+/** Sends a test email to the signed-in admin to diagnose delivery (Design.md 8.2 Settings). */
+export const TestEmailSection = () => {
+  const { t } = useTranslation();
+  const email = useAuthStore((s) => s.user?.email);
+  const send = useMutation({ mutationFn: () => http.post<Schemas['TestEmailResultDto']>('/platform/settings/test-email') });
+  const result = send.data;
+  const failure = send.error ? toApiError(send.error) : null;
+  return (
+    <section className="pp-form-group pp-form-narrow" aria-labelledby="pp-test-email-title">
+      <h2 className="pp-form-group__title" id="pp-test-email-title">
+        {t('platform.settings.testEmail.title')}
+      </h2>
+      <p className="pp-muted pp-flush">{t('platform.settings.testEmail.intro')}</p>
+      <Button size="large" block loading={send.isPending} onClick={() => send.mutate()} className="pp-test-email__button">
+        {t('platform.settings.testEmail.send', { email: email ?? '' })}
+      </Button>
+      <div aria-live="polite">
+        {result?.delivered && (
+          <p className="pp-test-email--ok" role="status">
+            {t('platform.settings.testEmail.delivered', { to: result.to, provider: result.provider })}
+          </p>
+        )}
+        {result && !result.delivered && (
+          <FormAlert>
+            <strong>{t('platform.settings.testEmail.failed', { provider: result.provider })}</strong>
+            <p className="pp-break pp-flush">{result.reason}</p>
+            <p className="pp-flush">{t('platform.settings.testEmail.check')}</p>
+          </FormAlert>
+        )}
+        {failure && (
+          <FormAlert>{failure.code === 'RATE_LIMITED' ? t('platform.settings.testEmail.tooMany') : failure.message ?? t('errors.generic')}</FormAlert>
+        )}
+      </div>
+    </section>
+  );
 };
 
 const SettingsPage = () => {
@@ -123,6 +163,8 @@ const SettingsPage = () => {
           <DownloadButton url="/platform/settings/registration-qr?format=pdf" fileName="pulseport-gym-registration-poster.pdf" label={t('platform.settings.downloadPdf')} block />
         </div>
       </section>
+
+      <TestEmailSection />
     </div>
   );
 };

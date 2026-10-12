@@ -321,7 +321,23 @@
       "qrAlt": "Gym registration QR code",
       "qrNote": "This QR never changes. Every registration still needs your approval.",
       "downloadPng": "Download QR (PNG)",
-      "downloadPdf": "Download poster (PDF)"
+      "downloadPdf": "Download poster (PDF)",
+      "testEmail": {
+        "title": "Email delivery",
+        "intro": "Send a short test email to yourself to check that email reaches inboxes.",
+        "send": "Send test email to {{email}}",
+        "delivered": "Sent to {{to}} through {{provider}}. Check your inbox and the spam folder.",
+        "failed": "Not delivered through {{provider}}",
+        "check": "Check that the sender address is verified in Brevo, that the API key is correct and active, and look in the spam folder.",
+        "tooMany": "You can send 5 test emails an hour. Try again later."
+      }
+    },
+    "addGym": {
+      "action": "Add gym",
+      "title": "Add gym",
+      "intro": "The gym is created as a request and waits for approval as usual. The owner gets an email to set their password.",
+      "submit": "Add gym",
+      "done": "{{name}} added. Approve it from the request."
     }
   }
 }

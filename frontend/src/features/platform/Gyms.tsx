@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { PlusOutlined } from '@ant-design/icons';
 import { Button, Input, Segmented, Select } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { StatusTag } from '../../components/StatusTag';
 import { ListCard, PageHeader } from '../../components/ui/Page';
 import { DataTable, useIsCompact, usePagedQuery } from '../../components/ui/data';
-import { FilterBar } from '../../components/ui/controls';
+import { FilterBar, StickyActionBar } from '../../components/ui/controls';
 import { toApiError } from '../../api/errors';
 import { toast } from '../../app/navigation';
 import { useUrlState } from '../../hooks/useUrlState';
@@ -55,10 +56,16 @@ const GymsPage = () => {
   }, [query.error, set, t]);
 
   const clear = () => set({ status: null, city: null, search: null });
+  const { search } = useLocation();
+  const addButton = (
+    <Button type="primary" size="large" icon={<PlusOutlined />} onClick={() => navigate(`new${search}`)}>
+      {t('platform.addGym.action')}
+    </Button>
+  );
 
   return (
     <div className="pp-page">
-      <PageHeader title={t('platform.gyms.title')} />
+      <PageHeader title={t('platform.gyms.title')} actions={compact ? undefined : addButton} />
       <FilterBar
         search={{ value: values.search, onChange: (v) => set({ search: v }), placeholder: t('platform.gyms.search'), label: t('platform.gyms.searchLabel') }}
         values={values}
@@ -136,6 +143,8 @@ const GymsPage = () => {
           { title: t('platform.gyms.col.status'), dataIndex: 'status', render: (v: string) => <StatusTag status={v} /> },
         ]}
       />
+      {compact && <StickyActionBar>{addButton}</StickyActionBar>}
+      <Outlet />
     </div>
   );
 };

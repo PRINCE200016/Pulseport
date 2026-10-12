@@ -264,6 +264,19 @@
       "tipPrint": "Print on A4 and place it at reception at eye level.",
       "tipFixed": "This QR never changes.",
       "notFound": "This branch's QR isn't available."
+    },
+    "add": {
+      "action": "Add member",
+      "title": "Add member",
+      "intro": "The member is active at once and gets an email to set their password.",
+      "email": "Email",
+      "emailHint": "Used to sign in. It cannot be changed later.",
+      "branchRequired": "Choose a branch.",
+      "branchFirst": "Choose a branch first.",
+      "planGroup": "First membership (optional)",
+      "planHint": "Leave empty to add a membership later.",
+      "submit": "Add member",
+      "done": "{{name}} added. Member code {{code}}."
     }
   }
 }

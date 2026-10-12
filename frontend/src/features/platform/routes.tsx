@@ -28,7 +28,11 @@ export const platformRoutes: RouteObject[] = [
     element: page(gymRequests),
     children: [{ path: ':gymId', element: page(named(gymRequests, 'GymRequestDetail'), 'detail') }],
   },
-  { path: 'gyms', element: page(() => import('./Gyms')) },
+  {
+    path: 'gyms',
+    element: page(() => import('./Gyms')),
+    children: [{ path: 'new', element: page(named(() => import('./AddGymSheet'), 'AddGymSheet'), null) }],
+  },
   {
     path: 'gyms/:gymId',
     element: page(() => import('./GymDetail'), 'detail'),

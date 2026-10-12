@@ -178,3 +178,94 @@ describe('subscription period (D11)', () => {
     expect(periodEnd('2027-01-31', 'MONTHLY')).toBe('2027-02-27');
   });
 });
+
+describe('add gym (add-on)', () => {
+  const fill = async (user: ReturnType<typeof userEvent.setup>, sheet: HTMLElement) => {
+    await user.type(within(sheet).getByLabelText('Gym name'), 'Iron Temple Fitness');
+    await user.type(within(sheet).getAllByLabelText('City')[0]!, 'Bengaluru');
+    await user.type(within(sheet).getByLabelText('State'), 'Karnataka');
+    await user.type(within(sheet).getByLabelText('Branch name'), 'Koramangala');
+    await user.type(within(sheet).getAllByLabelText('City')[1]!, 'Bengaluru');
+    await user.type(within(sheet).getByLabelText('Your full name'), 'Rahul Sharma');
+    await user.type(within(sheet).getByLabelText('Email'), 'rahul@irontemple.in');
+    await user.type(within(sheet).getByLabelText('Mobile number'), '9876543210');
+    await user.click(within(sheet).getByRole('button', { name: 'Add gym' }));
+  };
+
+  it('posts the registration groups without a password and opens the new request', async () => {
+    const user = userEvent.setup();
+    let body: { gym?: unknown; owner?: unknown } | null = null;
+    useServer((config) => {
+      if (config.url === '/platform/gyms' && config.method === 'get') return { data: page([]) };
+      if (config.url === '/platform/gyms' && config.method === 'post') {
+        body = JSON.parse(config.data as string);
+        return { status: 201, data: gym('PENDING') };
+      }
+      if (config.url === '/platform/gyms/7') return { data: gym('PENDING') };
+      return undefined;
+    });
+    renderPlatform('/platform/gyms/new');
+
+    const sheet = await screen.findByRole('dialog');
+    expect(within(sheet).queryByLabelText(/password/i)).not.toBeInTheDocument();
+    await fill(user, sheet);
+
+    await waitFor(() => expect(body).not.toBeNull());
+    expect(body!.owner).toEqual({ fullName: 'Rahul Sharma', email: 'rahul@irontemple.in', phone: '9876543210' });
+    expect(body!.gym).toMatchObject({ name: 'Iron Temple Fitness', city: 'Bengaluru', state: 'Karnataka' });
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Add gym' })).not.toBeInTheDocument());
+  });
+
+  it('shows a duplicate owner email under the field', async () => {
+    const user = userEvent.setup();
+    useServer((config) => {
+      if (config.url === '/platform/gyms' && config.method === 'get') return { data: page([]) };
+      if (config.url === '/platform/gyms' && config.method === 'post')
+        return {
+          status: 409,
+          data: { success: false, errorCode: 'DUPLICATE', message: 'Exists', fieldErrors: [{ field: 'owner.email', message: 'Email is already registered' }] },
+        };
+      return undefined;
+    });
+    renderPlatform('/platform/gyms/new');
+    const sheet = await screen.findByRole('dialog');
+    await fill(user, sheet);
+    expect(await within(sheet).findByText('Email is already registered')).toBeInTheDocument();
+  });
+});
+
+describe('test email (add-on)', () => {
+  const settings = { gracePeriodDays: 7, deletionRetentionDays: 90, chatRetentionDays: 7, registrationUrl: 'https://example.com/register-gym/x' };
+  const serve = (reply: Reply) =>
+    useServer((config) => {
+      if (config.url === '/platform/settings') return { data: settings };
+      if (config.url === '/platform/settings/test-email' && config.method === 'post') return reply;
+      return undefined;
+    });
+
+  it('shows the masked recipient when delivered', async () => {
+    const user = userEvent.setup();
+    serve({ data: { delivered: true, provider: 'BREVO', to: 'r***@example.com' } });
+    renderPlatform('/platform/settings');
+    await user.click(await screen.findByRole('button', { name: 'Send test email to rahul@example.com' }));
+    expect(await screen.findByText(/Sent to r\*\*\*@example.com through BREVO/)).toBeInTheDocument();
+  });
+
+  it("shows the provider's reason and what to check when not delivered", async () => {
+    const user = userEvent.setup();
+    serve({ data: { delivered: false, provider: 'BREVO', reason: 'Brevo did not accept the email: HTTP 401 (unauthorized)' } });
+    renderPlatform('/platform/settings');
+    await user.click(await screen.findByRole('button', { name: /Send test email/ }));
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('HTTP 401 (unauthorized)');
+    expect(alert).toHaveTextContent('verified in Brevo');
+  });
+
+  it('explains the hourly limit', async () => {
+    const user = userEvent.setup();
+    serve({ status: 429, data: { success: false, errorCode: 'RATE_LIMITED', message: 'Too many' } });
+    renderPlatform('/platform/settings');
+    await user.click(await screen.findByRole('button', { name: /Send test email/ }));
+    expect(await screen.findByText('You can send 5 test emails an hour. Try again later.')).toBeInTheDocument();
+  });
+});
