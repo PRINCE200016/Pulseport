@@ -155,9 +155,16 @@ public class MembershipService {
             throw fieldError("days", "days must be between 1 and 90");
         }
         LocalDate today = today();
+        return renewalsDue(today, today.plusDays(days), branchId, pageable);
+    }
+
+    /** The renewals-due rule (D30) for any window [from, to], soonest first; used by the reports (M6.1). */
+    @Transactional(readOnly = true)
+    public PageResponse<RenewalDueDto> renewalsDue(LocalDate from, LocalDate to, Long branchId, Pageable pageable) {
+        LocalDate today = today();
         Pageable byEndDate = PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(),
                 Sort.by("endDate").ascending().and(Sort.by("id")));
-        Page<MemberMembership> page = memberMembershipRepository.findRenewalsDue(today, today.plusDays(days), branchId, byEndDate);
+        Page<MemberMembership> page = memberMembershipRepository.findRenewalsDue(from, to, branchId, byEndDate);
         List<MemberMembership> rows = page.getContent();
         Map<Long, User> members = userRepository.findAllById(rows.stream().map(MemberMembership::getMemberId).distinct().toList())
                 .stream().collect(Collectors.toMap(User::getId, Function.identity()));

@@ -6,6 +6,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -24,4 +25,23 @@ public interface DailyHealthLogRepository extends JpaRepository<DailyHealthLog, 
     @Query("SELECT l.logDate, COUNT(DISTINCT l.memberId) FROM DailyHealthLog l, User u WHERE u.id = l.memberId "
             + "AND l.logDate BETWEEN :from AND :to AND (:branchId IS NULL OR u.branchId = :branchId) GROUP BY l.logDate")
     List<Object[]> countLoggedMembersPerDay(@Param("from") LocalDate from, @Param("to") LocalDate to, @Param("branchId") Long branchId);
+
+    /**
+     * [memberId, days logged, avg steps, avg sleep minutes, avg water glasses, calories] in [from, to]
+     * for the activity report (M6.1). Averages count logged values only (D32); sleep only as an
+     * average (D14). Callers pass only members already in scope and with health-data consent.
+     */
+    @Query("SELECT l.memberId, COUNT(l), AVG(l.steps), AVG(l.sleepMinutes), AVG(l.waterGlasses), SUM(l.totalCaloriesBurned) "
+            + "FROM DailyHealthLog l WHERE l.memberId IN :memberIds AND l.logDate BETWEEN :from AND :to GROUP BY l.memberId")
+    List<Object[]> summarizeByMember(@Param("memberIds") Collection<Long> memberIds, @Param("from") LocalDate from,
+                                     @Param("to") LocalDate to);
+
+    /**
+     * Members with health-data consent who logged at least once in [from, to] (branch summary,
+     * M6.1). Scope follows the member's current branch (D5).
+     */
+    @Query("SELECT COUNT(DISTINCT l.memberId) FROM DailyHealthLog l, User u, MemberProfile p WHERE u.id = l.memberId "
+            + "AND p.userId = l.memberId AND p.healthDataConsent = true AND l.logDate BETWEEN :from AND :to "
+            + "AND (:branchId IS NULL OR u.branchId = :branchId)")
+    long countConsentingMembersWhoLogged(@Param("from") LocalDate from, @Param("to") LocalDate to, @Param("branchId") Long branchId);
 }

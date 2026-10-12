@@ -138,6 +138,8 @@ class OpenApiDocumentationIntegrationTest extends IntegrationTestSupport {
             "PATCH /api/v1/notifications/read-all",
             // M4.3
             "GET /api/v1/manage/dashboard",
+            // M6.1
+            "GET /api/v1/owner/reports/{type}",
             "POST /api/v1/internal/jobs/daily");
 
     @Autowired
