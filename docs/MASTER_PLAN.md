@@ -474,7 +474,7 @@ Reports pages, data rights screens, deletion flows, branding settings.
 
 ### M6.4 – Hardening
 Security review checklist (spec 12.2), dependency scan, storage review (Neon size), slow query
-review with realistic seed data (10 gyms × 100 members × 90 days), load smoke test, final docs.
+review with realistic seed data (10 gyms × 3000 members × 90 days), load smoke test, final docs.
 
 ---
 
