@@ -16,6 +16,7 @@ import { formatCurrency, formatDate, formatDateTime, formatDay } from '../../uti
 import { invalidateStaff, paidDaysLeft, staffKeys, useMember, useStaff, type MemberDetail, type Membership } from './api';
 import { DaysLeftTag, MembershipTag, PhoneLink, usePlanLimitModal } from './components';
 import { MemberHealthPanel } from './MemberHealthPanel';
+import { TransferDialog } from './TransferPage';
 import './staff.css';
 
 const TABS = ['overview', 'membership', 'activity'] as const;
@@ -88,11 +89,12 @@ export const MemberDetailPage = () => {
   );
 };
 
-/** Initials, name, copyable code, status, coverage, branch (owner), phone and More (7.3). */
+/** Initials, name, copyable code, status, coverage, branch (owner), phone and More (7.3). Transfer is owner-only. */
 const MemberHeader = ({ member: m }: { member: MemberDetail }) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { isOwner } = useStaff();
+  const [transferring, setTransferring] = useState(false);
   return (
     <header className="pp-member-header">
       <span className="pp-member-header__avatar" aria-hidden="true">
@@ -115,10 +117,21 @@ const MemberHeader = ({ member: m }: { member: MemberDetail }) => {
       </div>
       <Dropdown
         trigger={['click']}
-        menu={{ items: [{ key: 'edit', label: t('common.edit'), onClick: () => navigate('edit') }] }}
+        menu={{
+          items: [
+            { key: 'edit', label: t('common.edit'), onClick: () => navigate('edit') },
+            ...(isOwner
+              ? [
+                  { key: 'transfer', label: t('staff.transfer.action'), onClick: () => setTransferring(true) },
+                  { key: 'transfers', label: t('staff.transfer.history'), onClick: () => navigate(`/owner/transfers?memberId=${m.id}`) },
+                ]
+              : []),
+          ],
+        }}
       >
         <Button type="text" className="pp-icon-btn" icon={<MoreOutlined />} aria-label={t('staff.member.more')} />
       </Dropdown>
+      {isOwner && <TransferDialog member={m} open={transferring} onClose={() => setTransferring(false)} />}
     </header>
   );
 };

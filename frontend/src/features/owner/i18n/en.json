@@ -50,7 +50,7 @@
       "printTip": "Print the poster on A4 and put it near the reception. Members scan it to register. The code never changes.",
       "settings": "Settings",
       "attendance": "Attendance",
-      "attendanceHint": "Attendance check-in arrives in a later release.",
+      "attendanceHint": "Turns on the Attendance desk for this branch: staff check members in and out by member code.",
       "settingsSaved": "Branch settings saved",
       "deactivate": "Deactivate branch",
       "deactivateTitle": "Deactivate {{name}}?",

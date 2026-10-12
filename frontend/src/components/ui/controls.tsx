@@ -277,11 +277,14 @@ interface ReasonModalProps {
   danger?: boolean;
   /** Field label; defaults to "Reason". minLength 0 makes the note optional. */
   label?: string;
+  /** Extra fields above the reason (the transfer target branch); `ready` false keeps the action disabled. */
+  children?: ReactNode;
+  ready?: boolean;
   onSubmit: (reason: string) => void;
   onCancel: () => void;
 }
 
-/** Reject / hold / block reason with a character counter (Design.md 7.1). */
+/** Reject / hold / block / transfer reason with a character counter (Design.md 7.1). */
 export const ReasonModal = ({
   open,
   title,
@@ -292,6 +295,8 @@ export const ReasonModal = ({
   loading,
   danger = true,
   label,
+  children,
+  ready = true,
   onSubmit,
   onCancel,
 }: ReasonModalProps) => {
@@ -310,13 +315,14 @@ export const ReasonModal = ({
           <Button size="large" onClick={onCancel}>
             {t('common.cancel')}
           </Button>
-          <Button size="large" type="primary" danger={danger} loading={loading} disabled={tooShort} onClick={() => onSubmit(reason.trim())}>
+          <Button size="large" type="primary" danger={danger} loading={loading} disabled={tooShort || !ready} onClick={() => onSubmit(reason.trim())}>
             {actionLabel}
           </Button>
         </>
       }
     >
       {description && <p className="pp-muted">{description}</p>}
+      {children}
       <div className="pp-field">
         <label className="pp-field__label" htmlFor={inputId}>
           {label ?? t('confirm.reason')}

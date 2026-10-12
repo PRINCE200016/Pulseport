@@ -176,3 +176,11 @@ a.pp-staff-card__title { text-decoration: none; }
 .pp-qr-poster__steps { color: #52646C; font-size: 13px; line-height: 18px; max-width: 32ch; }
 .pp-qr-actions { display: flex; flex-direction: column; gap: 12px; }
 .pp-qr-actions p { margin: 0; }
+
+/* Announcements and the attendance desk (F6) */
+.pp-staff-announcement { display: flex; flex-direction: column; gap: 2px; max-width: 48ch; }
+.pp-staff-announcement .pp-staff-caption, .pp-staff-clamp { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; white-space: normal; }
+.pp-attendance-desk { display: flex; flex-direction: column; gap: 8px; }
+.pp-attendance-desk__input { width: 100%; }
+.pp-attendance-desk__input input { min-height: 56px; font-family: var(--pp-font-display); font-size: 22px; letter-spacing: 0.02em; font-variant-numeric: tabular-nums; }
+@media (min-width: 768px) { .pp-attendance-desk { max-width: 480px; } }
