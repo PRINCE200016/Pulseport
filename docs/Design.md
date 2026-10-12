@@ -567,7 +567,7 @@ The three admin shells share one `AdminLayout` implementation (6.2) configured p
 └──────────────────────────────┘
 ```
 
-- Five tabs: **Home, Log, Buddy, Progress, Profile**. The Log tab icon sits in a 44 px Pulse circle (the one filled colour in the bar) because logging is the primary job. **Buddy** shows a "coming soon" screen until Phase 5 (no backend yet, section 14); it keeps its place so the tab bar does not change later.
+- Five tabs: **Home, Log, Buddy, Progress, Profile**. The Log tab icon sits in a 44 px Pulse circle (the one filled colour in the bar) because logging is the primary job. **Buddy** shows a "coming soon" screen until F6 builds the chat (the backend exists since M5.3, 13.2.17); it keeps its place so the tab bar does not change later.
 - Content max-width 520 px centred on ≥ md, so it stays app-like on desktop; the tab bar stays at the bottom of the 520 px column.
 - Respect `env(safe-area-inset-bottom)` for the installed PWA on iPhone.
 - The membership alert appears at the top of Home only, not on every tab. Members never see the gym `GRACE` banner.
@@ -1050,7 +1050,7 @@ After login the app routes by `user.role`: `PLATFORM_ADMIN` → `/platform`, `GY
 - Phone: as the wireframe. Not logged yet today: ring empty, centre "0 steps", **Log today** under the ring instead of the chips. Membership alert: `EXPIRING` → warning-soft card "Your membership ends in {daysLeft} days ({paidUntil}). Renew at reception."; `EXPIRED` → muted card "Your membership has ended. Renew at reception to keep tracking with your gym."
 - Wider: same column, max 520 px.
 - Consent missing (`healthDataConsent: false`): the ring area is replaced by a consent card ("Turn on activity tracking": what is stored, who sees it: "Your gym sees your steps, workouts and averages. Sleep times stay private.") with **Turn on tracking** (`PUT /me/settings` `healthDataConsent: true`) and **Not now**.
-- Hidden until Phase 5 (`streak` and `buddyMessage` are null): StreakTrace, BuddyCard, announcements.
+- Hidden until F6 builds them: StreakTrace, BuddyCard, announcements. The backend already returns `streak` (M5.1) and `buddyMessage` (M5.2, never null) on `GET /me/home`, and `GET /me/announcements` (M5.4).
 - States: error → full-width retry card; everything else in the shell still works.
 
 **Log** · `/app/log?date=YYYY-MM-DD`
@@ -1064,10 +1064,10 @@ After login the app routes by `user.role`: `PLATFORM_ADMIN` → `/platform`, `GY
 - Data: `GET /me/progress?range=`.
 - Phone: range segmented (Week / Month / 3 months); averages row ("Avg 6,850 steps a day", "7 h sleep", "6 glasses", "520 est. kcal", "30 min workouts", over `loggedDays` logged days); goal days ("Steps goal met on 3 of 5 logged days"); charts stacked: Steps (bars + dashed goal line), Sleep (bars, hours), Water (bars), Est. calories (bars), Weight (line from `weights`). Tapping a day opens the Log for that date (read-only when older than 7 days).
 - States: nothing logged in the range → `EmptyState` "No logs in this period yet." + **Log today**.
-- Hidden until Phase 5: weekly recap, badges, streak cards.
+- Hidden until F6 builds them: weekly recap, badges, streak cards (endpoints exist: `GET /me/weekly-recap`, `GET /me/badges`, `GET /me/weekly-summary`; 13.2.13, 13.2.17).
 
 **Buddy** · `/app/buddy`
-- Phase 5. Shows a calm "coming soon" screen: Buddy mark, "Pulse Buddy is coming soon. You'll be able to log your day by chatting.", **Log today** button. No chat UI is built in the MVP (section 14).
+- Phase 5. Shows a calm "coming soon" screen: Buddy mark, "Pulse Buddy is coming soon. You'll be able to log your day by chatting.", **Log today** button. No chat UI is built in the MVP; the chat backend exists since M5.3 (13.2.17) and F6 replaces this screen with the chat in 8.7.
 
 **Profile hub** · `/app/me`
 - Data: `GET /me/profile`.
@@ -1107,11 +1107,13 @@ After login the app routes by `user.role`: `PLATFORM_ADMIN` → `/platform`, `GY
 - Data: `GET /auth/me`; `POST /auth/logout`; change password per 8.1.
 - Shows name, email, role, gym and branch (read-only), language and theme switches (staff language is stored on the device only, section 14), **Change password**, **Log out** (revokes the refresh token, clears memory, goes to `/login`).
 
-### 8.7 Later-phase screens (no backend yet, not built in the MVP)
+### 8.7 Later-phase screens (not built in the MVP)
 
 These appeared in earlier drafts. They stay out of the MVP until their endpoints exist (section 14 lists the gap for each): Pulse Buddy chat and proposal card, Buddy templates (platform), AI usage (platform), streaks, badges and weekly recap, announcements, attendance desk and attendance history, inactive members list, member transfers and transfer history, reports, gym data export and deletion, member data download and account deletion, gym branding slot. When one of them is scheduled, its design is added here at the same level of detail as 8.1-8.6.
 
-**Phase 5 reference: Pulse Buddy chat** (kept from the design baseline; build only when the Buddy endpoints exist, then re-check against them):
+Backend status: endpoints now exist for streaks, badges and the weekly summary (M5.1), Buddy templates (M5.2), Pulse Buddy chat, proposals, usage and the weekly recap (M5.3), announcements, attendance and the inactive members list (M5.4), and member transfers with history (M5.5); see 13.2.13 to 13.2.17 and section 14. Their screens are designed and built in F6. Still without backend: AI usage (platform), reports, gym data export and deletion, member data download and account deletion, gym branding.
+
+**Phase 5 reference: Pulse Buddy chat** (kept from the design baseline; the Buddy endpoints exist since M5.3, see 13.2.17, and the design is re-checked against them in F6; note the history is page-based, not cursor-based):
 
 **Buddy** · Full-height chat. Header: buddy avatar, buddy name, "Your workout buddy" caption, More menu (Clear chat, Settings). Messages list (cursor-load older on scroll up, retained 30 days — caption at top "Chats are kept for 30 days"). Suggestion chips above input on empty chat: "Log today's workout", "Motivate me", "How was my week?". Input: multiline, send button (Harbour), UsageMeter above. States: AI disabled for gym (`AI_DISABLED`) → info card "Pulse Buddy isn't included in your gym's plan." and tab still visible with that card; AI consent not given → consent card explaining anonymised data processing with **Turn on Pulse Buddy** / **Not now**; limit reached; provider failure (template + **Open quick log**).
 
@@ -1163,7 +1165,7 @@ These appeared in earlier drafts. They stay out of the MVP until their endpoints
 | `DUPLICATE` (409) | Field-level error on the duplicated field |
 | `PLAN_LIMIT_REACHED` (422) | Modal (bottom sheet on phone) with the API `message` (e.g. "Your plan allows 3 active branches. Upgrade your plan to add more.") + "Contact PulsePort to upgrade." (Branch Admin: "Contact the gym owner."). When it carries `fieldErrors` on a form field (platform plan and renewal forms), show it under that field instead |
 | `CONSENT_REQUIRED` (422) | Member: open the consent sheet, retry the save after consent. Join page: highlight the consent checkbox |
-| `AI_DISABLED` / `AI_LIMIT_REACHED` | Reserved for Phase 5 (Pulse Buddy); not returned by the MVP backend |
+| `AI_DISABLED` / `AI_LIMIT_REACHED` | Returned by `POST /me/buddy/chat` since M5.3 (13.2.17); handled by the Buddy chat states built in F6 (plan info card; limit state with quick log). `AI_LIMIT_REACHED` is a 429 without `Retry-After`: never treat it as `RATE_LIMITED` |
 | `RATE_LIMITED` (429) | Read the `Retry-After` header (seconds). Login: inline "Too many attempts. Try again in {n} minutes." Elsewhere: toast with the API `message`, either "Too many requests…" (a rate limit) or "The server is busy. Please try again in a few seconds." (overload guard). For GET requests, retry once automatically after `Retry-After` when it is 5 s or less; never auto-retry POST/PUT/PATCH/DELETE |
 | `INTERNAL_ERROR` | Toast or `ErrorResult` "Something failed on our side. Try again. Ref: {requestId}" |
 | Offline (`navigator.onLine` false) | Thin top bar "You're offline. Changes will need a connection to save." Disable Save buttons |
@@ -1229,7 +1231,7 @@ Every screen is delivered as a 360 px frame first, then 768 px and 1440 px.
 
 ## 13. Backend API reference
 
-This section describes the backend as implemented on `master` (up to milestone M4.4: backend MVP complete). It is written for frontend developers. Field names are the exact Java record/class field names (Jackson default camelCase). Where the code is ambiguous this is stated explicitly.
+This section describes the backend as implemented on `master` (up to milestone M5.5: backend MVP complete in M4.4, Phase 5 backend M5.1 to M5.5 complete; the Phase 5 screens are built in F6). It is written for frontend developers. Field names are the exact Java record/class field names (Jackson default camelCase). Where the code is ambiguous this is stated explicitly.
 
 ### 13.1 Conventions
 
@@ -1447,9 +1449,9 @@ Overload protection (D24):
 | `VALIDATION_ERROR` | 400 (405 for wrong method) | Bean Validation, malformed body, bad parameter type, unknown sort field, body too large, business validation (unknown/inactive plan, inactive branch, overlapping start date, `from` after `to`, bad `format`, `days` out of range). |
 | `DUPLICATE` | 409 | Email already registered (gym registration, Branch Admin); plan name already used. |
 | `PLAN_LIMIT_REACHED` | 422 | Branch create/reactivate beyond the plan's `maxBranches` or without a current plan; recording a plan with fewer branches than the gym uses; lowering a plan's `maxBranches` below a gym's usage. |
-| `CONSENT_REQUIRED` | 422 | Member join without consent; every member health write (`PUT /me/logs/daily/{date}`, workouts, weights) while `healthDataConsent` is false. |
-| `AI_DISABLED` | 403 | Not returned yet (reserved for AI Buddy). |
-| `AI_LIMIT_REACHED` | 429 | Not returned yet (reserved for AI Buddy). |
+| `CONSENT_REQUIRED` | 422 | Member join without consent; every member health write (`PUT /me/logs/daily/{date}`, workouts, weights) while `healthDataConsent` is false; `POST /me/buddy/chat` without the AI consent (`fieldErrors` on `aiConsent`, 13.2.17). |
+| `AI_DISABLED` | 403 | `POST /me/buddy/chat` when the gym's plan does not include Pulse Buddy (M5.3, 13.2.17). |
+| `AI_LIMIT_REACHED` | 429 | `POST /me/buddy/chat` when the member's daily message limit is used up (M5.3, 13.2.17). No `Retry-After`; not retried. |
 | `RATE_LIMITED` | 429 | Rate limits and overload, see 13.1.5. Always with `Retry-After`. |
 | `PASSWORD_CHANGE_REQUIRED` | 403 | Any endpoint other than change-password, me, logout while the token has `mcp=true`. Route to the change-password screen. |
 | `PHONE_LOGIN_AMBIGUOUS` | 400 | Login by phone number when more than one account has that phone. Ask for the email instead. |
@@ -1481,7 +1483,7 @@ Tenant scoping: the gym (and, for Branch Admins, the branch) always comes from t
 
 ### 13.2 Endpoints
 
-Endpoint count: 95 operations on 77 paths (matches `docs/openapi.json`; Appendix A maps each one to a role and a screen).
+Endpoint count: 118 operations on 95 paths (`docs/openapi.json` additionally lists 4 test-only `/test/tenant-probe` operations that do not exist in a running server). Appendix A maps each MVP, M5.2 and M5.3 operation to a role and a screen.
 
 Common sample data used below: gym "Iron Temple Fitness" (`GYM0007`), Bengaluru, Karnataka; owner Rahul Sharma; branches Koramangala (`GYM0007-B01`) and Indiranagar (`GYM0007-B02`); Branch Admin Priya Nair.
 
@@ -2305,7 +2307,7 @@ Audit action codes that can currently appear in the audit log (useful for the `a
 }
 ```
 
-- `actorRole` is a `Role` name or `SYSTEM` (daily job; then `actorUserId` and `actorName` are null). `gymId`/`gymName`, `targetType`, `targetId` and `details` may be null. `targetType` values in use: `GYM`, `GYM_SUBSCRIPTION`, `SUBSCRIPTION_PLAN`, `PLATFORM_SETTINGS`, `BRANCH`, `USER`. `details` is free-form per action.
+- `actorRole` is a `Role` name or `SYSTEM` (daily job; then `actorUserId` and `actorName` are null). `gymId`/`gymName`, `targetType`, `targetId` and `details` may be null. `targetType` values in use: `GYM`, `GYM_SUBSCRIPTION`, `SUBSCRIPTION_PLAN`, `PLATFORM_SETTINGS`, `BRANCH`, `USER`, `BUDDY_TEMPLATE` (M5.2). `details` is free-form per action.
 - Errors: 400 `VALIDATION_ERROR` – `from` after `to` (`fieldErrors` `from`: "Must not be after 'to'"), invalid date format, unknown sort field.
 
 ##### GET /api/v1/platform/settings
@@ -3217,7 +3219,7 @@ Not called by the frontend; documented for completeness. Called once a day by an
 
 - Auth: header `X-Cron-Key` must equal `CRON_SECRET` (constant-time comparison). No JWT. Subject to the anonymous 60/min per-IP limit.
 - Body: none.
-- Runs, in order, for today's date in Asia/Kolkata: `GYMS_TO_GRACE` (ACTIVE gyms without coverage today → GRACE, audit `GYM_GRACE_STARTED`; ACTIVE gyms with no subscription are reported as warnings and audited once as `GYMS_WITHOUT_SUBSCRIPTION`), `GYMS_TO_BLOCKED` (GRACE gyms past their grace end → BLOCKED, audit `GYM_AUTO_BLOCKED`), `SUBSCRIPTIONS_EXPIRED` (ACTIVE subscriptions past their grace end → EXPIRED, one audit row with the count), and from M4.2: `SUBSCRIPTION_EXPIRY_REMINDERS` (owners of ACTIVE gyms whose paid-up coverage ends in 15, 7 or 1 day(s): email + in-app), `MEMBERSHIPS_EXPIRED` (ACTIVE memberships whose end date has passed → EXPIRED; the member gets an in-app notice unless a renewal still covers them), `MEMBERSHIP_EXPIRY_REMINDERS` (ACTIVE members whose membership ends in 7, 3 or 1 day(s) or today and who have not renewed: email + in-app to the member, in-app to the Branch Admins of the member's current branch). Audits use actor `SYSTEM`. Status changes made by the job notify the owner as described in 13.2.10.
+- Runs, in order, for today's date in Asia/Kolkata: `GYMS_TO_GRACE` (ACTIVE gyms without coverage today → GRACE, audit `GYM_GRACE_STARTED`; ACTIVE gyms with no subscription are reported as warnings and audited once as `GYMS_WITHOUT_SUBSCRIPTION`), `GYMS_TO_BLOCKED` (GRACE gyms past their grace end → BLOCKED, audit `GYM_AUTO_BLOCKED`), `SUBSCRIPTIONS_EXPIRED` (ACTIVE subscriptions past their grace end → EXPIRED, one audit row with the count), and from M4.2: `SUBSCRIPTION_EXPIRY_REMINDERS` (owners of ACTIVE gyms whose paid-up coverage ends in 15, 7 or 1 day(s): email + in-app), `MEMBERSHIPS_EXPIRED` (ACTIVE memberships whose end date has passed → EXPIRED; the member gets an in-app notice unless a renewal still covers them), `MEMBERSHIP_EXPIRY_REMINDERS` (ACTIVE members whose membership ends in 7, 3 or 1 day(s) or today and who have not renewed: email + in-app to the member, in-app to the Branch Admins of the member's current branch); from Phase 5: `STREAKS_RESET` (13.2.13), `INACTIVITY_NUDGES` (13.2.14; text from a `COMEBACK` Buddy template since M5.2), `OLD_BUDDY_MESSAGES_DELETED` (M5.3: Pulse Buddy chat messages older than 30 days are deleted), `EXPIRED_ANNOUNCEMENTS_DELETED` (13.2.14); and last `EXPIRED_TOKENS_DELETED` (refresh tokens, reset codes and set-password links expired more than a week ago). Audits use actor `SYSTEM`. Status changes made by the job notify the owner as described in 13.2.10.
 - Reminders are deduplicated per threshold: a day the job did not run is caught up by the next threshold (e.g. 6 days left → the 7-day reminder), and no reminder is ever sent twice. Subscription reminders include the paid-until date in their key, so a renewal starts a new series.
 - Idempotent per date: a date that ended in `SUCCESS` (or is currently `RUNNING`, less than 30 minutes old) is not run again; a `PARTIAL_FAILURE` date may be retried.
 - Response `data` (HTTP 200; message `"Daily job completed"`, `"Daily job completed with failures"` or `"Daily job already ran for 2026-10-11"`):
@@ -3265,12 +3267,12 @@ Roles: `MEMBER` only (owners, Branch Admins and the Platform Admin get 403). Eve
   "healthDataConsent": true,
   "membership": { "state": "EXPIRING", "paidUntil": "2026-10-14", "daysLeft": 3, "planName": "Monthly", "alert": true },
   "unreadNotifications": 0,
-  "streak": null,
-  "buddyMessage": null
+  "streak": 4,
+  "buddyMessage": "Badhiya! Log ho gaya, aise hi chalte raho."
 }
 ```
 
-- `membership.alert` is true when the state is `EXPIRING` or `EXPIRED`. `streak` and `buddyMessage` are null until Phase 5; `unreadNotifications` is 0 until notifications exist (Phase 4).
+- `membership.alert` is true when the state is `EXPIRING` or `EXPIRED`. `streak` is an integer since M5.1 (13.2.13) and `buddyMessage` a template message since M5.2 (13.2.16); `unreadNotifications` is the real unread count since M4.1.
 
 ##### GET /api/v1/me/profile · PUT /api/v1/me/profile
 
@@ -3284,7 +3286,7 @@ Roles: `MEMBER` only (owners, Branch Admins and the Platform Admin get 403). Eve
   "goals": { "stepGoal": 8000, "sleepGoalMinutes": 450, "waterGoal": 8 },
   "currentStreak": 0, "longestStreak": 0,
   "healthDataConsent": true, "consentAt": "2026-10-11T05:00:00Z", "aiBuddyEnabled": false, "aiConsentAt": null,
-  "buddyName": "Buddy", "buddyLanguage": "HINGLISH"
+  "buddyName": "Pulsy", "buddyLanguage": "HINGLISH"
 }
 ```
 
@@ -3293,7 +3295,7 @@ Roles: `MEMBER` only (owners, Branch Admins and the Platform Admin get 403). Eve
 ##### PUT /api/v1/me/settings
 
 - Body (every field optional; only fields sent change): `{ "uiLanguage": "hi", "buddyLanguage": "HINGLISH", "buddyName": "Sakha", "healthDataConsent": true, "aiConsent": false }`.
-- `uiLanguage` `en|hi`; `buddyLanguage` `HINGLISH|HINDI|ENGLISH`; `buddyName` 1–30 characters. Giving a consent sets `consentAt` / `aiConsentAt`; withdrawing keeps existing data but blocks new logging (health) or Pulse Buddy (AI). Response: `MeProfileDto`; message `"Settings updated"`.
+- `uiLanguage` `en|hi`; `buddyLanguage` `HINGLISH|HINDI|ENGLISH`; `buddyName` 1–30 characters (default `"Pulsy"`, M5.2). Giving a consent sets `consentAt` / `aiConsentAt`; withdrawing keeps existing data but blocks new logging (health) or Pulse Buddy (AI). Response: `MeProfileDto`; message `"Settings updated"`.
 
 ##### GET /api/v1/me/goals · PUT /api/v1/me/goals
 
@@ -3470,7 +3472,7 @@ Every notification is created at most once per user and event (deduplicated on a
 #### 13.2.12 Demo data and OpenAPI file (M4.4)
 
 - **Demo data** for frontend work: start the database (`docker compose up -d db`), then run `scripts/seed-demo.sh` or `scripts\seed-demo.ps1`. It creates 2 gyms (Iron Temple with branches Kothrud and Baner, Shakti Fitness with Arera Colony), plans, 30 members (one `PENDING`) with memberships that are expired, ending today, ending this week and later, and 30 days of activity. Accounts (password `Demo@Pulse2026`): owner `owner@irontemple.demo`, branch admins `kothrud@irontemple.demo`, `baner@irontemple.demo`, owner `owner@shakti.demo`, admin `arera@shakti.demo`, members `*@member.demo` (see the members list). Running it again changes nothing. It refuses to run with the prod profile.
-- **OpenAPI file:** `docs/openapi.json` is the exported OpenAPI 3 document of every endpoint (77 paths, 95 operations); generate typed clients or mocks from it. Swagger UI is at `/swagger-ui.html` in the dev profile only.
+- **OpenAPI file:** `docs/openapi.json` is the exported OpenAPI 3 document of every endpoint (95 paths, 118 operations, plus 4 test-only `/test/tenant-probe` operations to ignore); generate typed clients or mocks from it. Swagger UI is at `/swagger-ui.html` in the dev profile only.
 
 #### 13.2.13 Streaks, badges and weekly summary (M5.1)
 
@@ -3487,7 +3489,7 @@ All `MEMBER` only, always the caller's own data.
 - `GET /manage/dashboard`: new field `inactiveMembers` (7-day rule, dashboard scope).
 - Announcements: `GET /manage/announcements?branchId=` (owner, branch admin; newest first, expired included with `active: false`), `POST /manage/announcements` `{title 1-120, message 1-2000, branchId?, expiresAt?}` → 201 (owner: no `branchId` = gym-wide; branch admin: always own branch; `expiresAt` defaults to 30 days, at most 90; each addressed active member gets one in-app `ANNOUNCEMENT` notification), `DELETE /manage/announcements/{id}` (out of scope 404; a branch admin deleting a gym-wide announcement 403). `GET /me/announcements` (member): active ones for their gym and current branch. Expired announcements are purged 30 days after expiry (step `EXPIRED_ANNOUNCEMENTS_DELETED`, order 880).
 - Attendance (only when the branch flag is on; otherwise 403 `FORBIDDEN`): `POST /manage/attendance/check-in` `{memberCode, branchId?}` → 201 `{id, memberId, memberCode, memberName, branchId, branchName, checkInAt, checkOutAt}` (owner must pass `branchId`; branch admin: own branch and own members only; unknown code 404, member not ACTIVE 422 `INVALID_STATUS_TRANSITION`, already checked in and not out 409 `DUPLICATE`), `PATCH /manage/attendance/{id}/check-out` (already out 422), `GET /manage/attendance?date=&branchId=` (visits of that day in the gym time zone). `GET /me/attendance` → `{attendanceEnabled, visits: page}` (never an error; hide the tab when `attendanceEnabled` is false). Visits belong to the branch where the member checked in.
-- Daily job step `INACTIVITY_NUDGES` (order 750): one in-app comeback nudge per inactive stretch (7 days) for members of ACTIVE or GRACE gyms.
+- Daily job step `INACTIVITY_NUDGES` (order 750): one in-app comeback nudge per inactive stretch (7 days) for members of ACTIVE or GRACE gyms; since M5.2 the text is a `COMEBACK` Buddy template in the member's Buddy language (13.2.16). Step `OLD_BUDDY_MESSAGES_DELETED` (order 870, M5.3) deletes Pulse Buddy chat messages older than 30 days.
 
 #### 13.2.15 Branch transfers (M5.5)
 
@@ -3497,10 +3499,103 @@ Both `GYM_OWNER` only (others 403).
 - `GET /owner/transfers?memberId=&branchId=&page&size&sort` → page of the `transfer` shape; `branchId` matches either side; sort `transferredAt` or `id`.
 - Rules (D5, spec 4.7): memberships are never changed. `newPlanRequired` is true when a current or upcoming SINGLE_BRANCH membership belongs to another branch; ALL_BRANCHES plans keep covering. Past records keep their branch; the member code does not change. The member's sessions end: their next request gets 401 `TOKEN_INVALID` ("Your branch has changed. Please sign in again."). Simultaneous transfers of one member are serialised.
 
+#### 13.2.16 Buddy templates and template messages (M5.2)
+
+Pre-written messages Pulsy (D36, the default buddy name; `buddyName` now defaults to `"Pulsy"` and existing `"Buddy"` values were renamed) shows without any AI call. They work for every member, whatever the gym's plan or the AI consent.
+
+- `GET /me/home`: `buddyMessage` is now always a string (never null). Before today's first log: a `COMEBACK` message when the last log is more than 7 days ago, else a `MORNING` greeting chosen with yesterday's data. After a log today: `STREAK` on a milestone streak (day 3, then every 7th and every 30th day), `GOAL_HIT` when a daily goal (steps, sleep or water) is met, else a `LOG_REACTION` to today's data. The message stays the same for the whole day (it is picked by member and date).
+- `buddyReaction` (string) on save responses, null everywhere else: `PUT /me/logs/daily/{date}` (`DayLogDto`) and `POST /me/workouts` (`WorkoutDto`) return `STREAK` when this save raised the streak to a milestone, `GOAL_HIT` when it newly met a daily goal, else a `LOG_REACTION` to that day's data; `POST /me/weights` (`WeightDto`, now `{date, weightKg, buddyReaction}`) returns a neutral `LOG_REACTION` (Pulsy never comments on weight). `GET /me/logs/daily`, `PUT /me/workouts/{id}` and `GET /me/weights` return `buddyReaction: null`. Show it as a short Buddy bubble or toast after the save (section 4.2).
+- Picking: among the active templates of the category in the member's `buddyLanguage` (null = `HINGLISH`), templates whose condition the data meets win over `ANY` ones; a template whose placeholders cannot be filled is skipped. No template in that language → `ENGLISH`; none at all → a fixed English line. The daily job's comeback nudge (`INACTIVITY_NUDGES`) also takes its notification text from a `COMEBACK` template.
+- Seed (V12): 75 templates, every category in `HINGLISH`, `HINDI` and `ENGLISH`.
+
+##### Platform Admin: `/api/v1/platform/buddy-templates`
+
+`PLATFORM_ADMIN` only (others 403). Templates are platform-wide master data (not tenant-owned); a change applies to the next message picked.
+
+- `BuddyTemplateDto`: `{ id, category, language, conditionKey, messageText, active, createdAt, updatedAt }` (`updatedAt` null until the first update).
+- `category`: `LOG_REACTION`, `MORNING`, `COMEBACK`, `STREAK`, `GOAL_HIT`, `LIMIT_REACHED`. `language`: `HINGLISH`, `HINDI`, `ENGLISH`. `conditionKey`: `ANY`, `STEPS_GTE_10000`, `STEPS_LT_3000`, `SLEEP_LT_360`, `SLEEP_GTE_420`, `WATER_GTE_8`, `WORKOUT_DONE` (for `MORNING` the condition looks at yesterday).
+- `GET /platform/buddy-templates?category=&language=&active=&page&size&sort` → page of `BuddyTemplateDto`; default sort `id,asc`; sortable `id`, `category`, `language`, `conditionKey`, `active`, `createdAt`, `updatedAt`.
+- `GET /platform/buddy-templates/{id}` → `BuddyTemplateDto`; unknown id 404 `NOT_FOUND` ("Template not found").
+- `POST /platform/buddy-templates` → 201, message `"Template created"`; `PUT /platform/buddy-templates/{id}` → 200, message `"Template updated"`. Body `BuddyTemplateRequest`:
+
+| Field | Rules |
+|---|---|
+| `category` | required ("Category is required") |
+| `language` | required ("Language is required") |
+| `conditionKey` | optional; null or missing = `ANY` (also on PUT: send the current value to keep it) |
+| `messageText` | required, at most 500 characters, trimmed. Allowed placeholders only: `{buddy_name}`, `{streak}`, `{days}`, `{steps}`; any other `{name}` → 400 `VALIDATION_ERROR` on `messageText` ("Unknown placeholder {x}. Allowed: {buddy_name}, {streak}, {days}, {steps}") |
+| `active` | optional; create: default true; update: omitted keeps the current value, false stops the template from being picked |
+
+- `DELETE /platform/buddy-templates/{id}` → no data, message `"Template deleted"` (permanent; nothing references templates). Unknown id 404.
+- Audited: `BUDDY_TEMPLATE_CREATED`, `BUDDY_TEMPLATE_UPDATED`, `BUDDY_TEMPLATE_DELETED` (target type `BUDDY_TEMPLATE`).
+
+#### 13.2.17 Pulse Buddy AI chat and weekly recap (M5.3)
+
+All `MEMBER` only (others 403), always the caller's own data (D4). Two switches control the chat: the gym plan's `aiBuddyEnabled` with `aiDailyLimitPerMember` (Platform Admin, 13.2.4) and the member's AI consent (`aiConsent` in `PUT /me/settings`, shown as `aiBuddyEnabled` / `aiConsentAt` in `MeProfileDto`). "Today" is the date in the gym time zone.
+
+##### POST /api/v1/me/buddy/chat
+
+- Body `{ "message": "Aaj 45 min gym kiya aur 8000 steps" }`: required, not blank ("Message is required"), at most 1000 characters ("Message must be at most 1000 characters") → 400 `VALIDATION_ERROR` on `message`.
+- Checks, in this order:
+  1. Plan without Pulse Buddy (or no current plan) → 403 `AI_DISABLED` ("Pulse Buddy is not part of your gym's plan.").
+  2. No AI consent → 422 `CONSENT_REQUIRED` ("Turn on the Pulse Buddy consent in Settings to chat.", `fieldErrors` on `aiConsent`). This is the AI consent, not `healthDataConsent`.
+  3. Daily limit used up → 429 `AI_LIMIT_REACHED` ("You have used all 20 Pulse Buddy messages for today. Use the quick log, and chat again tomorrow."). Not a rate limit: no `Retry-After`, never auto-retry; show the limit state with the quick log button. The limit is the lower of the plan's `aiDailyLimitPerMember` and the platform ceiling (default 20); a plan limit of 0 answers every chat with 429.
+  4. Platform daily AI cap reached (default 200 successful AI calls a day across all gyms) → **not an error**: 200 with a fallback reply (below).
+- Response `data` (HTTP 200):
+
+```json
+{
+  "type": "LOG_PROPOSAL",
+  "reply": "Badhiya! 45 min weight training aur 8000 steps. Save kar doon?",
+  "proposal": {
+    "date": "2026-10-11",
+    "steps": 8000,
+    "sleepMinutes": null,
+    "waterGlasses": null,
+    "workouts": [ { "workoutTypeId": 5, "name": "Weight training (general)", "minutes": 45 } ]
+  },
+  "fallback": false,
+  "remainingToday": 17
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `type` | `TEXT` (only a reply) or `LOG_PROPOSAL` (a reply plus `proposal`) |
+| `reply` | Buddy text in the member's `buddyLanguage`, at most 1000 characters |
+| `proposal` | null unless `type` is `LOG_PROPOSAL`. `date`: today or one of the 6 days before (D18; today when the member named no day). `steps` 0–100000, `sleepMinutes` 0–1440, `waterGlasses` 0–30, `workouts` at most 5 of `{workoutTypeId, name, minutes}` with an active workout type and `minutes` 1–600 (`workouts` is an empty list when none). Null fields are not part of the proposal; at least one value is present |
+| `fallback` | true when the AI did not answer (provider not configured, timeout, error, unusable reply, or the platform cap): `reply` is a fixed line in the Buddy language, `type` is `TEXT` and no message of the daily limit is used. Show the reply with an **Open quick log** button |
+| `remainingToday` | messages left today after this call |
+
+- **Proposals are never saved by the server.** The app shows the `ProposalCard`; when the member confirms (after any inline edits) it saves through the normal endpoints: `PUT /me/logs/daily/{date}` for steps, sleep and water, and one `POST /me/workouts` per workout. Those calls apply their own rules (window, ranges, health consent → `CONSENT_REQUIRED`) and return `buddyReaction` (13.2.16). `PUT /me/logs/daily/{date}` replaces steps, sleep and water: merge the proposal with the day's current values (`GET /me/logs/daily?date=`) so values the proposal leaves null are not cleared.
+- Proposal validation: the server checks every proposed value against the ranges above. When the model proposes an invalid value, the whole proposal is dropped: `type` `TEXT`, `fallback` false, and `reply` asks the member to check the values in the quick log form.
+- Usage: one message of the daily limit is taken only for an AI reply (atomically, so parallel requests never go over the limit); a fallback gives it back. Both the member's message and the Buddy reply (also a fallback) are stored in the chat history.
+- AI context: the model gets the buddy name, language, the member's recent anonymised activity and the last 6 chat messages; never the member's name, phone or email.
+
+##### GET /api/v1/me/buddy/messages · DELETE /api/v1/me/buddy/messages
+
+- GET `?page&size` (default size 20, at most 100; `sort` is ignored) → page of `{ id, sender, content, createdAt }`, **newest first**; `sender` `MEMBER` | `BUDDY`. Page-based, not a cursor: load the next page when the member scrolls up and reverse for display. Messages older than 30 days are deleted by the daily job (`OLD_BUDDY_MESSAGES_DELETED`). Works without plan flag or consent (the history may be empty).
+- DELETE → `data` is the number of messages deleted (integer), message `"Chat history cleared"`. Used messages are not given back.
+
+##### GET /api/v1/me/buddy/usage
+
+- `{ "date": "2026-10-11", "used": 3, "limit": 20, "remaining": 17, "planEnabled": true, "consentGiven": true }`. Never an error. `limit` is 0 when `planEnabled` is false. Chat works only when `planEnabled` and `consentGiven` are both true and `remaining` > 0: call this when the Buddy tab opens to choose between the plan info card, the consent card, the limit state and the chat (`UsageMeter`).
+
+##### GET /api/v1/me/weekly-recap
+
+- `{ "weekStart": "2026-10-05", "weekEnd": "2026-10-11", "content": "…", "aiGenerated": true, "generatedAt": "2026-10-12T03:10:00Z" }`: a short recap of **last** week (Monday to Sunday, gym time zone; the numbers are those of `GET /me/weekly-summary?week=last`). Never an error.
+- With plan flag, AI consent and AI access, the AI writes it on the member's first request of the week and it is cached for that week (`aiGenerated: true`). Otherwise the recap is a numbers-only template in the Buddy language (`aiGenerated: false`, `generatedAt` = now), built again on every request and not cached, so the AI can still write it later in the week. The recap does not use the member's daily chat limit (it counts towards the platform cap).
+
+##### Configuration (server, environment variables)
+
+`GEMINI_API_KEY` (without it the app starts and every chat is a fallback), `GEMINI_MODEL` (default `gemini-2.5-flash`), `AI_TIMEOUT` (10 s), `AI_MAX_OUTPUT_TOKENS` (300), `AI_MEMBER_DAILY_LIMIT` (20, ceiling over the plan limit), `AI_GLOBAL_DAILY_CAP` (200), `AI_HISTORY_MESSAGES` (6), `AI_CHAT_RETENTION_DAYS` (30).
+
 ### 13.3 Backend changelog (newest first)
 
 | Milestone | What the frontend gets |
 |---|---|
+| M5.3 | Pulse Buddy AI chat (`/me/buddy/chat`) with checked log proposals that the app saves through the log endpoints, chat history (30 days) and clearing, daily usage, lazy weekly recap (`/me/weekly-recap`); plan flag, AI consent, per-member limit and platform cap with template fallback; `AI_DISABLED` and `AI_LIMIT_REACHED` now returned; daily job step `OLD_BUDDY_MESSAGES_DELETED` |
+| M5.2 | Buddy template messages: `buddyMessage` on Home, `buddyReaction` on daily log, workout and weight saves; Platform Admin template CRUD (`/platform/buddy-templates`); default buddy name Pulsy; comeback nudges use `COMEBACK` templates |
 | M5.5 | Owner branch transfers with history; `newPlanRequired` flag for single-branch plans |
 | M5.4 | Inactive members list and dashboard count, announcements (staff and member), attendance check-in/out behind the branch flag, comeback nudges |
 | M5.1 | Streaks on Home, badges (`/me/badges`), weekly summary numbers (`/me/weekly-summary`) |
@@ -3534,12 +3629,12 @@ Screens and details the MVP design does **not** draw because the backend does no
 | G3 | No way to resend a set-password link to an imported member (links expire after 72 hours) | Expired link page tells the member to ask the gym, but staff have no button for it; staff can only re-import (which fails as a duplicate) |
 | G4 | Branch Admins have no endpoint for their own branch details (name, code); only `GET /manage/dashboard` returns `branchName`, and `GET /auth/me` returns only `branchId` | Branch shell header loads the name from the dashboard call; suggest adding branch name to `/auth/me` |
 | G5 | Platform gym list has no branch or member counts | Columns removed from the Gyms list; counts appear only in gym detail (`usage`) |
-| G6 | Members list has no last-active or last-log date | "Last active" column and an inactive-members list are not designed |
+| G6 | Members list has no last-active or last-log date | Partly resolved by the backend in M5.4: `GET /manage/inactive-members` returns `lastActiveDate` and `daysInactive` for inactive members (13.2.14); F6 builds that list. The members list itself still has no last-active field, so its "Last active" column stays undesigned |
 | G7 | Platform dashboard has no members-across-gyms total, revenue series or AI usage | Not shown |
 | G8 | Gym deletion lifecycle (schedule deletion, cancel, delete permanently) and gym data export | Danger zone shows only Put on hold, Block and Activate |
-| G9 | Member branch transfers (M5.5) | No Transfer action, transfer modal or transfer history |
-| G10 | Announcements, attendance (check-in desk and history), inactive members, reports | Not designed for the MVP (8.7) |
-| G11 | Pulse Buddy (chat, proposals, usage limits, templates, AI usage), streaks, badges, weekly recap | Buddy tab shows "coming soon"; Home hides streak and Buddy card; settings for Buddy name, language and AI consent are saved but marked "Used when Pulse Buddy launches" |
+| G9 | Member branch transfers | **Resolved by the backend in M5.5** (13.2.15); F6 builds the Transfer action, transfer modal and transfer history |
+| G10 | Announcements, attendance (check-in desk and history), inactive members, reports | **Resolved by the backend in M5.4** for announcements, attendance and inactive members (13.2.14); F6 builds those screens. Reports still have no backend (8.7) |
+| G11 | Pulse Buddy (chat, proposals, usage limits, templates, AI usage), streaks, badges, weekly recap | **Resolved by the backend** in M5.1 (streaks, badges, weekly summary, 13.2.13), M5.2 (templates, Home `buddyMessage`, `buddyReaction`, 13.2.16) and M5.3 (chat, proposals, usage limits, history, weekly recap, 13.2.17); F6 builds the Buddy tab, Home streak and Buddy card, Progress recap and badges, and the Platform Admin Buddy templates screen. Platform AI usage still has no endpoint (G7). Until F6 the MVP screens stay as described (Buddy "coming soon", settings label "Used when Pulse Buddy launches") |
 | G12 | Member "download my data" and "delete my account" (Phase 6 data rights) | Not in the member Profile |
 | G13 | Rejected member registrations cannot be listed by staff (approvals lists only pending) | No "Rejected" tab on Approvals |
 | G14 | Owners have no audit trail of their own staff's actions (audit log is Platform Admin only) | Not designed |
@@ -3554,9 +3649,9 @@ Screens and details the MVP design does **not** draw because the backend does no
 
 | # | Question | Default used in this design until answered |
 |---|---|---|
-| Q1 | Should the branch **Attendance** switch (`PATCH /owner/branches/{id}/settings`) be visible in the MVP, given that no attendance feature exists yet? | Shown in branch detail with the helper "Attendance check-in arrives in a later release." |
+| Q1 | Should the branch **Attendance** switch (`PATCH /owner/branches/{id}/settings`) be visible in the MVP, given that no attendance feature exists yet? | **Resolved by the backend in M5.4:** attendance exists (check-in desk, history, `GET /me/attendance`, 13.2.14) and the switch turns it on per branch, so the switch is shown; F6 replaces the helper with the attendance screens |
 | Q2 | Notification titles and messages are written by the backend in English. Should Hindi users see English text, or should the frontend render text from the notification `type` and data? | Shown as given (English) |
-| Q3 | Should the member Buddy tab be visible as "coming soon" (F4 plan) or hidden until Phase 5? | Visible with "coming soon" |
+| Q3 | Should the member Buddy tab be visible as "coming soon" (F4 plan) or hidden until Phase 5? | **Resolved by the backend in M5.3:** the Buddy endpoints are live (13.2.17), so the tab stays visible and F6 replaces "coming soon" with the chat |
 | Q4 | Owner GRACE banner: should it link to My subscription, and should a Branch Admin see it at all? | Owner banner links to My subscription; Branch Admin sees a short notice to tell the owner |
 | Q5 | Landing page pricing: show both monthly and yearly plans from `/public/subscription-plans`, or only monthly? | Both, grouped by billing cycle with a toggle |
 | Q6 | The OwnerShell scope selector: should the chosen branch persist across sessions (device storage) or reset to All branches at each sign-in? | Kept in the URL only; resets to All branches at sign-in |
@@ -3565,7 +3660,7 @@ Screens and details the MVP design does **not** draw because the backend does no
 
 ## Appendix A. Coverage matrix: every endpoint → role → screen
 
-One row per backend operation (95, from `docs/openapi.json` and the controllers). "Shell-wide" means the call is made by the shell or the API client rather than one screen. Owner and Branch Admin routes for the shared `/manage` endpoints are both listed.
+One row per backend operation of the MVP (1-95) and of M5.2 and M5.3 (96-105), from `docs/openapi.json` and the controllers. The M5.1, M5.4 and M5.5 operations (13.2.13 to 13.2.15) get their rows when F6 designs their screens. "Shell-wide" means the call is made by the shell or the API client rather than one screen. Owner and Branch Admin routes for the shared `/manage` endpoints are both listed.
 
 | # | Method and path | Role(s) | Screen route(s) (section) |
 |---|---|---|---|
@@ -3664,8 +3759,18 @@ One row per backend operation (95, from `docs/openapi.json` and the controllers)
 | 93 | PATCH /notifications/{id}/read | all signed-in | Notifications row tap (8.6) |
 | 94 | PATCH /notifications/read-all | all signed-in | Notifications Mark all as read (8.6) |
 | 95 | POST /internal/jobs/daily | none in the frontend (external scheduler with `X-Cron-Key`) | No screen by design; its effects reach users as notifications, GRACE banner and status pages |
+| 96 | POST /me/buddy/chat | MEMBER | `/app/buddy` send message, `ProposalCard` (F6, 8.7); confirmed proposals are saved via #84 and #85 |
+| 97 | GET /me/buddy/messages | MEMBER | `/app/buddy` message list, load older on scroll up (F6, 8.7) |
+| 98 | DELETE /me/buddy/messages | MEMBER | `/app/buddy` More menu, Clear chat (F6, 8.7) |
+| 99 | GET /me/buddy/usage | MEMBER | `/app/buddy` on open: plan info card, consent card, `UsageMeter` (F6, 8.7) |
+| 100 | GET /me/weekly-recap | MEMBER | `/app/progress` weekly recap card; Buddy chip "How was my week?" (F6, 8.5) |
+| 101 | GET /platform/buddy-templates | PLATFORM_ADMIN | `/platform/buddy-templates` list with category, language and active filters (F6) |
+| 102 | GET /platform/buddy-templates/{id} | PLATFORM_ADMIN | `/platform/buddy-templates/:id` edit sheet (F6) |
+| 103 | POST /platform/buddy-templates | PLATFORM_ADMIN | `/platform/buddy-templates/new` (F6) |
+| 104 | PUT /platform/buddy-templates/{id} | PLATFORM_ADMIN | `/platform/buddy-templates/:id` save, active switch (F6) |
+| 105 | DELETE /platform/buddy-templates/{id} | PLATFORM_ADMIN | `/platform/buddy-templates/:id` Delete template (F6) |
 
-Every operation except #95 maps to at least one screen; #95 is server-to-server only.
+Every operation except #95 maps to at least one screen; #95 is server-to-server only. `buddyMessage` (#75, BuddyCard on `/app`) and `buddyReaction` (#84, #85, #89 on `/app/log`) come with existing calls (13.2.16).
 
 ---
 
