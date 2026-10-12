@@ -8,6 +8,7 @@ import com.pulseport.gym.SubscriptionStatus;
 import com.pulseport.health.DailyHealthLogRepository;
 import com.pulseport.health.WorkoutType;
 import com.pulseport.health.WorkoutTypeRepository;
+import com.pulseport.member.BuddyLanguage;
 import com.pulseport.platform.BillingCycle;
 import com.pulseport.platform.SubscriptionPlan;
 import com.pulseport.support.IntegrationTestSupport;
@@ -54,6 +55,7 @@ class BuddyIntegrationTest extends IntegrationTestSupport {
     @Autowired private WorkoutTypeRepository workoutTypeRepository;
     @Autowired private DailyHealthLogRepository dailyHealthLogRepository;
     @Autowired private AiMessageRepository messageRepository;
+    @Autowired private BuddyTemplateEngine templateEngine;
     @Autowired private AiWeeklyRecapRepository recapRepository;
     @Autowired private AiProperties aiProperties;
     @Autowired private JdbcTemplate jdbc;
@@ -192,7 +194,9 @@ class BuddyIntegrationTest extends IntegrationTestSupport {
         chat(token, "one").andExpect(status().isOk()).andExpect(jsonPath("$.data.remainingToday").value(1));
         chat(token, "two").andExpect(status().isOk()).andExpect(jsonPath("$.data.remainingToday").value(0));
         chat(token, "three").andExpect(status().isTooManyRequests())
-                .andExpect(jsonPath("$.errorCode").value("AI_LIMIT_REACHED"));
+                .andExpect(jsonPath("$.errorCode").value("AI_LIMIT_REACHED"))
+                .andExpect(jsonPath("$.message").value(templateEngine.pick(BuddyCategory.LIMIT_REACHED,
+                        BuddyLanguage.HINGLISH, java.util.Map.of("buddy_name", "Pulsy"))));
 
         verify(aiClient, times(2)).generate(any());
         get_(token, "/api/v1/me/buddy/messages").andExpect(jsonPath("$.data.totalItems").value(4));

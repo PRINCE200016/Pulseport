@@ -36,7 +36,7 @@ public class MeController {
     @Operation(summary = "Home screen in one call",
             description = "Today's activity, goals, consent flag, membership alert, unread notifications and the current "
                     + "streak in days (today not logged yet keeps it; a missed day resets it to 0). buddyMessage is "
-                    + "Pulsy's template message: a morning greeting (or a comeback nudge after 7+ idle days) before today's "
+                    + "Pulsy's template message: a morning greeting (or a comeback nudge after more than 7 idle days) before today's "
                     + "first log, afterwards a streak, goal or log reaction.")
     public ApiResponse<HomeDto> home() {
         return ApiResponse.success(meService.home());

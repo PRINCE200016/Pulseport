@@ -104,7 +104,9 @@ public class BuddyTemplateService {
         }
         template.setCategory(request.category());
         template.setLanguage(request.language());
-        template.setConditionKey(request.conditionKey() == null ? BuddyCondition.ANY : request.conditionKey());
+        if (request.conditionKey() != null) { // omitted keeps the current value (ANY on create), like active
+            template.setConditionKey(request.conditionKey());
+        }
         template.setMessageText(text);
     }
 }
