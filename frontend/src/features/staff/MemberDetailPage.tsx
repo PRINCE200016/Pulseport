@@ -115,7 +115,15 @@ const MemberHeader = ({ member: m }: { member: MemberDetail }) => {
       </div>
       <Dropdown
         trigger={['click']}
-        menu={{ items: [{ key: 'edit', label: t('common.edit'), onClick: () => navigate('edit') }] }}
+        menu={{
+          items: [
+            { key: 'edit', label: t('common.edit'), onClick: () => navigate('edit') },
+            ...(isOwner && m.status === 'ACTIVE'
+              ? [{ key: 'transfer', label: t('staff.transfer.action'), onClick: () => navigate('transfer') }]
+              : []),
+            ...(isOwner ? [{ key: 'transfers', label: t('staff.transfer.history'), onClick: () => navigate(`/owner/transfers?memberId=${m.id}`) }] : []),
+          ],
+        }}
       >
         <Button type="text" className="pp-icon-btn" icon={<MoreOutlined />} aria-label={t('staff.member.more')} />
       </Dropdown>

@@ -164,6 +164,23 @@
       "history": "History",
       "paidOn": "paid on {{date}}",
       "note": "Renew by contacting PulsePort. Payment is collected offline."
+    },
+    "transfers": {
+      "title": "Transfers",
+      "branch": "Branch",
+      "allBranches": "All branches",
+      "memberChip": "Member: {{name}}",
+      "oneMember": "One member",
+      "clearMember": "Show every member",
+      "when": "Date",
+      "member": "Member",
+      "code": "Member code",
+      "move": "Move",
+      "route": "{{from}} → {{to}}",
+      "reason": "Reason",
+      "by": "By",
+      "empty": "No transfers yet. Move a member from their detail page.",
+      "emptyFiltered": "No transfers match these filters."
     }
   }
 }
