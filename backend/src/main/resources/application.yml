@@ -136,3 +136,15 @@ pulseport:
       base-url: ${BREVO_BASE_URL:https://api.brevo.com}
       connect-timeout: 5s
       read-timeout: 10s
+
+  # Pulse Buddy AI (D35): Google Gemini free tier. Without GEMINI_API_KEY every reply is a template
+  # fallback; startup never needs the key.
+  ai:
+    api-key: ${GEMINI_API_KEY:}
+    model: ${GEMINI_MODEL:gemini-2.5-flash-lite}
+    timeout: ${AI_TIMEOUT:10s}
+    member-daily-limit: ${AI_MEMBER_DAILY_LIMIT:20}
+    max-message-chars: ${AI_MAX_MESSAGE_CHARS:1000}
+    max-output-tokens: ${AI_MAX_OUTPUT_TOKENS:300}
+    history-messages: ${AI_HISTORY_MESSAGES:6}
+    global-daily-cap: ${AI_GLOBAL_DAILY_CAP:1000}

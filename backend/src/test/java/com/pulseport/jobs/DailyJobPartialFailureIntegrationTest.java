@@ -51,7 +51,7 @@ class DailyJobPartialFailureIntegrationTest extends IntegrationTestSupport {
         assertThat(first.steps()).extracting(StepResult::step).containsExactly(
                 StartGracePeriodStep.NAME, FailingStep.NAME, BlockAfterGraceStep.NAME, ExpireSubscriptionsStep.NAME,
                 "SUBSCRIPTION_EXPIRY_REMINDERS", "MEMBERSHIPS_EXPIRED", "MEMBERSHIP_EXPIRY_REMINDERS",
-                "STREAKS_RESET", "INACTIVITY_NUDGES", "EXPIRED_ANNOUNCEMENTS_DELETED", DeleteExpiredTokensStep.NAME);
+                "STREAKS_RESET", "INACTIVITY_NUDGES", "EXPIRED_ANNOUNCEMENTS_DELETED", DeleteExpiredTokensStep.NAME, DeleteOldBuddyChatsStep.NAME);
         StepResult failed = first.steps().get(1);
         assertThat(failed.failed()).isEqualTo(1);
         assertThat(failed.errors()).singleElement().asString().contains("simulated outage");

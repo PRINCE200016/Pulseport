@@ -154,6 +154,18 @@ class OpenApiDocumentationIntegrationTest extends IntegrationTestSupport {
             // M5.5
             "POST /api/v1/owner/members/{id}/transfer",
             "GET /api/v1/owner/transfers",
+            // M5.2
+            "GET /api/v1/platform/buddy-templates",
+            "POST /api/v1/platform/buddy-templates",
+            "PUT /api/v1/platform/buddy-templates/{id}",
+            "DELETE /api/v1/platform/buddy-templates/{id}",
+            // M5.3
+            "POST /api/v1/me/buddy/chat",
+            "GET /api/v1/me/buddy/messages",
+            "DELETE /api/v1/me/buddy/messages",
+            "GET /api/v1/me/buddy/usage",
+            "GET /api/v1/me/weekly-recap",
+            "GET /api/v1/platform/ai-usage",
             "POST /api/v1/internal/jobs/daily");
 
     @Autowired

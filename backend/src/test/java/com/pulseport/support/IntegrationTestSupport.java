@@ -53,7 +53,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 @SpringBootTest
 @AutoConfigureMockMvc
 @Import({IntegrationTestSupport.TenantProbeController.class, IntegrationTestSupport.TenantProbeService.class,
-        IntegrationTestSupport.TenantProbeInnerService.class})
+        IntegrationTestSupport.TenantProbeInnerService.class, FakeAiClient.class})
 public abstract class IntegrationTestSupport {
 
     protected static final String PASSWORD = "Correct-Horse-9";
@@ -94,12 +94,14 @@ public abstract class IntegrationTestSupport {
     @Autowired protected GymStatusCache gymStatusCache;
     @Autowired protected PlatformSettingsRepository platformSettingsRepository;
     @Autowired protected SubscriptionPlanRepository subscriptionPlanRepository;
+    @Autowired protected FakeAiClient fakeAiClient;
 
     @BeforeEach
     void resetSharedState() {
         rateLimitFilter.reset();
         apiRateLimitFilter.reset();
         accountStateCache.clear();
+        fakeAiClient.reset();
     }
 
     protected static String unique(String prefix) {

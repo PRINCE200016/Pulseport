@@ -14,11 +14,11 @@ import java.util.function.ToIntFunction;
 import java.util.stream.Collectors;
 
 /** Builds day-by-day series, averages and goal counts from logged rows. No database access. */
-final class HealthSeries {
+public final class HealthSeries {
 
     private HealthSeries() {}
 
-    static ProgressDto progress(String range, LocalDate from, LocalDate to, List<DailyHealthLog> logs, List<WorkoutLog> workouts,
+    public static ProgressDto progress(String range, LocalDate from, LocalDate to, List<DailyHealthLog> logs, List<WorkoutLog> workouts,
                                 List<WeightLog> weights, MemberProfile profile) {
         List<ProgressDto.DayPoint> days = days(from, to, logs, workouts);
         List<ProgressDto.DayPoint> logged = days.stream().filter(ProgressDto.DayPoint::logged).toList();
