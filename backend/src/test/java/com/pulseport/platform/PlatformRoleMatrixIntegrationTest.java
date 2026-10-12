@@ -37,7 +37,12 @@ class PlatformRoleMatrixIntegrationTest extends IntegrationTestSupport {
             new Endpoint(HttpMethod.GET, "/api/v1/platform/settings", null),
             new Endpoint(HttpMethod.PUT, "/api/v1/platform/settings", "{}"),
             new Endpoint(HttpMethod.GET, "/api/v1/platform/settings/registration-qr", null),
-            new Endpoint(HttpMethod.GET, "/api/v1/platform/audit-logs", null));
+            new Endpoint(HttpMethod.GET, "/api/v1/platform/audit-logs", null),
+            new Endpoint(HttpMethod.GET, "/api/v1/platform/buddy-templates", null),
+            new Endpoint(HttpMethod.GET, "/api/v1/platform/buddy-templates/1", null),
+            new Endpoint(HttpMethod.POST, "/api/v1/platform/buddy-templates", "{}"),
+            new Endpoint(HttpMethod.PUT, "/api/v1/platform/buddy-templates/1", "{}"),
+            new Endpoint(HttpMethod.DELETE, "/api/v1/platform/buddy-templates/1", null));
 
     @Test
     @DisplayName("gym owner, branch admin and member get 403 FORBIDDEN on every /platform endpoint; anonymous 401")
