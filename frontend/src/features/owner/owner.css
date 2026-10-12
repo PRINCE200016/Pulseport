@@ -1,6 +1,8 @@
 /* Owner-only screens (Design.md 8.3). Tokens and the 4 px spacing scale only; phone first. */
 
 .pp-narrow { max-width: 720px; }
+.pp-transfer-filter { width: 100%; min-width: 0; }
+@media (min-width: 992px) { .pp-transfer-filter { width: 200px; } }
 .pp-inline-meta { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 8px; min-width: 0; }
 .pp-truncate { display: inline-block; max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
 .pp-button-row { display: flex; flex-wrap: wrap; gap: 8px; }

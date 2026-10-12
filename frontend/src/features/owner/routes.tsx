@@ -37,5 +37,6 @@ export const ownerRoutes: RouteObject[] = [
     ],
   },
   { path: 'gym', lazy: async () => ({ Component: (await import('./GymProfilePage')).GymProfilePage }) },
+  { path: 'transfers', lazy: async () => ({ Component: (await import('./TransfersPage')).TransfersPage }) },
   { path: 'subscription', lazy: async () => ({ Component: (await import('./SubscriptionPage')).SubscriptionPage }) },
 ];
