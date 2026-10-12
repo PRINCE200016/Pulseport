@@ -349,3 +349,59 @@
 .pp-join-message { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 40px 16px; text-align: center; }
 .pp-join-message__title { margin: 0; font-size: 22px; line-height: 28px; font-weight: 600; max-width: 32ch; }
 .pp-phone-prefix { color: var(--pp-text-secondary); font-variant-numeric: tabular-nums; }
+
+/* Streak trace on Home (Design.md 7.2): Turmeric peaks for logged days, flat neutral for missed */
+.pp-streak { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.pp-streak__trace { flex: 1; min-width: 0; height: 40px; overflow: visible; }
+.pp-streak__trace path { fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.pp-streak__flat { stroke: var(--pp-border-strong); }
+.pp-streak__peak { stroke: var(--pp-turmeric); }
+.pp-streak__count { flex: none; display: inline-flex; align-items: center; gap: 6px; margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.pp-streak__flame { color: var(--pp-turmeric); font-size: 20px; }
+.pp-streak__count--none { font-weight: 400; color: var(--pp-text-secondary); }
+.pp-streak__count--none .pp-streak__flame { color: var(--pp-text-tertiary); }
+
+/* Badges */
+.pp-streak-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; }
+.pp-streak-stats dt { font-size: 14px; color: var(--pp-text-secondary); }
+.pp-streak-stats dd { margin: 0; font-size: 24px; line-height: 32px; font-weight: 600; }
+.pp-badge-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+@media (min-width: 768px) { .pp-badge-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.pp-badge {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 12px;
+  border-radius: var(--pp-radius-md);
+  border: 1px dashed var(--pp-border-strong);
+  color: var(--pp-text-secondary);
+}
+.pp-badge--earned { border: 1px solid transparent; background: var(--pp-turmeric-soft); color: var(--pp-text); }
+.pp-badge__icon { font-size: 24px; color: var(--pp-text-tertiary); }
+.pp-badge--earned .pp-badge__icon { color: var(--pp-turmeric); }
+.pp-badge__name { font-weight: 600; overflow-wrap: anywhere; }
+.pp-badge__detail { font-size: 13px; line-height: 18px; color: var(--pp-text-secondary); overflow-wrap: anywhere; }
+
+/* Weekly recap on Progress */
+.pp-weekly__head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.pp-weekly__title { margin: 0; font-family: var(--pp-font-body); font-size: 18px; line-height: 24px; font-weight: 600; }
+.pp-weekly__dates { font-size: 14px; }
+.pp-weekly__body { display: flex; flex-direction: column; gap: 8px; }
+.pp-weekly__days { margin: 0; }
+.pp-weekly__number { font-size: 28px; line-height: 34px; font-weight: 600; }
+.pp-weekly__badges { margin-inline: -16px; margin-bottom: -8px; border-top: 1px solid var(--pp-border); }
+
+/* Announcements */
+.pp-announce-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.pp-announce { gap: 8px; }
+.pp-announce__title, .pp-announce-preview__title { margin: 0; font-family: var(--pp-font-body); font-size: 17px; line-height: 24px; font-weight: 600; overflow-wrap: anywhere; }
+.pp-announce__message, .pp-announce-preview__message { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
+.pp-announce-preview__message { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.pp-announce__date { margin: 0; font-size: 13px; color: var(--pp-text-tertiary); }
+.pp-announce-preview { gap: 8px; }
+.pp-announce-preview__link { align-self: flex-start; min-height: 44px; display: inline-flex; align-items: center; font-weight: 500; }
+
+/* Attendance history */
+.pp-visit-time { flex: none; font-size: 14px; color: var(--pp-text-secondary); }
+.pp-pager { display: flex; justify-content: space-between; gap: 8px; }

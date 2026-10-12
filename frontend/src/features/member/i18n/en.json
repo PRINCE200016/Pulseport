@@ -259,6 +259,99 @@
       "invalid": "This join link is not valid. Ask the gym for the current QR poster.",
       "branchInactive": "This branch isn't taking registrations. Contact the gym.",
       "gymUnavailable": "This gym isn't taking registrations right now."
+    },
+    "streak": {
+      "title": "Your streak",
+      "days_one": "{{value}}-day streak",
+      "days_other": "{{value}}-day streak",
+      "none": "Log today to start a streak",
+      "trace": "Logged {{logged}} of the last {{count}} days"
+    },
+    "badges": {
+      "title": "Badges",
+      "current": "Current streak",
+      "longest": "Longest streak",
+      "daysValue_one": "{{value}} day",
+      "daysValue_other": "{{value}} days",
+      "earned_one": "Earned ({{count}})",
+      "earned_other": "Earned ({{count}})",
+      "locked": "Still to earn",
+      "none": "No badges yet. Log your first day to earn one.",
+      "earnedOn": "Earned {{date}}",
+      "newOnes": "New badge: {{names}}",
+      "codes": {
+        "FIRST_LOG": {
+          "title": "First log",
+          "how": "Log your first day."
+        },
+        "STREAK_3": {
+          "title": "3-day streak",
+          "how": "Log 3 days in a row."
+        },
+        "STREAK_7": {
+          "title": "7-day streak",
+          "how": "Log 7 days in a row."
+        },
+        "STREAK_30": {
+          "title": "30-day streak",
+          "how": "Log 30 days in a row."
+        },
+        "STEPS_10K": {
+          "title": "10K steps",
+          "how": "Walk 10,000 steps in a day."
+        },
+        "SLEEP_CHAMP_7": {
+          "title": "Sleep champ",
+          "how": "Meet your sleep goal 7 days in a row."
+        },
+        "WORKOUT_20": {
+          "title": "20 workouts",
+          "how": "Log 20 workouts."
+        },
+        "COMEBACK": {
+          "title": "Comeback",
+          "how": "Log again after 7 or more days without a log."
+        }
+      }
+    },
+    "weekly": {
+      "title": "Your week",
+      "range": "{{from}} - {{to}}",
+      "weeks": {
+        "current": "This week",
+        "last": "Last week"
+      },
+      "loggedDays_one": "of {{count}} day logged",
+      "loggedDays_other": "of {{count}} days logged",
+      "empty": {
+        "current": "Nothing logged this week yet.",
+        "last": "Nothing was logged last week."
+      },
+      "steps": "steps in total",
+      "workouts_one": "workout, {{minutes}}",
+      "workouts_other": "workouts, {{minutes}}",
+      "kcal": "est. kcal burned",
+      "goalSteps_one": "Steps goal met on {{met}} of {{count}} logged day",
+      "goalSteps_other": "Steps goal met on {{met}} of {{count}} logged days",
+      "goalSleep_one": "Sleep goal met on {{met}} of {{count}} logged day",
+      "goalSleep_other": "Sleep goal met on {{met}} of {{count}} logged days",
+      "streaks": "Streak {{current}}, best {{longest}}"
+    },
+    "announcements": {
+      "title": "Announcements",
+      "empty": "No announcements right now. News from your gym will appear here.",
+      "posted": "Posted {{date}}",
+      "seeAll_one": "See announcement",
+      "seeAll_other": "See all {{count}} announcements"
+    },
+    "attendance": {
+      "title": "Gym visits",
+      "off": "Your branch doesn't record gym visits.",
+      "empty": "No visits yet. Reception checks you in when you arrive.",
+      "in": "In at {{time}}",
+      "range": "{{from}} - {{to}}",
+      "newer": "Newer",
+      "older": "Older"
     }
   }
 }

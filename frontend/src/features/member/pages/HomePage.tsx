@@ -8,7 +8,10 @@ import { QueryError } from '../../../components/ui/state';
 import { FadeIn } from '../../../components/motion/motion';
 import { Sheet } from '../../../components/Sheet';
 import { formatDay, formatMinutes, formatNumber } from '../../../utils/format';
-import { DEFAULT_GOALS, useHome } from '../api';
+import { useQuery } from '@tanstack/react-query';
+import { http } from '../../../api/http';
+import { DEFAULT_GOALS, meKeys, useAnnouncements, useHome, type ProgressDto } from '../api';
+import { StreakTrace } from '../components/StreakTrace';
 import { MetricChip, TodayPulse } from '../components/TodayPulse';
 import { MembershipAlert } from '../components/MembershipAlert';
 import { ConsentCard } from '../components/Consent';
@@ -108,6 +111,9 @@ export const HomePage = () => {
         </section>
       )}
 
+      {data.streak != null && <HomeStreak streak={data.streak} />}
+      <LatestAnnouncement />
+
       {/* StreakTrace and BuddyCard arrive with Phase 5; streak and buddyMessage are null until then */}
 
       {hint.show && (
@@ -139,6 +145,35 @@ export const HomePage = () => {
         </Button>
       </Sheet>
     </div>
+  );
+};
+
+/** The last 14 days come from the month progress (shared cache with Progress); the number shows at once. */
+const HomeStreak = ({ streak }: { streak: number }) => {
+  const progress = useQuery({
+    queryKey: meKeys.progress('month'),
+    queryFn: () => http.get<ProgressDto>('/me/progress', { range: 'month' }),
+  });
+  const days = progress.data?.days?.slice(-14).map((d) => !!d.logged);
+  return <StreakTrace streak={streak} days={days} />;
+};
+
+/** Newest active announcement with a link to all of them; nothing when there is none. */
+const LatestAnnouncement = () => {
+  const { t } = useTranslation();
+  const query = useAnnouncements();
+  const latest = query.data?.items[0];
+  if (!latest) return null;
+  return (
+    <section className="pp-member-card pp-announce-preview" aria-labelledby="pp-home-announce">
+      <h2 id="pp-home-announce" className="pp-announce-preview__title">
+        {latest.title}
+      </h2>
+      <p className="pp-announce-preview__message">{latest.message}</p>
+      <Link to="/app/me/announcements" className="pp-announce-preview__link">
+        {t('member.announcements.seeAll', { count: query.data?.totalItems ?? 1 })}
+      </Link>
+    </section>
   );
 };
 

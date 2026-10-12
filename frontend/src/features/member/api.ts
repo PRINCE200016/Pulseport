@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { http, type Schemas } from '../../api/http';
+import { http, type Page, type Schemas } from '../../api/http';
 
 /**
  * shortcut: docs/openapi.json maps HomeDto.membership to the unrelated "Membership" schema (two
@@ -24,6 +24,15 @@ export type ProgressDto = Schemas['ProgressDto'];
 export type MyMembershipDto = Schemas['MyMembershipDto'];
 export type MembershipDto = Schemas['MembershipDto'];
 export type MySettingsRequest = Schemas['MySettingsRequest'];
+export type BadgesDto = Schemas['BadgesDto'];
+export type BadgeCode = NonNullable<Schemas['EarnedBadge']['code']>;
+export type WeeklySummaryDto = Schemas['WeeklySummaryDto'];
+export type AnnouncementDto = Schemas['AnnouncementDto'];
+export type AttendanceDto = Schemas['AttendanceDto'];
+export interface MyAttendance {
+  attendanceEnabled?: boolean;
+  visits?: Page<AttendanceDto>;
+}
 
 /** Every member query lives under ['me', ...] so a write can refresh the area at once. */
 export const meKeys = {
@@ -36,6 +45,10 @@ export const meKeys = {
   workoutTypes: ['me', 'workout-types'] as const,
   weights: ['me', 'weights'] as const,
   progress: (range: string) => ['me', 'progress', range] as const,
+  badges: ['me', 'badges'] as const,
+  weekly: (week: string) => ['me', 'weekly-summary', week] as const,
+  announcements: ['me', 'announcements'] as const,
+  attendance: (page: number) => ['me', 'attendance', page] as const,
 };
 
 export const DEFAULT_GOALS: GoalsDto = { stepGoal: 8000, sleepGoalMinutes: 450, waterGoal: 8 };
@@ -55,3 +68,11 @@ export const useSaveSettings = () => {
     },
   });
 };
+
+export const useBadges = () => useQuery({ queryKey: meKeys.badges, queryFn: () => http.get<BadgesDto>('/me/badges') });
+export const useAnnouncements = () =>
+  useQuery({ queryKey: meKeys.announcements, queryFn: () => http.get<Page<AnnouncementDto>>('/me/announcements', { size: 50 }) });
+/** Visits, newest first, plus the branch flag; attendance stays hidden while the flag is off and nothing was recorded. */
+export const useMyAttendance = (page = 0) =>
+  useQuery({ queryKey: meKeys.attendance(page), queryFn: () => http.get<MyAttendance>('/me/attendance', { page, size: 20 }) });
+export const showsAttendance = (data: MyAttendance | undefined) => !!data && (!!data.attendanceEnabled || !!data.visits?.totalItems);

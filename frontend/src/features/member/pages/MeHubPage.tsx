@@ -4,6 +4,9 @@ import { Button, Skeleton } from 'antd';
 import {
   AimOutlined,
   BellOutlined,
+  CalendarOutlined,
+  NotificationOutlined,
+  TrophyOutlined,
   CopyOutlined,
   IdcardOutlined,
   KeyOutlined,
@@ -21,7 +24,7 @@ import { initials } from '../../../components/AccountSheet';
 import { toast } from '../../../app/navigation';
 import { logout } from '../../../api/session';
 import { formatDay, formatMinutes, formatNumber } from '../../../utils/format';
-import { useHome, useProfile } from '../api';
+import { showsAttendance, useMyAttendance, useHome, useProfile } from '../api';
 import { MembershipStateTag } from '../components/MembershipAlert';
 import { MemberLanguageSwitch } from '../components/MemberLanguageSwitch';
 import { InstallApp } from '../components/InstallApp';
@@ -47,6 +50,7 @@ export const MeHubPage = () => {
   const { t } = useTranslation();
   const profile = useProfile();
   const home = useHome();
+  const attendance = useMyAttendance();
 
   if (profile.isLoading) return <PageSkeleton variant="detail" />;
   if (profile.error || !profile.data) return <QueryError error={profile.error} onRetry={() => void profile.refetch()} />;
@@ -115,6 +119,16 @@ export const MeHubPage = () => {
             })
           }
         />
+        <Row
+          to="/app/me/badges"
+          icon={<TrophyOutlined />}
+          label={t('member.badges.title')}
+          detail={home.data?.streak ? t('member.streak.days', { count: home.data.streak, value: formatNumber(home.data.streak) }) : undefined}
+        />
+        <Row to="/app/me/announcements" icon={<NotificationOutlined />} label={t('member.announcements.title')} />
+        {showsAttendance(attendance.data) && (
+          <Row to="/app/me/attendance" icon={<CalendarOutlined />} label={t('member.attendance.title')} />
+        )}
         <Row to="/app/me/edit" icon={<UserOutlined />} label={t('member.me.details')} />
         <Row
           to="/app/notifications"
