@@ -58,3 +58,9 @@ cd frontend && npm ci && npm test
 - `docs/Design.md`: frontend design and API reference
 - `docs/DEPLOYMENT.md`: deployment and environment variables
 - `docs/openapi.json`: API contract
+
+## Working notes
+`docs/notes/` holds the working decisions and approvals recorded during development
+(commit and push rules, CI reproduction, frontend approvals, Phase 5-6 AI decisions).
+`docs/notes/MEMORY.md` is the index. After a fresh clone, copy these files back to the
+local assistant memory folder so the same rules apply.
