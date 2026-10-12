@@ -174,7 +174,7 @@ public class OwnerReportService {
     static List<Column> columns(ReportType type) {
         return switch (type) {
             case MEMBERS -> List.of(text("Member code", 16), text("Name", 24), text("Phone", 14), text("Email", 28),
-                    text("Branch", 18), text("Account", 10), text("Membership", 11), text("Current plan", 18),
+                    text("Branch", 18), text("Account", 10), text("Membership", 13), text("Current plan", 18),
                     date("Paid until"), integer("Days left", 9), date("Approved on"), date("Registered on"));
             case RENEWALS -> List.of(text("Member code", 16), text("Name", 24), text("Phone", 14), text("Branch", 18),
                     text("Plan", 18), date("Paid until"), integer("Days left", 9));

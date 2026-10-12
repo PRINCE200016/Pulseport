@@ -1497,6 +1497,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/owner/reports/{type}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Download a report (XLSX or PDF)
+         * @description type: members (today's member list with membership coverage; from/to are ignored), renewals (memberships ending in from..to that were not renewed; default today to 30 days ahead), branch-summary (per-branch members, renewals due, memberships started and amounts recorded, members who logged; default the last 30 days) or activity (per-member logging aggregates for members with health-data consent, sleep as an average only; default the last 30 days). Range at most 366 days. branchId narrows to one branch of the gym (another gym's branch is 404). At most 50,000 rows for XLSX and 5,000 for PDF, else VALIDATION_ERROR. The file name comes in Content-Disposition. Each download is audited (REPORT_DOWNLOADED).
+         */
+        get: operations["download"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/notifications": {
         parameters: {
             query?: never;
@@ -8968,6 +8988,63 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseOwnerSubscriptionDto"];
+                };
+            };
+            /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    download: {
+        parameters: {
+            query?: {
+                /** @description xlsx (default) or pdf */
+                format?: string;
+                from?: string;
+                to?: string;
+                branchId?: number;
+            };
+            header?: never;
+            path: {
+                /** @description members, renewals, branch-summary or activity */
+                type: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The report file */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
+                    "application/pdf": string;
                 };
             };
             /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */

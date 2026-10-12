@@ -121,6 +121,10 @@
       "description": "The Gym Owner's PulsePort subscription"
     },
     {
+      "name": "Owner - reports",
+      "description": "Excel and PDF report downloads for the Gym Owner (spec 9.6)"
+    },
+    {
       "name": "Manage - memberships",
       "description": "Cancelling memberships and memberships ending soon"
     },
@@ -6662,6 +6666,118 @@
               "*/*": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiResponseOwnerSubscriptionDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/owner/reports/{type}": {
+      "get": {
+        "tags": [
+          "Owner - reports"
+        ],
+        "summary": "Download a report (XLSX or PDF)",
+        "description": "type: members (today's member list with membership coverage; from/to are ignored), renewals (memberships ending in from..to that were not renewed; default today to 30 days ahead), branch-summary (per-branch members, renewals due, memberships started and amounts recorded, members who logged; default the last 30 days) or activity (per-member logging aggregates for members with health-data consent, sleep as an average only; default the last 30 days). Range at most 366 days. branchId narrows to one branch of the gym (another gym's branch is 404). At most 50,000 rows for XLSX and 5,000 for PDF, else VALIDATION_ERROR. The file name comes in Content-Disposition. Each download is audited (REPORT_DOWNLOADED).",
+        "operationId": "download",
+        "parameters": [
+          {
+            "name": "type",
+            "in": "path",
+            "description": "members, renewals, branch-summary or activity",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "description": "xlsx (default) or pdf",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "xlsx"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "branchId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The report file",
+            "content": {
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
                 }
               }
             }

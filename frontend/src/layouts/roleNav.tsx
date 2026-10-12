@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import {
   AuditOutlined,
+  BarChartOutlined,
   BranchesOutlined,
   CalendarOutlined,
   CheckSquareOutlined,
@@ -58,6 +59,7 @@ export const ROLE_NAV: Record<StaffRole, NavItem[]> = {
     { to: '/owner/attendance', labelKey: 'nav.attendance', icon: <CalendarOutlined /> },
     { to: '/owner/announcements', labelKey: 'nav.announcements', icon: <NotificationOutlined /> },
     { to: '/owner/transfers', labelKey: 'nav.transfers', icon: <SwapOutlined /> },
+    { to: '/owner/reports', labelKey: 'nav.reports', icon: <BarChartOutlined /> },
     { to: '/owner/branches', labelKey: 'nav.branches', icon: <BranchesOutlined />, groupStart: true },
     { to: '/owner/branch-admins', labelKey: 'nav.branchAdmins', icon: <IdcardOutlined /> },
     { to: '/owner/plans', labelKey: 'nav.membershipPlans', icon: <CreditCardOutlined /> },
