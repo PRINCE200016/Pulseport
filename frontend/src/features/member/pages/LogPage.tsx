@@ -11,8 +11,8 @@ import { QueryError } from '../../../components/ui/state';
 import { StickyActionBar } from '../../../components/ui/controls';
 import { FormAlert } from '../../../components/form/form';
 import { useUrlState } from '../../../hooks/useUrlState';
-import { formatDay, formatNumber, isoToday } from '../../../utils/format';
-import { DEFAULT_GOALS, meKeys, useGoals, type DayLogDto, type WeightDto } from '../api';
+import { formatDay, formatMinutes, formatNumber, isoToday } from '../../../utils/format';
+import { DEFAULT_GOALS, meKeys, useGoals, type BuddyLogProposal, type DayLogDto, type WeightDto } from '../api';
 import { DatePills, QuickStepper, SleepPicker, WaterCounter, WeightInput, sleepDuration, sleepRange, toClock } from '../components/inputs';
 import { Workouts } from '../components/Workouts';
 import { ConsentSheet } from '../components/Consent';
@@ -56,11 +56,14 @@ const LogSection = ({ id, title, children }: { id: string; title: string; childr
 export const LogPage = () => {
   const { t } = useTranslation();
   const client = useQueryClient();
-  const { hash } = useLocation();
+  const { hash, state } = useLocation();
   const online = useOnline();
   const { values, set } = useUrlState(['date'] as const);
   const today = isoToday();
   const date = values.date || today;
+  // "Edit in form" on a Buddy proposal: its values prefill the form for that day, nothing is saved yet
+  const proposal = (state as { proposal?: BuddyLogProposal } | null)?.proposal;
+  const fromChat = proposal?.date === date ? proposal : undefined;
 
   const day = useQuery({ queryKey: meKeys.day(date), queryFn: () => http.get<DayLogDto>('/me/logs/daily', { date }) });
   const goals = useGoals().data ?? DEFAULT_GOALS;
@@ -78,11 +81,12 @@ export const LogPage = () => {
   // A day's values fill the form when that day loads; later refetches never overwrite edits
   useEffect(() => {
     if (day.data && loadedFor !== date) {
-      setDraft(draftFrom(day.data));
+      const base = draftFrom(day.data);
+      setDraft(fromChat ? { ...base, steps: fromChat.steps ?? base.steps, water: fromChat.waterGlasses ?? base.water } : base);
       setLoadedFor(date);
       setSaveError([]);
     }
-  }, [day.data, date, loadedFor]);
+  }, [day.data, date, loadedFor, fromChat]);
 
   // Home rings and chips link here with #steps, #sleep, #water
   const scrolled = useRef(false);
@@ -125,19 +129,20 @@ export const LogPage = () => {
       void client.invalidateQueries({ queryKey: meKeys.home });
       void client.invalidateQueries({ queryKey: ['me', 'progress'] });
       flash();
-      toast.success(t('member.log.saved'));
+      // Buddy voice is allowed in log reactions (Design.md 4.2)
+      toast.success(data.buddyReaction || t('member.log.saved'));
     },
   });
 
   const saveWeight = useMutation({
     mutationFn: (weightKg: number) => http.post<WeightDto>('/me/weights', { date, weightKg }),
     onMutate: () => setWeightError(undefined),
-    onSuccess: () => {
+    onSuccess: (data) => {
       void client.invalidateQueries({ queryKey: meKeys.weights });
       void client.invalidateQueries({ queryKey: meKeys.day(date) });
       void client.invalidateQueries({ queryKey: ['me', 'progress'] });
       setWeightOpen(false);
-      toast.success(t('member.log.saved'));
+      toast.success(data.buddyReaction || t('member.log.saved'));
     },
     onError: (error, weightKg) => {
       const apiError = toApiError(error);
@@ -145,6 +150,12 @@ export const LogPage = () => {
       setWeightError(apiError.fieldErrors[0]?.message ?? apiError.message ?? t('errors.generic'));
     },
   });
+
+  // Sleep times and workouts from a proposal cannot fill the form fields directly: listed as a note
+  const chatExtras = [
+    fromChat?.sleepMinutes != null && t('member.log.fromChatSleep', { value: formatMinutes(fromChat.sleepMinutes) }),
+    ...(fromChat?.workouts ?? []).map((w) => `${w.name} ${formatMinutes(w.minutes)}`),
+  ].filter(Boolean) as string[];
 
   const halfSleep = !!draft.sleptAt !== !!draft.wokeAt;
 
@@ -164,6 +175,7 @@ export const LogPage = () => {
             <span className="pp-stat pp-log__kcal">{formatNumber(day.data.totalCaloriesBurned ?? 0)}</span>
           </p>
           {!editable && <p className="pp-member-note">{t('member.log.readOnly')}</p>}
+          {editable && chatExtras.length > 0 && <p className="pp-member-note">{t('member.log.fromChat', { values: chatExtras.join(', ') })}</p>}
 
           <LogSection id="steps" title={t('member.log.steps')}>
             <QuickStepper value={draft.steps} disabled={!editable} onChange={(steps) => setDraft({ ...draft, steps })} />
