@@ -1,12 +1,10 @@
 package com.pulseport.member.importing;
 
 import com.pulseport.audit.Audited;
-import com.pulseport.auth.SetPasswordService;
 import com.pulseport.auth.User;
 import com.pulseport.auth.UserRepository;
 import com.pulseport.common.ApiResponse;
 import com.pulseport.common.BusinessException;
-import com.pulseport.common.CodeGenerator;
 import com.pulseport.common.ErrorCode;
 import com.pulseport.common.ValidationPatterns;
 import com.pulseport.gym.Branch;
@@ -16,8 +14,7 @@ import com.pulseport.gym.Gym;
 import com.pulseport.gym.GymPlanLimits;
 import com.pulseport.gym.GymRepository;
 import com.pulseport.member.Gender;
-import com.pulseport.member.MemberProfile;
-import com.pulseport.member.MemberProfileRepository;
+import com.pulseport.member.MemberCreationService;
 import com.pulseport.member.dto.ImportResultDto;
 import com.pulseport.membership.MemberMembership;
 import com.pulseport.membership.MemberMembershipRepository;
@@ -86,8 +83,6 @@ import java.util.zip.ZipFile;
 @Slf4j
 public class MemberImportService {
 
-    /** Stored instead of a password hash: never matches, so the member must use the set-password link. */
-    static final String NO_PASSWORD = "!imported-no-password";
     static final int PREVIEW_ERRORS = 100;
     static final int MAX_YEARS_BACK = 5;
     static final int MAX_DAYS_AHEAD = 400;
@@ -103,11 +98,9 @@ public class MemberImportService {
     private final BranchService branchService;
     private final GymPlanLimits gymPlanLimits;
     private final UserRepository userRepository;
-    private final MemberProfileRepository memberProfileRepository;
     private final MembershipPlanRepository membershipPlanRepository;
     private final MemberMembershipRepository memberMembershipRepository;
-    private final CodeGenerator codeGenerator;
-    private final SetPasswordService setPasswordService;
+    private final MemberCreationService memberCreationService;
     private final ImportErrorFiles errorFiles;
     private final ApplicationEventPublisher events;
     private final Clock clock;
@@ -189,29 +182,13 @@ public class MemberImportService {
                 rejected.add(new Rejected(c.row(), c.raw(), "Member limit of your plan reached"));
                 continue;
             }
-            User member = userRepository.save(User.builder()
-                    .role(Role.MEMBER)
-                    .gymId(gym.getId())
-                    .branchId(branch.getId())
-                    .userCode(codeGenerator.nextMemberCode(gym.getId(), gym.getGymCode()))
-                    .fullName(c.fullName())
-                    .email(c.email())
-                    .phone(c.phone())
-                    .passwordHash(NO_PASSWORD)
-                    .status("ACTIVE")
-                    .approvedBy(TenantContext.getUserId())
-                    .approvedAt(now)
-                    .createdAt(now)
-                    .build());
-            memberProfileRepository.save(MemberProfile.builder()
-                    .userId(member.getId()).gymId(gym.getId()).branchId(branch.getId())
-                    .gender(c.gender()).dateOfBirth(c.dateOfBirth()).createdAt(now).build());
+            User member = memberCreationService.createActive(gym, branch, c.fullName(), c.email(), c.phone(), c.gender(),
+                    c.dateOfBirth(), now);
             memberMembershipRepository.save(MemberMembership.builder()
                     .gymId(gym.getId()).branchId(branch.getId()).memberId(member.getId()).planId(c.plan().getId())
                     .startDate(c.start()).endDate(c.end()).status(MembershipStatus.ACTIVE)
                     .amount(c.amount()).notes(c.notes()).createdBy(TenantContext.getUserId()).createdAt(now).build());
-            invites.add(new MemberImportEvents.Invite(member.getEmail(), member.getFullName(), member.getUserCode(),
-                    setPasswordService.issue(member.getId())));
+            invites.add(memberCreationService.invite(member));
             imported++;
             remaining--;
         }
