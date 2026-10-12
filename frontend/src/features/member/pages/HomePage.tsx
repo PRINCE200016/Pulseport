@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from 'antd';
 import { useTranslation } from 'react-i18next';
-import { FireOutlined, MoonOutlined } from '@ant-design/icons';
+import { FireOutlined, MoonOutlined, NotificationOutlined } from '@ant-design/icons';
 import { PageSkeleton } from '../../../components/ui/Page';
 import { QueryError } from '../../../components/ui/state';
 import { FadeIn } from '../../../components/motion/motion';
@@ -10,7 +10,8 @@ import { Sheet } from '../../../components/Sheet';
 import { formatDay, formatMinutes, formatNumber } from '../../../utils/format';
 import { useQuery } from '@tanstack/react-query';
 import { http } from '../../../api/http';
-import { DEFAULT_GOALS, meKeys, useAnnouncements, useHome, type ProgressDto } from '../api';
+import { buddyNameOf, DEFAULT_GOALS, meKeys, useAnnouncements, useHome, useProfile, type ProgressDto } from '../api';
+import { BuddyCard } from '../components/Buddy';
 import { StreakTrace } from '../components/StreakTrace';
 import { MetricChip, TodayPulse } from '../components/TodayPulse';
 import { MembershipAlert } from '../components/MembershipAlert';
@@ -46,6 +47,7 @@ export const HomePage = () => {
   const home = useHome();
   const [consentDismissed, setConsentDismissed] = useState(false);
   const hint = useHomeInstallHint();
+  const buddyName = buddyNameOf(useProfile().data);
 
   const data = home.data;
   const goals = data?.goals ?? DEFAULT_GOALS;
@@ -112,9 +114,8 @@ export const HomePage = () => {
       )}
 
       {data.streak != null && <HomeStreak streak={data.streak} />}
+      {data.buddyMessage && <BuddyCard message={data.buddyMessage} name={buddyName} />}
       <LatestAnnouncement />
-
-      {/* StreakTrace and BuddyCard arrive with Phase 5; streak and buddyMessage are null until then */}
 
       {hint.show && (
         <InstallApp>

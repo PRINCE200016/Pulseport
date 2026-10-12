@@ -11,6 +11,7 @@ import i18n from '../../../i18n/i18n';
 import { formatDay, formatMinutes, formatNumber, toDate } from '../../../utils/format';
 import { DEFAULT_GOALS, meKeys, useGoals, type ProgressDto } from '../api';
 import { WeeklySummary } from '../components/WeeklySummary';
+import { WeeklyRecap } from '../components/WeeklyRecap';
 import '../member.css';
 
 const ProgressCharts = lazy(() => import('../components/ProgressCharts'));
@@ -159,6 +160,11 @@ export const ProgressPage = () => {
           </table>
         </>
       )}
+
+      <WeeklyRecap />
+      <Link to="/app/me/badges" className="pp-text-link pp-pressable">
+        {t('member.badges.open')}
+      </Link>
     </div>
   );
 };

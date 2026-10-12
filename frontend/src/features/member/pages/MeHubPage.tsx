@@ -6,7 +6,6 @@ import {
   BellOutlined,
   CalendarOutlined,
   NotificationOutlined,
-  TrophyOutlined,
   CopyOutlined,
   IdcardOutlined,
   KeyOutlined,
@@ -14,6 +13,7 @@ import {
   MobileOutlined,
   RightOutlined,
   SettingOutlined,
+  TrophyOutlined,
   UserOutlined,
 } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
