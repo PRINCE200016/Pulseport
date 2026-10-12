@@ -98,7 +98,6 @@ const SettingsForm = ({ profile }: { profile: MeProfileDto }) => {
       </Section>
 
       <Section title={t('member.settings.buddyGroup')} id="pp-buddy-settings">
-        <p className="pp-muted">{t('member.settings.buddyLater')}</p>
         <SettingRow label={t('member.settings.buddyName')} saved={savedKey === 'buddyName'} htmlFor="pp-buddy-name">
           <Input
             id="pp-buddy-name"

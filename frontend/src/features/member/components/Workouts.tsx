@@ -66,10 +66,10 @@ export const Workouts = ({ date, day, editable, onConsentRequired }: WorkoutsPro
       d.id
         ? http.put<WorkoutDto>(`/me/workouts/${d.id}`, { workoutTypeId: d.workoutTypeId, durationMinutes: d.durationMinutes })
         : http.post<WorkoutDto>('/me/workouts', { date, workoutTypeId: d.workoutTypeId, durationMinutes: d.durationMinutes }),
-    onSuccess: () => {
+    onSuccess: (data) => {
       refresh();
       setDraft(null);
-      toast.success(t('member.log.saved'));
+      toast.success(data.buddyReaction || t('member.log.saved'));
     },
     onError: (error, d) => handleError(error, () => save.mutate(d)),
   });

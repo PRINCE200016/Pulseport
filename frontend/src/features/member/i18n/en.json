@@ -81,7 +81,9 @@
       "saveWeight": "Save weight",
       "kg": "kg",
       "save": "Save log",
-      "saved": "Saved"
+      "saved": "Saved",
+      "fromChat": "From your chat, add these below: {{values}}.",
+      "fromChatSleep": "{{value}} sleep"
     },
     "workouts": {
       "none": "No workouts on this day yet.",
@@ -104,7 +106,36 @@
     },
     "buddy": {
       "title": "Pulse Buddy",
-      "body": "Pulse Buddy is coming soon. You'll be able to log your day by chatting."
+      "caption": "Your workout buddy",
+      "usage": "{{remaining}} of {{limit}} messages left today",
+      "chatWith": "Chat with {{name}}",
+      "quickLog": "Open quick log",
+      "openQuickLog": "Open quick log",
+      "unavailable": "Pulse Buddy isn't included in your gym's plan. You can still log your day and see your progress.",
+      "consentTitle": "Chat with {{name}}",
+      "turnOn": "Turn on Pulse Buddy",
+      "clear": "Clear chat",
+      "clearTitle": "Clear your chat?",
+      "clearBody": "All your messages with Pulse Buddy are deleted. This cannot be undone.",
+      "cleared": "Chat cleared",
+      "kept": "Chats are kept for 30 days",
+      "older": "Show older messages",
+      "empty": "Say hi to {{name}}. Tell it about your day, for example \"walked 6,000 steps and slept 7 hours\".",
+      "typing": "{{name}} is typing",
+      "limitReached": "No messages left today. You can chat again tomorrow; your log is always open.",
+      "placeholder": "Type a message…",
+      "inputLabel": "Message to {{name}}",
+      "send": "Send message",
+      "proposal": {
+        "title": "Save this?",
+        "saved": "Saved to your log",
+        "edit": "Edit in form",
+        "stepsUnit": "steps",
+        "hoursUnit": "h",
+        "glassesUnit": "glasses",
+        "minutesUnit": "min",
+        "outOfRange": "Fix the highlighted values: steps 0-1,00,000, sleep 0-24 h, water 0-30 glasses, workouts 1-600 minutes."
+      }
     },
     "progress": {
       "title": "Progress",
@@ -225,7 +256,6 @@
       "trackingOffBody": "New logs will be blocked. Your existing logs are kept.",
       "trackingOff": "Turn off tracking",
       "buddyGroup": "Pulse Buddy",
-      "buddyLater": "Used when Pulse Buddy launches",
       "buddyName": "Buddy name",
       "buddyNameLength": "Use 1-30 characters.",
       "buddyLanguage": "Buddy language",
@@ -259,6 +289,79 @@
       "invalid": "This join link is not valid. Ask the gym for the current QR poster.",
       "branchInactive": "This branch isn't taking registrations. Contact the gym.",
       "gymUnavailable": "This gym isn't taking registrations right now."
+    },
+    "streak": {
+      "label": "Streak",
+      "summary_one": "Logged on {{logged}} of the last {{count}} day",
+      "summary_other": "Logged on {{logged}} of the last {{count}} days",
+      "days_one": "{{value}}-day streak",
+      "days_other": "{{value}}-day streak",
+      "none": "Log today to start a streak"
+    },
+    "badges": {
+      "title": "Badges",
+      "open": "See your badges",
+      "current": "day streak now",
+      "longest": "days, longest streak",
+      "earnedOn": "Earned {{date}}",
+      "new": "New",
+      "newAnnounce": "New badge earned: {{names}}",
+      "codes": {
+        "FIRST_LOG": {
+          "title": "First log",
+          "how": "Log your first day."
+        },
+        "STREAK_3": {
+          "title": "3-day streak",
+          "how": "Log 3 days in a row."
+        },
+        "STREAK_7": {
+          "title": "7-day streak",
+          "how": "Log 7 days in a row."
+        },
+        "STREAK_30": {
+          "title": "30-day streak",
+          "how": "Log 30 days in a row."
+        },
+        "STEPS_10K": {
+          "title": "10K steps",
+          "how": "Walk 10,000 steps in a day."
+        },
+        "SLEEP_CHAMP_7": {
+          "title": "Sleep champ",
+          "how": "Meet your sleep goal 7 days in a row."
+        },
+        "WORKOUT_20": {
+          "title": "20 workouts",
+          "how": "Log 20 workouts."
+        },
+        "COMEBACK": {
+          "title": "Comeback",
+          "how": "Log again after 7 or more days without a log."
+        }
+      }
+    },
+    "recap": {
+      "title": "Last week",
+      "period": "{{from}} to {{to}}",
+      "loggedDays_one": "day logged",
+      "loggedDays_other": "days logged",
+      "steps": "steps in total",
+      "workouts_one": "workout",
+      "workouts_other": "workouts",
+      "workoutTime": "of workouts"
+    },
+    "announcements": {
+      "title": "Announcements",
+      "empty": "No announcements right now. News from your gym will appear here.",
+      "seeAll": "See all announcements"
+    },
+    "attendance": {
+      "title": "My attendance",
+      "empty": "No gym visits yet. Visits appear here after reception checks you in.",
+      "range": "{{from}} to {{to}}",
+      "newer": "Newer visits",
+      "older": "Older visits"
     }
   }
 }
