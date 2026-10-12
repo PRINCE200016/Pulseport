@@ -157,6 +157,12 @@ class OpenApiDocumentationIntegrationTest extends IntegrationTestSupport {
             "PATCH /api/v1/manage/attendance/{id}/check-out",
             "GET /api/v1/manage/attendance",
             "GET /api/v1/me/attendance",
+            // M5.3
+            "POST /api/v1/me/buddy/chat",
+            "GET /api/v1/me/buddy/messages",
+            "DELETE /api/v1/me/buddy/messages",
+            "GET /api/v1/me/buddy/usage",
+            "GET /api/v1/me/weekly-recap",
             // M5.5
             "POST /api/v1/owner/members/{id}/transfer",
             "GET /api/v1/owner/transfers",
