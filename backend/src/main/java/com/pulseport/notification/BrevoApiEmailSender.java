@@ -131,7 +131,7 @@ public class BrevoApiEmailSender implements EmailSender {
     }
 
     /** "asha@example.com" becomes "a***@example.com". */
-    static String mask(String email) {
+    public static String mask(String email) {
         if (email == null) {
             return "<none>";
         }
