@@ -163,6 +163,10 @@ The address in `MAIL_FROM` must be a sender Brevo has verified, otherwise Brevo 
    | `API_RATE_LIMIT_PER_USER`         | Optional, default `120` requests/minute per signed-in user (D24) |
    | `API_RATE_LIMIT_PER_IP`           | Optional, default `60` requests/minute per anonymous IP (D24) |
    | `MAX_CONCURRENT_REQUESTS`         | Optional, default `10` requests processed at once (D24) |
+   | `GEMINI_API_KEY`                  | Optional. Google AI Studio API key for Pulse Buddy (D35). Without it the app starts and the buddy answers with template fallbacks. Sent only in the `x-goog-api-key` header, never logged |
+   | `GEMINI_MODEL`                    | Optional, default `gemini-2.5-flash` |
+   | `AI_GLOBAL_DAILY_CAP`             | Optional, default `200` successful AI calls per day for the whole platform (keep below the free-tier daily quota); then template fallbacks |
+   | `AI_MEMBER_DAILY_LIMIT`           | Optional, default `20` messages per member per day; a plan's lower `ai_daily_limit_per_member` wins |
 
    The prod profile fails fast at startup, with a clear message in the Render log, when a required
    secret is missing, when `MAIL_PROVIDER` is not `BREVO`, or when `BREVO_API_KEY` or `MAIL_FROM` is
