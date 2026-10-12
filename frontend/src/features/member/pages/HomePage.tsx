@@ -2,13 +2,15 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from 'antd';
 import { useTranslation } from 'react-i18next';
-import { FireOutlined, MoonOutlined } from '@ant-design/icons';
+import { FireOutlined, MoonOutlined, NotificationOutlined } from '@ant-design/icons';
 import { PageSkeleton } from '../../../components/ui/Page';
 import { QueryError } from '../../../components/ui/state';
 import { FadeIn } from '../../../components/motion/motion';
 import { Sheet } from '../../../components/Sheet';
 import { formatDay, formatMinutes, formatNumber } from '../../../utils/format';
-import { DEFAULT_GOALS, useHome } from '../api';
+import { buddyNameOf, DEFAULT_GOALS, useAnnouncements, useHome, useProfile } from '../api';
+import { BuddyCard } from '../components/Buddy';
+import { StreakTrace } from '../components/StreakTrace';
 import { MetricChip, TodayPulse } from '../components/TodayPulse';
 import { MembershipAlert } from '../components/MembershipAlert';
 import { ConsentCard } from '../components/Consent';
@@ -43,6 +45,8 @@ export const HomePage = () => {
   const home = useHome();
   const [consentDismissed, setConsentDismissed] = useState(false);
   const hint = useHomeInstallHint();
+  const buddyName = buddyNameOf(useProfile().data);
+  const latest = useAnnouncements().data?.items[0];
 
   const data = home.data;
   const goals = data?.goals ?? DEFAULT_GOALS;
@@ -108,7 +112,19 @@ export const HomePage = () => {
         </section>
       )}
 
-      {/* StreakTrace and BuddyCard arrive with Phase 5; streak and buddyMessage are null until then */}
+      {data.streak != null && <StreakTrace streak={data.streak} />}
+      {data.buddyMessage && <BuddyCard message={data.buddyMessage} name={buddyName} />}
+      {latest && (
+        <section className="pp-member-card pp-announcement" aria-labelledby="pp-home-announcement">
+          <h2 id="pp-home-announcement" className="pp-announcement__title">
+            <NotificationOutlined aria-hidden="true" /> {latest.title}
+          </h2>
+          <p className="pp-announcement__message">{latest.message}</p>
+          <Link to="/app/announcements" className="pp-text-link pp-pressable">
+            {t('member.announcements.seeAll')}
+          </Link>
+        </section>
+      )}
 
       {hint.show && (
         <InstallApp>
