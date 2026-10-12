@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { http, type Schemas } from '../../api/http';
+import { http, type Page, type Schemas } from '../../api/http';
 
 /**
  * shortcut: docs/openapi.json maps HomeDto.membership to the unrelated "Membership" schema (two
@@ -24,6 +24,16 @@ export type ProgressDto = Schemas['ProgressDto'];
 export type MyMembershipDto = Schemas['MyMembershipDto'];
 export type MembershipDto = Schemas['MembershipDto'];
 export type MySettingsRequest = Schemas['MySettingsRequest'];
+export type BadgesDto = Schemas['BadgesDto'];
+export type BadgeCode = NonNullable<Schemas['EarnedBadge']['code']>;
+export type WeeklySummaryDto = Schemas['WeeklySummaryDto'];
+export type WeeklyRecapDto = Schemas['WeeklyRecapDto'];
+export type BuddyUsageDto = Schemas['BuddyUsageDto'];
+export type BuddyChatResponse = Schemas['BuddyChatResponse'];
+export type BuddyLogProposal = Schemas['BuddyLogProposal'];
+export type BuddyMessageDto = Schemas['BuddyMessageDto'];
+export type AnnouncementDto = Schemas['AnnouncementDto'];
+export type MyAttendanceDto = Schemas['MyAttendanceDto'];
 
 /** Every member query lives under ['me', ...] so a write can refresh the area at once. */
 export const meKeys = {
@@ -36,12 +46,31 @@ export const meKeys = {
   workoutTypes: ['me', 'workout-types'] as const,
   weights: ['me', 'weights'] as const,
   progress: (range: string) => ['me', 'progress', range] as const,
+  badges: ['me', 'badges'] as const,
+  weeklySummary: (week: 'current' | 'last') => ['me', 'weekly-summary', week] as const,
+  weeklyRecap: ['me', 'weekly-recap'] as const,
+  buddyUsage: ['me', 'buddy', 'usage'] as const,
+  buddyMessages: ['me', 'buddy', 'messages'] as const,
+  announcements: ['me', 'announcements'] as const,
+  attendance: (page: number) => ['me', 'attendance', page] as const,
 };
+
+/** Buddy name from the member profile; the backend default is Pulsy. */
+export const buddyNameOf = (profile?: MeProfileDto) => profile?.buddyName?.trim() || 'Pulsy';
 
 export const DEFAULT_GOALS: GoalsDto = { stepGoal: 8000, sleepGoalMinutes: 450, waterGoal: 8 };
 
 export const useHome = () => useQuery({ queryKey: meKeys.home, queryFn: () => http.get<HomeDto>('/me/home') });
 export const useProfile = () => useQuery({ queryKey: meKeys.profile, queryFn: () => http.get<MeProfileDto>('/me/profile') });
+// staleTime 0: a save on Log can award a badge
+export const useBadges = () => useQuery({ queryKey: meKeys.badges, queryFn: () => http.get<BadgesDto>('/me/badges'), staleTime: 0 });
+/** Never errors: plan flag, consent and today's count decide which Buddy screen shows. */
+export const useBuddyUsage = () => useQuery({ queryKey: meKeys.buddyUsage, queryFn: () => http.get<BuddyUsageDto>('/me/buddy/usage') });
+export const useAnnouncements = () =>
+  useQuery({ queryKey: meKeys.announcements, queryFn: () => http.get<Page<AnnouncementDto>>('/me/announcements', { size: 20 }) });
+/** Never errors; visits stay hidden while the branch has attendance switched off. */
+export const useAttendance = (page = 0) =>
+  useQuery({ queryKey: meKeys.attendance(page), queryFn: () => http.get<MyAttendanceDto>('/me/attendance', { page, size: 20 }) });
 export const useGoals = () => useQuery({ queryKey: meKeys.goals, queryFn: () => http.get<GoalsDto>('/me/goals') });
 
 /** PUT /me/settings: only the fields sent change; the answer is the new profile. */
