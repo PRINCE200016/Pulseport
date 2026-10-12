@@ -49,7 +49,11 @@
     "badgeApprovals_one": "{{count}} pending approval",
     "badgeApprovals_other": "{{count}} pending approvals",
     "badgeRenewals_one": "{{count}} renewal due",
-    "badgeRenewals_other": "{{count}} renewals due"
+    "badgeRenewals_other": "{{count}} renewals due",
+    "inactiveMembers": "Inactive members",
+    "attendance": "Attendance",
+    "announcements": "Announcements",
+    "transfers": "Transfers"
   },
   "roles": {
     "PLATFORM_ADMIN": "Platform admin",

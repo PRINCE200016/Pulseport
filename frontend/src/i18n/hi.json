@@ -49,7 +49,11 @@
     "badgeApprovals_one": "{{count}} स्वीकृति बाकी",
     "badgeApprovals_other": "{{count}} स्वीकृतियां बाकी",
     "badgeRenewals_one": "{{count}} नवीनीकरण बाकी",
-    "badgeRenewals_other": "{{count}} नवीनीकरण बाकी"
+    "badgeRenewals_other": "{{count}} नवीनीकरण बाकी",
+    "inactiveMembers": "निष्क्रिय सदस्य",
+    "attendance": "हाज़िरी",
+    "announcements": "घोषणाएँ",
+    "transfers": "ट्रांसफ़र"
   },
   "roles": {
     "PLATFORM_ADMIN": "प्लेटफ़ॉर्म एडमिन",

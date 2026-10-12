@@ -1,5 +1,22 @@
 /* Shared staff screens (Design.md 8.4). Tokens and the 4 px spacing scale only; phone first. */
 
+/* Announcements: the message keeps its line breaks and wraps long words */
+h2.pp-announcement__title { white-space: normal; overflow-wrap: anywhere; }
+.pp-announcement__message { margin: 0; white-space: pre-line; overflow-wrap: anywhere; font-size: 15px; line-height: 22px; }
+
+/* Attendance desk (Design.md 7.3): one large input and the check-in button */
+.pp-attendance-filters { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.pp-attendance-filters .ant-select, .pp-attendance-filters .ant-picker { width: 100%; }
+@media (min-width: 768px) { .pp-attendance-filters { grid-template-columns: repeat(2, minmax(0, 240px)); } }
+.pp-attendance-desk { display: flex; flex-direction: column; gap: 8px; padding: 16px; }
+.pp-attendance-desk__row { display: flex; flex-wrap: wrap; gap: 8px; }
+.pp-attendance-desk__input { flex: 1 1 200px; min-width: 0; min-height: 56px; font-size: 20px; font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
+.pp-attendance-desk__row > .ant-btn { flex: 1 0 auto; min-height: 56px; }
+@media (min-width: 768px) { .pp-attendance-desk__row > .ant-btn { flex: 0 0 auto; } }
+
+/* Transfer result: the plan does not cover the new branch */
+.pp-transfer-plan { margin: 0; padding: 12px 16px; border-radius: var(--pp-radius-md); background: var(--pp-warning-soft); border-left: 3px solid var(--pp-warning); color: var(--pp-text); }
+
 /* Owner branch scope chip row */
 .pp-branch-scope { display: flex; margin-top: -8px; }
 .pp-branch-scope__select { min-width: 200px; max-width: 100%; }

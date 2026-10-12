@@ -61,6 +61,7 @@ export const DashboardPage = () => {
           { label: t('staff.dashboard.endToday'), count: d.renewalsDueToday, to: `${q('renewals')}${scoped ? '&' : '?'}days=1` },
           { label: t('staff.dashboard.endThisWeek'), count: d.renewalsDueThisWeek, to: q('renewals') },
           { label: t('staff.dashboard.expiredThisMonth'), count: d.expiredThisMonth, to: `${q('members')}${scoped ? '&' : '?'}membershipState=EXPIRED` },
+          { label: t('staff.dashboard.inactiveMembers'), count: d.inactiveMembers, to: q('inactive-members') },
         ]}
       />
 
