@@ -2,6 +2,7 @@ package com.pulseport.member;
 
 import com.pulseport.auth.User;
 import com.pulseport.auth.UserRepository;
+import com.pulseport.buddy.BuddyMessageService;
 import com.pulseport.gym.Branch;
 import com.pulseport.gym.BranchRepository;
 import com.pulseport.gym.Gym;
@@ -54,6 +55,7 @@ public class MeService {
     private final WorkoutLogRepository workoutRepository;
     private final AccountStateCache accountStateCache;
     private final NotificationService notificationService;
+    private final BuddyMessageService buddyMessages;
     private final Clock clock;
 
     @Transactional(readOnly = true)
@@ -162,10 +164,12 @@ public class MeService {
                 coverage.current() == null ? null : ChronoUnit.DAYS.between(today, coverage.paidUntil()), planName,
                 coverage.state() != MembershipState.ACTIVE);
 
+        LocalDate lastLogged = dailyRepository.findLastLogDate(member.getId());
+        int streak = StreakEngine.currentAsOf(profile.getCurrentStreak(), lastLogged, today);
         return new HomeDto(member.getId(), member.getFullName(), member.getUserCode(), gymName(member), branchName(member), today,
                 todayDto, goals(profile), Boolean.TRUE.equals(profile.getHealthDataConsent()), membershipDto,
-                (int) notificationService.unreadCount(member.getId()),
-                StreakEngine.currentAsOf(profile.getCurrentStreak(), dailyRepository.findLastLogDate(member.getId()), today), null);
+                (int) notificationService.unreadCount(member.getId()), streak,
+                buddyMessages.home(member, profile, today, log, workouts.size(), streak, lastLogged));
     }
 
     private MeProfileDto profileDto(User member, MemberProfile p) {

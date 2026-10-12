@@ -141,6 +141,12 @@ class OpenApiDocumentationIntegrationTest extends IntegrationTestSupport {
             // M5.1
             "GET /api/v1/me/badges",
             "GET /api/v1/me/weekly-summary",
+            // M5.2
+            "GET /api/v1/platform/buddy-templates",
+            "POST /api/v1/platform/buddy-templates",
+            "GET /api/v1/platform/buddy-templates/{id}",
+            "PUT /api/v1/platform/buddy-templates/{id}",
+            "DELETE /api/v1/platform/buddy-templates/{id}",
             // M5.4
             "GET /api/v1/manage/inactive-members",
             "GET /api/v1/manage/announcements",

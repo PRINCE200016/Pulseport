@@ -1,6 +1,7 @@
 package com.pulseport.health;
 
 import com.pulseport.auth.User;
+import com.pulseport.buddy.BuddyMessageService;
 import com.pulseport.common.ApiResponse;
 import com.pulseport.common.BusinessException;
 import com.pulseport.common.ErrorCode;
@@ -39,6 +40,7 @@ import java.util.stream.Collectors;
  *   <li>Calories are always calculated (D13): a workout's calories when it is saved; the day's
  *       total on every change of steps, workouts or weight.</li>
  *   <li>Saving a day or adding a workout updates the streaks and badges (spec 4.4 step 4).</li>
+ *   <li>Saving a day, adding a workout or saving a weight returns Pulsy's reaction (M5.2).</li>
  * </ul>
  */
 @Service
@@ -55,6 +57,7 @@ public class MemberHealthService {
     private final WorkoutTypeRepository workoutTypeRepository;
     private final CalorieEngine calorieEngine;
     private final StreakEngine streakEngine;
+    private final BuddyMessageService buddyMessages;
     private final Clock clock;
 
     /** Today in the member's gym timezone. */
@@ -77,6 +80,7 @@ public class MemberHealthService {
     public DayLogDto saveDay(LocalDate date, DailyLogRequest request) {
         User member = currentMember.user();
         LocalDate today = requireWritable(member, date);
+        BuddyMessageService.Before before = buddyMessages.before(member.getId(), date);
         DailyHealthLog log = dailyRepository.findByMemberIdAndLogDate(member.getId(), date)
                 .orElseGet(() -> newLog(member, date));
         log.setSteps(request.steps());
@@ -87,7 +91,7 @@ public class MemberHealthService {
         dailyRepository.save(log);
         recalculate(member, date);
         streakEngine.refresh(member, today);
-        return dayDto(member, date, today);
+        return dayDto(member, date, today).withBuddyReaction(buddyMessages.afterLog(member, date, before));
     }
 
     @Transactional
@@ -95,6 +99,7 @@ public class MemberHealthService {
         User member = currentMember.user();
         LocalDate today = requireWritable(member, request.date());
         WorkoutType type = activeType(request.workoutTypeId());
+        BuddyMessageService.Before before = buddyMessages.before(member.getId(), request.date());
         WorkoutLog workout = workoutRepository.save(WorkoutLog.builder()
                 .gymId(member.getGymId()).branchId(member.getBranchId()).memberId(member.getId())
                 .logDate(request.date()).workoutTypeId(type.getId()).durationMinutes(request.durationMinutes().shortValue())
@@ -103,7 +108,7 @@ public class MemberHealthService {
                 .source(LogSource.MANUAL).createdAt(Instant.now(clock)).build());
         recalculate(member, request.date());
         streakEngine.refresh(member, today);
-        return workoutDto(workout, type);
+        return workoutDto(workout, type).withBuddyReaction(buddyMessages.afterLog(member, request.date(), before));
     }
 
     @Transactional
@@ -163,7 +168,7 @@ public class MemberHealthService {
         for (LocalDate d = request.date(); !d.isAfter(today); d = d.plusDays(1)) {
             recalculate(member, d);
         }
-        return new WeightDto(weight.getLogDate(), weight.getWeightKg());
+        return new WeightDto(weight.getLogDate(), weight.getWeightKg(), buddyMessages.afterWeight(member));
     }
 
     /** @param range week (7 days), month (30 days) or 3months (90 days), each ending today */
@@ -212,7 +217,7 @@ public class MemberHealthService {
                 log == null ? null : log.getSleepEnd(), log == null ? null : log.getSleepMinutes(),
                 log == null || log.getWaterGlasses() == null ? null : log.getWaterGlasses().intValue(),
                 stepCalories, workoutCalories, log == null ? workoutCalories : log.getTotalCaloriesBurned(), weight,
-                workouts.stream().map(w -> workoutDto(w, types.get(w.getWorkoutTypeId()))).toList(), editable);
+                workouts.stream().map(w -> workoutDto(w, types.get(w.getWorkoutTypeId()))).toList(), editable, null);
     }
 
     /** Sleep from start and end (minutes calculated), or minutes alone; both null clears it. */

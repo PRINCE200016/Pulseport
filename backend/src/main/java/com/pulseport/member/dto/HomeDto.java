@@ -7,7 +7,7 @@ import java.time.LocalDate;
 
 /**
  * Everything the member Home screen needs in one call. streak is the current streak in days (0 when
- * none; M5.1); buddyMessage is null until the Buddy milestones.
+ * none; M5.1); buddyMessage is Pulsy's template message for Home (M5.2, D36).
  */
 public record HomeDto(Long memberId, String fullName, String memberCode, String gymName, String branchName, LocalDate date,
                       Today today, GoalsDto goals, boolean healthDataConsent, Membership membership,
