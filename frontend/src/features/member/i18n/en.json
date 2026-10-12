@@ -235,7 +235,7 @@
         "ENGLISH": "English"
       },
       "aiConsent": "Chat with Pulse Buddy",
-      "aiConsentHint": "Your messages are processed without your name to write replies.",
+      "aiConsentHint": "Your chats and anonymised activity numbers (never your name, phone or email) are processed by Google Gemini to write replies. On the free tier Google may use them to improve its products.",
       "saved": "Saved",
       "notSaved": "That change wasn't saved. Try again."
     },
