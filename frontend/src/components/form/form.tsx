@@ -213,7 +213,8 @@ export const SelectField = <T extends FieldValues>({
   placeholder,
   showSearch,
   loading,
-}: BaseFieldProps<T> & { options: { value: string | number; label: ReactNode }[]; placeholder?: string; showSearch?: boolean; loading?: boolean }) => (
+  allowClear,
+}: BaseFieldProps<T> & { options: { value: string | number; label: ReactNode }[]; placeholder?: string; showSearch?: boolean; loading?: boolean; allowClear?: boolean }) => (
   <Controller
     control={control}
     name={name}
@@ -228,6 +229,7 @@ export const SelectField = <T extends FieldValues>({
             disabled={disabled}
             loading={loading}
             showSearch={showSearch}
+            allowClear={allowClear}
             optionFilterProp="label"
             status={invalid ? 'error' : undefined}
             aria-invalid={invalid}

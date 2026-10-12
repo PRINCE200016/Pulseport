@@ -11,6 +11,7 @@ const DashboardPage = page(() => import('./DashboardPage'), 'DashboardPage');
 const ApprovalsPage = page(() => import('./ApprovalsPage'), 'ApprovalsPage');
 const ApproveSheet = page(() => import('./ApproveSheet'), 'ApproveSheet');
 const MembersPage = page(() => import('./MembersPage'), 'MembersPage');
+const AddMemberSheet = page(() => import('./AddMemberSheet'), 'AddMemberSheet');
 const MemberDetailPage = page(() => import('./MemberDetailPage'), 'MemberDetailPage');
 const RenewRoute = page(() => import('./RenewSheet'), 'RenewRoute');
 const EditMemberSheet = page(() => import('./EditMemberSheet'), 'EditMemberSheet');
@@ -34,7 +35,7 @@ export const staffRoutes = (role: Exclude<StaffRole, 'PLATFORM_ADMIN'>): RouteOb
     children: [
       { index: true, element: <DashboardPage /> },
       { path: 'approvals', element: <ApprovalsPage />, children: [{ path: ':memberId/approve', element: <ApproveSheet /> }] },
-      { path: 'members', element: <MembersPage /> },
+      { path: 'members', element: <MembersPage />, children: [{ path: 'new', element: <AddMemberSheet /> }] },
       {
         path: 'members/:id',
         element: <MemberDetailPage />,

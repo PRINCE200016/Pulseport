@@ -1,10 +1,11 @@
-import { Link, useNavigate } from 'react-router-dom';
-import { Segmented, Select, type TableColumnsType } from 'antd';
+import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Button, Segmented, Select, type TableColumnsType } from 'antd';
+import { PlusOutlined } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
 import { http, type Page } from '../../api/http';
 import { ListCard, PageHeader } from '../../components/ui/Page';
 import { DataTable, useIsCompact, usePagedQuery } from '../../components/ui/data';
-import { FilterBar } from '../../components/ui/controls';
+import { FilterBar, StickyActionBar } from '../../components/ui/controls';
 import { StatusTag } from '../../components/StatusTag';
 import { useUrlState } from '../../hooks/useUrlState';
 import { staffKeys, useStaff, type MemberListItem } from './api';
@@ -20,6 +21,7 @@ export const MembersPage = () => {
   const { isOwner, base } = useStaff();
   const compact = useIsCompact();
   const { values, page, set } = useUrlState(['search', 'membershipState', 'status', 'branchId'] as const);
+  const { search } = useLocation();
 
   const query = usePagedQuery({
     queryKey: staffKeys.members(values),
@@ -55,9 +57,15 @@ export const MembersPage = () => {
         ),
       };
 
+  const addButton = (
+    <Button type="primary" size="large" icon={<PlusOutlined />} onClick={() => navigate(`new${search}`)}>
+      {t('staff.add.action')}
+    </Button>
+  );
+
   return (
     <div className="pp-page">
-      <PageHeader title={t('staff.members.title')} />
+      <PageHeader title={t('staff.members.title')} actions={compact ? undefined : addButton} />
       <BranchScope />
       <FilterBar
         search={{ value: values.search, onChange: (search) => set({ search }), placeholder: t('staff.members.search'), label: t('staff.members.searchLabel') }}
@@ -110,6 +118,8 @@ export const MembersPage = () => {
           />
         )}
       />
+      {compact && <StickyActionBar>{addButton}</StickyActionBar>}
+      <Outlet />
     </div>
   );
 };

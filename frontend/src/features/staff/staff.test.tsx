@@ -222,3 +222,49 @@ describe('renewals', () => {
     expect(screen.getByRole('link', { name: '9000000002' })).toHaveAttribute('href', 'tel:9000000002');
   });
 });
+
+describe('add member (add-on)', () => {
+  const plans = page([{ id: 31, name: 'Monthly', durationDays: 30, price: 1500, active: true }]);
+
+  it('owners choose a branch; the branch is required', async () => {
+    useServer((config) => {
+      if (config.url === '/manage/members' && config.method === 'get') return { data: page([]) };
+      if (config.url === '/owner/branches') return { data: page([{ id: 11, name: 'Koramangala', status: 'ACTIVE' }]) };
+      if (config.url === '/manage/membership-plans') return { data: plans };
+      return undefined;
+    });
+    renderStaff('GYM_OWNER', '/owner/members/new');
+    const sheet = await screen.findByRole('dialog', {}, LONG);
+    expect(within(sheet).getByLabelText('Branch')).toBeInTheDocument();
+    fireEvent.click(within(sheet).getByRole('button', { name: 'Add member' }));
+    expect(await within(sheet).findByText('Choose a branch.')).toBeInTheDocument();
+  });
+
+  it('branch admins have no branch select; server field errors land on the fields', async () => {
+    let body: Record<string, unknown> | null = null;
+    useServer((config) => {
+      if (config.url === '/manage/members' && config.method === 'get') return { data: page([]) };
+      if (config.url === '/manage/membership-plans') return { data: plans };
+      if (config.url === '/manage/members' && config.method === 'post') {
+        body = JSON.parse(config.data as string);
+        return {
+          status: 409,
+          data: { success: false, errorCode: 'DUPLICATE', message: 'Exists', fieldErrors: [{ field: 'email', message: 'Email is already registered' }] },
+        };
+      }
+      return undefined;
+    });
+    renderStaff('BRANCH_ADMIN', '/branch/members/new');
+    const sheet = await screen.findByRole('dialog', {}, LONG);
+    expect(within(sheet).queryByLabelText('Branch')).not.toBeInTheDocument();
+    fireEvent.change(within(sheet).getByLabelText('Full name'), { target: { value: 'Ravi Kumar' } });
+    fireEvent.change(within(sheet).getByLabelText('Phone'), { target: { value: '9876543210' } });
+    fireEvent.change(within(sheet).getByLabelText('Email'), { target: { value: 'ravi@example.com' } });
+    fireEvent.click(within(sheet).getByRole('button', { name: 'Add member' }));
+
+    expect(await within(sheet).findByText('Email is already registered', {}, LONG)).toBeInTheDocument();
+    expect(body).toMatchObject({ fullName: 'Ravi Kumar', phone: '9876543210', email: 'ravi@example.com' });
+    expect(body).not.toHaveProperty('membership');
+    expect(body).not.toHaveProperty('branchId');
+  });
+});
