@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import {
   AuditOutlined,
+  BarChartOutlined,
   BranchesOutlined,
   CheckSquareOutlined,
   CreditCardOutlined,
@@ -50,6 +51,7 @@ export const ROLE_NAV: Record<StaffRole, NavItem[]> = {
     { to: '/owner/members', labelKey: 'nav.members', icon: <TeamOutlined />, primary: true },
     { to: '/owner/renewals', labelKey: 'nav.renewals', icon: <ReloadOutlined />, primary: true },
     { to: '/owner/import', labelKey: 'nav.bulkImport', icon: <UploadOutlined /> },
+    { to: '/owner/reports', labelKey: 'nav.reports', icon: <BarChartOutlined /> },
     { to: '/owner/branches', labelKey: 'nav.branches', icon: <BranchesOutlined />, groupStart: true },
     { to: '/owner/branch-admins', labelKey: 'nav.branchAdmins', icon: <IdcardOutlined /> },
     { to: '/owner/plans', labelKey: 'nav.membershipPlans', icon: <CreditCardOutlined /> },

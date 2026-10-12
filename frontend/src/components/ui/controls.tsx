@@ -350,13 +350,14 @@ interface DownloadButtonProps {
   label: string;
   block?: boolean;
   type?: 'primary' | 'default';
+  disabled?: boolean;
 }
 
 /**
  * Binary downloads (QR, poster, template, error file): fetched as a blob with the access token; an
  * error body is parsed as the JSON envelope and shown (Design.md 6.2, 7.1).
  */
-export const DownloadButton = ({ url, fileName, errorText, label, block, type = 'default' }: DownloadButtonProps) => {
+export const DownloadButton = ({ url, fileName, errorText, label, block, type = 'default', disabled }: DownloadButtonProps) => {
   const { message } = App.useApp();
   const { t } = useTranslation();
   const [busy, setBusy] = useState(false);
@@ -390,7 +391,7 @@ export const DownloadButton = ({ url, fileName, errorText, label, block, type = 
     }
   };
   return (
-    <Button icon={<DownloadOutlined />} loading={busy} onClick={() => void download()} block={block} type={type} size="large">
+    <Button icon={<DownloadOutlined />} loading={busy} onClick={() => void download()} block={block} type={type} size="large" disabled={disabled}>
       {label}
     </Button>
   );

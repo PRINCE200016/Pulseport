@@ -164,6 +164,43 @@
       "history": "History",
       "paidOn": "paid on {{date}}",
       "note": "Renew by contacting PulsePort. Payment is collected offline."
+    },
+    "reports": {
+      "subtitle": "Download member, renewal, branch and activity reports as Excel or PDF.",
+      "typeTitle": "Report",
+      "types": {
+        "members": {
+          "name": "Members",
+          "description": "Everyone's membership status today: plan, paid until and days left."
+        },
+        "renewals": {
+          "name": "Renewals due",
+          "description": "Members whose membership ends in the chosen dates and who have not renewed."
+        },
+        "branch-summary": {
+          "name": "Branch summary",
+          "description": "Each branch side by side: members, renewals due, memberships started and amounts recorded."
+        },
+        "activity": {
+          "name": "Member activity",
+          "description": "Days logged, average steps, sleep and water, and workouts. Only members who allow health tracking."
+        }
+      },
+      "filtersTitle": "Filters",
+      "membersToday": "This report shows today's list, so dates don't apply.",
+      "from": "From",
+      "to": "To",
+      "defaultPast": "Leave the dates empty for the last 30 days.",
+      "defaultAhead": "Leave the dates empty for today and the next 30 days.",
+      "endBeforeStart": "The end date must be on or after the start date.",
+      "tooLong": "Choose at most {{max}} days.",
+      "format": "Format",
+      "xlsx": "Excel (.xlsx)",
+      "pdf": "PDF",
+      "branchesFailed": "Couldn't load your branches. You can still download for all branches.",
+      "retry": "Try again",
+      "limits": "Excel files hold up to 50,000 rows and PDFs up to 5,000. Choose one branch or fewer days for a larger gym.",
+      "download": "Download report"
     }
   }
 }
