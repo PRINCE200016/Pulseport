@@ -3,11 +3,14 @@ package com.pulseport.jobs;
 import com.pulseport.attendance.Attendance;
 import com.pulseport.attendance.AttendanceRepository;
 import com.pulseport.auth.User;
+import com.pulseport.buddy.BuddyCategory;
+import com.pulseport.buddy.BuddyMessageTemplateRepository;
 import com.pulseport.common.PlatformTime;
 import com.pulseport.gym.Gym;
 import com.pulseport.gym.GymStatus;
 import com.pulseport.health.DailyHealthLog;
 import com.pulseport.health.DailyHealthLogRepository;
+import com.pulseport.member.BuddyLanguage;
 import com.pulseport.notification.Announcement;
 import com.pulseport.notification.AnnouncementRepository;
 import com.pulseport.notification.Notification;
@@ -49,6 +52,7 @@ class RetentionStepsIntegrationTest extends IntegrationTestSupport {
     @Autowired private NotificationRepository notificationRepository;
     @Autowired private AnnouncementRepository announcementRepository;
     @Autowired private Clock clock;
+    @Autowired private BuddyMessageTemplateRepository buddyTemplateRepository;
 
     private TenantFixture fx;
     private LocalDate today;
@@ -130,6 +134,11 @@ class RetentionStepsIntegrationTest extends IntegrationTestSupport {
         inactivityNudgeStep.run(today.plusDays(1));
         assertThat(nudges(idle)).hasSize(1);
         assertThat(nudges(idle).get(0).getSentVia()).isEqualTo(Notification.Channel.IN_APP);
+        // M5.2: the text is a COMEBACK template in the member's Buddy language (default Hinglish)
+        List<String> comeback = buddyTemplateRepository
+                .findByCategoryAndLanguageAndActiveTrueOrderByIdAsc(BuddyCategory.COMEBACK, BuddyLanguage.HINGLISH).stream()
+                .map(t -> t.getMessageText().replace("{days}", "10")).toList();
+        assertThat(nudges(idle).get(0).getMessage()).isIn(comeback);
         assertThat(nudges(idle2)).hasSize(1);
         assertThat(nudges(logger)).isEmpty();
         assertThat(nudges(visitor)).isEmpty();
