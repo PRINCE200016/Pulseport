@@ -88,7 +88,7 @@ public class MemberProfile {
 
     @Column(name = "buddy_name", nullable = false, length = 30)
     @Builder.Default
-    private String buddyName = "Buddy";
+    private String buddyName = "Pulsy";
 
     @Enumerated(EnumType.STRING)
     @Column(name = "buddy_language", nullable = false, length = 12)

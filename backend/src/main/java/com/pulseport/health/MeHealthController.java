@@ -1,5 +1,6 @@
 package com.pulseport.health;
 
+import com.pulseport.buddy.BuddyTemplateService;
 import com.pulseport.common.ApiResponse;
 import com.pulseport.health.dto.DailyLogRequest;
 import com.pulseport.health.dto.DayLogDto;
@@ -37,6 +38,7 @@ import java.util.List;
 public class MeHealthController {
 
     private final MemberHealthService memberHealthService;
+    private final BuddyTemplateService buddyTemplateService;
 
     @GetMapping("/logs/daily")
     @PreAuthorize("hasRole('MEMBER')")
@@ -49,18 +51,22 @@ public class MeHealthController {
     @PreAuthorize("hasRole('MEMBER')")
     @Operation(summary = "Save my day",
             description = "Upsert of steps, sleep and water; null clears a value. Only the last 7 days (D18); needs health-data "
-                    + "consent (422 CONSENT_REQUIRED). Recalculates the day's calories.")
+                    + "consent (422 CONSENT_REQUIRED). Recalculates the day's calories. buddyReaction: the Buddy's reaction (template).")
     public ApiResponse<DayLogDto> saveDay(@PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
                                           @Valid @RequestBody DailyLogRequest request) {
-        return ApiResponse.success(memberHealthService.saveDay(date, request), "Saved");
+        DayLogDto saved = memberHealthService.saveDay(date, request);
+        return ApiResponse.success(saved.withBuddyReaction(buddyTemplateService.logReaction(date, null)), "Saved");
     }
 
     @PostMapping("/workouts")
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("hasRole('MEMBER')")
-    @Operation(summary = "Add a workout", description = "Calories are calculated from the MET value and the weight on that day.")
+    @Operation(summary = "Add a workout",
+            description = "Calories are calculated from the MET value and the weight on that day. buddyReaction: the Buddy's reaction.")
     public ApiResponse<WorkoutDto> addWorkout(@Valid @RequestBody WorkoutRequest request) {
-        return ApiResponse.success(memberHealthService.addWorkout(request), "Workout added");
+        WorkoutDto saved = memberHealthService.addWorkout(request);
+        return ApiResponse.success(saved.withBuddyReaction(buddyTemplateService.logReaction(saved.date(), saved.durationMinutes())),
+                "Workout added");
     }
 
     @PutMapping("/workouts/{id}")

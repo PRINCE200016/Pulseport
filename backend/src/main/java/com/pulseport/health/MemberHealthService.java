@@ -212,7 +212,7 @@ public class MemberHealthService {
                 log == null ? null : log.getSleepEnd(), log == null ? null : log.getSleepMinutes(),
                 log == null || log.getWaterGlasses() == null ? null : log.getWaterGlasses().intValue(),
                 stepCalories, workoutCalories, log == null ? workoutCalories : log.getTotalCaloriesBurned(), weight,
-                workouts.stream().map(w -> workoutDto(w, types.get(w.getWorkoutTypeId()))).toList(), editable);
+                workouts.stream().map(w -> workoutDto(w, types.get(w.getWorkoutTypeId()))).toList(), editable, null);
     }
 
     /** Sleep from start and end (minutes calculated), or minutes alone; both null clears it. */
@@ -272,7 +272,7 @@ public class MemberHealthService {
 
     static WorkoutDto workoutDto(WorkoutLog w, WorkoutType type) {
         return new WorkoutDto(w.getId(), w.getLogDate(), w.getWorkoutTypeId(), type != null ? type.getName() : null,
-                w.getDurationMinutes(), w.getCaloriesBurned(), w.getSource(), w.getCreatedAt());
+                w.getDurationMinutes(), w.getCaloriesBurned(), w.getSource(), w.getCreatedAt(), null);
     }
 
     private static BusinessException fieldError(String field, String message) {

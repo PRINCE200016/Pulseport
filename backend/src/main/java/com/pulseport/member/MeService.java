@@ -2,6 +2,7 @@ package com.pulseport.member;
 
 import com.pulseport.auth.User;
 import com.pulseport.auth.UserRepository;
+import com.pulseport.buddy.BuddyTemplateService;
 import com.pulseport.gym.Branch;
 import com.pulseport.gym.BranchRepository;
 import com.pulseport.gym.Gym;
@@ -54,6 +55,7 @@ public class MeService {
     private final WorkoutLogRepository workoutRepository;
     private final AccountStateCache accountStateCache;
     private final NotificationService notificationService;
+    private final BuddyTemplateService buddyTemplateService;
     private final Clock clock;
 
     @Transactional(readOnly = true)
@@ -165,7 +167,8 @@ public class MeService {
         return new HomeDto(member.getId(), member.getFullName(), member.getUserCode(), gymName(member), branchName(member), today,
                 todayDto, goals(profile), Boolean.TRUE.equals(profile.getHealthDataConsent()), membershipDto,
                 (int) notificationService.unreadCount(member.getId()),
-                StreakEngine.currentAsOf(profile.getCurrentStreak(), dailyRepository.findLastLogDate(member.getId()), today), null);
+                StreakEngine.currentAsOf(profile.getCurrentStreak(), dailyRepository.findLastLogDate(member.getId()), today),
+                profile.getBuddyName(), buddyTemplateService.homeMessage(member, profile, today));
     }
 
     private MeProfileDto profileDto(User member, MemberProfile p) {
