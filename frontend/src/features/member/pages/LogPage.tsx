@@ -125,7 +125,8 @@ export const LogPage = () => {
       void client.invalidateQueries({ queryKey: meKeys.home });
       void client.invalidateQueries({ queryKey: ['me', 'progress'] });
       flash();
-      toast.success(t('member.log.saved'));
+      // The buddy's reaction replaces the plain "Saved" (spec 4.4 step 5, Design.md 4.2)
+      toast.success(data.buddyReaction ?? t('member.log.saved'));
     },
   });
 

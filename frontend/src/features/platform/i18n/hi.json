@@ -274,7 +274,8 @@
         "PLATFORM_SETTINGS": "सेटिंग्स",
         "BRANCH": "ब्रांच",
         "USER": "उपयोगकर्ता",
-        "WORKOUT_TYPE": "वर्कआउट प्रकार"
+        "WORKOUT_TYPE": "वर्कआउट प्रकार",
+        "BUDDY_TEMPLATE": "बडी टेम्पलेट"
       },
       "actions": {
         "GYM_APPROVED": "जिम स्वीकार हुआ",
@@ -302,7 +303,10 @@
         "BRANCH_ADMIN_STATUS_CHANGED": "ब्रांच एडमिन की स्थिति बदली",
         "BRANCH_ADMIN_PASSWORD_RESET": "ब्रांच एडमिन का पासवर्ड रीसेट हुआ",
         "WORKOUT_TYPE_CREATED": "वर्कआउट प्रकार जुड़ा",
-        "WORKOUT_TYPE_UPDATED": "वर्कआउट प्रकार बदला"
+        "WORKOUT_TYPE_UPDATED": "वर्कआउट प्रकार बदला",
+        "BUDDY_TEMPLATE_CREATED": "बडी टेम्पलेट जोड़ा गया",
+        "BUDDY_TEMPLATE_UPDATED": "बडी टेम्पलेट बदला गया",
+        "BUDDY_TEMPLATE_DELETED": "बडी टेम्पलेट हटाया गया"
       }
     },
     "settings": {
@@ -322,6 +326,80 @@
       "qrNote": "यह QR कभी नहीं बदलता। हर रजिस्ट्रेशन को फिर भी आपकी स्वीकृति चाहिए।",
       "downloadPng": "QR डाउनलोड करें (PNG)",
       "downloadPdf": "पोस्टर डाउनलोड करें (PDF)"
+    },
+    "buddy": {
+      "title": "बडी टेम्पलेट",
+      "subtitle": "बिना AI के दिखने वाले Pulse Buddy संदेश: प्रतिक्रियाएँ, होम संदेश और बैकअप संदेश।",
+      "add": "टेम्पलेट जोड़ें",
+      "empty": "इन फ़िल्टर से कोई टेम्पलेट नहीं मिला।",
+      "message": "संदेश",
+      "category": "श्रेणी",
+      "language": "भाषा",
+      "condition": "शर्त",
+      "anyCategory": "कोई भी श्रेणी",
+      "anyLanguage": "कोई भी भाषा",
+      "conditionHint": "सदस्य का डेटा इस शर्त से मेल खाए तो यह टेम्पलेट पहले चुना जाता है; कोई भी स्थिति आख़िरी विकल्प है।",
+      "messageHint": "500 अक्षर तक। प्लेसहोल्डर: {{placeholders}}",
+      "activeLabel": "सक्रिय",
+      "newTitle": "टेम्पलेट जोड़ें",
+      "editTitle": "टेम्पलेट बदलें",
+      "save": "टेम्पलेट सेव करें",
+      "created": "टेम्पलेट जोड़ दिया गया",
+      "updated": "टेम्पलेट सेव हो गया",
+      "delete": "टेम्पलेट हटाएँ",
+      "deleteTitle": "यह टेम्पलेट हटाएँ?",
+      "deleteBody": "सदस्यों को यह तुरंत दिखना बंद हो जाएगा। इसे वापस नहीं लाया जा सकता।",
+      "deleted": "टेम्पलेट हटा दिया गया",
+      "notFound": "यह टेम्पलेट मौजूद नहीं है।",
+      "back": "बडी टेम्पलेट पर वापस जाएँ",
+      "categories": {
+        "LOG_REACTION": "लॉग पर प्रतिक्रिया",
+        "MORNING": "सुबह का संदेश",
+        "COMEBACK": "वापसी",
+        "STREAK": "लगातार दिन",
+        "GOAL_HIT": "लक्ष्य पूरा",
+        "LIMIT_REACHED": "सीमा पूरी",
+        "AI_UNAVAILABLE": "AI उपलब्ध नहीं",
+        "WEEKLY_RECAP": "साप्ताहिक सार"
+      },
+      "languages": {
+        "HINGLISH": "हिंग्लिश",
+        "HINDI": "हिंदी",
+        "ENGLISH": "अंग्रेज़ी"
+      },
+      "conditions": {
+        "ANY": "कोई भी स्थिति",
+        "STEPS_GTE_10000": "10,000+ कदम",
+        "SLEEP_LT_360": "6 घंटे से कम नींद",
+        "WORKOUT_LOGGED": "वर्कआउट लॉग हुआ",
+        "YESTERDAY_STEPS_GOAL_MET": "कल कदमों का लक्ष्य पूरा",
+        "YESTERDAY_SLEEP_LT_360": "कल रात 6 घंटे से कम नींद",
+        "YESTERDAY_NOT_LOGGED": "कल कुछ लॉग नहीं हुआ",
+        "STREAK_GTE_7": "7+ दिन लगातार",
+        "STEPS_GOAL": "कदमों का लक्ष्य पूरा",
+        "SLEEP_GOAL": "नींद का लक्ष्य पूरा",
+        "WATER_GOAL": "पानी का लक्ष्य पूरा",
+        "NO_LOGS": "उस हफ़्ते कोई लॉग नहीं"
+      }
+    },
+    "aiUsage": {
+      "title": "AI उपयोग",
+      "subtitle": "Pulse Buddy की AI कॉल। संदेशों का कंटेंट यहाँ न दिखता है, न रखा जाता है।",
+      "period": "अवधि",
+      "lastDays_one": "पिछला {{count}} दिन",
+      "lastDays_other": "पिछले {{count}} दिन",
+      "today": "आज की AI कॉल / रोज़ की सीमा",
+      "requests": "चैट जवाब",
+      "recaps": "साप्ताहिक सार",
+      "tokens": "टोकन",
+      "members": "सदस्य",
+      "gym": "जिम",
+      "date": "तारीख़",
+      "byGym": "जिम के हिसाब से",
+      "byDay": "दिन के हिसाब से",
+      "empty": "इस अवधि में AI का उपयोग नहीं हुआ।",
+      "gymLine": "{{requests}} जवाब · {{members}} सदस्य",
+      "dayLine": "{{requests}} जवाब · {{recaps}} सार"
     }
   }
 }

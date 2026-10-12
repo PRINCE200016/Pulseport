@@ -274,7 +274,8 @@
         "PLATFORM_SETTINGS": "Settings",
         "BRANCH": "Branch",
         "USER": "User",
-        "WORKOUT_TYPE": "Workout type"
+        "WORKOUT_TYPE": "Workout type",
+        "BUDDY_TEMPLATE": "Buddy template"
       },
       "actions": {
         "GYM_APPROVED": "Gym approved",
@@ -302,7 +303,10 @@
         "BRANCH_ADMIN_STATUS_CHANGED": "Branch admin status changed",
         "BRANCH_ADMIN_PASSWORD_RESET": "Branch admin password reset",
         "WORKOUT_TYPE_CREATED": "Workout type added",
-        "WORKOUT_TYPE_UPDATED": "Workout type updated"
+        "WORKOUT_TYPE_UPDATED": "Workout type updated",
+        "BUDDY_TEMPLATE_CREATED": "Buddy template added",
+        "BUDDY_TEMPLATE_UPDATED": "Buddy template changed",
+        "BUDDY_TEMPLATE_DELETED": "Buddy template deleted"
       }
     },
     "settings": {
@@ -322,6 +326,80 @@
       "qrNote": "This QR never changes. Every registration still needs your approval.",
       "downloadPng": "Download QR (PNG)",
       "downloadPdf": "Download poster (PDF)"
+    },
+    "buddy": {
+      "title": "Buddy templates",
+      "subtitle": "Pulse Buddy messages shown without AI: reactions, Home messages and fallbacks.",
+      "add": "Add template",
+      "empty": "No templates match these filters.",
+      "message": "Message",
+      "category": "Category",
+      "language": "Language",
+      "condition": "Condition",
+      "anyCategory": "Any category",
+      "anyLanguage": "Any language",
+      "conditionHint": "When the member's data fits this condition the template is preferred; Any situation is the fallback.",
+      "messageHint": "Up to 500 characters. Placeholders: {{placeholders}}",
+      "activeLabel": "Active",
+      "newTitle": "Add template",
+      "editTitle": "Edit template",
+      "save": "Save template",
+      "created": "Template added",
+      "updated": "Template saved",
+      "delete": "Delete template",
+      "deleteTitle": "Delete this template?",
+      "deleteBody": "Members stop seeing it at once. This can't be undone.",
+      "deleted": "Template deleted",
+      "notFound": "This template doesn't exist.",
+      "back": "Back to Buddy templates",
+      "categories": {
+        "LOG_REACTION": "Log reaction",
+        "MORNING": "Morning message",
+        "COMEBACK": "Comeback",
+        "STREAK": "Streak",
+        "GOAL_HIT": "Goal hit",
+        "LIMIT_REACHED": "Limit reached",
+        "AI_UNAVAILABLE": "AI unavailable",
+        "WEEKLY_RECAP": "Weekly recap"
+      },
+      "languages": {
+        "HINGLISH": "Hinglish",
+        "HINDI": "Hindi",
+        "ENGLISH": "English"
+      },
+      "conditions": {
+        "ANY": "Any situation",
+        "STEPS_GTE_10000": "10,000+ steps",
+        "SLEEP_LT_360": "Under 6 h sleep",
+        "WORKOUT_LOGGED": "Workout logged",
+        "YESTERDAY_STEPS_GOAL_MET": "Step goal met yesterday",
+        "YESTERDAY_SLEEP_LT_360": "Under 6 h sleep last night",
+        "YESTERDAY_NOT_LOGGED": "Nothing logged yesterday",
+        "STREAK_GTE_7": "7+ day streak",
+        "STEPS_GOAL": "Step goal met",
+        "SLEEP_GOAL": "Sleep goal met",
+        "WATER_GOAL": "Water goal met",
+        "NO_LOGS": "No logs that week"
+      }
+    },
+    "aiUsage": {
+      "title": "AI usage",
+      "subtitle": "Pulse Buddy AI calls. Message content is never shown or stored here.",
+      "period": "Period",
+      "lastDays_one": "Last {{count}} day",
+      "lastDays_other": "Last {{count}} days",
+      "today": "AI calls today / daily cap",
+      "requests": "Chat replies",
+      "recaps": "Weekly recaps",
+      "tokens": "Tokens",
+      "members": "Members",
+      "gym": "Gym",
+      "date": "Date",
+      "byGym": "By gym",
+      "byDay": "By day",
+      "empty": "No AI use in this period.",
+      "gymLine": "{{requests}} replies · {{members}} members",
+      "dayLine": "{{requests}} replies · {{recaps}} recaps"
     }
   }
 }

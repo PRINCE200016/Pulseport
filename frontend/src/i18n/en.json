@@ -49,7 +49,9 @@
     "badgeApprovals_one": "{{count}} pending approval",
     "badgeApprovals_other": "{{count}} pending approvals",
     "badgeRenewals_one": "{{count}} renewal due",
-    "badgeRenewals_other": "{{count}} renewals due"
+    "badgeRenewals_other": "{{count}} renewals due",
+    "buddyTemplates": "Buddy templates",
+    "aiUsage": "AI usage"
   },
   "roles": {
     "PLATFORM_ADMIN": "Platform admin",

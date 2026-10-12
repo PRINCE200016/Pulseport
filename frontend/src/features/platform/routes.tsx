@@ -19,6 +19,7 @@ const named = <K extends string>(load: () => Promise<Record<K, ComponentType>>, 
 const gymRequests = () => import('./GymRequests');
 const plans = () => import('./Plans');
 const workoutTypes = () => import('./WorkoutTypes');
+const buddyTemplates = () => import('./BuddyTemplates');
 
 /** /platform/* children (Design.md 8.2). Sheets are child routes so Back closes them. */
 export const platformRoutes: RouteObject[] = [
@@ -51,6 +52,15 @@ export const platformRoutes: RouteObject[] = [
       { path: ':id', element: page(named(workoutTypes, 'WorkoutTypeSheet'), null) },
     ],
   },
+  {
+    path: 'buddy-templates',
+    element: page(buddyTemplates),
+    children: [
+      { path: 'new', element: page(named(buddyTemplates, 'BuddyTemplateSheet'), null) },
+      { path: ':id', element: page(named(buddyTemplates, 'BuddyTemplateSheet'), null) },
+    ],
+  },
+  { path: 'ai-usage', element: page(() => import('./AiUsage'), 'dashboard') },
   { path: 'audit-log', element: page(() => import('./AuditLog')) },
   { path: 'settings', element: page(() => import('./Settings'), 'form') },
 ];

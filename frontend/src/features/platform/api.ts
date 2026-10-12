@@ -14,6 +14,10 @@ export type Plan = Schemas['SubscriptionPlanDto'];
 export type WorkoutType = Schemas['WorkoutTypeDto'];
 export type AuditEntry = Schemas['AuditLogDto'];
 export type Settings = Schemas['PlatformSettingsDto'];
+export type BuddyTemplate = Schemas['BuddyTemplateDto'];
+export type AiUsageReport = Schemas['AiUsageReportDto'];
+export type AiUsageDay = Schemas['AiUsageDay'];
+export type AiUsageGym = Schemas['AiUsageGym'];
 
 /** Every platform query lives under ['platform', ...] so one invalidation refreshes the area. */
 export const keys = {
@@ -26,6 +30,8 @@ export const keys = {
   workoutTypes: ['platform', 'workout-types'],
   audit: ['platform', 'audit'],
   settings: ['platform', 'settings'],
+  buddyTemplates: ['platform', 'buddy-templates'],
+  aiUsage: ['platform', 'ai-usage'],
 } as const;
 
 export const api = {
@@ -39,6 +45,8 @@ export const api = {
   workoutTypes: () => http.get<WorkoutType[]>('/platform/workout-types'),
   audit: (params: Record<string, string | number | undefined>) => http.get<Page<AuditEntry>>('/platform/audit-logs', params),
   settings: () => http.get<Settings>('/platform/settings'),
+  buddyTemplates: (params: { category?: string; language?: string }) => http.get<BuddyTemplate[]>('/platform/buddy-templates', params),
+  aiUsage: (from: string, to: string) => http.get<AiUsageReport>('/platform/ai-usage', { from, to }),
 };
 
 /** After a mutation: refresh the platform area and the nav badges. */

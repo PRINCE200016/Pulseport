@@ -1,8 +1,10 @@
 import type { ReactNode } from 'react';
 import {
   AuditOutlined,
+  BarChartOutlined,
   BranchesOutlined,
   CheckSquareOutlined,
+  CommentOutlined,
   CreditCardOutlined,
   FireOutlined,
   HomeOutlined,
@@ -41,6 +43,8 @@ export const ROLE_NAV: Record<StaffRole, NavItem[]> = {
     { to: '/platform/renewals', labelKey: 'nav.renewalsDue', shortKey: 'nav.renewals', icon: <ReloadOutlined />, primary: true },
     { to: '/platform/plans', labelKey: 'nav.subscriptionPlans', icon: <CreditCardOutlined /> },
     { to: '/platform/workout-types', labelKey: 'nav.workoutTypes', icon: <FireOutlined /> },
+    { to: '/platform/buddy-templates', labelKey: 'nav.buddyTemplates', icon: <CommentOutlined /> },
+    { to: '/platform/ai-usage', labelKey: 'nav.aiUsage', icon: <BarChartOutlined /> },
     { to: '/platform/audit-log', labelKey: 'nav.auditLog', icon: <AuditOutlined /> },
     { to: '/platform/settings', labelKey: 'nav.settings', icon: <SettingOutlined /> },
   ],

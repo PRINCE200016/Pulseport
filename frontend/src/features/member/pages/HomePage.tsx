@@ -15,6 +15,7 @@ import { ConsentCard } from '../components/Consent';
 import { GlassIcon } from '../components/inputs';
 import { InstallApp } from '../components/InstallApp';
 import { useHomeInstallHint } from '../install';
+import { BuddyAvatar, BuddyCard } from '../components/Buddy';
 import { readFlag, writeFlag } from '../storage';
 import '../member.css';
 
@@ -37,6 +38,20 @@ const useGoalHitSheet = (date: string | undefined, hits: string[]) => {
   return { open, close: () => setOpen(false) };
 };
 
+/**
+ * Pulsy greets the member once a day on the first Home open (D36): the day's message in a sheet,
+ * then as the BuddyCard. A device flag keeps it to once a day; without storage it simply shows again.
+ */
+export const useBuddyGreeting = (date: string | undefined, message: string | null | undefined) => {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (!date || !message || readFlag('local', 'pp-buddy-greeted') === date) return;
+    writeFlag('local', 'pp-buddy-greeted', date);
+    setOpen(true);
+  }, [date, message]);
+  return { open, close: () => setOpen(false) };
+};
+
 /** Member Home (Design.md 8.5): one call, the Today Pulse ring as the one bold element. */
 export const HomePage = () => {
   const { t } = useTranslation();
@@ -56,6 +71,8 @@ export const HomePage = () => {
     water >= goals.waterGoal && 'water',
   ].filter(Boolean) as string[];
   const goalSheet = useGoalHitSheet(today?.logged ? data?.date : undefined, today?.logged ? hits : []);
+  const greeting = useBuddyGreeting(data?.date, data?.buddyMessage);
+  const buddyName = data?.buddyName ?? 'Pulsy';
 
   if (home.isLoading) return <PageSkeleton variant="memberHome" />;
   if (home.error || !data) return <QueryError error={home.error} onRetry={() => void home.refetch()} />;
@@ -108,7 +125,7 @@ export const HomePage = () => {
         </section>
       )}
 
-      {/* StreakTrace and BuddyCard arrive with Phase 5; streak and buddyMessage are null until then */}
+      {data.buddyMessage && <BuddyCard name={buddyName} message={data.buddyMessage} />}
 
       {hint.show && (
         <InstallApp>
@@ -128,7 +145,19 @@ export const HomePage = () => {
         </InstallApp>
       )}
 
-      <Sheet open={goalSheet.open} onClose={goalSheet.close} title={t('member.goalHit.title')}>
+      <Sheet open={greeting.open} onClose={greeting.close} title={t('member.buddy.greetingTitle', { name: buddyName })}>
+        <div className="pp-buddy-greeting">
+          <FadeIn>
+            <BuddyAvatar size="lg" />
+          </FadeIn>
+          <p className="pp-buddy-greeting__message">{data.buddyMessage}</p>
+          <Button block size="large" type="primary" onClick={greeting.close}>
+            {t('member.buddy.greetingClose')}
+          </Button>
+        </div>
+      </Sheet>
+
+      <Sheet open={goalSheet.open && !greeting.open} onClose={goalSheet.close} title={t('member.goalHit.title')}>
         <ul className="pp-goal-hit">
           {hits.map((hit) => (
             <li key={hit}>{t(`member.goalHit.${hit}`)}</li>

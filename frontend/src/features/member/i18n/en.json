@@ -104,7 +104,54 @@
     },
     "buddy": {
       "title": "Pulse Buddy",
-      "body": "Pulse Buddy is coming soon. You'll be able to log your day by chatting."
+      "caption": "Your workout buddy",
+      "chatWith": "Chat with {{name}}",
+      "greetingTitle": "{{name}} says hi",
+      "greetingClose": "Let's go",
+      "retention": "Chats are kept for 30 days",
+      "logLabel": "Chat with {{name}}",
+      "older": "Load older messages",
+      "more": "More",
+      "clear": "Clear chat",
+      "clearTitle": "Clear this chat?",
+      "clearBody": "All your messages with your buddy will be deleted. Your logs stay.",
+      "cleared": "Chat cleared",
+      "settings": "Buddy settings",
+      "typing": "{{name}} is typing",
+      "placeholder": "Type a message…",
+      "limitPlaceholder": "Back tomorrow. Use quick log for now.",
+      "inputLabel": "Message to {{name}}",
+      "send": "Send",
+      "usage": "{{remaining}} of {{limit}} messages left today",
+      "limitFallback": "That's all the chats for today. Use quick log, see you tomorrow!",
+      "openQuickLog": "Open quick log",
+      "disabled": "Pulse Buddy isn't included in your gym's plan. You can still log your day with quick log.",
+      "suggestionsLabel": "Suggestions",
+      "suggest": {
+        "logWorkout": "Log today's workout",
+        "motivate": "Motivate me",
+        "week": "How was my week?"
+      },
+      "consent": {
+        "title": "Chat with {{name}}",
+        "body": "Your buddy cheers you on and can log your day from a message. To write replies, your messages and a short summary of your activity are processed by Google's Gemini service.",
+        "privacy": "Your name, phone number and email are never sent. Chats are deleted after 30 days, and you can turn this off in Settings at any time.",
+        "turnOn": "Turn on Pulse Buddy"
+      },
+      "proposal": {
+        "title": "Save this?",
+        "steps": "Steps",
+        "stepsUnit": "steps",
+        "sleep": "Sleep",
+        "hoursUnit": "h",
+        "water": "Water",
+        "glassesUnit": "glasses",
+        "minutesUnit": "min",
+        "workoutTotal": "Workouts: {{value}}",
+        "save": "Save log",
+        "editInForm": "Edit in form",
+        "saved": "Saved to your log"
+      }
     },
     "progress": {
       "title": "Progress",
@@ -225,7 +272,7 @@
       "trackingOffBody": "New logs will be blocked. Your existing logs are kept.",
       "trackingOff": "Turn off tracking",
       "buddyGroup": "Pulse Buddy",
-      "buddyLater": "Used when Pulse Buddy launches",
+      "buddyLater": "Your buddy is called Pulsy unless you rename it. Chats are kept for 30 days.",
       "buddyName": "Buddy name",
       "buddyNameLength": "Use 1-30 characters.",
       "buddyLanguage": "Buddy language",
@@ -235,7 +282,7 @@
         "ENGLISH": "English"
       },
       "aiConsent": "Chat with Pulse Buddy",
-      "aiConsentHint": "Your messages are processed without your name to write replies.",
+      "aiConsentHint": "Your messages and a short activity summary are processed by Google's Gemini service. Your name, phone and email are never sent.",
       "saved": "Saved",
       "notSaved": "That change wasn't saved. Try again."
     },
