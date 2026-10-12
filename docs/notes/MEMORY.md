@@ -1,0 +1,6 @@
+- [Professional English only](professional-english-only.md) — code/docs/commits in English; product UI is English + Hindi (D20)
+- [Commit conventions](commit-conventions.md) — master, small commits, never mention Claude
+- [Push after milestone](push-after-milestone.md) — origin PRINCE200016/Pulseport, never push env files
+- [CI reproduction before push](ci-reproduction-before-push.md) — run tests with ci.yml env vars before pushing; tests pass config as --args
+- [Frontend run approvals](continuous-run-to-gate-f0.md) — F0+F1 approved; F2–F5 pre-approved back to back; Motion + frontend skills; Design.md wins conflicts
+- [Phase 5-6 approvals + AI decisions](pulse-buddy-ai-decisions.md) — M5.1–M6.4 all approved, parallel agents, no stops; Gemini free tier; "Pulsy"; read-only buddy
