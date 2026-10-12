@@ -13,6 +13,10 @@ export type MembershipPlan = Schemas['MembershipPlanDto'];
 export type MemberHealth = Schemas['MemberHealthDto'];
 export type ImportResult = Schemas['ImportResultDto'];
 export type Branch = Schemas['BranchDto'];
+export type InactiveMember = Schemas['InactiveMemberDto'];
+export type Announcement = Schemas['AnnouncementDto'];
+export type Visit = Schemas['AttendanceDto'];
+export type TransferResult = Schemas['MemberTransferResultDto'];
 
 /**
  * Row of GET /manage/renewals-due (Design.md 13.2.6). shortcut: the OpenAPI file names this DTO and
@@ -51,6 +55,9 @@ export const staffKeys = {
   health: (id: string, from: string, to: string) => ['staff', 'health', id, from, to] as const,
   renewals: (days: string, branchId: string) => ['staff', 'renewals', days, branchId] as const,
   plans: (branchId: number | undefined) => ['staff', 'plans', branchId ?? 'all'] as const,
+  inactive: (days: string, branchId: string) => ['staff', 'inactive', days, branchId] as const,
+  announcements: (branchId: string) => ['staff', 'announcements', branchId] as const,
+  attendance: (date: string, branchId: string) => ['staff', 'attendance', date, branchId] as const,
 };
 
 export const useDashboard = (branchId: string) =>

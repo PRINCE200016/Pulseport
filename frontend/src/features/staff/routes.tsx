@@ -18,6 +18,11 @@ const EditMemberSheet = page(() => import('./EditMemberSheet'), 'EditMemberSheet
 const RenewalsPage = page(() => import('./RenewalsPage'), 'RenewalsPage');
 const ImportPage = page(() => import('./ImportPage'), 'ImportPage');
 const QrPage = page(() => import('./QrPage'), 'QrPage');
+const InactiveMembersPage = page(() => import('./InactiveMembersPage'), 'InactiveMembersPage');
+const AnnouncementsPage = page(() => import('./AnnouncementsPage'), 'AnnouncementsPage');
+const AnnouncementSheet = page(() => import('./AnnouncementsPage'), 'AnnouncementSheet');
+const AttendancePage = page(() => import('./AttendancePage'), 'AttendancePage');
+const TransferSheet = page(() => import('./TransferSheet'), 'TransferSheet');
 
 /**
  * Screens shared by the Owner and Branch shells (Design.md 8.4): one design, mounted under each
@@ -42,10 +47,14 @@ export const staffRoutes = (role: Exclude<StaffRole, 'PLATFORM_ADMIN'>): RouteOb
         children: [
           { path: 'renew', element: <RenewRoute /> },
           { path: 'edit', element: <EditMemberSheet /> },
+          ...(role === 'GYM_OWNER' ? [{ path: 'transfer', element: <TransferSheet /> }] : []),
         ],
       },
       { path: 'renewals', element: <RenewalsPage /> },
       { path: 'import', element: <ImportPage /> },
+      { path: 'inactive-members', element: <InactiveMembersPage /> },
+      { path: 'announcements', element: <AnnouncementsPage />, children: [{ path: 'new', element: <AnnouncementSheet /> }] },
+      { path: 'attendance', element: <AttendancePage /> },
       ...(role === 'BRANCH_ADMIN' ? [{ path: 'qr', element: <QrPage /> }] : []),
     ],
   },
