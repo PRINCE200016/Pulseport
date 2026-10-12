@@ -33,6 +33,11 @@ export interface MyAttendance {
   attendanceEnabled?: boolean;
   visits?: Page<AttendanceDto>;
 }
+export type WeeklyRecapDto = Schemas['WeeklyRecapDto'];
+export type BuddyUsageDto = Schemas['BuddyUsageDto'];
+export type BuddyChatResponse = Schemas['BuddyChatResponse'];
+export type BuddyLogProposal = Schemas['BuddyLogProposal'];
+export type BuddyMessageDto = Schemas['BuddyMessageDto'];
 
 /** Every member query lives under ['me', ...] so a write can refresh the area at once. */
 export const meKeys = {
@@ -47,14 +52,24 @@ export const meKeys = {
   progress: (range: string) => ['me', 'progress', range] as const,
   badges: ['me', 'badges'] as const,
   weekly: (week: string) => ['me', 'weekly-summary', week] as const,
+  weeklyRecap: ['me', 'weekly-recap'] as const,
+  buddyUsage: ['me', 'buddy', 'usage'] as const,
+  buddyMessages: ['me', 'buddy', 'messages'] as const,
   announcements: ['me', 'announcements'] as const,
   attendance: (page: number) => ['me', 'attendance', page] as const,
 };
+
+/** Buddy name from the member profile; the backend default is Pulsy. */
+export const buddyNameOf = (profile?: MeProfileDto) => profile?.buddyName?.trim() || 'Pulsy';
 
 export const DEFAULT_GOALS: GoalsDto = { stepGoal: 8000, sleepGoalMinutes: 450, waterGoal: 8 };
 
 export const useHome = () => useQuery({ queryKey: meKeys.home, queryFn: () => http.get<HomeDto>('/me/home') });
 export const useProfile = () => useQuery({ queryKey: meKeys.profile, queryFn: () => http.get<MeProfileDto>('/me/profile') });
+// staleTime 0: a save on Log can award a badge
+export const useBadges = () => useQuery({ queryKey: meKeys.badges, queryFn: () => http.get<BadgesDto>('/me/badges'), staleTime: 0 });
+/** Never errors: plan flag, consent and today's count decide which Buddy screen shows. */
+export const useBuddyUsage = () => useQuery({ queryKey: meKeys.buddyUsage, queryFn: () => http.get<BuddyUsageDto>('/me/buddy/usage') });
 export const useGoals = () => useQuery({ queryKey: meKeys.goals, queryFn: () => http.get<GoalsDto>('/me/goals') });
 
 /** PUT /me/settings: only the fields sent change; the answer is the new profile. */
@@ -69,7 +84,6 @@ export const useSaveSettings = () => {
   });
 };
 
-export const useBadges = () => useQuery({ queryKey: meKeys.badges, queryFn: () => http.get<BadgesDto>('/me/badges') });
 export const useAnnouncements = () =>
   useQuery({ queryKey: meKeys.announcements, queryFn: () => http.get<Page<AnnouncementDto>>('/me/announcements', { size: 50 }) });
 /** Visits, newest first, plus the branch flag; attendance stays hidden while the flag is off and nothing was recorded. */
