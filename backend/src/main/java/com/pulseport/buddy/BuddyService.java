@@ -56,11 +56,13 @@ public class BuddyService {
     private final AiProperties properties;
     private final Clock clock;
     private final TransactionTemplate tx;
+    private final BuddyTemplateEngine templates;
 
     public BuddyService(CurrentMember currentMember, GymRepository gymRepository, GymPlanLimits gymPlanLimits,
                         AiMessageRepository messageRepository, AiUsageDailyRepository usageRepository,
                         WorkoutTypeRepository workoutTypeRepository, BuddyContextBuilder contextBuilder, AiClient aiClient,
-                        AiProperties properties, Clock clock, PlatformTransactionManager transactionManager) {
+                        AiProperties properties, Clock clock, PlatformTransactionManager transactionManager,
+                        BuddyTemplateEngine templates) {
         this.currentMember = currentMember;
         this.gymRepository = gymRepository;
         this.gymPlanLimits = gymPlanLimits;
@@ -72,6 +74,7 @@ public class BuddyService {
         this.properties = properties;
         this.clock = clock;
         this.tx = new TransactionTemplate(transactionManager);
+        this.templates = templates;
     }
 
     /** What the caller may use today. limit is 0 when the gym's plan has no Pulse Buddy. */
@@ -179,10 +182,10 @@ public class BuddyService {
         return new Prepared(access, systemPrompt, history, workoutTypes, reserved);
     }
 
-    private static BusinessException limitReached(Access access) {
-        return new BusinessException(ErrorCode.AI_LIMIT_REACHED,
-                "You have used all %d Pulse Buddy messages for today. Use the quick log, and chat again tomorrow."
-                        .formatted(access.limit()));
+    private BusinessException limitReached(Access access) {
+        return new BusinessException(ErrorCode.AI_LIMIT_REACHED, templates.pick(BuddyCategory.LIMIT_REACHED,
+                access.profile().getBuddyLanguage(),
+                Map.of("buddy_name", BuddyPrompts.buddyName(access.profile().getBuddyName()))));
     }
 
     private void save(Access access, AiMessage.Sender sender, String content) {

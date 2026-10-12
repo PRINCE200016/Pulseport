@@ -6,7 +6,7 @@ public enum BuddyCategory {
     LOG_REACTION,
     /** Home greeting before the member has logged today; conditions look at yesterday. */
     MORNING,
-    /** After 7 or more days without a log. */
+    /** After more than 7 days without a log. */
     COMEBACK,
     /** A log that reached a streak milestone. */
     STREAK,

@@ -101,6 +101,24 @@ class BuddyTemplateIntegrationTest extends IntegrationTestSupport {
     }
 
     @Test
+    @DisplayName("an update without conditionKey keeps the stored condition")
+    void updateKeepsCondition() throws Exception {
+        String admin = bearer(accessTokenFor(createUser(Role.PLATFORM_ADMIN, null, null, "ACTIVE", null)));
+        String created = mockMvc.perform(post(TEMPLATES).header("Authorization", admin).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"category\": \"LIMIT_REACHED\", \"language\": \"ENGLISH\", \"conditionKey\": \"WORKOUT_DONE\", "
+                                + "\"messageText\": \"See you tomorrow\", \"active\": false}"))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        long id = ((Number) JsonPath.read(created, "$.data.id")).longValue();
+
+        mockMvc.perform(put(TEMPLATES + "/{id}", id).header("Authorization", admin).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"category\": \"LIMIT_REACHED\", \"language\": \"ENGLISH\", \"messageText\": \"See you soon\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.conditionKey").value("WORKOUT_DONE"))
+                .andExpect(jsonPath("$.data.active").value(false));
+        mockMvc.perform(delete(TEMPLATES + "/{id}", id).header("Authorization", admin)).andExpect(status().isOk());
+    }
+
+    @Test
     @DisplayName("bad input: unknown placeholder, missing or unknown enum values, unknown sort, unknown id")
     void validation() throws Exception {
         String admin = bearer(accessTokenFor(createUser(Role.PLATFORM_ADMIN, null, null, "ACTIVE", null)));
