@@ -138,10 +138,6 @@ class OpenApiDocumentationIntegrationTest extends IntegrationTestSupport {
             "PATCH /api/v1/notifications/read-all",
             // M4.3
             "GET /api/v1/manage/dashboard",
-<<<<<<< HEAD
-            // M6.1
-            "GET /api/v1/owner/reports/{type}",
-=======
             // M5.1
             "GET /api/v1/me/badges",
             "GET /api/v1/me/weekly-summary",
@@ -158,7 +154,8 @@ class OpenApiDocumentationIntegrationTest extends IntegrationTestSupport {
             // M5.5
             "POST /api/v1/owner/members/{id}/transfer",
             "GET /api/v1/owner/transfers",
->>>>>>> master
+            // M6.1
+            "GET /api/v1/owner/reports/{type}",
             "POST /api/v1/internal/jobs/daily");
 
     @Autowired
