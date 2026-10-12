@@ -60,3 +60,7 @@ Thumbs.db
 
 # Vite writes these temporary bundles while loading the config
 *.timestamp-*.mjs
+
+# Playwright output
+frontend/playwright-report/
+frontend/test-results/

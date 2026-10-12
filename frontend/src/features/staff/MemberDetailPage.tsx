@@ -13,7 +13,7 @@ import { StatusTag } from '../../components/StatusTag';
 import { initials } from '../../components/AccountSheet';
 import { useUrlState } from '../../hooks/useUrlState';
 import { formatCurrency, formatDate, formatDateTime, formatDay } from '../../utils/format';
-import { invalidateStaff, staffKeys, useMember, useStaff, type MemberDetail, type Membership } from './api';
+import { invalidateStaff, paidDaysLeft, staffKeys, useMember, useStaff, type MemberDetail, type Membership } from './api';
 import { DaysLeftTag, MembershipTag, PhoneLink, usePlanLimitModal } from './components';
 import { MemberHealthPanel } from './MemberHealthPanel';
 import './staff.css';
@@ -106,7 +106,7 @@ const MemberHeader = ({ member: m }: { member: MemberDetail }) => {
         <div className="pp-member-header__tags">
           <StatusTag status={m.status ?? 'ACTIVE'} />
           <MembershipTag state={m.membershipState} />
-          {m.currentMembership?.daysLeft != null && <DaysLeftTag days={m.currentMembership.daysLeft} />}
+          {m.currentMembership?.daysLeft != null && <DaysLeftTag days={paidDaysLeft(m.currentMembership.daysLeft, m.currentMembership.endDate, m.paidUntil)} />}
         </div>
         <p className="pp-member-header__meta">
           <PhoneLink phone={m.phone} />
@@ -235,7 +235,7 @@ const MembershipTab = ({ member: m }: { member: MemberDetail }) => {
               </div>
               <div>
                 <dt>{t('staff.membership.daysLeft')}</dt>
-                <dd className="pp-stat">{m.currentMembership.daysLeft}</dd>
+                <dd className="pp-stat">{m.currentMembership.daysLeft != null && paidDaysLeft(m.currentMembership.daysLeft, m.currentMembership.endDate, m.paidUntil)}</dd>
               </div>
             </dl>
           ) : (

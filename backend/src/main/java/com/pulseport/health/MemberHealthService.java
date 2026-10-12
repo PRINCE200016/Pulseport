@@ -38,6 +38,7 @@ import java.util.stream.Collectors;
  *       today included (D18).</li>
  *   <li>Calories are always calculated (D13): a workout's calories when it is saved; the day's
  *       total on every change of steps, workouts or weight.</li>
+ *   <li>Saving a day or adding a workout updates the streaks and badges (spec 4.4 step 4).</li>
  * </ul>
  */
 @Service
@@ -53,6 +54,7 @@ public class MemberHealthService {
     private final WeightLogRepository weightRepository;
     private final WorkoutTypeRepository workoutTypeRepository;
     private final CalorieEngine calorieEngine;
+    private final StreakEngine streakEngine;
     private final Clock clock;
 
     /** Today in the member's gym timezone. */
@@ -84,13 +86,14 @@ public class MemberHealthService {
         log.setUpdatedAt(Instant.now(clock));
         dailyRepository.save(log);
         recalculate(member, date);
+        streakEngine.refresh(member, today);
         return dayDto(member, date, today);
     }
 
     @Transactional
     public WorkoutDto addWorkout(WorkoutRequest request) {
         User member = currentMember.user();
-        requireWritable(member, request.date());
+        LocalDate today = requireWritable(member, request.date());
         WorkoutType type = activeType(request.workoutTypeId());
         WorkoutLog workout = workoutRepository.save(WorkoutLog.builder()
                 .gymId(member.getGymId()).branchId(member.getBranchId()).memberId(member.getId())
@@ -99,6 +102,7 @@ public class MemberHealthService {
                         request.durationMinutes()))
                 .source(LogSource.MANUAL).createdAt(Instant.now(clock)).build());
         recalculate(member, request.date());
+        streakEngine.refresh(member, today);
         return workoutDto(workout, type);
     }
 

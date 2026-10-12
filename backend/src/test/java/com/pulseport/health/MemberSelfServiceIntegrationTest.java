@@ -259,7 +259,7 @@ class MemberSelfServiceIntegrationTest extends IntegrationTestSupport {
                 .andExpect(jsonPath("$.data.membership.alert").value(true))
                 .andExpect(jsonPath("$.data.membership.planName").value(plan.getName()))
                 .andExpect(jsonPath("$.data.unreadNotifications").value(0))
-                .andExpect(jsonPath("$.data.streak").doesNotExist());
+                .andExpect(jsonPath("$.data.streak").value(0));
     }
 
     @Test

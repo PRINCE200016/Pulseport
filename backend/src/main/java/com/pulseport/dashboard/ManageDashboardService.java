@@ -7,6 +7,7 @@ import com.pulseport.gym.BranchService;
 import com.pulseport.gym.Gym;
 import com.pulseport.gym.GymRepository;
 import com.pulseport.health.DailyHealthLogRepository;
+import com.pulseport.member.InactiveMemberService;
 import com.pulseport.membership.MemberMembershipRepository;
 import com.pulseport.security.Role;
 import com.pulseport.security.TenantContext;
@@ -42,6 +43,7 @@ public class ManageDashboardService {
     private final BranchRepository branchRepository;
     private final BranchService branchService;
     private final GymRepository gymRepository;
+    private final InactiveMemberService inactiveMemberService;
     private final Clock clock;
 
     @Transactional(readOnly = true)
@@ -72,7 +74,7 @@ public class ManageDashboardService {
         }
         return new ManageDashboardDto(today, branch == null ? null : branch.getId(), branch == null ? null : branch.getName(),
                 counts.active(), counts.pending(), counts.dueToday(), counts.dueThisWeek(), counts.lapsedThisMonth(),
-                counts.newThisMonth(), counts.loggedToday(), trend, rows);
+                counts.newThisMonth(), counts.loggedToday(), inactiveMemberService.count(branchId, today, zone), trend, rows);
     }
 
     private record Counts(long active, long pending, long dueToday, long dueThisWeek, long lapsedThisMonth, long newThisMonth,

@@ -34,8 +34,9 @@ public class MeController {
     @GetMapping("/home")
     @PreAuthorize("hasRole('MEMBER')")
     @Operation(summary = "Home screen in one call",
-            description = "Today's activity, goals, consent flag and membership alert. streak and buddyMessage are null "
-                    + "until Phase 5; unreadNotifications is 0 until notifications exist.")
+            description = "Today's activity, goals, consent flag, membership alert, unread notifications and the current "
+                    + "streak in days (today not logged yet keeps it; a missed day resets it to 0). buddyMessage is null "
+                    + "until the Buddy milestones.")
     public ApiResponse<HomeDto> home() {
         return ApiResponse.success(meService.home());
     }

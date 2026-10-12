@@ -6,8 +6,8 @@ import com.pulseport.membership.MembershipState;
 import java.time.LocalDate;
 
 /**
- * Everything the member Home screen needs in one call. streak and buddyMessage are null until
- * Phase 5; unreadNotifications is 0 until notifications arrive (Phase 4).
+ * Everything the member Home screen needs in one call. streak is the current streak in days (0 when
+ * none; M5.1); buddyMessage is null until the Buddy milestones.
  */
 public record HomeDto(Long memberId, String fullName, String memberCode, String gymName, String branchName, LocalDate date,
                       Today today, GoalsDto goals, boolean healthDataConsent, Membership membership,

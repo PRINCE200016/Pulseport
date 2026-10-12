@@ -12,6 +12,7 @@ import { signIn } from '../../test/render';
 import { isoToday } from '../../utils/format';
 import { staffRoutes } from './routes';
 import { daysLeftTone } from './components';
+import { paidDaysLeft } from './api';
 
 type Reply = { status?: number; data?: unknown };
 type Handler = (config: InternalAxiosRequestConfig) => Reply | undefined;
@@ -190,6 +191,12 @@ describe('bulk import', () => {
 });
 
 describe('renewals', () => {
+  it('counts days left to paid-until, including a renewal queued after the current membership', () => {
+    expect(paidDaysLeft(0, '2026-10-11', '2027-04-09')).toBe(180);
+    expect(paidDaysLeft(5, '2026-10-16', '2026-10-16')).toBe(5);
+    expect(paidDaysLeft(2, '2026-10-13', undefined)).toBe(2);
+  });
+
   it('maps days left to tag tones: 0-1 danger, 2-3 warning, 4+ neutral', () => {
     expect([0, 1, 2, 3, 4, 7].map(daysLeftTone)).toEqual(['danger', 'danger', 'warning', 'warning', 'neutral', 'neutral']);
   });

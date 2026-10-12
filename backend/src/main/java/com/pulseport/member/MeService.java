@@ -8,6 +8,7 @@ import com.pulseport.gym.Gym;
 import com.pulseport.gym.GymRepository;
 import com.pulseport.health.DailyHealthLog;
 import com.pulseport.health.DailyHealthLogRepository;
+import com.pulseport.health.StreakEngine;
 import com.pulseport.health.WorkoutLog;
 import com.pulseport.health.WorkoutLogRepository;
 import com.pulseport.member.dto.GoalsDto;
@@ -163,7 +164,8 @@ public class MeService {
 
         return new HomeDto(member.getId(), member.getFullName(), member.getUserCode(), gymName(member), branchName(member), today,
                 todayDto, goals(profile), Boolean.TRUE.equals(profile.getHealthDataConsent()), membershipDto,
-                (int) notificationService.unreadCount(member.getId()), null, null);
+                (int) notificationService.unreadCount(member.getId()),
+                StreakEngine.currentAsOf(profile.getCurrentStreak(), dailyRepository.findLastLogDate(member.getId()), today), null);
     }
 
     private MeProfileDto profileDto(User member, MemberProfile p) {

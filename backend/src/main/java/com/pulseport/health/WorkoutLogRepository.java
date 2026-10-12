@@ -20,6 +20,8 @@ public interface WorkoutLogRepository extends JpaRepository<WorkoutLog, Long> {
     List<Object[]> summarizeByMember(@Param("memberIds") Collection<Long> memberIds, @Param("from") LocalDate from,
                                      @Param("to") LocalDate to);
 
+    long countByMemberId(Long memberId);
+
     List<WorkoutLog> findByMemberIdAndLogDateOrderByIdAsc(Long memberId, LocalDate logDate);
 
     List<WorkoutLog> findByMemberIdAndLogDateBetweenOrderByLogDateAscIdAsc(Long memberId, LocalDate from, LocalDate to);
