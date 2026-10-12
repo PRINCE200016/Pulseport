@@ -2,6 +2,9 @@ package com.pulseport.platform;
 
 import com.pulseport.common.ApiResponse;
 import com.pulseport.platform.dto.ApproveGymRequest;
+import com.pulseport.platform.dto.CreateGymRequest;
+import com.pulseport.registration.GymRegistrationService;
+import org.springframework.http.HttpStatus;
 import com.pulseport.platform.dto.GymDecisionResponse;
 import com.pulseport.common.PageResponse;
 import com.pulseport.gym.GymAction;
@@ -30,6 +33,7 @@ public class PlatformGymController {
 
     private final PlatformGymService platformGymService;
     private final PlatformGymQueryService platformGymQueryService;
+    private final GymRegistrationService gymRegistrationService;
 
     @GetMapping
     @PreAuthorize("hasRole('PLATFORM_ADMIN')")
@@ -42,6 +46,16 @@ public class PlatformGymController {
             @RequestParam(required = false) String search,
             @PageableDefault(size = 20, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
         return ApiResponse.success(platformGymQueryService.list(status, city, search, pageable));
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    @PreAuthorize("hasRole('PLATFORM_ADMIN')")
+    @Operation(summary = "Add a gym",
+            description = "Same payload as the public registration without the owner password. Creates the gym PENDING "
+                    + "(approve it as usual) and emails the owner a set-password link. 409 DUPLICATE on owner.email.")
+    public ApiResponse<GymDetailDto> create(@Valid @RequestBody CreateGymRequest request) {
+        return ApiResponse.success(platformGymQueryService.detail(gymRegistrationService.createByAdmin(request)), "Gym added");
     }
 
     @GetMapping("/{gymId}")

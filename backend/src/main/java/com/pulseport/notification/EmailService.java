@@ -152,6 +152,24 @@ public class EmailService {
                 """.formatted(fullName, gymName, memberCode, link), true));
     }
 
+    /**
+     * Invitation for the owner of a gym added by the Platform Admin. Sensitive: the link holds a
+     * single-use token that lets the reader set the account's password.
+     */
+    @Async("mailTaskExecutor")
+    public void sendOwnerSetPasswordLink(String toEmail, String fullName, String gymName, String link) {
+        deliver(new EmailMessage(toEmail, "PulsePort - Set your password for " + gymName, """
+                Hello %s,
+
+                PulsePort has registered %s for you. Set your password here (the link works once and expires in 72 hours):
+                %s
+
+                You can sign in with this email address once the gym is approved; we will email you when it is.
+
+                - PulsePort Team
+                """.formatted(fullName, gymName, link), true));
+    }
+
     /** The email side of an in-app notification (status changes, reminders). */
     @Async("mailTaskExecutor")
     public void sendNotification(String toEmail, String title, String message) {
