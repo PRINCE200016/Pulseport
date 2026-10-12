@@ -35,6 +35,26 @@ interface AuthState {
   logout: () => void;
 }
 
+// A non-secret hint that this device signed in before: boot asks for a refresh only then, so signed-out
+// visitors do not get a "Refresh token is missing" 401 on every page load. The token itself never
+// leaves memory and the HttpOnly cookie.
+const SESSION_HINT = 'pp-session';
+const setSessionHint = (on: boolean) => {
+  try {
+    if (on) localStorage.setItem(SESSION_HINT, '1');
+    else localStorage.removeItem(SESSION_HINT);
+  } catch {
+    // storage blocked: boot then always tries the refresh, which is still correct
+  }
+};
+export const hasSessionHint = () => {
+  try {
+    return localStorage.getItem(SESSION_HINT) === '1';
+  } catch {
+    return true;
+  }
+};
+
 export const useAuthStore = create<AuthState>((set) => ({
   user: null,
   accessToken: null,
@@ -42,13 +62,18 @@ export const useAuthStore = create<AuthState>((set) => ({
   mustChangePassword: false,
   gymStatus: null,
 
-  setAuth: (user, accessToken, mustChangePassword = false) =>
-    set({ user, accessToken, mustChangePassword, status: 'signedIn' }),
+  setAuth: (user, accessToken, mustChangePassword = false) => {
+    setSessionHint(true);
+    set({ user, accessToken, mustChangePassword, status: 'signedIn' });
+  },
   setAccessToken: (accessToken) => set({ accessToken }),
   setUser: (user) => set({ user }),
   setMustChangePassword: (mustChangePassword) => set({ mustChangePassword }),
   setGymStatus: (gymStatus) => set({ gymStatus }),
-  logout: () => set({ user: null, accessToken: null, mustChangePassword: false, gymStatus: null, status: 'signedOut' }),
+  logout: () => {
+    setSessionHint(false);
+    set({ user: null, accessToken: null, mustChangePassword: false, gymStatus: null, status: 'signedOut' });
+  },
 }));
 
 /** Home route per role (Design.md 8.0). */

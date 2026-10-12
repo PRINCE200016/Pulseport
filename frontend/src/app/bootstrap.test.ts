@@ -9,6 +9,7 @@ describe('restoreSession', () => {
   beforeEach(() => {
     setNavigator(vi.fn());
     useAuthStore.setState({ user: null, accessToken: null, status: 'unknown' });
+    localStorage.setItem('pp-session', '1');
   });
   afterEach(() => vi.restoreAllMocks());
 
@@ -24,6 +25,14 @@ describe('restoreSession', () => {
     expect(state.status).toBe('signedIn');
     expect(state.user?.fullName).toBe('Priya Nair');
     expect(state.accessToken).toBe('fresh');
+  });
+
+  it('skips the refresh call on a device that never signed in', async () => {
+    localStorage.removeItem('pp-session');
+    const refresh = vi.spyOn(axios, 'post');
+    expect(await restoreSession()).toBeNull();
+    expect(refresh).not.toHaveBeenCalled();
+    expect(useAuthStore.getState().status).toBe('signedOut');
   });
 
   it('treats a missing or invalid refresh cookie as signed out', async () => {
