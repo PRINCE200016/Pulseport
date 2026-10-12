@@ -4,6 +4,7 @@ import com.pulseport.common.ApiResponse;
 import com.pulseport.common.BusinessException;
 import com.pulseport.common.ErrorCode;
 import com.pulseport.platform.dto.PlatformSettingsDto;
+import com.pulseport.platform.dto.TestEmailResultDto;
 import com.pulseport.platform.dto.UpdatePlatformSettingsRequest;
 import com.pulseport.report.PosterContent;
 import com.pulseport.report.QrCodeService;
@@ -29,6 +30,7 @@ public class PlatformSettingsController {
 
     private final PlatformSettingsService platformSettingsService;
     private final QrCodeService qrCodeService;
+    private final TestEmailService testEmailService;
 
     @GetMapping
     @PreAuthorize("hasRole('PLATFORM_ADMIN')")
@@ -44,6 +46,17 @@ public class PlatformSettingsController {
                     + "A new grace period applies to subscriptions recorded afterwards.")
     public ApiResponse<PlatformSettingsDto> update(@Valid @RequestBody UpdatePlatformSettingsRequest request) {
         return ApiResponse.success(platformSettingsService.update(request), "Settings updated");
+    }
+
+    @PostMapping("/test-email")
+    @PreAuthorize("hasRole('PLATFORM_ADMIN')")
+    @Operation(summary = "Send a test email to yourself",
+            description = "Sends a short email synchronously to the calling admin's own address through the configured "
+                    + "provider. Returns delivered=true with the masked recipient, or delivered=false with the provider's "
+                    + "reason (never the API key). 429 RATE_LIMITED after 5 per hour per admin.")
+    public ApiResponse<TestEmailResultDto> testEmail() {
+        TestEmailResultDto result = testEmailService.send();
+        return ApiResponse.success(result, result.delivered() ? "Test email sent" : "Test email not delivered");
     }
 
     @GetMapping("/registration-qr")
