@@ -2,6 +2,7 @@ package com.pulseport.member;
 
 import com.pulseport.common.ApiResponse;
 import com.pulseport.common.PageResponse;
+import com.pulseport.member.dto.CreateMemberRequest;
 import com.pulseport.member.dto.MemberDetailDto;
 import com.pulseport.member.dto.MemberListItemDto;
 import com.pulseport.member.dto.MemberStatusRequest;
@@ -43,6 +44,7 @@ import java.util.List;
 public class ManageMemberController {
 
     private final MemberManagementService memberManagementService;
+    private final MemberCreationService memberCreationService;
     private final MembershipService membershipService;
     private final StaffHealthService staffHealthService;
 
@@ -59,6 +61,18 @@ public class ManageMemberController {
             @RequestParam(required = false) String search,
             @PageableDefault(size = 20, sort = "fullName", direction = Sort.Direction.ASC) Pageable pageable) {
         return ApiResponse.success(memberManagementService.list(status, branchId, membershipState, search, pageable));
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    @PreAuthorize("hasAnyRole('GYM_OWNER', 'BRANCH_ADMIN')")
+    @Operation(summary = "Add a member",
+            description = "Creates an ACTIVE member with a member code in an active branch (Gym Owner: branchId required; "
+                    + "Branch Admin: own branch, another branch is 404) and emails a set-password link. Optional first "
+                    + "membership follows the assign rules. 409 DUPLICATE on email (any account) or phone (a member of this "
+                    + "gym); 422 PLAN_LIMIT_REACHED when the gym's member limit is reached.")
+    public ApiResponse<MemberDetailDto> create(@Valid @RequestBody CreateMemberRequest request) {
+        return ApiResponse.success(memberCreationService.create(request), "Member added");
     }
 
     @GetMapping("/{id}")
