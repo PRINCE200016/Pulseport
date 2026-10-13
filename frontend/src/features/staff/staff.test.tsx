@@ -85,7 +85,7 @@ describe('approvals', () => {
       }
       return undefined;
     });
-    renderStaff('BRANCH_ADMIN', '/branch/approvals');
+    const { router } = renderStaff('BRANCH_ADMIN', '/branch/approvals');
 
     const card = await screen.findByRole('article', { name: 'Rahul Sharma' }, LONG);
     expect(within(card).getByRole('link', { name: '9876543210' })).toHaveAttribute('href', 'tel:9876543210');
@@ -98,6 +98,9 @@ describe('approvals', () => {
 
     await waitFor(() => expect(body).toEqual({ planId: 31, startDate: isoToday() }), LONG);
     await waitFor(() => expect(screen.queryByRole('article', { name: 'Rahul Sharma' })).not.toBeInTheDocument(), LONG);
+    // The chosen plan made the form dirty; after approving the sheet still closes without asking
+    await waitFor(() => expect(router.state.location.pathname).toBe('/branch/approvals'), LONG);
+    expect(screen.queryAllByText('Leave without saving?')).toHaveLength(0);
   });
 });
 

@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { useNavigate, useOutletContext, useParams, useLocation } from 'react-router-dom';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -30,6 +31,8 @@ export const ApproveSheet = () => {
   const plans = usePlans(member?.branchId, !!member);
   const today = isoToday();
   const close = () => navigate(`${base}/approvals${search}`);
+  // The member was decided elsewhere: nothing left to save here
+  const [gone, setGone] = useState(false);
 
   const { control, handleSubmit, setError, formState } = useForm<MembershipForm>({
     resolver: zodResolver(membershipSchema(t)),
@@ -50,7 +53,6 @@ export const ApproveSheet = () => {
       void message.success(t('staff.approvals.approved', { name: decision.fullName, code: decision.memberCode }), 2.5);
       remove(Number(memberId));
       invalidateStaff(client);
-      close();
     },
     onError: (error) => {
       const apiError = applyServerErrors(error, setError, { toastOther: false });
@@ -60,17 +62,21 @@ export const ApproveSheet = () => {
       if (apiError.code === 'INVALID_STATUS_TRANSITION' || apiError.code === 'NOT_FOUND') {
         remove(Number(memberId));
         invalidateStaff(client);
-        close();
+        setGone(true);
       }
     },
   });
+  // After the render that turns `dirty` off, so the unsaved-changes guard lets the sheet go
+  useEffect(() => {
+    if (approve.isSuccess || gone) close();
+  }, [approve.isSuccess, gone]);
   const submit = handleSubmit((values) => approve.mutate(values));
 
   return (
     <ResponsiveSheet
       title={member ? t('staff.approvals.approveTitle', { name: member.fullName }) : t('staff.approvals.approve')}
       onClose={close}
-      dirty={formState.isDirty && !approve.isSuccess}
+      dirty={formState.isDirty && !approve.isSuccess && !gone}
       footer={
         member && (
           <Button type="primary" size="large" loading={approve.isPending} onClick={submit}>
