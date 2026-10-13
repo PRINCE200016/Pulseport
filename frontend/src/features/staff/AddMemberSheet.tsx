@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -72,7 +72,6 @@ export const AddMemberSheet = () => {
     onSuccess: (member) => {
       void message.success(t('staff.add.done', { name: member.fullName, code: member.memberCode }), 2.5);
       invalidateStaff(client);
-      navigate(`${base}/members/${member.id}`);
     },
     onError: (error) => {
       const apiError = applyServerErrors(error, setError, { toastOther: false });
@@ -80,6 +79,10 @@ export const AddMemberSheet = () => {
       if (!apiError.fieldErrors.length) void message.error(apiError.message ?? t('errors.generic'), 5);
     },
   });
+  // After the render that turns `dirty` off, so the unsaved-changes guard lets the sheet go
+  useEffect(() => {
+    if (save.data) navigate(`${base}/members/${save.data.id}`);
+  }, [save.data]);
   const submit = handleSubmit((v) => save.mutate(v));
   const activeBranches = (branches.data?.items ?? []).filter((b) => b.status === 'ACTIVE');
 

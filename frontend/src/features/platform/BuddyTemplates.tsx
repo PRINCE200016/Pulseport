@@ -177,8 +177,6 @@ export const BuddyTemplateSheet = () => {
   const done = (message: string) => {
     toast.success(message);
     invalidatePlatform(client);
-    form.reset(form.getValues());
-    close();
   };
   const save = useMutation({
     mutationFn: (v: Values) => (isNew ? http.post<Template>(BASE, v) : http.put<Template>(`${BASE}/${id}`, v)),
@@ -197,6 +195,11 @@ export const BuddyTemplateSheet = () => {
       handleActionError(error, client, t('platform.buddy.notFound'));
     },
   });
+
+  // After the render that turns `dirty` off, so the unsaved-changes guard lets the sheet go
+  useEffect(() => {
+    if (save.isSuccess || remove.isSuccess) close();
+  }, [save.isSuccess, remove.isSuccess]);
 
   // Puts the placeholder at the cursor (or the end) and keeps typing there
   const insert = (name: string) => {

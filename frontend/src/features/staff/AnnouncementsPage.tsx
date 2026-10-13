@@ -1,4 +1,4 @@
-import { Suspense, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { Link, Outlet, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -175,13 +175,16 @@ export const AnnouncementSheet = () => {
     onSuccess: () => {
       void message.success(t('staff.announcements.postedToast'), 2.5);
       void client.invalidateQueries({ queryKey: ['staff', 'announcements'] });
-      close();
     },
     onError: (error) => {
       const apiError = applyServerErrors(error, setError, { toastOther: false });
       if (!apiError.fieldErrors.length) void message.error(apiError.message ?? t('errors.generic'), 5);
     },
   });
+  // After the render that turns `dirty` off, so the unsaved-changes guard lets the sheet go
+  useEffect(() => {
+    if (save.isSuccess) close();
+  }, [save.isSuccess]);
 
   const submit = handleSubmit((v) => save.mutate(v));
   return (

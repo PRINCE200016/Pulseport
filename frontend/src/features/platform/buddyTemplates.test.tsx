@@ -100,6 +100,24 @@ describe('buddy templates', () => {
     expect(message).toHaveAttribute('aria-invalid', 'true');
   });
 
+  it('returns to the list after adding a template, without the unsaved-changes prompt', async () => {
+    useServer((config) => {
+      if (config.url === '/platform/buddy-templates' && config.method === 'post') return { status: 201, data: { ...TEMPLATE, id: 10 } };
+      if (config.url === '/platform/buddy-templates') return { data: page([]) };
+      return undefined;
+    });
+    const router = renderPlatform('/platform/buddy-templates/new');
+
+    const sheet = await screen.findByRole('dialog', {}, LONG);
+    fireEvent.mouseDown(within(sheet).getByRole('combobox', { name: 'When it is sent' }));
+    fireEvent.click(await screen.findByTitle('Morning message', {}, LONG));
+    fireEvent.change(within(sheet).getByLabelText('Message'), { target: { value: 'Good morning, {buddy_name} here!' } });
+    fireEvent.click(within(sheet).getByRole('button', { name: 'Add template' }));
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/platform/buddy-templates'), LONG);
+    expect(screen.queryAllByText('Leave without saving?')).toHaveLength(0);
+  });
+
   it('deactivates and deletes only after a confirm', async () => {
     let put: Record<string, unknown> | null = null;
     let deleted = false;

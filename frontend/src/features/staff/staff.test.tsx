@@ -38,7 +38,7 @@ const renderStaff = (role: 'GYM_OWNER' | 'BRANCH_ADMIN', path: string) => {
   const base = role === 'GYM_OWNER' ? '/owner' : '/branch';
   const router = createMemoryRouter([{ path: base, children: staffRoutes(role) }], { initialEntries: [path] });
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return render(
+  const result = render(
     <QueryClientProvider client={client}>
       <AntdApp>
         <MotionProvider>
@@ -47,6 +47,7 @@ const renderStaff = (role: 'GYM_OWNER' | 'BRANCH_ADMIN', path: string) => {
       </AntdApp>
     </QueryClientProvider>,
   );
+  return Object.assign(result, { router });
 };
 
 const LONG = { timeout: 5000 };
@@ -266,5 +267,23 @@ describe('add member (add-on)', () => {
     expect(body).toMatchObject({ fullName: 'Ravi Kumar', phone: '9876543210', email: 'ravi@example.com' });
     expect(body).not.toHaveProperty('membership');
     expect(body).not.toHaveProperty('branchId');
+  });
+
+  it('opens the new member after saving, without the unsaved-changes prompt', async () => {
+    useServer((config) => {
+      if (config.url === '/manage/members' && config.method === 'get') return { data: page([]) };
+      if (config.url === '/manage/membership-plans') return { data: plans };
+      if (config.url === '/manage/members' && config.method === 'post') return { status: 201, data: { id: 55, fullName: 'Ravi Kumar', memberCode: 'GYM0007-M0055' } };
+      return undefined;
+    });
+    const { router } = renderStaff('BRANCH_ADMIN', '/branch/members/new');
+    const sheet = await screen.findByRole('dialog', {}, LONG);
+    fireEvent.change(within(sheet).getByLabelText('Full name'), { target: { value: 'Ravi Kumar' } });
+    fireEvent.change(within(sheet).getByLabelText('Phone'), { target: { value: '9876543210' } });
+    fireEvent.change(within(sheet).getByLabelText('Email'), { target: { value: 'ravi@example.com' } });
+    fireEvent.click(within(sheet).getByRole('button', { name: 'Add member' }));
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/branch/members/55'), LONG);
+    expect(screen.queryAllByText('Leave without saving?')).toHaveLength(0);
   });
 });

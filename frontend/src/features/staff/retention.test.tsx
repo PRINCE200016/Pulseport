@@ -135,7 +135,7 @@ describe('announcements', () => {
       if (c.url === '/manage/announcements') return { data: page([]) };
       return undefined;
     });
-    renderStaff('BRANCH_ADMIN', '/branch/announcements/new');
+    const router = renderStaff('BRANCH_ADMIN', '/branch/announcements/new');
 
     const sheet = await screen.findByRole('dialog', {}, LONG);
     expect(within(sheet).queryByRole('combobox', { name: /Send to/ })).not.toBeInTheDocument();
@@ -143,6 +143,9 @@ describe('announcements', () => {
     fireEvent.change(within(sheet).getByLabelText(/Message/), { target: { value: 'Closed this Sunday.' } });
     fireEvent.click(within(sheet).getByRole('button', { name: 'Post announcement' }));
     await waitFor(() => expect(posted).toEqual({ title: 'Holiday on Sunday', message: 'Closed this Sunday.' }), LONG);
+    // A saved form is not "unsaved changes": the sheet closes without asking
+    await waitFor(() => expect(router.state.location.pathname).toBe('/branch/announcements'), LONG);
+    expect(screen.queryAllByText('Leave without saving?')).toHaveLength(0);
   });
 
   it('deletes only after confirming, and branch admins cannot delete gym-wide ones', async () => {

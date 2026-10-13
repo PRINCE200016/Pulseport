@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Button } from 'antd';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -43,10 +43,13 @@ export const AddGymSheet = () => {
     onSuccess: (gym) => {
       toast.success(t('platform.addGym.done', { name: gym.name }));
       invalidatePlatform(client);
-      navigate(`/platform/gym-requests/${gym.id}`);
     },
     onError: (error) => void applyServerErrors(error, setError),
   });
+  // After the render that turns `dirty` off, so the unsaved-changes guard lets the sheet go
+  useEffect(() => {
+    if (save.data) navigate(`/platform/gym-requests/${save.data.id}`);
+  }, [save.data]);
   const submit = handleSubmit((values) => save.mutate(values));
 
   return (
