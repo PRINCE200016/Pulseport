@@ -149,5 +149,5 @@ describe('buddy templates', () => {
     expect(deleted).toBe(false);
     fireEvent.click(within(del).getByRole('button', { name: 'Delete template' }));
     await waitFor(() => expect(deleted).toBe(true), LONG);
-  });
+  }, 40000); // two confirm dialogs and two navigations over a slow antd sheet in jsdom
 });
