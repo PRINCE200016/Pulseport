@@ -214,7 +214,7 @@ describe('add gym (add-on)', () => {
     expect(body!.owner).toEqual({ fullName: 'Rahul Sharma', email: 'rahul@irontemple.in', phone: '9876543210' });
     expect(body!.gym).toMatchObject({ name: 'Iron Temple Fitness', city: 'Bengaluru', state: 'Karnataka' });
     await waitFor(() => expect(screen.queryByRole('button', { name: 'Add gym' })).not.toBeInTheDocument());
-  });
+  }, 40000); // eight typed fields in an antd form render slowly in jsdom
 
   it('shows a duplicate owner email under the field', async () => {
     const user = userEvent.setup();
@@ -231,7 +231,7 @@ describe('add gym (add-on)', () => {
     const sheet = await screen.findByRole('dialog');
     await fill(user, sheet);
     expect(await within(sheet).findByText('Email is already registered')).toBeInTheDocument();
-  });
+  }, 40000);
 });
 
 describe('test email (add-on)', () => {
