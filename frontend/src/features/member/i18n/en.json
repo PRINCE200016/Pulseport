@@ -295,10 +295,7 @@
       "days_one": "{{value}}-day streak",
       "days_other": "{{value}}-day streak",
       "none": "Log today to start a streak",
-      "trace": "Logged {{logged}} of the last {{count}} days",
-      "label": "Streak",
-      "summary_one": "Logged on {{logged}} of the last {{count}} day",
-      "summary_other": "Logged on {{logged}} of the last {{count}} days"
+      "trace": "Logged {{logged}} of the last {{count}} days"
     },
     "badges": {
       "title": "Badges",
@@ -389,16 +386,6 @@
       "range": "{{from}} - {{to}}",
       "newer": "Newer",
       "older": "Older"
-    },
-    "recap": {
-      "title": "Last week",
-      "period": "{{from}} to {{to}}",
-      "loggedDays_one": "day logged",
-      "loggedDays_other": "days logged",
-      "steps": "steps in total",
-      "workouts_one": "workout",
-      "workouts_other": "workouts",
-      "workoutTime": "of workouts"
     }
   }
 }

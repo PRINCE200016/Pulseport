@@ -295,10 +295,7 @@
       "days_one": "{{value}} दिन की स्ट्रीक",
       "days_other": "{{value}} दिन की स्ट्रीक",
       "none": "स्ट्रीक शुरू करने के लिए आज लॉग करें",
-      "trace": "पिछले {{count}} दिनों में से {{logged}} दिन लॉग किया",
-      "label": "स्ट्रीक",
-      "summary_one": "पिछले {{count}} दिन में से {{logged}} दिन लॉग किया",
-      "summary_other": "पिछले {{count}} दिनों में से {{logged}} दिन लॉग किया"
+      "trace": "पिछले {{count}} दिनों में से {{logged}} दिन लॉग किया"
     },
     "badges": {
       "title": "बैज",
@@ -389,16 +386,6 @@
       "range": "{{from}} - {{to}}",
       "newer": "नई",
       "older": "पुरानी"
-    },
-    "recap": {
-      "title": "पिछला हफ़्ता",
-      "period": "{{from}} से {{to}}",
-      "loggedDays_one": "दिन लॉग किया",
-      "loggedDays_other": "दिन लॉग किए",
-      "steps": "कुल कदम",
-      "workouts_one": "कसरत",
-      "workouts_other": "कसरतें",
-      "workoutTime": "कसरत का समय"
     }
   }
 }

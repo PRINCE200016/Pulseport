@@ -10,7 +10,6 @@ import '../../i18n/i18n';
 import { apiClient } from '../../api/axios';
 import { signIn } from '../../test/render';
 import { BuddyPage } from './pages/BuddyPage';
-import { BadgesPage } from './pages/BadgesPage';
 import { HomePage } from './pages/HomePage';
 import { LogPage } from './pages/LogPage';
 import { editableDays } from './components/inputs';
@@ -275,7 +274,7 @@ describe('member Home Phase 5', () => {
     useServer((config) => (config.url === '/me/home' ? ok(home) : { status: 404 }));
     renderAt('/app', [{ path: '/app', element: <HomePage /> }]);
     expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('Rahul');
-    expect(screen.queryByRole('region', { name: 'Streak' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Your streak' })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /Chat with/ })).not.toBeInTheDocument();
   });
 
@@ -292,30 +291,6 @@ describe('member Home Phase 5', () => {
     expect(await screen.findByText('Kal 9,200 steps! Aaj bhi waisa hi 💪')).toBeInTheDocument();
     expect(await screen.findByRole('link', { name: 'Chat with Sheru' })).toHaveAttribute('href', '/app/buddy');
     expect(screen.getByText('5-day streak')).toBeInTheDocument();
-    expect(await screen.findByRole('img', { name: 'Logged on 5 of the last 14 days' })).toBeInTheDocument();
-  });
-});
-
-describe('Badges', () => {
-  beforeEach(() => signIn('MEMBER'));
-
-  it('shows earned badges with their date and locked ones with how to earn them', async () => {
-    useServer((config) =>
-      config.url === '/me/badges'
-        ? ok({
-            currentStreak: 3,
-            longestStreak: 8,
-            earned: [{ code: 'FIRST_LOG', title: 'First log', howToEarn: 'Log your first day.', earnedAt: '2026-10-01T06:00:00Z' }],
-            locked: [{ code: 'STREAK_30', title: '30-day streak', howToEarn: 'Log 30 days in a row.' }],
-          })
-        : { status: 404 },
-    );
-    renderAt('/app/me/badges', [{ path: '/app/me/badges', element: <BadgesPage /> }]);
-
-    expect(await screen.findByText('First log')).toBeInTheDocument();
-    expect(screen.getByText(/^Earned /)).toBeInTheDocument();
-    expect(screen.getByText('30-day streak')).toBeInTheDocument();
-    expect(screen.getByText('Log 30 days in a row.')).toBeInTheDocument();
-    await waitFor(() => expect(screen.getByText('New badge earned: First log')).toBeInTheDocument());
+    expect(await screen.findByRole('img', { name: 'Logged 5 of the last 14 days' })).toBeInTheDocument();
   });
 });

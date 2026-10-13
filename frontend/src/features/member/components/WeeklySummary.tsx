@@ -7,9 +7,28 @@ import { http } from '../../../api/http';
 import { QueryError } from '../../../components/ui/state';
 import { useUrlState } from '../../../hooks/useUrlState';
 import { formatDay, formatMinutes, formatNumber } from '../../../utils/format';
-import { meKeys, type WeeklySummaryDto } from '../api';
+import { meKeys, type WeeklyRecapDto, type WeeklySummaryDto } from '../api';
+import { ChatBubble } from './Buddy';
 
 const WEEKS = ['current', 'last'] as const;
+
+/**
+ * The Buddy's text about last week (AI or template, written once per week by the backend). Nothing
+ * while it loads or when it fails, so the numbers always stay in place (Design.md 1.5 partial state).
+ */
+const BuddyRecap = () => {
+  const recap = useQuery({
+    queryKey: meKeys.weeklyRecap,
+    queryFn: () => http.get<WeeklyRecapDto>('/me/weekly-recap'),
+    staleTime: 1000 * 60 * 60,
+  });
+  if (!recap.data?.content) return null;
+  return (
+    <ChatBubble from="BUDDY">
+      <p className="pp-chat-bubble__text">{recap.data.content}</p>
+    </ChatBubble>
+  );
+};
 
 /** Weekly recap on Progress (13.2.13): Monday to Sunday, this week or last, in ?week=. */
 export const WeeklySummary = () => {
@@ -48,6 +67,7 @@ export const WeeklySummary = () => {
           <p className="pp-weekly__days">
             <span className="pp-stat pp-weekly__number">{formatNumber(logged)}</span> {t('member.weekly.loggedDays', { count: 7 })}
           </p>
+          {week === 'last' && logged > 0 && <BuddyRecap />}
           {logged === 0 ? (
             <p className="pp-muted">{t(`member.weekly.empty.${week}`)}</p>
           ) : (
