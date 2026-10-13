@@ -100,9 +100,13 @@ public class BuddyService {
         }
     }
 
-    /** Successful AI calls today across the platform, chat and recaps (D35 free-quota cap). */
+    /** Successful AI calls on {@code day} across the platform, chat and recaps (D35 free-quota cap). */
+    public long usedByAllOn(LocalDate day) {
+        return usageRepository.usedByAllOn(day, day.atStartOfDay(ZoneOffset.UTC).toInstant());
+    }
+
     boolean globalCapReached(LocalDate today) {
-        return usageRepository.usedByAllOn(today, today.atStartOfDay(ZoneOffset.UTC).toInstant()) >= properties.globalDailyCap();
+        return usedByAllOn(today) >= properties.globalDailyCap();
     }
 
     private record Prepared(Access access, String systemPrompt, List<AiClient.Turn> history, Map<Long, String> workoutTypes,

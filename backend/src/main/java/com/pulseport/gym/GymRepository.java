@@ -93,4 +93,9 @@ public interface GymRepository extends JpaRepository<Gym, Long>, JpaSpecificatio
         }
         return spec;
     }
+
+    /** ACTIVE members across all gyms that are customers or were (every status except DELETED and REJECTED). */
+    @Query(value = "SELECT COUNT(*) FROM users u JOIN gyms g ON g.id = u.gym_id WHERE u.role = 'MEMBER' AND u.status = 'ACTIVE' "
+            + "AND g.status NOT IN ('DELETED', 'REJECTED')", nativeQuery = true)
+    long countActiveMembersAcrossGyms();
 }

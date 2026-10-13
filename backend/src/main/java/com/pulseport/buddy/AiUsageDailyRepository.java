@@ -8,6 +8,7 @@ import org.springframework.stereotype.Repository;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.List;
 
 /** Usage counters; the member id always comes from the JWT (D4). */
 @Repository
@@ -47,4 +48,27 @@ public interface AiUsageDailyRepository extends JpaRepository<AiUsageDaily, Long
     @Query(value = "UPDATE ai_usage_daily SET tokens_used = tokens_used + :tokens WHERE member_id = :memberId AND usage_date = :day",
             nativeQuery = true)
     int addTokens(@Param("memberId") Long memberId, @Param("day") LocalDate day, @Param("tokens") int tokens);
+
+    // Platform AI usage (M6.1). Platform-wide by design: only the Platform Admin endpoint calls these,
+    // and a null gymId means every gym.
+
+    /** [requests, tokens, distinct members, distinct gyms] in [from, to]. */
+    @Query(value = "SELECT COALESCE(SUM(request_count), 0), COALESCE(SUM(tokens_used), 0), COUNT(DISTINCT member_id), "
+            + "COUNT(DISTINCT gym_id) FROM ai_usage_daily WHERE usage_date BETWEEN :from AND :to "
+            + "AND (CAST(:gymId AS BIGINT) IS NULL OR gym_id = :gymId) AND request_count > 0", nativeQuery = true)
+    List<Object[]> totals(@Param("from") LocalDate from, @Param("to") LocalDate to, @Param("gymId") Long gymId);
+
+    /** [usage_date, requests, tokens] per date with usage in [from, to]. */
+    @Query(value = "SELECT usage_date, SUM(request_count), SUM(tokens_used) FROM ai_usage_daily "
+            + "WHERE usage_date BETWEEN :from AND :to AND (CAST(:gymId AS BIGINT) IS NULL OR gym_id = :gymId) "
+            + "GROUP BY usage_date", nativeQuery = true)
+    List<Object[]> byDay(@Param("from") LocalDate from, @Param("to") LocalDate to, @Param("gymId") Long gymId);
+
+    /** [gym id, gym code, name, status, requests, tokens, members, last date used] per gym, most requests first. */
+    @Query(value = "SELECT g.id, g.gym_code, g.name, g.status, SUM(a.request_count) AS requests, SUM(a.tokens_used), "
+            + "COUNT(DISTINCT a.member_id), MAX(a.usage_date) FROM ai_usage_daily a JOIN gyms g ON g.id = a.gym_id "
+            + "WHERE a.usage_date BETWEEN :from AND :to AND (CAST(:gymId AS BIGINT) IS NULL OR a.gym_id = :gymId) "
+            + "AND a.request_count > 0 GROUP BY g.id, g.gym_code, g.name, g.status ORDER BY requests DESC, g.name, g.id",
+            nativeQuery = true)
+    List<Object[]> byGym(@Param("from") LocalDate from, @Param("to") LocalDate to, @Param("gymId") Long gymId);
 }

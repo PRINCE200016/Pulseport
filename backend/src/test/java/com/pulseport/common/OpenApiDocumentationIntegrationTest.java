@@ -172,6 +172,7 @@ class OpenApiDocumentationIntegrationTest extends IntegrationTestSupport {
             "POST /api/v1/platform/settings/test-email",
             // M6.1
             "GET /api/v1/owner/reports/{type}",
+            "GET /api/v1/platform/ai-usage",
             "POST /api/v1/internal/jobs/daily");
 
     @Autowired

@@ -20,6 +20,7 @@ class PlatformRoleMatrixIntegrationTest extends IntegrationTestSupport {
 
     private static final List<Endpoint> PLATFORM_ENDPOINTS = List.of(
             new Endpoint(HttpMethod.GET, "/api/v1/platform/dashboard", null),
+            new Endpoint(HttpMethod.GET, "/api/v1/platform/ai-usage", null),
             new Endpoint(HttpMethod.GET, "/api/v1/platform/gyms", null),
             new Endpoint(HttpMethod.GET, "/api/v1/platform/gyms/1", null),
             new Endpoint(HttpMethod.PATCH, "/api/v1/platform/gyms/1/approve", "{\"planId\": 1, \"startDate\": \"2026-11-01\"}"),

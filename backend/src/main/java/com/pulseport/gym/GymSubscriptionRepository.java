@@ -94,4 +94,13 @@ public interface GymSubscriptionRepository extends JpaRepository<GymSubscription
     @Query("SELECT s FROM GymSubscription s WHERE s.status = :status AND s.endDate < :today")
     List<GymSubscription> findByStatusAndEndDateBefore(@Param("status") SubscriptionStatus status,
                                                        @Param("today") LocalDate today);
+
+    /**
+     * Offline payments per calendar month in India time as [yyyy-MM, amount], for subscriptions recorded in
+     * [from, to), excluding cancelled ones; months without payments are absent (M6.1, D37).
+     */
+    @Query(value = "SELECT to_char(created_at AT TIME ZONE 'Asia/Kolkata', 'YYYY-MM') AS month, COALESCE(SUM(amount_paid), 0) "
+            + "FROM gym_subscriptions WHERE status <> 'CANCELLED' AND created_at >= :from AND created_at < :to "
+            + "GROUP BY month", nativeQuery = true)
+    List<Object[]> sumAmountPaidByMonth(@Param("from") Instant from, @Param("to") Instant to);
 }
