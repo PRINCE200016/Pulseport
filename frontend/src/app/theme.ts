@@ -71,8 +71,8 @@ export const lightTheme = (): ThemeConfig => ({
     ...shared(),
     colorPrimary: '#0D4A5E',
     colorLink: '#0D4A5E',
-    colorSuccess: '#1E8A5F',
-    colorWarning: '#B86E00',
+    colorSuccess: '#18784F',
+    colorWarning: '#9A5B00',
     colorError: '#C2362F',
     colorInfo: '#2F6FB0',
     colorBgLayout: '#F5F7F8',
@@ -81,7 +81,7 @@ export const lightTheme = (): ThemeConfig => ({
     colorBorderSecondary: '#E8EDEF',
     colorText: '#1C2A31',
     colorTextSecondary: '#52646C',
-    colorTextTertiary: '#7A8B92',
+    colorTextTertiary: '#5F7077',
   },
   components: {
     Layout: { siderBg: '#FFFFFF', headerBg: '#FFFFFF', bodyBg: '#F5F7F8' },
@@ -99,9 +99,16 @@ export const darkTheme = (): ThemeConfig => ({
     ...shared(),
     colorPrimary: '#5FB3CC',
     colorLink: '#5FB3CC',
+    // The dark algorithm would derive a dim hover (#365C67, 2.1:1 on the surface) and a darker
+    // error text (#CF635D, 4.1:1); keep both on the Design.md tokens instead
+    colorLinkHover: '#7CC4D9',
+    colorLinkActive: '#7CC4D9',
     colorSuccess: '#4CC28F',
     colorWarning: '#E6A23C',
     colorError: '#F0716A',
+    colorErrorText: '#F0716A',
+    colorErrorTextHover: '#F48A84',
+    colorErrorTextActive: '#F48A84',
     colorInfo: '#6EA8E0',
     colorBgLayout: '#121D22',
     colorBgContainer: '#1A272E',
@@ -116,7 +123,8 @@ export const darkTheme = (): ThemeConfig => ({
     Layout: { siderBg: '#1A272E', headerBg: '#1A272E', bodyBg: '#121D22' },
     Menu: { itemSelectedBg: '#173B47', itemSelectedColor: '#7CC4D9', itemBorderRadius: 8 },
     Table: { headerBg: '#1E2C33', headerColor: '#A9B8BE', rowHoverBg: '#1F2F37', cellPaddingBlock: 12 },
-    Button: { primaryShadow: 'none', fontWeight: 600, primaryColor: '#0B2530' },
+    // colorError is a seed for the dark algorithm, which renders danger buttons in #CF635D (4.1:1)
+    Button: { primaryShadow: 'none', fontWeight: 600, primaryColor: '#0B2530', colorError: '#F0716A', colorErrorHover: '#F48A84', colorErrorActive: '#F0716A' },
   },
 });
 

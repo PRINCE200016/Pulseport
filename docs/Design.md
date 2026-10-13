@@ -151,11 +151,12 @@ Member header can show the gym's logo (max 32 px tall, external URL) and name in
 | `--pp-border-strong` | `#B8C5CB` | `#41565F` |
 | `--pp-text` | `#1C2A31` | `#EEF2F3` |
 | `--pp-text-secondary` | `#52646C` | `#A9B8BE` |
-| `--pp-text-tertiary` | `#7A8B92` | `#7D8F96` |
+| `--pp-text-tertiary` | `#5F7077` | `#7D8F96` |
 | `--pp-primary` | `#0D4A5E` | `#5FB3CC` |
 | `--pp-primary-hover` | `#13657F` | `#7CC4D9` |
 | `--pp-primary-soft` | `#E6F0F3` | `#173B47` |
 | `--pp-pulse` | `#E8445A` | `#FF6B7E` |
+| `--pp-pulse-strong` | `#D63A50` | `#FF6B7E` |
 | `--pp-pulse-soft` | `#FDECEE` | `#3D1F26` |
 | `--pp-turmeric` | `#E9A23B` | `#F2B85C` |
 | `--pp-turmeric-soft` | `#FDF3E2` | `#3A2E19` |
@@ -164,17 +165,17 @@ Member header can show the gym's logo (max 32 px tall, external URL) and name in
 
 | Token | Light | Dark | Used for |
 |---|---|---|---|
-| `--pp-success` | `#1E8A5F` | `#4CC28F` | ACTIVE, approved, saved |
-| `--pp-warning` | `#B86E00` | `#E6A23C` | GRACE, expiring soon, PENDING |
+| `--pp-success` | `#18784F` | `#4CC28F` | ACTIVE, approved, saved |
+| `--pp-warning` | `#9A5B00` | `#E6A23C` | GRACE, expiring soon, PENDING |
 | `--pp-danger` | `#C2362F` | `#F0716A` | BLOCKED, rejected, destructive actions, form errors |
 | `--pp-info` | `#2F6FB0` | `#6EA8E0` | ON_HOLD, informational banners |
-| `--pp-muted` | `#7A8B92` | `#7D8F96` | INACTIVE, EXPIRED, CANCELLED, DELETED |
+| `--pp-muted` | `#5F7077` | `#7D8F96` | INACTIVE, EXPIRED, CANCELLED, DELETED |
 
 Each semantic colour has a `-soft` background at ~10% (light) / ~18% (dark) for tags and banners.
 
 **Chart series (Recharts):** Steps `--pp-pulse`, Sleep `#5B6CD9` (indigo, light) / `#8C99F0` (dark), Water `#2A9BB8`, Calories `--pp-turmeric`, Weight `--pp-primary`. Goal lines are dashed `--pp-border-strong`.
 
-**Contrast rule:** all text on its background ≥ 4.5:1; large numbers (≥ 24 px) ≥ 3:1. Pulse `#E8445A` on white is 3.9:1, so it is **never used for small text**; use it for fills, rings and icons, with white text on Pulse fills only at ≥ 16 px semibold.
+**Contrast rule:** all text on its background ≥ 4.5:1; large numbers (≥ 24 px) ≥ 3:1; icons and other graphics ≥ 3:1. Pulse `#E8445A` on white is 3.9:1, so it is **never used for small text**; use it for rings, accents and icons. A Pulse fill that carries text (Log today, Save log, Join) uses `--pp-pulse-strong` `#D63A50` (white text 4.6:1) in light mode; dark mode keeps `#FF6B7E` with dark text. Checked in F5 with axe-core on every role's main screens in both modes (`frontend/e2e/accessibility.spec.ts`); status tags (`--pp-success`, `--pp-warning` on their `-soft`) and tertiary text were darkened then to pass.
 
 ### 3.2 Typography
 
@@ -266,8 +267,8 @@ export const lightTheme: ThemeConfig = {
     ...shared,
     colorPrimary: '#0D4A5E',
     colorLink: '#0D4A5E',
-    colorSuccess: '#1E8A5F',
-    colorWarning: '#B86E00',
+    colorSuccess: '#18784F',
+    colorWarning: '#9A5B00',
     colorError: '#C2362F',
     colorInfo: '#2F6FB0',
     colorBgLayout: '#F5F7F8',
@@ -276,7 +277,7 @@ export const lightTheme: ThemeConfig = {
     colorBorderSecondary: '#E8EDEF',
     colorText: '#1C2A31',
     colorTextSecondary: '#52646C',
-    colorTextTertiary: '#7A8B92',
+    colorTextTertiary: '#5F7077',
   },
   components: {
     Layout: { siderBg: '#FFFFFF', headerBg: '#FFFFFF', bodyBg: '#F5F7F8' },
@@ -294,9 +295,14 @@ export const darkTheme: ThemeConfig = {
     ...shared,
     colorPrimary: '#5FB3CC',
     colorLink: '#5FB3CC',
+    colorLinkHover: '#7CC4D9',   // the dark algorithm would derive #365C67 (2.1:1)
+    colorLinkActive: '#7CC4D9',
     colorSuccess: '#4CC28F',
     colorWarning: '#E6A23C',
     colorError: '#F0716A',
+    colorErrorText: '#F0716A',
+    colorErrorTextHover: '#F48A84',
+    colorErrorTextActive: '#F48A84',
     colorInfo: '#6EA8E0',
     colorBgLayout: '#121D22',
     colorBgContainer: '#1A272E',
@@ -311,7 +317,7 @@ export const darkTheme: ThemeConfig = {
     Layout: { siderBg: '#1A272E', headerBg: '#1A272E', bodyBg: '#121D22' },
     Menu: { itemSelectedBg: '#173B47', itemSelectedColor: '#7CC4D9', itemBorderRadius: 8 },
     Table: { headerBg: '#1E2C33', headerColor: '#A9B8BE', rowHoverBg: '#1F2F37', cellPaddingBlock: 12 },
-    Button: { primaryShadow: 'none', fontWeight: 600, primaryColor: '#0B2530' },
+    Button: { primaryShadow: 'none', fontWeight: 600, primaryColor: '#0B2530', colorError: '#F0716A', colorErrorHover: '#F48A84', colorErrorActive: '#F0716A' }, // danger buttons would otherwise be #CF635D
   },
 };
 ```
@@ -324,11 +330,11 @@ Theme selection: `system` (default, follows `prefers-color-scheme`) / `light` / 
 :root {
   --pp-bg:#F5F7F8; --pp-surface:#FFFFFF; --pp-surface-raised:#FFFFFF;
   --pp-border:#DCE3E6; --pp-border-strong:#B8C5CB;
-  --pp-text:#1C2A31; --pp-text-secondary:#52646C; --pp-text-tertiary:#7A8B92;
+  --pp-text:#1C2A31; --pp-text-secondary:#52646C; --pp-text-tertiary:#5F7077;
   --pp-primary:#0D4A5E; --pp-primary-hover:#13657F; --pp-primary-soft:#E6F0F3;
-  --pp-pulse:#E8445A; --pp-pulse-soft:#FDECEE;
+  --pp-pulse:#E8445A; --pp-pulse-strong:#D63A50; --pp-pulse-soft:#FDECEE;
   --pp-turmeric:#E9A23B; --pp-turmeric-soft:#FDF3E2;
-  --pp-success:#1E8A5F; --pp-warning:#B86E00; --pp-danger:#C2362F; --pp-info:#2F6FB0; --pp-muted:#7A8B92;
+  --pp-success:#18784F; --pp-warning:#9A5B00; --pp-danger:#C2362F; --pp-info:#2F6FB0; --pp-muted:#5F7077;
   --pp-sleep:#5B6CD9; --pp-water:#2A9BB8;
   --pp-radius-sm:6px; --pp-radius-md:10px; --pp-radius-lg:18px; --pp-radius-pill:999px;
   --pp-font-display:'Anek Latin','Anek Devanagari','Mukta',system-ui,sans-serif;
@@ -348,7 +354,7 @@ Theme selection: `system` (default, follows `prefers-color-scheme`) / `light` / 
   --pp-border:#2E4049; --pp-border-strong:#41565F;
   --pp-text:#EEF2F3; --pp-text-secondary:#A9B8BE; --pp-text-tertiary:#7D8F96;
   --pp-primary:#5FB3CC; --pp-primary-hover:#7CC4D9; --pp-primary-soft:#173B47;
-  --pp-pulse:#FF6B7E; --pp-pulse-soft:#3D1F26;
+  --pp-pulse:#FF6B7E; --pp-pulse-strong:#FF6B7E; --pp-pulse-soft:#3D1F26;
   --pp-turmeric:#F2B85C; --pp-turmeric-soft:#3A2E19;
   --pp-success:#4CC28F; --pp-warning:#E6A23C; --pp-danger:#F0716A; --pp-info:#6EA8E0; --pp-muted:#7D8F96;
   --pp-sleep:#8C99F0; --pp-water:#5CC0DA;

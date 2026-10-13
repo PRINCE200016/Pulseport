@@ -28,7 +28,7 @@
   min-height: 48px;
   padding: 0 24px;
   border-radius: var(--pp-radius-md);
-  background: var(--pp-pulse);
+  background: var(--pp-pulse-strong);
   color: #FFFFFF;
   font-size: 16px;
   font-weight: 600;
@@ -36,11 +36,11 @@
 }
 .pp-pulse-button:hover, .pp-pulse-button:focus-visible { color: #FFFFFF; }
 :root[data-theme='dark'] .pp-pulse-button, :root[data-theme='dark'] .pp-pulse-button:hover { color: #2A0D13; }
-.ant-btn.pp-pulse-fill:not(:disabled) { background: var(--pp-pulse); border-color: var(--pp-pulse); color: #FFFFFF; font-size: 16px; font-weight: 600; }
+.ant-btn.pp-pulse-fill:not(:disabled) { background: var(--pp-pulse-strong); border-color: var(--pp-pulse-strong); color: #FFFFFF; font-size: 16px; font-weight: 600; }
 :root[data-theme='dark'] .ant-btn.pp-pulse-fill:not(:disabled) { color: #2A0D13; }
 @media (hover: hover) and (pointer: fine) {
   .pp-pulse-button:hover { filter: brightness(1.05); }
-  .ant-btn.pp-pulse-fill:not(:disabled):hover { background: var(--pp-pulse); filter: brightness(1.05); }
+  .ant-btn.pp-pulse-fill:not(:disabled):hover { background: var(--pp-pulse-strong); filter: brightness(1.05); }
 }
 .pp-save-label { display: inline-flex; align-items: center; gap: 8px; }
 .pp-text-button { align-self: flex-start; padding-inline: 0; }
