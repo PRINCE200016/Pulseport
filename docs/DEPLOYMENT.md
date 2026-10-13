@@ -150,7 +150,7 @@ The address in `MAIL_FROM` must be a sender Brevo has verified, otherwise Brevo 
    | `CRON_SECRET`                     | Random value, at least 32 characters (see section 7) |
    | `PLATFORM_ADMIN_EMAIL`            | The Platform Admin login email |
    | `PLATFORM_ADMIN_INITIAL_PASSWORD` | Strong temporary password; must be changed at first login. Startup fails if no admin exists and this is missing. |
-   | `FRONTEND_ORIGIN`                 | Frontend URL for CORS, e.g. `https://pulseport-staging.vercel.app` (use `http://localhost:5173` until the frontend is deployed) |
+   | `FRONTEND_ORIGIN`                 | Frontend URL for CORS, e.g. `https://pulseport-rho.vercel.app` (use `http://localhost:5173` until the frontend is deployed) |
    | `PUBLIC_BASE_URL`                 | Public frontend URL used in QR codes and links (same as above) |
    | `MAIL_PROVIDER`                   | `BREVO` (the prod profile refuses anything else) |
    | `BREVO_API_KEY`                   | Key from section 3.3 |
@@ -179,9 +179,9 @@ The address in `MAIL_FROM` must be a sender Brevo has verified, otherwise Brevo 
 
 ### Cold starts and builds on the free tier
 
-- **Keep-alive.** `.github/workflows/keep-alive.yml` pings `/api/v1/health` every 10 minutes (the
-  endpoint never touches the database). Turn it on by setting the repository variable
-  `KEEPALIVE_URLS` to the health URL; it does nothing while the variable is unset. Ping one service
+- **Keep-alive.** `.github/workflows/keep-alive.yml` pings `/api/v1/health` every 5 minutes (the
+  endpoint never touches the database). By default it pings the Render staging backend; the
+  repository variable `KEEPALIVE_URLS` (space-separated URLs) replaces that default. Ping one service
   per Render workspace: an always-awake service uses about 744 of the 750 free hours a month.
 - **Neon is not kept awake.** It suspends after about 5 minutes idle and wakes in about a second on
   the next query; Hikari waits up to 5 seconds for a connection (D24), which covers the wake-up.
