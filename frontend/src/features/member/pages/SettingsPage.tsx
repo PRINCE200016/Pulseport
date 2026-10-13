@@ -120,7 +120,7 @@ const SettingsForm = ({ profile }: { profile: MeProfileDto }) => {
           <Segmented
             block
             aria-label={t('member.settings.buddyLanguage')}
-            value={profile.buddyLanguage ?? 'HINGLISH'}
+            value={profile.buddyLanguage ?? 'ENGLISH'}
             onChange={(v) => change('buddyLanguage', { buddyLanguage: v as MySettingsRequest['buddyLanguage'] })}
             options={(['HINGLISH', 'HINDI', 'ENGLISH'] as const).map((value) => ({ value, label: t(`member.settings.buddyLanguages.${value}`) }))}
           />

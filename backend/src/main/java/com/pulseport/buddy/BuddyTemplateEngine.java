@@ -47,7 +47,7 @@ public class BuddyTemplateEngine {
     }
 
     /**
-     * @param language   the member's Buddy language; null means HINGLISH (BR-17)
+     * @param language   the member's Buddy language; null means ENGLISH (BR-17)
      * @param conditions what the data meets, e.g. {@link BuddyCondition#of}; ANY is always allowed
      * @param vars       placeholder values by name (see {@link #PLACEHOLDERS}); may be null
      * @param seed       picks among equally fitting templates; the same seed gives the same message
@@ -55,7 +55,7 @@ public class BuddyTemplateEngine {
     public String pick(BuddyCategory category, BuddyLanguage language, Set<BuddyCondition> conditions, Map<String, ?> vars,
                        long seed) {
         Map<String, ?> values = vars == null ? Map.of() : vars;
-        BuddyLanguage lang = language == null ? BuddyLanguage.HINGLISH : language;
+        BuddyLanguage lang = language == null ? BuddyLanguage.ENGLISH : language;
         String text = choose(repository.findByCategoryAndLanguageAndActiveTrueOrderByIdAsc(category, lang), conditions, values, seed);
         if (text == null && lang != BuddyLanguage.ENGLISH) {
             text = choose(repository.findByCategoryAndLanguageAndActiveTrueOrderByIdAsc(category, BuddyLanguage.ENGLISH),

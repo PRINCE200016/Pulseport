@@ -23,7 +23,7 @@ final class BuddyPrompts {
     }
 
     private static String language(BuddyLanguage language) {
-        return switch (language == null ? BuddyLanguage.HINGLISH : language) {
+        return switch (language == null ? BuddyLanguage.ENGLISH : language) {
             case HINGLISH -> "Hinglish (Hindi written in Latin letters, mixed with English)";
             case HINDI -> "Hindi (Devanagari script)";
             case ENGLISH -> "English";
@@ -77,7 +77,7 @@ final class BuddyPrompts {
     }
 
     static String unavailable(BuddyLanguage language) {
-        return switch (language == null ? BuddyLanguage.HINGLISH : language) {
+        return switch (language == null ? BuddyLanguage.ENGLISH : language) {
             case HINGLISH -> "Abhi main jawab nahi de pa raha, thodi der baad phir baat karte hain! Tab tak quick log se apna din save kar lo.";
             case HINDI -> "अभी मैं जवाब नहीं दे पा रहा हूँ, थोड़ी देर बाद फिर बात करते हैं। तब तक क्विक लॉग से अपना दिन सेव कर लें।";
             case ENGLISH -> "I can't reply right now, let's talk again in a little while. Meanwhile, save your day with the quick log.";
@@ -85,7 +85,7 @@ final class BuddyPrompts {
     }
 
     static String proposalRejected(BuddyLanguage language) {
-        return switch (language == null ? BuddyLanguage.HINGLISH : language) {
+        return switch (language == null ? BuddyLanguage.ENGLISH : language) {
             case HINGLISH -> "Yeh values mujhe sahi nahi lagi. Quick log form mein check karke save kar lo.";
             case HINDI -> "ये मान मुझे सही नहीं लगे। क्विक लॉग फ़ॉर्म में जाँचकर सेव कर लें।";
             case ENGLISH -> "Those values don't look right to me. Please check them and save with the quick log form.";
@@ -94,7 +94,7 @@ final class BuddyPrompts {
 
     /** Numbers-only recap when the AI is unavailable (never cached). */
     static String recapTemplate(BuddyLanguage language, WeeklySummaryDto s) {
-        return switch (language == null ? BuddyLanguage.HINGLISH : language) {
+        return switch (language == null ? BuddyLanguage.ENGLISH : language) {
             case HINGLISH -> String.format(Locale.ROOT, "Pichhle hafte: %d din log kiye, %d steps, %d workouts (%d min). Streak: %d din.",
                     s.loggedDays(), s.totalSteps(), s.workouts(), s.workoutMinutes(), s.currentStreak());
             case HINDI -> String.format(Locale.ROOT, "पिछला हफ़्ता: %d दिन लॉग किए, %d कदम, %d वर्कआउट (%d मिनट)। स्ट्रीक: %d दिन।",

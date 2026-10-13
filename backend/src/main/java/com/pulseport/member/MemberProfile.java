@@ -93,7 +93,7 @@ public class MemberProfile {
     @Enumerated(EnumType.STRING)
     @Column(name = "buddy_language", nullable = false, length = 12)
     @Builder.Default
-    private BuddyLanguage buddyLanguage = BuddyLanguage.HINGLISH;
+    private BuddyLanguage buddyLanguage = BuddyLanguage.ENGLISH;
 
     @Column(name = "created_at", nullable = false)
     @Builder.Default
