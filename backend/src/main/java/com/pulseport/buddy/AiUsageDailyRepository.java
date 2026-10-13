@@ -19,10 +19,11 @@ public interface AiUsageDailyRepository extends JpaRepository<AiUsageDaily, Long
     int usedOn(@Param("memberId") Long memberId, @Param("day") LocalDate day);
 
     /**
-     * Successful AI calls on that date across the platform (D35 cap): chat messages of all members plus
-     * weekly recaps written since {@code since}.
+     * Successful AI calls on that date across the platform (D35 cap): chat messages of all members, Staff
+     * Pulsy replies (D38) and weekly recaps written since {@code since}.
      */
     @Query(value = "SELECT (SELECT COALESCE(SUM(request_count), 0) FROM ai_usage_daily WHERE usage_date = :day) "
+            + "+ (SELECT COALESCE(SUM(request_count), 0) FROM staff_ai_usage_daily WHERE usage_date = :day) "
             + "+ (SELECT COUNT(*) FROM ai_weekly_recaps WHERE created_at >= :since)", nativeQuery = true)
     long usedByAllOn(@Param("day") LocalDate day, @Param("since") Instant since);
 

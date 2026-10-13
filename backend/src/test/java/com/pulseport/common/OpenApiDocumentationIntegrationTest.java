@@ -187,6 +187,13 @@ class OpenApiDocumentationIntegrationTest extends IntegrationTestSupport {
             // M6.3
             "PUT /api/v1/owner/gym/logo",
             "DELETE /api/v1/owner/gym/logo",
+            // M6.5
+            "GET /api/v1/staff-buddy/brief",
+            "POST /api/v1/staff-buddy/chat",
+            "GET /api/v1/staff-buddy/messages",
+            "DELETE /api/v1/staff-buddy/messages",
+            "GET /api/v1/staff-buddy/usage",
+            "PUT /api/v1/staff-buddy/consent",
             "POST /api/v1/internal/jobs/daily");
 
     @Autowired

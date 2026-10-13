@@ -153,6 +153,10 @@ pulseport:
     global-daily-cap: ${AI_GLOBAL_DAILY_CAP:200}
     history-messages: ${AI_HISTORY_MESSAGES:6}
     retention-days: ${AI_CHAT_RETENTION_DAYS:30}
+    # Staff Pulsy (D38): AI replies per staff user per day, and for all staff per day (inside the global cap)
+    staff:
+      daily-limit: ${AI_STAFF_DAILY_LIMIT:30}
+      daily-cap: ${AI_STAFF_DAILY_CAP:60}
 
   # Gym logos (M6.3): Cloudinary signed uploads over REST. Without these the app starts normally and logo
   # uploads answer STORAGE_UNAVAILABLE. The secret only signs requests; it is never sent or logged.
