@@ -127,6 +127,7 @@ STOPPED – waiting for approval.
 | D34 | Dashboards and demo data (M4.3–M4.4): /manage/dashboard figures follow the member's current branch (D5) in the gym timezone; a Branch Admin always sees their own branch, an owner the whole gym (with per-branch rows) or one branch. Renewals due use the D30 rule; expired this month = ACTIVE members whose coverage ended between the 1st and yesterday; activity trend = 14 days of members with a daily log. Inactive gyms = ACTIVE/GRACE gyms with no login by any of their users for 14 days (top 10 on the platform dashboard). Demo data only outside prod (refused with the prod profile), idempotent via a marker account, started by scripts/seed-demo; never part of normal startup. |
 | D35 | AI provider (M5.3): Google Gemini, free-tier API key in `GEMINI_API_KEY` (model configurable), called over its REST API from an `AiClient` interface (no Spring AI: it would add startup time and memory on the free instance); tests always use a fake client. Read-only design: no model tool calling; the backend builds a minimal anonymised context from the member's own data (no name, phone or email); a LOG_PROPOSAL is only saved when the member confirms it through the normal log endpoints. Identity and gym come only from the JWT and tenant context. Plan gating plus separate AI consent (D17) whose text says Google processes the chats. Configurable limits: per-member daily messages, message length, output tokens, history turns, timeout, and a global daily cap to protect the free quota; the key travels in a request header and is never logged. Provider failure or quota exhaustion returns a template fallback, never invented data. Owner Copilot and message feedback are deferred. |
 | D36 | The member's AI buddy is named **Pulsy** by default and greets each member on their first interaction of the day with a template message (no AI call). |
+| D37 | Subscription pricing is **per gym** (decided by the user on 2026-10-13): one subscription plan price covers the whole gym, whatever its number of branches. Platform revenue figures sum subscription payments per gym; branch counts only limit the plan (max_branches). |
 
 ---
 
@@ -518,7 +519,7 @@ with meaningless tests.
 | Decision | When |
 |----------|------|
 | Production email provider (Gmail SMTP / Brevo / other) | M1.5 |
-| Subscription pricing: per gym or per branch | Before M6.1 reports on revenue, or earlier if the user decides |
+| Subscription pricing: per gym or per branch | Decided: per gym (D37) |
 | AI provider, model and API key | M5.3 |
 | Image storage provider for logos | M6.3 |
 | Frontend design | GATE F0 and mini gates |
