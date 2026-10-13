@@ -22,15 +22,15 @@ public record AiUsageReportDto(
         LocalDate to,
         Long gymId,
         int globalDailyCap,
-        Totals totals,
-        List<Day> days,
-        List<Gym> gyms
+        AiUsageTotals totals,
+        List<AiUsageDay> days,
+        List<AiUsageGym> gyms
 ) {
-    public record Totals(long requests, long tokens, long members, long gyms) {}
+    public record AiUsageTotals(long requests, long tokens, long members, long gyms) {}
 
-    public record Day(LocalDate date, long requests, long tokens) {}
+    public record AiUsageDay(LocalDate date, long requests, long tokens) {}
 
     /** {@code gymCode} is null for a gym that was never approved. */
-    public record Gym(Long gymId, String gymCode, String name, GymStatus status, long requests, long tokens,
-                      long members, LocalDate lastUsedOn) {}
+    public record AiUsageGym(Long gymId, String gymCode, String name, GymStatus status, long requests, long tokens,
+                             long members, LocalDate lastUsedOn) {}
 }

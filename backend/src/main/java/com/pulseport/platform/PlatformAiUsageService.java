@@ -61,17 +61,17 @@ public class PlatformAiUsageService {
         for (Object[] row : usageRepository.byDay(start, end, gymId)) {
             perDay.put(toDate(row[0]), new long[] {number(row[1]), number(row[2])});
         }
-        List<AiUsageReportDto.Day> days = new ArrayList<>();
+        List<AiUsageReportDto.AiUsageDay> days = new ArrayList<>();
         for (LocalDate day = start; !day.isAfter(end); day = day.plusDays(1)) {
             long[] used = perDay.getOrDefault(day, new long[2]);
-            days.add(new AiUsageReportDto.Day(day, used[0], used[1]));
+            days.add(new AiUsageReportDto.AiUsageDay(day, used[0], used[1]));
         }
-        List<AiUsageReportDto.Gym> gyms = usageRepository.byGym(start, end, gymId).stream()
-                .map(row -> new AiUsageReportDto.Gym(number(row[0]), (String) row[1], (String) row[2],
+        List<AiUsageReportDto.AiUsageGym> gyms = usageRepository.byGym(start, end, gymId).stream()
+                .map(row -> new AiUsageReportDto.AiUsageGym(number(row[0]), (String) row[1], (String) row[2],
                         GymStatus.valueOf((String) row[3]), number(row[4]), number(row[5]), number(row[6]), toDate(row[7])))
                 .toList();
         return new AiUsageReportDto(start, end, gymId, aiProperties.globalDailyCap(),
-                new AiUsageReportDto.Totals(totals.requests(), totals.tokens(), totals.members(), totals.gyms()), days, gyms);
+                new AiUsageReportDto.AiUsageTotals(totals.requests(), totals.tokens(), totals.members(), totals.gyms()), days, gyms);
     }
 
     /** Totals for [from, to]; a null gymId means every gym. Also used by the platform dashboard. */
