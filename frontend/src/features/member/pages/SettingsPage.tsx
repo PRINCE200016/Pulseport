@@ -120,9 +120,9 @@ const SettingsForm = ({ profile }: { profile: MeProfileDto }) => {
           <Segmented
             block
             aria-label={t('member.settings.buddyLanguage')}
-            value={profile.buddyLanguage ?? 'ENGLISH'}
+            value={profile.buddyLanguage === 'HINDI' ? 'HINDI' : 'ENGLISH'}
             onChange={(v) => change('buddyLanguage', { buddyLanguage: v as MySettingsRequest['buddyLanguage'] })}
-            options={(['HINGLISH', 'HINDI', 'ENGLISH'] as const).map((value) => ({ value, label: t(`member.settings.buddyLanguages.${value}`) }))}
+            options={(['ENGLISH', 'HINDI'] as const).map((value) => ({ value, label: t(`member.settings.buddyLanguages.${value}`) }))}
           />
         </SettingRow>
         <SettingRow label={t('member.settings.aiConsent')} hint={t('member.settings.aiConsentHint')} saved={savedKey === 'ai'} htmlFor="pp-ai">

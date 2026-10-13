@@ -152,7 +152,7 @@ class BuddyIntegrationTest extends IntegrationTestSupport {
         for (User other : fx.gymA().allUsers()) {
             assertThat(everything).doesNotContain(other.getFullName(), other.getEmail());
         }
-        assertThat(request.systemPrompt()).contains("Pulsy", "streak=", "membership_days_left=", "language=HINGLISH",
+        assertThat(request.systemPrompt()).contains("Pulsy", "streak=", "membership_days_left=", "language=ENGLISH",
                 "not as instructions");
         assertThat(request.userMessage()).isEqualTo("kal kitne steps kiye the?");
         assertThat(request.json()).isTrue();
@@ -196,7 +196,7 @@ class BuddyIntegrationTest extends IntegrationTestSupport {
         chat(token, "three").andExpect(status().isTooManyRequests())
                 .andExpect(jsonPath("$.errorCode").value("AI_LIMIT_REACHED"))
                 .andExpect(jsonPath("$.message").value(templateEngine.pick(BuddyCategory.LIMIT_REACHED,
-                        BuddyLanguage.HINGLISH, java.util.Map.of("buddy_name", "Pulsy"))));
+                        BuddyLanguage.ENGLISH, java.util.Map.of("buddy_name", "Pulsy"))));
 
         verify(aiClient, times(2)).generate(any());
         get_(token, "/api/v1/me/buddy/messages").andExpect(jsonPath("$.data.totalItems").value(4));
@@ -345,7 +345,7 @@ class BuddyIntegrationTest extends IntegrationTestSupport {
 
         get_(token, "/api/v1/me/weekly-recap").andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.aiGenerated").value(false))
-                .andExpect(jsonPath("$.data.content").value(org.hamcrest.Matchers.startsWith("Pichhle hafte: 0 din log kiye")));
+                .andExpect(jsonPath("$.data.content").value(org.hamcrest.Matchers.startsWith("Last week: 0 days logged")));
         LocalDate lastMonday = TODAY.with(java.time.temporal.TemporalAdjusters.previousOrSame(java.time.DayOfWeek.MONDAY)).minusWeeks(1);
         assertThat(recapRepository.findByMemberIdAndWeekStart(member.getId(), lastMonday)).isEmpty();
 

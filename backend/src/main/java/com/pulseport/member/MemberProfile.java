@@ -101,4 +101,12 @@ public class MemberProfile {
 
     @Column(name = "updated_at")
     private Instant updatedAt;
+
+    public BuddyLanguage getBuddyLanguage() {
+        return buddyLanguage == null || buddyLanguage == BuddyLanguage.HINGLISH ? BuddyLanguage.ENGLISH : buddyLanguage;
+    }
+
+    public void setBuddyLanguage(BuddyLanguage buddyLanguage) {
+        this.buddyLanguage = (buddyLanguage == null || buddyLanguage == BuddyLanguage.HINGLISH) ? BuddyLanguage.ENGLISH : buddyLanguage;
+    }
 }

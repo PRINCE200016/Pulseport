@@ -22,11 +22,14 @@ final class BuddyPrompts {
         return stored == null || stored.isBlank() || "Buddy".equals(stored) ? DEFAULT_NAME : stored;
     }
 
+    private static BuddyLanguage effective(BuddyLanguage language) {
+        return (language == null || language == BuddyLanguage.HINGLISH) ? BuddyLanguage.ENGLISH : language;
+    }
+
     private static String language(BuddyLanguage language) {
-        return switch (language == null ? BuddyLanguage.ENGLISH : language) {
-            case HINGLISH -> "Hinglish (Hindi written in Latin letters, mixed with English)";
+        return switch (effective(language)) {
             case HINDI -> "Hindi (Devanagari script)";
-            case ENGLISH -> "English";
+            case ENGLISH, HINGLISH -> "English";
         };
     }
 
@@ -77,29 +80,25 @@ final class BuddyPrompts {
     }
 
     static String unavailable(BuddyLanguage language) {
-        return switch (language == null ? BuddyLanguage.ENGLISH : language) {
-            case HINGLISH -> "Abhi main jawab nahi de pa raha, thodi der baad phir baat karte hain! Tab tak quick log se apna din save kar lo.";
+        return switch (effective(language)) {
             case HINDI -> "अभी मैं जवाब नहीं दे पा रहा हूँ, थोड़ी देर बाद फिर बात करते हैं। तब तक क्विक लॉग से अपना दिन सेव कर लें।";
-            case ENGLISH -> "I can't reply right now, let's talk again in a little while. Meanwhile, save your day with the quick log.";
+            case ENGLISH, HINGLISH -> "I can't reply right now, let's talk again in a little while. Meanwhile, save your day with the quick log.";
         };
     }
 
     static String proposalRejected(BuddyLanguage language) {
-        return switch (language == null ? BuddyLanguage.ENGLISH : language) {
-            case HINGLISH -> "Yeh values mujhe sahi nahi lagi. Quick log form mein check karke save kar lo.";
+        return switch (effective(language)) {
             case HINDI -> "ये मान मुझे सही नहीं लगे। क्विक लॉग फ़ॉर्म में जाँचकर सेव कर लें।";
-            case ENGLISH -> "Those values don't look right to me. Please check them and save with the quick log form.";
+            case ENGLISH, HINGLISH -> "Those values don't look right to me. Please check them and save with the quick log form.";
         };
     }
 
     /** Numbers-only recap when the AI is unavailable (never cached). */
     static String recapTemplate(BuddyLanguage language, WeeklySummaryDto s) {
-        return switch (language == null ? BuddyLanguage.ENGLISH : language) {
-            case HINGLISH -> String.format(Locale.ROOT, "Pichhle hafte: %d din log kiye, %d steps, %d workouts (%d min). Streak: %d din.",
-                    s.loggedDays(), s.totalSteps(), s.workouts(), s.workoutMinutes(), s.currentStreak());
+        return switch (effective(language)) {
             case HINDI -> String.format(Locale.ROOT, "पिछला हफ़्ता: %d दिन लॉग किए, %d कदम, %d वर्कआउट (%d मिनट)। स्ट्रीक: %d दिन।",
                     s.loggedDays(), s.totalSteps(), s.workouts(), s.workoutMinutes(), s.currentStreak());
-            case ENGLISH -> String.format(Locale.ROOT, "Last week: %d days logged, %d steps, %d workouts (%d min). Streak: %d days.",
+            case ENGLISH, HINGLISH -> String.format(Locale.ROOT, "Last week: %d days logged, %d steps, %d workouts (%d min). Streak: %d days.",
                     s.loggedDays(), s.totalSteps(), s.workouts(), s.workoutMinutes(), s.currentStreak());
         };
     }

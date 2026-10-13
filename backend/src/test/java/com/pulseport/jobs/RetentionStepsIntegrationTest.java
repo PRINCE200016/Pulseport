@@ -134,9 +134,9 @@ class RetentionStepsIntegrationTest extends IntegrationTestSupport {
         inactivityNudgeStep.run(today.plusDays(1));
         assertThat(nudges(idle)).hasSize(1);
         assertThat(nudges(idle).get(0).getSentVia()).isEqualTo(Notification.Channel.IN_APP);
-        // M5.2: the text is a COMEBACK template in the member's Buddy language (default Hinglish)
+        // M5.2: the text is a COMEBACK template in the member's Buddy language (default English)
         List<String> comeback = buddyTemplateRepository
-                .findByCategoryAndLanguageAndActiveTrueOrderByIdAsc(BuddyCategory.COMEBACK, BuddyLanguage.HINGLISH).stream()
+                .findByCategoryAndLanguageAndActiveTrueOrderByIdAsc(BuddyCategory.COMEBACK, BuddyLanguage.ENGLISH).stream()
                 .map(t -> t.getMessageText().replace("{days}", "10")).toList();
         assertThat(nudges(idle).get(0).getMessage()).isIn(comeback);
         assertThat(nudges(idle2)).hasSize(1);
