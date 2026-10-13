@@ -31,9 +31,9 @@ public record AiProperties(
         Integer retentionDays
 ) {
     public AiProperties {
-        if (model == null || model.isBlank()) model = "gemini-2.5-flash";
+        if (model == null || model.isBlank()) model = "gemini-2.5-flash-lite";
         if (baseUrl == null || baseUrl.isBlank()) baseUrl = "https://generativelanguage.googleapis.com";
-        if (timeout == null) timeout = Duration.ofSeconds(10);
+        if (timeout == null) timeout = Duration.ofSeconds(25);
         if (maxOutputTokens == null) maxOutputTokens = 300;
         if (memberDailyLimit == null) memberDailyLimit = 20;
         if (globalDailyCap == null) globalDailyCap = 200;
