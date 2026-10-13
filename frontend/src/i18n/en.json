@@ -55,7 +55,8 @@
     "attendance": "Attendance",
     "announcements": "Announcements",
     "transfers": "Transfers",
-    "buddyTemplates": "Buddy templates"
+    "buddyTemplates": "Buddy templates",
+    "aiUsage": "AI usage"
   },
   "roles": {
     "PLATFORM_ADMIN": "Platform admin",

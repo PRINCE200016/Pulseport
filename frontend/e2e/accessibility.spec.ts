@@ -14,7 +14,7 @@ const AREAS: Area[] = [
   {
     name: 'platform',
     signIn: signInAdmin,
-    paths: ['/platform', '/platform/gym-requests', '/platform/gyms', '/platform/plans', '/platform/buddy-templates', '/platform/settings'],
+    paths: ['/platform', '/platform/gym-requests', '/platform/gyms', '/platform/plans', '/platform/buddy-templates', '/platform/ai-usage', '/platform/settings'],
   },
   {
     name: 'owner',

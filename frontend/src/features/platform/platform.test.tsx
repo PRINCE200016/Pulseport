@@ -94,6 +94,38 @@ describe('platform dashboard', () => {
     expect(screen.getByText('Last login: Never')).toBeInTheDocument();
     expect(await screen.findByText('No renewals due in the next 15 days.')).toBeInTheDocument();
   });
+
+  it('shows active members, 12 months of revenue and AI usage against the daily cap (M6.1)', async () => {
+    const months = Array.from({ length: 12 }, (_, i) => ({ month: `2026-${String(i + 1).padStart(2, '0')}`, amount: i === 9 ? 45980 : i === 8 ? 12000 : 0 }));
+    useServer((config) => {
+      if (config.url === '/platform/dashboard')
+        return {
+          data: {
+            gymsByStatus: { ACTIVE: 2 },
+            totalGyms: 2,
+            pendingRequests: 0,
+            revenue: { thisMonth: 45980, thisYear: 57980, currency: 'INR' },
+            renewalsDueIn15Days: 0,
+            inactiveGyms: 0,
+            inactiveGymList: [],
+            activeMembers: 1234,
+            revenueByMonth: months,
+            aiUsage: { today: 200, globalDailyCap: 200, last30Days: 4310, membersLast30Days: 87 },
+          },
+        };
+      if (config.url === '/platform/renewals-due') return { data: page([]) };
+      return undefined;
+    });
+    renderPlatform('/platform');
+
+    expect(await screen.findByText('1,234')).toBeInTheDocument();
+    expect(screen.getByText('Active members')).toBeInTheDocument();
+    expect(screen.getByText(/₹57,980 recorded in 12 months\. Best month: Oct 2026 \(₹45,980\)\./)).toBeInTheDocument();
+    expect(screen.getByText(/200 of 200 AI replies used today/)).toBeInTheDocument();
+    expect(screen.getByText(/Daily limit reached/)).toBeInTheDocument();
+    expect(screen.getByText('4,310 AI replies in the last 30 days · 87 members chatting')).toBeInTheDocument();
+    expect(screen.getAllByRole('link', { name: 'See all' }).some((a) => a.getAttribute('href') === '/platform/ai-usage')).toBe(true);
+  });
 });
 
 describe('gym detail danger zone', () => {

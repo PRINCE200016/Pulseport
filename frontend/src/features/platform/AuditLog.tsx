@@ -1,15 +1,13 @@
-import { useState } from 'react';
-import { DatePicker, Select } from 'antd';
+import { Select } from 'antd';
 import { useQuery } from '@tanstack/react-query';
-import dayjs from 'dayjs';
 import { useTranslation } from 'react-i18next';
 import { PageHeader } from '../../components/ui/Page';
 import { DataTable, useIsCompact, usePagedQuery } from '../../components/ui/data';
 import { FilterBar } from '../../components/ui/controls';
-import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 import { useUrlState } from '../../hooks/useUrlState';
 import { formatDate, formatDateTime } from '../../utils/format';
 import { api, keys, type AuditEntry } from './api';
+import { DateFilter, GymPicker } from './shared';
 import './platform.css';
 
 /** Action codes that can appear in the audit log (Design.md 13.2.4). */
@@ -20,45 +18,6 @@ const ACTIONS = [
   'BRANCH_ADMIN_CREATED', 'BRANCH_ADMIN_UPDATED', 'BRANCH_ADMIN_STATUS_CHANGED', 'BRANCH_ADMIN_PASSWORD_RESET',
   'WORKOUT_TYPE_CREATED', 'WORKOUT_TYPE_UPDATED',
 ];
-
-/** Gym search-select backed by GET /platform/gyms?search=. */
-const GymPicker = ({ value, onChange, label }: { value: string; onChange: (v: string) => void; label: string }) => {
-  const { t } = useTranslation();
-  const [search, setSearch] = useState('');
-  const debounced = useDebouncedValue(search);
-  const gyms = useQuery({ queryKey: [...keys.gyms, 'picker', debounced], queryFn: () => api.gyms({ search: debounced, size: 20, sort: 'name,asc' }) });
-  const selected = useQuery({ queryKey: keys.gym(value), queryFn: () => api.gym(value), enabled: !!value });
-  const options = (gyms.data?.items ?? []).map((g) => ({ value: String(g.id), label: g.name ?? '' }));
-  if (value && selected.data && !options.some((o) => o.value === value)) options.unshift({ value, label: selected.data.name ?? value });
-  return (
-    <Select
-      className="pp-filter-select"
-      showSearch
-      allowClear
-      filterOption={false}
-      value={value || undefined}
-      onSearch={setSearch}
-      onChange={(v) => onChange(v ?? '')}
-      options={options}
-      loading={gyms.isFetching}
-      placeholder={t('platform.audit.anyGym')}
-      aria-label={label}
-      notFoundContent={t('platform.audit.noGyms')}
-    />
-  );
-};
-
-const DateFilter = ({ value, onChange, label }: { value: string; onChange: (v: string) => void; label: string }) => (
-  <DatePicker
-    className="pp-filter-select"
-    value={value ? dayjs(value) : null}
-    onChange={(d) => onChange(d ? d.format('YYYY-MM-DD') : '')}
-    format="DD MMM YYYY"
-    inputReadOnly
-    aria-label={label}
-    placeholder={label}
-  />
-);
 
 const detailText = (v: unknown) => (v !== null && typeof v === 'object' ? JSON.stringify(v) : String(v));
 

@@ -30,7 +30,15 @@
       "inactiveHint": "14 दिनों से कोई लॉग इन नहीं",
       "lastLogin": "आखिरी लॉग इन: {{when}}",
       "never": "कभी नहीं",
-      "noInactive": "पिछले 14 दिनों में हर सक्रिय जिम में लॉग इन हुआ है।"
+      "noInactive": "पिछले 14 दिनों में हर सक्रिय जिम में लॉग इन हुआ है।",
+      "activeMembers": "सक्रिय सदस्य",
+      "revenueByMonth": "आय, पिछले 12 महीने",
+      "revenueSummary": "12 महीनों में {{total}} दर्ज हुए। सबसे अच्छा महीना: {{best}} ({{amount}})।",
+      "aiTitle": "Pulsy AI उपयोग",
+      "aiToday": "आज {{cap}} में से {{used}} AI जवाब इस्तेमाल हुए",
+      "aiCapReached": "दैनिक सीमा पूरी हो गई: कल तक सदस्यों को तैयार जवाब मिलेंगे।",
+      "ai30_one": "पिछले 30 दिनों में {{requests}} AI जवाब · {{members}} सदस्य बात कर रहे हैं",
+      "ai30_other": "पिछले 30 दिनों में {{requests}} AI जवाब · {{members}} सदस्य बात कर रहे हैं"
     },
     "requests": {
       "title": "जिम अनुरोध",
@@ -396,6 +404,28 @@
         "WATER_GTE_8": "8+ गिलास पानी",
         "WORKOUT_DONE": "वर्कआउट किया"
       }
+    },
+    "aiUsage": {
+      "title": "AI उपयोग",
+      "subtitle": "AI द्वारा लिखे Pulsy के जवाब, हर जिम और दिन के हिसाब से।",
+      "range": "{{from}} से {{to}}",
+      "cap": "प्लेटफ़ॉर्म सीमा {{cap}} जवाब प्रतिदिन",
+      "requests": "AI जवाब",
+      "members": "सदस्य",
+      "gyms": "जिम",
+      "tokens": "टोकन",
+      "gym": "जिम",
+      "perDay": "हर दिन के AI जवाब",
+      "daySummary_one": "इस अवधि में {{total}} AI जवाब। सबसे व्यस्त दिन: {{date}}, {{max}} जवाब।",
+      "daySummary_other": "इस अवधि में {{total}} AI जवाब। सबसे व्यस्त दिन: {{date}}, {{max}} जवाब।",
+      "byGym": "जिम के हिसाब से",
+      "noUsage": "इस अवधि में कोई AI जवाब नहीं।",
+      "cardMeta_one": "{{requests}} AI जवाब · {{members}} सदस्य",
+      "cardMeta_other": "{{requests}} AI जवाब · {{members}} सदस्य",
+      "lastUsed": "आख़िरी उपयोग {{date}}",
+      "lastUsedCol": "आख़िरी उपयोग",
+      "tooLong_one": "अधिकतम {{count}} दिन की अवधि चुनें।",
+      "tooLong_other": "अधिकतम {{count}} दिनों की अवधि चुनें।"
     }
   }
 }

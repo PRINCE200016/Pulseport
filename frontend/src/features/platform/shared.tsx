@@ -1,13 +1,16 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useBlocker } from 'react-router-dom';
-import { App, Button, Switch } from 'antd';
+import { App, Button, DatePicker, Select, Switch } from 'antd';
 import { MoreOutlined } from '@ant-design/icons';
 import { Controller, type Control, type FieldPath, type FieldValues } from 'react-hook-form';
+import { useQuery } from '@tanstack/react-query';
+import dayjs from 'dayjs';
 import { useTranslation } from 'react-i18next';
 import { Sheet } from '../../components/Sheet';
 import { FieldShell } from '../../components/form/form';
+import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 import { formatCurrency, formatDateTime, formatNumber, NBSP } from '../../utils/format';
-import type { GymDetail, GymStatus, Plan } from './api';
+import { api, keys, type GymDetail, type GymStatus, type Plan } from './api';
 import './platform.css';
 
 /** Key/value list for detail sections. Empty values render "-". */
@@ -183,4 +186,43 @@ export const NotFoundBlock = ({ message, to, label }: { message: string; to: str
     <p className="pp-query-error__title">{message}</p>
     <Link to={to}>{label}</Link>
   </div>
+);
+
+/** Gym search-select backed by GET /platform/gyms?search=. */
+export const GymPicker = ({ value, onChange, label }: { value: string; onChange: (v: string) => void; label: string }) => {
+  const { t } = useTranslation();
+  const [search, setSearch] = useState('');
+  const debounced = useDebouncedValue(search);
+  const gyms = useQuery({ queryKey: [...keys.gyms, 'picker', debounced], queryFn: () => api.gyms({ search: debounced, size: 20, sort: 'name,asc' }) });
+  const selected = useQuery({ queryKey: keys.gym(value), queryFn: () => api.gym(value), enabled: !!value });
+  const options = (gyms.data?.items ?? []).map((g) => ({ value: String(g.id), label: g.name ?? '' }));
+  if (value && selected.data && !options.some((o) => o.value === value)) options.unshift({ value, label: selected.data.name ?? value });
+  return (
+    <Select
+      className="pp-filter-select"
+      showSearch
+      allowClear
+      filterOption={false}
+      value={value || undefined}
+      onSearch={setSearch}
+      onChange={(v) => onChange(v ?? '')}
+      options={options}
+      loading={gyms.isFetching}
+      placeholder={t('platform.audit.anyGym')}
+      aria-label={label}
+      notFoundContent={t('platform.audit.noGyms')}
+    />
+  );
+};
+
+export const DateFilter = ({ value, onChange, label }: { value: string; onChange: (v: string) => void; label: string }) => (
+  <DatePicker
+    className="pp-filter-select"
+    value={value ? dayjs(value) : null}
+    onChange={(d) => onChange(d ? d.format('YYYY-MM-DD') : '')}
+    format="DD MMM YYYY"
+    inputReadOnly
+    aria-label={label}
+    placeholder={label}
+  />
 );

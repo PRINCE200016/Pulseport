@@ -64,6 +64,7 @@ export const platformRoutes: RouteObject[] = [
       { path: ':id', element: page(named(buddyTemplates, 'BuddyTemplateSheet'), null) },
     ],
   },
+  { path: 'ai-usage', element: page(() => import('./AiUsage')) },
   { path: 'audit-log', element: page(() => import('./AuditLog')) },
   { path: 'settings', element: page(() => import('./Settings'), 'form') },
 ];

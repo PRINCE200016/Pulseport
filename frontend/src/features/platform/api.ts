@@ -14,6 +14,7 @@ export type Plan = Schemas['SubscriptionPlanDto'];
 export type WorkoutType = Schemas['WorkoutTypeDto'];
 export type AuditEntry = Schemas['AuditLogDto'];
 export type Settings = Schemas['PlatformSettingsDto'];
+export type AiUsageReport = Schemas['AiUsageReportDto'];
 
 /** Every platform query lives under ['platform', ...] so one invalidation refreshes the area. */
 export const keys = {
@@ -26,6 +27,7 @@ export const keys = {
   workoutTypes: ['platform', 'workout-types'],
   audit: ['platform', 'audit'],
   settings: ['platform', 'settings'],
+  aiUsage: ['platform', 'ai-usage'],
 } as const;
 
 export const api = {
@@ -39,6 +41,7 @@ export const api = {
   workoutTypes: () => http.get<WorkoutType[]>('/platform/workout-types'),
   audit: (params: Record<string, string | number | undefined>) => http.get<Page<AuditEntry>>('/platform/audit-logs', params),
   settings: () => http.get<Settings>('/platform/settings'),
+  aiUsage: (params: { from?: string; to?: string; gymId?: string }) => http.get<AiUsageReport>('/platform/ai-usage', params),
 };
 
 /** After a mutation: refresh the platform area and the nav badges. */

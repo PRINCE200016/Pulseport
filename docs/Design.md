@@ -852,7 +852,14 @@ After login the app routes by `user.role`: `PLATFORM_ADMIN` → `/platform`, `GY
 - Wider: KPI row 4-up on xl; status chart and the two lists in a 2-column grid.
 - Actions: tap any count or row to open the filtered list or gym detail.
 - States: skeleton matching the grid; empty lists "No renewals due in the next 15 days." / "Every active gym had a login in the last 14 days."; error → `ErrorResult` with **Try again**.
-- Not shown (no backend, section 14): members across gyms, revenue series, AI usage.
+- M6.1 additions: KPI **Active members** (`activeMembers`, across all gyms except deleted and rejected). **Revenue, last 12 months**: `TrendChart` bars in `--pp-primary` from `revenueByMonth` (oldest first, zero months included; per gym pricing, D37), month ticks ("Oct"), y-axis in Indian units ("₹1.5L", Hindi "₹1.5 लाख"), tooltip and hidden table with the full month and rupee amount, summary "₹X recorded in 12 months. Best month: …". **Pulsy AI usage** card (`aiUsage`): "{used} of {cap} AI replies used today" with a bar to the cap ("Daily limit reached: members get ready-made replies until tomorrow." when `today ≥ globalDailyCap` and the cap is above 0), "{n} AI replies in the last 30 days · {m} members chatting", **See all** → `/platform/ai-usage`.
+
+**AI usage** · `/platform/ai-usage` (M6.1)
+- Data: `GET /platform/ai-usage?from=&to=&gymId=` (13.2.4); defaults to the last 30 days, at most 92 days.
+- Phone: header "AI usage" + "Pulsy replies written by the AI, per gym and day."; `FilterBar` with Gym (search select), From and To (dates) in the URL; range line "{from} to {to} · platform limit {cap} replies a day"; KPI grid 2-up: AI replies, Members, Gyms, Tokens; "AI replies per day" `TrendChart` (bars in `--pp-pulse`, every day of the range including zero days, summary with the busiest day); "By gym" `ListCard`s (name, status tag, "{n} AI replies · {m} members", "Last used {date}"), each opening the gym detail.
+- Wider: the per-gym list becomes a table (Gym, Status, AI replies, Members, Tokens, Last used; numbers right-aligned).
+- States: an end before the start or a range over 92 days shows the reason under the filters and sends no request (the server refuses both with VALIDATION_ERROR on `to`); no usage → "No AI replies in this range."; error → `ErrorResult` with **Try again**.
+- Nav: Platform Admin sider item "AI usage" (`LineChartOutlined`) after Buddy templates.
 
 **Gym requests** · `/platform/gym-requests` → `/platform/gym-requests/:gymId`
 - Data: `GET /platform/gyms?status=PENDING&sort=createdAt,asc`; detail `GET /platform/gyms/{gymId}`; plans `GET /platform/subscription-plans?active=true`; `PATCH /platform/gyms/{gymId}/approve`; `PATCH /platform/gyms/{gymId}/reject`.
@@ -1117,7 +1124,7 @@ After login the app routes by `user.role`: `PLATFORM_ADMIN` → `/platform`, `GY
 
 These appeared in earlier drafts. They stay out of the MVP until their endpoints exist (section 14 lists the gap for each): Pulse Buddy chat and proposal card, Buddy templates (platform), AI usage (platform), streaks, badges and weekly recap, announcements, attendance desk and attendance history, inactive members list, member transfers and transfer history, reports, gym data export and deletion, member data download and account deletion, gym branding slot. When one of them is scheduled, its design is added here at the same level of detail as 8.1-8.6.
 
-Backend status: endpoints now exist for streaks, badges and the weekly summary (M5.1), Buddy templates (M5.2), Pulse Buddy chat, proposals, usage and the weekly recap (M5.3), announcements, attendance and the inactive members list (M5.4), and member transfers with history (M5.5); see 13.2.13 to 13.2.17 and section 14. Their screens are designed and built in F6. Still without backend: AI usage (platform), reports, gym data export and deletion, member data download and account deletion, gym branding.
+Backend status: endpoints now exist for streaks, badges and the weekly summary (M5.1), Buddy templates (M5.2), Pulse Buddy chat, proposals, usage and the weekly recap (M5.3), announcements, attendance and the inactive members list (M5.4), and member transfers with history (M5.5); see 13.2.13 to 13.2.17 and section 14. Their screens are designed and built in F6. Owner reports (M6.1) and platform AI usage (M6.1) now have endpoints too. Still without backend: gym data export and deletion, member data download and account deletion, gym branding.
 
 **Phase 5 reference: Pulse Buddy chat** (kept from the design baseline; the Buddy endpoints exist since M5.3, see 13.2.17, and the design is re-checked against them in F6; note the history is page-based, not cursor-based):
 
@@ -1945,7 +1952,28 @@ Audit action codes that can currently appear in the audit log (useful for the `a
 
 - `gymsByStatus` always contains every `GymStatus` key, zero counts included. `totalGyms` excludes `DELETED` and `REJECTED`. `revenue` sums `amountPaid` of non-cancelled subscriptions **recorded** (by `createdAt`) in the current calendar month/year, India time. `renewalsDueIn15Days` uses the same rule as `GET /platform/renewals-due?days=15`. `asOf` is today in Asia/Kolkata.
 - From M4.3 the response also has `inactiveGyms` (count of `ACTIVE`/`GRACE` gyms where nobody — owner, staff or member — logged in during the last 14 days) and `inactiveGymList`: up to 10 of them, longest inactive first, e.g. `[ { "id": 12, "gymCode": "GYM0012", "name": "Shakti Fitness", "lastLoginAt": null } ]` (`lastLoginAt` null = never).
+- From M6.1 the response also has `activeMembers` (ACTIVE members across all gyms except DELETED and REJECTED), `revenueByMonth` (12 entries, oldest first, the current month last, zero months included: `[ { "month": "2026-10", "amount": 45980.00 } ]`, same recording rule as `revenue`; pricing is per gym, D37) and `aiUsage`: `{ "today": 28, "globalDailyCap": 200, "last30Days": 4310, "membersLast30Days": 87 }` (`today` counts chat replies and weekly recaps, the figure the cap uses; `last30Days` and `membersLast30Days` count chat replies from today back 29 days).
 - Errors: generic only.
+
+##### GET /api/v1/platform/ai-usage
+
+- M6.1. Query: `from`, `to` (optional ISO dates; default `to` = today in Asia/Kolkata, `from` = `to` − 29 days), `gymId` (optional).
+- Response `data`:
+
+```json
+{
+  "from": "2026-09-14",
+  "to": "2026-10-13",
+  "gymId": null,
+  "globalDailyCap": 200,
+  "totals": { "requests": 188, "tokens": 26320, "members": 9, "gyms": 2 },
+  "days": [ { "date": "2026-09-14", "requests": 0, "tokens": 0 } ],
+  "gyms": [ { "gymId": 7, "gymCode": "GYM0007", "name": "Iron Temple Fitness", "status": "ACTIVE", "requests": 147, "tokens": 20580, "members": 7, "lastUsedOn": "2026-10-13" } ]
+}
+```
+
+- `requests` are successful Pulse Buddy chat replies (`ai_usage_daily`); weekly recaps count only toward the daily cap. `days` has one entry per day of the range, zero days included, oldest first; dates are as stored (gym time zone). `gyms` lists gyms with usage in the range, most requests first.
+- Errors: 400 `VALIDATION_ERROR` with a field error on `to` (end before start; range over 92 days); 404 `NOT_FOUND` (unknown `gymId`).
 
 ##### GET /api/v1/platform/gyms
 
@@ -3636,7 +3664,7 @@ Screens and details the MVP design does **not** draw because the backend does no
 | G4 | Branch Admins have no endpoint for their own branch details (name, code); only `GET /manage/dashboard` returns `branchName`, and `GET /auth/me` returns only `branchId` | Branch shell header loads the name from the dashboard call; suggest adding branch name to `/auth/me` |
 | G5 | Platform gym list has no branch or member counts | Columns removed from the Gyms list; counts appear only in gym detail (`usage`) |
 | G6 | Members list has no last-active or last-log date | Partly resolved by the backend in M5.4: `GET /manage/inactive-members` returns `lastActiveDate` and `daysInactive` for inactive members (13.2.14); F6 builds that list. The members list itself still has no last-active field, so its "Last active" column stays undesigned |
-| G7 | Platform dashboard has no members-across-gyms total, revenue series or AI usage | Not shown |
+| G7 | Platform dashboard has no members-across-gyms total, revenue series or AI usage | **Resolved by M6.1**: `activeMembers`, `revenueByMonth`, `aiUsage` on `GET /platform/dashboard` and `GET /platform/ai-usage` (8.2) |
 | G8 | Gym deletion lifecycle (schedule deletion, cancel, delete permanently) and gym data export | Danger zone shows only Put on hold, Block and Activate |
 | G9 | Member branch transfers | **Resolved by the backend in M5.5** (13.2.15); F6 builds the Transfer action, transfer modal and transfer history |
 | G10 | Announcements, attendance (check-in desk and history), inactive members, reports | **Resolved by the backend in M5.4** for announcements, attendance and inactive members (13.2.14); F6 builds those screens. Reports still have no backend (8.7) |

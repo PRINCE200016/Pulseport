@@ -55,7 +55,8 @@
     "attendance": "हाज़िरी",
     "announcements": "घोषणाएँ",
     "transfers": "ट्रांसफ़र",
-    "buddyTemplates": "बडी टेम्पलेट"
+    "buddyTemplates": "बडी टेम्पलेट",
+    "aiUsage": "AI उपयोग"
   },
   "roles": {
     "PLATFORM_ADMIN": "प्लेटफ़ॉर्म एडमिन",

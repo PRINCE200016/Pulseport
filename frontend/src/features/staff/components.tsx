@@ -139,6 +139,11 @@ export const TrendChart = ({
   summary,
   kind = 'bar',
   unit,
+  formatTick = (iso: string) => String(toDate(iso).getDate()),
+  formatPoint = (iso: string) => formatDay(iso),
+  formatRow = (iso: string) => formatDate(iso),
+  formatValue = (value: number) => `${formatNumber(value)}${unit ? ` ${unit}` : ''}`,
+  formatAxis,
 }: {
   data: ChartPoint[];
   colorVar: string;
@@ -146,22 +151,35 @@ export const TrendChart = ({
   summary: string;
   kind?: 'bar' | 'line';
   unit?: string;
+  /** Axis tick, tooltip title and table row header for a point's date; the defaults show days. */
+  formatTick?: (date: string) => string;
+  formatPoint?: (date: string) => string;
+  formatRow?: (date: string) => string;
+  formatValue?: (value: number) => string;
+  /** Short y-axis labels for large values (e.g. "₹1.5L"); the axis widens to fit them. */
+  formatAxis?: (value: number) => string;
 }) => {
   const id = useId();
-  const tick = (iso: string) => String(toDate(iso).getDate());
   const tooltip = (
     <Tooltip
       cursor={{ fill: 'var(--pp-primary-soft)' }}
-      labelFormatter={(iso: string) => formatDay(iso)}
-      formatter={(value: number) => [`${formatNumber(value)}${unit ? ` ${unit}` : ''}`, label]}
+      labelFormatter={(iso: string) => formatPoint(iso)}
+      formatter={(value: number) => [formatValue(value), label]}
       contentStyle={{ background: 'var(--pp-surface-raised)', border: '1px solid var(--pp-border)', borderRadius: 10 }}
     />
   );
   const axes = (
     <>
       <CartesianGrid vertical={false} stroke="var(--pp-border)" />
-      <XAxis dataKey="date" tickFormatter={tick} tick={{ fill: 'var(--pp-text-tertiary)', fontSize: 12 }} tickLine={false} axisLine={false} />
-      <YAxis width={40} tick={{ fill: 'var(--pp-text-tertiary)', fontSize: 12 }} tickLine={false} axisLine={false} allowDecimals={false} />
+      <XAxis dataKey="date" tickFormatter={formatTick} tick={{ fill: 'var(--pp-text-tertiary)', fontSize: 12 }} tickLine={false} axisLine={false} />
+      <YAxis
+        width={formatAxis ? 64 : 40}
+        tickFormatter={formatAxis}
+        tick={{ fill: 'var(--pp-text-tertiary)', fontSize: 12 }}
+        tickLine={false}
+        axisLine={false}
+        allowDecimals={false}
+      />
     </>
   );
   return (
@@ -191,8 +209,8 @@ export const TrendChart = ({
         <tbody>
           {data.map((p) => (
             <tr key={p.date}>
-              <th scope="row">{formatDate(p.date)}</th>
-              <td>{p.value == null ? '-' : formatNumber(p.value)}</td>
+              <th scope="row">{p.date ? formatRow(p.date) : '-'}</th>
+              <td>{p.value == null ? '-' : formatValue(p.value)}</td>
             </tr>
           ))}
         </tbody>

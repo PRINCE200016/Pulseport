@@ -109,6 +109,10 @@
       "description": "Plans the gym sells to its members"
     },
     {
+      "name": "Platform - AI usage",
+      "description": "Pulse Buddy usage across gyms"
+    },
+    {
       "name": "Manage - dashboard",
       "description": "Figures for the Gym Owner and Branch Admin home"
     },
@@ -6524,6 +6528,95 @@
               "*/*": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiResponsePageResponseAuditLogDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/platform/ai-usage": {
+      "get": {
+        "tags": [
+          "Platform - AI usage"
+        ],
+        "summary": "AI usage per gym and day",
+        "description": "Successful Pulse Buddy chat calls and their tokens per day (every day of the range, zero days included) and per gym, with totals and the platform's daily cap. Defaults to the last 30 days; the range is at most 92 days (else 400 VALIDATION_ERROR on to). An unknown gymId is 404.",
+        "operationId": "report",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "description": "First day (default: 29 days before to)",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "description": "Last day (default: today, India time)",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "gymId",
+            "in": "query",
+            "description": "Limit the report to one gym",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseAiUsageReportDto"
                 }
               }
             }
@@ -13104,6 +13197,27 @@
           }
         }
       },
+      "AiUsage": {
+        "type": "object",
+        "properties": {
+          "today": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "globalDailyCap": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "last30Days": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "membersLast30Days": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
       "ApiResponsePlatformDashboardDto": {
         "type": "object",
         "properties": {
@@ -13149,6 +13263,17 @@
           }
         }
       },
+      "MonthRevenue": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "number"
+          }
+        }
+      },
       "PlatformDashboardDto": {
         "type": "object",
         "properties": {
@@ -13187,6 +13312,19 @@
             "items": {
               "$ref": "#/components/schemas/InactiveGym"
             }
+          },
+          "activeMembers": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "revenueByMonth": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MonthRevenue"
+            }
+          },
+          "aiUsage": {
+            "$ref": "#/components/schemas/AiUsage"
           }
         }
       },
@@ -13353,6 +13491,150 @@
           "totalPages": {
             "type": "integer",
             "format": "int32"
+          }
+        }
+      },
+      "AiUsageDay": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "requests": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "tokens": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "AiUsageGym": {
+        "type": "object",
+        "properties": {
+          "gymId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "gymCode": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "ACTIVE",
+              "REJECTED",
+              "GRACE",
+              "ON_HOLD",
+              "BLOCKED",
+              "DELETION_SCHEDULED",
+              "DELETED"
+            ]
+          },
+          "requests": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "tokens": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "members": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "lastUsedOn": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      },
+      "AiUsageReportDto": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          },
+          "gymId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "globalDailyCap": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/AiUsageTotals"
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AiUsageDay"
+            }
+          },
+          "gyms": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AiUsageGym"
+            }
+          }
+        }
+      },
+      "AiUsageTotals": {
+        "type": "object",
+        "properties": {
+          "requests": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "tokens": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "members": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "gyms": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "ApiResponseAiUsageReportDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "#/components/schemas/AiUsageReportDto"
+          },
+          "message": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "fieldErrors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldErrorItem"
+            }
+          },
+          "requestId": {
+            "type": "string"
           }
         }
       },

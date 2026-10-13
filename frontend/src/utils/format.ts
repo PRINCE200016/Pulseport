@@ -27,6 +27,21 @@ export const formatCurrency = (value: number | string | null | undefined) => {
   }).format(amount);
 };
 
+/**
+ * Chart axes in Indian units: "₹5K", "₹1.5L", "₹2Cr"; Hindi uses Intl ("₹5 हज़ार", "₹1.5 लाख"). English is
+ * formatted here because Chromium's en-IN compact form writes thousands as "T", which reads as trillion.
+ */
+export const formatCompactCurrency = (value: number) => {
+  if (locale() === 'hi-IN')
+    return new Intl.NumberFormat('hi-IN', { style: 'currency', currency: 'INR', notation: 'compact', minimumFractionDigits: 0, maximumFractionDigits: 1 }).format(value);
+  const short = (n: number, unit: string) => `₹${new Intl.NumberFormat('en-IN', { maximumFractionDigits: 1 }).format(n)}${unit}`;
+  const abs = Math.abs(value);
+  if (abs >= 1e7) return short(value / 1e7, 'Cr');
+  if (abs >= 1e5) return short(value / 1e5, 'L');
+  if (abs >= 1e3) return short(value / 1e3, 'K');
+  return short(value, '');
+};
+
 /** UI date: "Fri, 9 Oct" (adds the year when it is not this year). */
 export const formatDay = (value: string | Date | null | undefined) => {
   if (!value) return '-';
@@ -38,6 +53,13 @@ export const formatDay = (value: string | Date | null | undefined) => {
     month: 'short',
     ...(sameYear ? {} : { year: 'numeric' }),
   }).format(date);
+};
+
+/** Month from "YYYY-MM" (or a date in it): "Oct 2026"; short: "Oct". */
+export const formatMonth = (value: string | null | undefined, short = false) => {
+  if (!value) return '-';
+  const [y, m] = value.split('-').map(Number) as [number, number];
+  return new Intl.DateTimeFormat(locale(), short ? { month: 'short' } : { month: 'short', year: 'numeric' }).format(new Date(y, m - 1, 1));
 };
 
 /** Table date: "09 Oct 2026". */

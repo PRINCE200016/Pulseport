@@ -1457,6 +1457,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/platform/ai-usage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * AI usage per gym and day
+         * @description Successful Pulse Buddy chat calls and their tokens per day (every day of the range, zero days included) and per gym, with totals and the platform's daily cap. Defaults to the last 30 days; the range is at most 92 days (else 400 VALIDATION_ERROR on to). An unknown gymId is 404.
+         */
+        get: operations["report"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/owner/transfers": {
         parameters: {
             query?: never;
@@ -3506,6 +3526,16 @@ export interface components {
             /** Format: int32 */
             totalPages?: number;
         };
+        AiUsage: {
+            /** Format: int64 */
+            today?: number;
+            /** Format: int32 */
+            globalDailyCap?: number;
+            /** Format: int64 */
+            last30Days?: number;
+            /** Format: int64 */
+            membersLast30Days?: number;
+        };
         ApiResponsePlatformDashboardDto: {
             success?: boolean;
             data?: components["schemas"]["PlatformDashboardDto"];
@@ -3521,6 +3551,10 @@ export interface components {
             name?: string;
             /** Format: date-time */
             lastLoginAt?: string;
+        };
+        MonthRevenue: {
+            month?: string;
+            amount?: number;
         };
         PlatformDashboardDto: {
             gymsByStatus?: {
@@ -3538,6 +3572,10 @@ export interface components {
             /** Format: int64 */
             inactiveGyms?: number;
             inactiveGymList?: components["schemas"]["InactiveGym"][];
+            /** Format: int64 */
+            activeMembers?: number;
+            revenueByMonth?: components["schemas"]["MonthRevenue"][];
+            aiUsage?: components["schemas"]["AiUsage"];
         };
         Revenue: {
             thisMonth?: number;
@@ -3601,6 +3639,61 @@ export interface components {
             totalItems?: number;
             /** Format: int32 */
             totalPages?: number;
+        };
+        AiUsageDay: {
+            /** Format: date */
+            date?: string;
+            /** Format: int64 */
+            requests?: number;
+            /** Format: int64 */
+            tokens?: number;
+        };
+        AiUsageGym: {
+            /** Format: int64 */
+            gymId?: number;
+            gymCode?: string;
+            name?: string;
+            /** @enum {string} */
+            status?: "PENDING" | "ACTIVE" | "REJECTED" | "GRACE" | "ON_HOLD" | "BLOCKED" | "DELETION_SCHEDULED" | "DELETED";
+            /** Format: int64 */
+            requests?: number;
+            /** Format: int64 */
+            tokens?: number;
+            /** Format: int64 */
+            members?: number;
+            /** Format: date */
+            lastUsedOn?: string;
+        };
+        AiUsageReportDto: {
+            /** Format: date */
+            from?: string;
+            /** Format: date */
+            to?: string;
+            /** Format: int64 */
+            gymId?: number;
+            /** Format: int32 */
+            globalDailyCap?: number;
+            totals?: components["schemas"]["AiUsageTotals"];
+            days?: components["schemas"]["AiUsageDay"][];
+            gyms?: components["schemas"]["AiUsageGym"][];
+        };
+        AiUsageTotals: {
+            /** Format: int64 */
+            requests?: number;
+            /** Format: int64 */
+            tokens?: number;
+            /** Format: int64 */
+            members?: number;
+            /** Format: int64 */
+            gyms?: number;
+        };
+        ApiResponseAiUsageReportDto: {
+            success?: boolean;
+            data?: components["schemas"]["AiUsageReportDto"];
+            message?: string;
+            errorCode?: string;
+            fieldErrors?: components["schemas"]["FieldErrorItem"][];
+            requestId?: string;
         };
         ApiResponsePageResponseMemberTransferDto: {
             success?: boolean;
@@ -8890,6 +8983,60 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponsePageResponseAuditLogDto"];
+                };
+            };
+            /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    report: {
+        parameters: {
+            query?: {
+                /** @description First day (default: 29 days before to) */
+                from?: string;
+                /** @description Last day (default: today, India time) */
+                to?: string;
+                /** @description Limit the report to one gym */
+                gymId?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseAiUsageReportDto"];
                 };
             };
             /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */

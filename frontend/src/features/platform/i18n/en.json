@@ -30,7 +30,15 @@
       "inactiveHint": "No logins for 14 days",
       "lastLogin": "Last login: {{when}}",
       "never": "Never",
-      "noInactive": "Every active gym had a login in the last 14 days."
+      "noInactive": "Every active gym had a login in the last 14 days.",
+      "activeMembers": "Active members",
+      "revenueByMonth": "Revenue, last 12 months",
+      "revenueSummary": "{{total}} recorded in 12 months. Best month: {{best}} ({{amount}}).",
+      "aiTitle": "Pulsy AI usage",
+      "aiToday": "{{used}} of {{cap}} AI replies used today",
+      "aiCapReached": "Daily limit reached: members get ready-made replies until tomorrow.",
+      "ai30_one": "{{requests}} AI reply in the last 30 days · {{members}} members chatting",
+      "ai30_other": "{{requests}} AI replies in the last 30 days · {{members}} members chatting"
     },
     "requests": {
       "title": "Gym requests",
@@ -396,6 +404,28 @@
         "WATER_GTE_8": "8+ glasses of water",
         "WORKOUT_DONE": "Workout done"
       }
+    },
+    "aiUsage": {
+      "title": "AI usage",
+      "subtitle": "Pulsy replies written by the AI, per gym and day.",
+      "range": "{{from}} to {{to}}",
+      "cap": "platform limit {{cap}} replies a day",
+      "requests": "AI replies",
+      "members": "Members",
+      "gyms": "Gyms",
+      "tokens": "Tokens",
+      "gym": "Gym",
+      "perDay": "AI replies per day",
+      "daySummary_one": "{{total}} AI replies in this range. Busiest day: {{date}} with {{max}} reply.",
+      "daySummary_other": "{{total}} AI replies in this range. Busiest day: {{date}} with {{max}} replies.",
+      "byGym": "By gym",
+      "noUsage": "No AI replies in this range.",
+      "cardMeta_one": "{{requests}} AI replies · {{members}} member",
+      "cardMeta_other": "{{requests}} AI replies · {{members}} members",
+      "lastUsed": "Last used {{date}}",
+      "lastUsedCol": "Last used",
+      "tooLong_one": "Choose a range of at most {{count}} day.",
+      "tooLong_other": "Choose a range of at most {{count}} days."
     }
   }
 }

@@ -5,7 +5,8 @@ import { useTranslation } from 'react-i18next';
 import { ActionStrip, EmptyState, ListCard, PageHeader, PageSkeleton, Section, StatCard, StatGrid } from '../../components/ui/Page';
 import { QueryError } from '../../components/ui/data';
 import { useAuthStore } from '../../store/authStore';
-import { formatCurrency, formatDay, formatNumber, formatRelative } from '../../utils/format';
+import { formatCompactCurrency, formatCurrency, formatDay, formatMonth, formatNumber, formatRelative } from '../../utils/format';
+import { TrendChart } from '../staff/components';
 import { api, keys, type GymStatus } from './api';
 import { RenewalCard } from './Renewals';
 import './platform.css';
@@ -38,6 +39,10 @@ const DashboardPage = () => {
   const d = dashboard.data;
   const byStatus = d.gymsByStatus ?? {};
   const maxCount = Math.max(1, ...STATUS_ORDER.map((s) => byStatus[s] ?? 0));
+  const months = d.revenueByMonth ?? [];
+  const bestMonth = months.reduce<(typeof months)[number] | undefined>((best, m) => (Number(m.amount ?? 0) > Number(best?.amount ?? 0) ? m : best), undefined);
+  const ai = { today: d.aiUsage?.today ?? 0, globalDailyCap: d.aiUsage?.globalDailyCap ?? 0, last30Days: d.aiUsage?.last30Days ?? 0, membersLast30Days: d.aiUsage?.membersLast30Days ?? 0 };
+  const capReached = ai.globalDailyCap > 0 && ai.today >= ai.globalDailyCap;
 
   return (
     <div className="pp-page">
@@ -56,9 +61,44 @@ const DashboardPage = () => {
         <StatCard label={t('platform.dashboard.activeGyms')} value={formatNumber(byStatus.ACTIVE)} to="/platform/gyms?status=ACTIVE" />
         <StatCard label={t('platform.dashboard.revenueMonth')} value={formatCurrency(d.revenue?.thisMonth ?? 0)} />
         <StatCard label={t('platform.dashboard.revenueYear')} value={formatCurrency(d.revenue?.thisYear ?? 0)} />
+        <StatCard label={t('platform.dashboard.activeMembers')} value={formatNumber(d.activeMembers ?? 0)} />
       </StatGrid>
 
       <div className="pp-dash-grid">
+        <Section title={t('platform.dashboard.revenueByMonth')} id="pp-dash-revenue">
+          <TrendChart
+            data={months.map((m) => ({ date: `${m.month}-01`, value: Number(m.amount ?? 0) }))}
+            colorVar="--pp-primary"
+            label={t('platform.dashboard.revenueByMonth')}
+            formatTick={(iso) => formatMonth(iso, true)}
+            formatPoint={(iso) => formatMonth(iso)}
+            formatRow={(iso) => formatMonth(iso)}
+            formatValue={(v) => formatCurrency(v)}
+            formatAxis={formatCompactCurrency}
+            summary={t('platform.dashboard.revenueSummary', {
+              total: formatCurrency(months.reduce((sum, m) => sum + Number(m.amount ?? 0), 0)),
+              best: bestMonth ? formatMonth(bestMonth.month) : '-',
+              amount: formatCurrency(bestMonth?.amount ?? 0),
+            })}
+          />
+        </Section>
+
+        <Section
+          title={t('platform.dashboard.aiTitle')}
+          id="pp-dash-ai"
+          action={<Link to="/platform/ai-usage">{t('platform.common.seeAll')}</Link>}
+        >
+          <p className={`pp-flush${capReached ? ' pp-field__error' : ''}`}>
+            {t('platform.dashboard.aiToday', { used: formatNumber(ai.today), cap: formatNumber(ai.globalDailyCap) })}
+            {capReached && ` ${t('platform.dashboard.aiCapReached')}`}
+          </p>
+          <span className="pp-bars__track" aria-hidden="true">
+            <span className="pp-bars__fill" style={{ width: `${Math.min(100, (ai.today / Math.max(1, ai.globalDailyCap)) * 100)}%` }} />
+          </span>
+          <p className="pp-muted pp-flush">
+            {t('platform.dashboard.ai30', { count: ai.last30Days, requests: formatNumber(ai.last30Days), members: formatNumber(ai.membersLast30Days) })}
+          </p>
+        </Section>
         <Section title={t('platform.dashboard.byStatus')} id="pp-dash-status">
           <ul className="pp-bars">
             {STATUS_ORDER.map((status) => {
