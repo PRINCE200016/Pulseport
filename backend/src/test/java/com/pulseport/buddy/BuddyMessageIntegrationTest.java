@@ -81,11 +81,11 @@ class BuddyMessageIntegrationTest extends IntegrationTestSupport {
     }
 
     @Test
-    @DisplayName("before today's first log Home greets with a Hinglish morning message from Pulsy, the default name (D36)")
+    @DisplayName("before today's first log Home greets with an English morning message from Pulsy, the default name (D36)")
     void morningGreeting() throws Exception {
         assertThat(call(get("/api/v1/me/profile"), "$.data.buddyName")).isEqualTo("Pulsy");
         String message = home();
-        assertFrom(message, BuddyCategory.MORNING, BuddyLanguage.HINGLISH);
+        assertFrom(message, BuddyCategory.MORNING, BuddyLanguage.ENGLISH);
         assertThat(home()).as("stable for the day").isEqualTo(message);
     }
 
@@ -123,13 +123,13 @@ class BuddyMessageIntegrationTest extends IntegrationTestSupport {
     @Test
     @DisplayName("a log that raises the streak to a milestone gets a STREAK message with the streak")
     void streakMilestone() throws Exception {
-        language(BuddyLanguage.HINGLISH);
+        language(BuddyLanguage.ENGLISH);
         saveDay(TODAY.minusDays(2), "{\"steps\": 1000}");
         saveDay(TODAY.minusDays(1), "{\"steps\": 1000}");
         String reaction = saveDay(TODAY, "{\"steps\": 1000}");
-        assertFrom(reaction, BuddyCategory.STREAK, BuddyLanguage.HINGLISH);
+        assertFrom(reaction, BuddyCategory.STREAK, BuddyLanguage.ENGLISH);
         assertThat(reaction).contains("3");
-        assertFrom(home(), BuddyCategory.STREAK, BuddyLanguage.HINGLISH);
+        assertFrom(home(), BuddyCategory.STREAK, BuddyLanguage.ENGLISH);
     }
 
     @Test
