@@ -155,3 +155,20 @@
   color: var(--pp-text);
   border-left: 3px solid var(--pp-success);
 }
+
+/* Buddy templates: placeholder chips and the live preview bubble (Design.md 7.2 ChatBubble, buddy side) */
+.pp-buddy-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: -8px; }
+.pp-buddy-chips .ant-btn { min-height: 36px; font-variant-numeric: tabular-nums; }
+.pp-buddy-preview {
+  margin: 0;
+  max-width: 80%;
+  padding: 10px 14px;
+  border: 1px solid var(--pp-border);
+  border-radius: var(--pp-radius-lg);
+  border-top-left-radius: 6px;
+  background: var(--pp-surface);
+  color: var(--pp-text);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.pp-buddy-danger { display: flex; flex-wrap: wrap; gap: 8px; }

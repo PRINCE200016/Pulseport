@@ -54,7 +54,8 @@
     "inactiveMembers": "Inactive members",
     "attendance": "Attendance",
     "announcements": "Announcements",
-    "transfers": "Transfers"
+    "transfers": "Transfers",
+    "buddyTemplates": "Buddy templates"
   },
   "roles": {
     "PLATFORM_ADMIN": "Platform admin",
