@@ -1,5 +1,6 @@
 package com.pulseport.report;
 
+import com.lowagie.text.Chunk;
 import com.lowagie.text.Element;
 import com.lowagie.text.Font;
 import com.lowagie.text.Paragraph;
@@ -92,11 +93,38 @@ public class PdfFonts {
 
     /** Text in any mix of Latin and Devanagari, each character in the font that has its glyph. */
     public Phrase phrase(String text, float size, boolean bold, Color color) {
-        FontSelector selector = new FontSelector();
-        selector.addFont(new Font(bold ? latinBold : latinRegular, size, Font.NORMAL, color));
-        selector.addFont(new Font(bold ? devanagariBold : devanagariRegular, size, Font.NORMAL, color));
-        Phrase phrase = selector.process(text);
-        // FontSelector leaves OpenPDF's fixed 16pt default leading, which makes large lines overlap.
+        Font latin = new Font(bold ? latinBold : latinRegular, size, Font.NORMAL, color);
+        Font devanagari = new Font(bold ? devanagariBold : devanagariRegular, size, Font.NORMAL, color);
+        // Same runs as FontSelector.process, built here because every new FontSelector re-registers
+        // and re-parses the font files (FontFactory.register), about 30 ms per call: minutes for a
+        // 3000-row report (M6.4).
+        Phrase phrase = new Phrase();
+        StringBuilder run = new StringBuilder();
+        Font runFont = null;
+        int i = 0;
+        while (i < text.length()) {
+            int codePoint = text.codePointAt(i);
+            i += Character.charCount(codePoint);
+            if (codePoint == '\n' || codePoint == '\r') {
+                run.appendCodePoint(codePoint);
+                continue;
+            }
+            Font font = latin.getBaseFont().charExists(codePoint) ? latin
+                    : devanagari.getBaseFont().charExists(codePoint) ? devanagari : null;
+            if (font == null) {
+                continue; // no glyph in either font: dropped, as FontSelector does
+            }
+            if (font != runFont && run.length() > 0) {
+                phrase.add(new Chunk(run.toString(), runFont == null ? font : runFont));
+                run.setLength(0);
+            }
+            runFont = font;
+            run.appendCodePoint(codePoint);
+        }
+        if (run.length() > 0) {
+            phrase.add(new Chunk(run.toString(), runFont == null ? latin : runFont));
+        }
+        // A plain Phrase has OpenPDF's fixed 16pt default leading, which makes large lines overlap.
         phrase.setLeading(size * LEADING_FACTOR);
         return phrase;
     }
