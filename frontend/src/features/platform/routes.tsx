@@ -65,6 +65,7 @@ export const platformRoutes: RouteObject[] = [
     ],
   },
   { path: 'ai-usage', element: page(() => import('./AiUsage')) },
+  { path: 'pulsy', element: page(() => import('../staffBuddy/StaffPulsyPage')) },
   { path: 'audit-log', element: page(() => import('./AuditLog')) },
   { path: 'settings', element: page(() => import('./Settings'), 'form') },
 ];

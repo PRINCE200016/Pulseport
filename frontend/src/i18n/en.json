@@ -56,7 +56,8 @@
     "announcements": "Announcements",
     "transfers": "Transfers",
     "buddyTemplates": "Buddy templates",
-    "aiUsage": "AI usage"
+    "aiUsage": "AI usage",
+    "pulsy": "Pulsy"
   },
   "roles": {
     "PLATFORM_ADMIN": "Platform admin",
@@ -200,5 +201,69 @@
     "invalidPhone": "Enter a 10-digit mobile number.",
     "passwordLength": "Use 8-72 characters.",
     "passwordsDiffer": "The passwords don't match."
+  },
+  "pulsy": {
+    "title": "Pulsy",
+    "subtitle": "Your assistant for today's work. Pulsy reads your figures; it never changes anything.",
+    "quickLabel": "Quick questions",
+    "intents": {
+      "TODAY": "What should I do today?",
+      "BRANCHES": "How are my branches doing?",
+      "CALL_LIST": "Who needs a call?",
+      "GYMS_ATTENTION": "Which gyms need attention?",
+      "REVENUE": "How is revenue?"
+    },
+    "welcome": {
+      "PLATFORM_ADMIN": "Hi, I'm Pulsy. Tap a quick question, or ask me about gyms, renewals, revenue or AI usage.",
+      "GYM_OWNER": "Hi, I'm Pulsy. Tap a quick question, or ask me about your branches, members and renewals. I can also draft announcements.",
+      "BRANCH_ADMIN": "Hi, I'm Pulsy. Tap a quick question, or ask me about today's approvals, renewals and members. I can also draft announcements."
+    },
+    "thinking": "Pulsy is thinking…",
+    "placeholder": "Ask Pulsy",
+    "send": "Send",
+    "meter_one": "{{remaining}} of {{limit}} AI answer left today.",
+    "meter_other": "{{remaining}} of {{limit}} AI answers left today.",
+    "limitReached": "You've used today's AI answers; they're back tomorrow.",
+    "privacy": "Only numbers and gym or branch names go to the AI, never member details.",
+    "planOff": "AI answers are not part of your gym's plan.",
+    "quickStillWork": "Quick questions always work: they use your figures, not the AI.",
+    "consent": {
+      "title": "Turn on AI answers",
+      "body": "Your questions and your figures (numbers and gym or branch names, never member details) are sent to Google's Gemini to write the answer. Google may use them to improve its services.",
+      "agree": "I agree, turn on",
+      "withdraw": "Turn off AI answers"
+    },
+    "clear": "Clear chat",
+    "clearTitle": "Clear your Pulsy chat?",
+    "clearBody": "Your questions and Pulsy's answers are deleted. This can't be undone.",
+    "brief": {
+      "title": "Pulsy's brief",
+      "ask": "Ask Pulsy"
+    },
+    "draft": {
+      "announcement": "Draft announcement",
+      "reminder": "Draft renewal reminder",
+      "use": "Use in announcement",
+      "copy": "Copy",
+      "copied": "Copied",
+      "copyFailed": "Couldn't copy. Select the text and copy it."
+    },
+    "actions": {
+      "GYM_REQUESTS": "Gym requests",
+      "PLATFORM_RENEWALS": "Renewals due",
+      "GRACE_GYMS": "Gyms in grace",
+      "BLOCKED_GYMS": "Blocked gyms",
+      "INACTIVE_GYMS": "Inactive gyms",
+      "AI_USAGE": "AI usage",
+      "APPROVALS": "Approvals",
+      "RENEWALS": "Renewals",
+      "INACTIVE_MEMBERS": "Inactive members",
+      "MEMBERS": "Members",
+      "NEW_ANNOUNCEMENT": "New announcement",
+      "ATTENDANCE": "Attendance",
+      "REPORTS": "Reports",
+      "BRANCHES": "Branches",
+      "TRANSFERS": "Transfers"
+    }
   }
 }

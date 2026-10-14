@@ -1,0 +1,50 @@
+/* Staff Pulsy (M6.5): same chat look as the member Buddy (Design.md 7.2 ChatBubble), admin layout */
+.pp-pulsy-mark {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--pp-radius-pill);
+  background: var(--pp-pulse-soft);
+  color: var(--pp-pulse);
+  font-size: 18px;
+}
+
+/* Brief card on the dashboards */
+.pp-pulsy-brief { display: flex; flex-direction: column; gap: 12px; padding: 16px; border: 1px solid var(--pp-border); border-radius: var(--pp-radius-lg); background: var(--pp-surface); }
+.pp-pulsy-brief__head { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.pp-pulsy-brief__title { margin: 0; font-size: 17px; line-height: 24px; font-weight: 600; }
+.pp-pulsy-brief__text { margin: 0; overflow-wrap: anywhere; }
+.pp-pulsy-brief__ask { align-self: flex-start; min-height: 44px; display: inline-flex; align-items: center; font-weight: 600; }
+
+/* Action buttons and quick questions */
+.pp-pulsy-actions, .pp-pulsy-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.pp-pulsy-actions .ant-btn, .pp-pulsy-chips .ant-btn { min-height: 44px; white-space: normal; height: auto; text-align: left; }
+.pp-pulsy-count { margin-left: 6px; font-variant-numeric: tabular-nums; font-weight: 700; }
+
+/* Chat */
+.pp-pulsy-chat { display: flex; flex-direction: column; gap: 12px; }
+.pp-pulsy-row { display: flex; align-items: flex-end; gap: 8px; min-width: 0; }
+.pp-pulsy-row--staff { justify-content: flex-end; }
+.pp-pulsy-bubble { max-width: 85%; min-width: 0; padding: 12px 16px; border-radius: var(--pp-radius-lg); overflow-wrap: anywhere; display: flex; flex-direction: column; gap: 12px; }
+.pp-pulsy-row--buddy .pp-pulsy-bubble { background: var(--pp-surface); border: 1px solid var(--pp-border); border-bottom-left-radius: 6px; }
+.pp-pulsy-row--staff .pp-pulsy-bubble { background: var(--pp-primary); color: #FFFFFF; border-bottom-right-radius: 6px; }
+:root[data-theme='dark'] .pp-pulsy-row--staff .pp-pulsy-bubble { color: var(--pp-bg); }
+.pp-pulsy-bubble__text { margin: 0; white-space: pre-wrap; }
+
+/* Draft inside a Pulsy bubble */
+.pp-pulsy-draft { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid var(--pp-border); }
+.pp-pulsy-draft__label { margin: 0; font-size: 13px; line-height: 18px; color: var(--pp-text-secondary); font-weight: 600; }
+.pp-pulsy-draft__title { margin: 0; font-weight: 600; }
+.pp-pulsy-draft__text { margin: 0; white-space: pre-wrap; }
+
+/* Composer */
+.pp-pulsy-composer { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid var(--pp-border); }
+.pp-pulsy-composer__form { display: flex; align-items: flex-end; gap: 8px; }
+.pp-pulsy-composer__form > :first-child { flex: 1; min-width: 0; font-size: 16px; }
+.pp-pulsy-composer__form > .ant-btn { flex: none; min-height: 44px; }
+.pp-pulsy-meter { margin: 0; font-size: 13px; line-height: 18px; color: var(--pp-text-secondary); }
+.pp-pulsy-note { margin: 0; color: var(--pp-text-secondary); }
+.pp-pulsy-consent { display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: var(--pp-radius-lg); background: var(--pp-primary-soft); }
+.pp-pulsy-consent p { margin: 0; }

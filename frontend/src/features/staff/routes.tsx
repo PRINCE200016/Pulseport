@@ -23,6 +23,7 @@ const AnnouncementsPage = page(() => import('./AnnouncementsPage'), 'Announcemen
 const AnnouncementSheet = page(() => import('./AnnouncementsPage'), 'AnnouncementSheet');
 const AttendancePage = page(() => import('./AttendancePage'), 'AttendancePage');
 const TransferSheet = page(() => import('./TransferSheet'), 'TransferSheet');
+const StaffPulsyPage = page(() => import('../staffBuddy/StaffPulsyPage'), 'StaffPulsyPage');
 
 /**
  * Screens shared by the Owner and Branch shells (Design.md 8.4): one design, mounted under each
@@ -55,6 +56,7 @@ export const staffRoutes = (role: Exclude<StaffRole, 'PLATFORM_ADMIN'>): RouteOb
       { path: 'inactive-members', element: <InactiveMembersPage /> },
       { path: 'announcements', element: <AnnouncementsPage />, children: [{ path: 'new', element: <AnnouncementSheet /> }] },
       { path: 'attendance', element: <AttendancePage /> },
+      { path: 'pulsy', element: <StaffPulsyPage /> },
       ...(role === 'BRANCH_ADMIN' ? [{ path: 'qr', element: <QrPage /> }] : []),
     ],
   },

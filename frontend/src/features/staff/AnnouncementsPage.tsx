@@ -1,5 +1,5 @@
 import { Suspense, useEffect, useState } from 'react';
-import { Link, Outlet, useNavigate } from 'react-router-dom';
+import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -154,13 +154,20 @@ export const AnnouncementSheet = () => {
   const { message } = App.useApp();
   const client = useQueryClient();
   const navigate = useNavigate();
+  // A Pulsy draft (M6.5) arrives in the navigation state; staff review it here and post it themselves
+  const draft = (useLocation().state as { draft?: { title?: string; text?: string } } | null)?.draft;
   const { values } = useUrlState(['branchId'] as const);
   const branches = useOwnerBranches(isOwner);
   const close = () => navigate(`${base}/announcements${values.branchId && isOwner ? `?branchId=${values.branchId}` : ''}`);
   const today = isoToday();
   const { control, handleSubmit, setError, formState } = useForm<AnnouncementForm>({
     resolver: zodResolver(schema(t)),
-    defaultValues: { title: '', message: '', target: (isOwner && values.branchId) || GYM_WIDE, expiresOn: null },
+    defaultValues: {
+      title: draft?.title?.slice(0, 120) ?? '',
+      message: draft?.text?.slice(0, 2000) ?? '',
+      target: (isOwner && values.branchId) || GYM_WIDE,
+      expiresOn: null,
+    },
   });
 
   const save = useMutation({

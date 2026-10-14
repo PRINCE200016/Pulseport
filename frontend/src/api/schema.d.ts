@@ -4,6 +4,26 @@
  */
 
 export interface paths {
+    "/api/v1/staff-buddy/consent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Give or withdraw the Pulsy AI consent
+         * @description Google processes the questions sent to the AI.
+         */
+        put: operations["consent"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/platform/workout-types/{id}": {
         parameters: {
             query?: never;
@@ -336,6 +356,26 @@ export interface paths {
          */
         put: operations["update_8"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff-buddy/chat": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask Pulsy
+         * @description A quick-question intent is answered from templates (no AI, no quota; an intent not available for the role is 400). Free text goes to the AI with the caller's figures only (numbers and gym or branch names, never member data): 403 AI_DISABLED without the plan's AI flag (gym staff), 422 CONSENT_REQUIRED without the staff AI consent, 429 AI_LIMIT_REACHED after the daily limit; provider failure or a reached cap gives fallback=true. Actions come from a fixed per-role list; drafts (gym staff) are never posted by Pulsy.
+         */
+        post: operations["chat"];
         delete?: never;
         options?: never;
         head?: never;
@@ -723,7 +763,7 @@ export interface paths {
          * Chat with Pulse Buddy
          * @description Message of at most 1000 characters. Needs ai_buddy_enabled on the gym's plan (else AI_DISABLED) and the member's AI consent (else CONSENT_REQUIRED); each AI reply uses one message of the daily limit (else AI_LIMIT_REACHED). type TEXT, or LOG_PROPOSAL with a checked proposal that is NOT saved: the app saves it through PUT /me/logs/daily/{date} and POST /me/workouts after the member confirms. When the AI is unavailable the reply is a template with fallback=true and no message is used.
          */
-        post: operations["chat"];
+        post: operations["chat_1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1468,6 +1508,67 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/staff-buddy/usage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My Pulsy AI usage today
+         * @description Never errors: plan flag, consent and today's count decide what the Pulsy page shows.
+         */
+        get: operations["usage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff-buddy/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My Pulsy chat history
+         * @description Newest first; kept 30 days.
+         */
+        get: operations["messages"];
+        put?: never;
+        post?: never;
+        /** Clear my Pulsy chat history */
+        delete: operations["clear"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff-buddy/brief": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Today's brief
+         * @description What needs attention today in the caller's scope, with action buttons. Template text: no AI, no consent and no quota needed. branchId: owner only.
+         */
+        get: operations["brief"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/public/subscription-plans": {
         parameters: {
             query?: never;
@@ -1900,7 +2001,7 @@ export interface paths {
          * My Pulse Buddy usage today
          * @description Messages used, limit and remaining today (gym timezone), plus whether the plan includes Pulse Buddy and whether the member gave the AI consent.
          */
-        get: operations["usage"];
+        get: operations["usage_1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1920,7 +2021,7 @@ export interface paths {
          * My Pulse Buddy chat history
          * @description Newest first, paginated (page, size). Messages are kept for 30 days.
          */
-        get: operations["messages"];
+        get: operations["messages_1"];
         put?: never;
         post?: never;
         /**
@@ -2294,6 +2395,33 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        StaffBuddyConsentRequest: {
+            consent: boolean;
+        };
+        ApiResponseStaffBuddyUsage: {
+            success?: boolean;
+            data?: components["schemas"]["StaffBuddyUsage"];
+            message?: string;
+            errorCode?: string;
+            fieldErrors?: components["schemas"]["FieldErrorItem"][];
+            requestId?: string;
+        };
+        FieldErrorItem: {
+            field?: string;
+            message?: string;
+        };
+        StaffBuddyUsage: {
+            /** Format: date */
+            date?: string;
+            /** Format: int32 */
+            used?: number;
+            /** Format: int32 */
+            limit?: number;
+            /** Format: int32 */
+            remaining?: number;
+            planEnabled?: boolean;
+            consentGiven?: boolean;
+        };
         WorkoutTypeRequest: {
             name: string;
             metValue: number;
@@ -2306,10 +2434,6 @@ export interface components {
             errorCode?: string;
             fieldErrors?: components["schemas"]["FieldErrorItem"][];
             requestId?: string;
-        };
-        FieldErrorItem: {
-            field?: string;
-            message?: string;
         };
         WorkoutTypeDto: {
             /** Format: int64 */
@@ -2808,6 +2932,48 @@ export interface components {
             aiBuddyEnabled?: boolean;
             /** @enum {string} */
             buddyLanguage?: "HINGLISH" | "HINDI" | "ENGLISH";
+        };
+        StaffBuddyChatRequest: {
+            message?: string;
+            /** @enum {string} */
+            intent?: "TODAY" | "BRANCHES" | "CALL_LIST" | "GYMS_ATTENTION" | "REVENUE";
+            /**
+             * Format: int64
+             * @description Owner only: look at one branch; ignored for other roles
+             */
+            branchId?: number;
+            /**
+             * @description Reply language, ENGLISH by default
+             * @enum {string}
+             */
+            language?: "HINGLISH" | "HINDI" | "ENGLISH";
+        };
+        ApiResponseStaffBuddyReply: {
+            success?: boolean;
+            data?: components["schemas"]["StaffBuddyReply"];
+            message?: string;
+            errorCode?: string;
+            fieldErrors?: components["schemas"]["FieldErrorItem"][];
+            requestId?: string;
+        };
+        StaffBuddyActionItem: {
+            /** @enum {string} */
+            action?: "GYM_REQUESTS" | "PLATFORM_RENEWALS" | "GRACE_GYMS" | "BLOCKED_GYMS" | "INACTIVE_GYMS" | "AI_USAGE" | "APPROVALS" | "RENEWALS" | "INACTIVE_MEMBERS" | "MEMBERS" | "NEW_ANNOUNCEMENT" | "ATTENDANCE" | "REPORTS" | "BRANCHES" | "TRANSFERS";
+            /** Format: int64 */
+            count?: number;
+        };
+        StaffBuddyDraft: {
+            kind?: string;
+            title?: string;
+            text?: string;
+        };
+        StaffBuddyReply: {
+            reply?: string;
+            actions?: components["schemas"]["StaffBuddyActionItem"][];
+            draft?: components["schemas"]["StaffBuddyDraft"];
+            fallback?: boolean;
+            /** Format: int32 */
+            remaining?: number;
         };
         MemberJoinRequest: {
             fullName: string;
@@ -3610,6 +3776,48 @@ export interface components {
             startDate?: string;
             amount?: number;
             notes?: string;
+        };
+        ApiResponsePageResponseStaffBuddyMessage: {
+            success?: boolean;
+            data?: components["schemas"]["PageResponseStaffBuddyMessage"];
+            message?: string;
+            errorCode?: string;
+            fieldErrors?: components["schemas"]["FieldErrorItem"][];
+            requestId?: string;
+        };
+        PageResponseStaffBuddyMessage: {
+            items?: components["schemas"]["StaffBuddyMessage"][];
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            size?: number;
+            /** Format: int64 */
+            totalItems?: number;
+            /** Format: int32 */
+            totalPages?: number;
+        };
+        StaffBuddyMessage: {
+            /** Format: int64 */
+            id?: number;
+            sender?: string;
+            content?: string;
+            /** Format: date-time */
+            createdAt?: string;
+        };
+        ApiResponseStaffBuddyBrief: {
+            success?: boolean;
+            data?: components["schemas"]["StaffBuddyBrief"];
+            message?: string;
+            errorCode?: string;
+            fieldErrors?: components["schemas"]["FieldErrorItem"][];
+            requestId?: string;
+        };
+        StaffBuddyBrief: {
+            /** Format: date */
+            date?: string;
+            scope?: string;
+            text?: string;
+            actions?: components["schemas"]["StaffBuddyActionItem"][];
         };
         ApiResponseListPublicPlanDto: {
             success?: boolean;
@@ -4783,6 +4991,57 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    consent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffBuddyConsentRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseStaffBuddyUsage"];
+                };
+            };
+            /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     update: {
         parameters: {
             query?: never;
@@ -6067,6 +6326,57 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseMemberDetailDto"];
+                };
+            };
+            /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    chat: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffBuddyChatRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseStaffBuddyReply"];
                 };
             };
             /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
@@ -7444,7 +7754,7 @@ export interface operations {
             };
         };
     };
-    chat: {
+    chat_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -9473,6 +9783,201 @@ export interface operations {
             };
         };
     };
+    usage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseStaffBuddyUsage"];
+                };
+            };
+            /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    messages: {
+        parameters: {
+            query?: {
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePageResponseStaffBuddyMessage"];
+                };
+            };
+            /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    clear: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMapStringInteger"];
+                };
+            };
+            /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    brief: {
+        parameters: {
+            query?: {
+                branchId?: number;
+                /** @description ENGLISH (default), HINDI or HINGLISH */
+                language?: "HINGLISH" | "HINDI" | "ENGLISH";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseStaffBuddyBrief"];
+                };
+            };
+            /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     subscriptionPlans: {
         parameters: {
             query?: never;
@@ -10544,7 +11049,7 @@ export interface operations {
             };
         };
     };
-    usage: {
+    usage_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -10591,7 +11096,7 @@ export interface operations {
             };
         };
     };
-    messages: {
+    messages_1: {
         parameters: {
             query: {
                 pageable: components["schemas"]["Pageable"];

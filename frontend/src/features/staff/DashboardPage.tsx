@@ -9,6 +9,7 @@ import { QueryError } from '../../components/ui/data';
 import { StatusTag } from '../../components/StatusTag';
 import { useAuthStore } from '../../store/authStore';
 import { useUrlState } from '../../hooks/useUrlState';
+import { PulsyBriefCard } from '../staffBuddy/PulsyParts';
 import { formatNumber } from '../../utils/format';
 import { useDashboard, useStaff, type MemberRenewalDue } from './api';
 import { BranchScope, RenewalRow, TrendChart } from './components';
@@ -64,6 +65,8 @@ export const DashboardPage = () => {
           { label: t('staff.dashboard.inactiveMembers'), count: d.inactiveMembers, to: q('inactive-members') },
         ]}
       />
+
+      <PulsyBriefCard branchId={isOwner ? values.branchId || undefined : undefined} />
 
       {noMembers ? (
         <EmptyState

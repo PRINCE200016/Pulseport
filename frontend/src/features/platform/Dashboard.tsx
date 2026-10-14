@@ -9,6 +9,7 @@ import { formatCompactCurrency, formatCurrency, formatDay, formatMonth, formatNu
 import { TrendChart } from '../staff/components';
 import { api, keys, type GymStatus } from './api';
 import { RenewalCard } from './Renewals';
+import { PulsyBriefCard } from '../staffBuddy/PulsyParts';
 import './platform.css';
 
 const STATUS_ORDER: GymStatus[] = ['ACTIVE', 'GRACE', 'ON_HOLD', 'BLOCKED', 'PENDING', 'REJECTED', 'DELETION_SCHEDULED'];
@@ -56,6 +57,7 @@ const DashboardPage = () => {
           { label: t('platform.dashboard.blocked'), count: byStatus.BLOCKED, to: '/platform/gyms?status=BLOCKED' },
         ]}
       />
+      <PulsyBriefCard />
       <StatGrid>
         <StatCard label={t('platform.dashboard.totalGyms')} value={formatNumber(d.totalGyms)} to="/platform/gyms" />
         <StatCard label={t('platform.dashboard.activeGyms')} value={formatNumber(byStatus.ACTIVE)} to="/platform/gyms?status=ACTIVE" />
