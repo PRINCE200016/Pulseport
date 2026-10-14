@@ -42,6 +42,9 @@ public final class TenantTables {
             new TenantTable("membership_plans", "id"),
             new TenantTable("member_profiles", "user_id"),
             new TenantTable("gym_subscriptions", "id"),
+            // Gym welcome page (W1); the photo images go with the GymPurged event
+            new TenantTable("gym_photos", "id"),
+            new TenantTable("gym_pages", "gym_id"),
             new TenantTable("users", "id"),
             new TenantTable("branches", "id"));
 

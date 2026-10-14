@@ -93,12 +93,13 @@ public class OverloadProtectionFilter extends OncePerRequestFilter {
         }
     }
 
-    /** Multipart uploads to the member import and gym logo endpoints get the larger upload limit. */
+    /** Multipart uploads to the member import, gym logo and gym page photo endpoints get the larger upload limit. */
     static boolean isUpload(HttpServletRequest request) {
         String contentType = request.getContentType();
         String path = SecurityPaths.path(request);
         return contentType != null && contentType.toLowerCase().startsWith("multipart/form-data")
-                && (path.equals("/api/v1/manage/members/import") || path.equals("/api/v1/owner/gym/logo"));
+                && (path.equals("/api/v1/manage/members/import") || path.equals("/api/v1/owner/gym/logo")
+                        || path.equals("/api/v1/owner/gym-page/photos"));
     }
 
     /** Requests currently being processed; for tests and diagnostics. */

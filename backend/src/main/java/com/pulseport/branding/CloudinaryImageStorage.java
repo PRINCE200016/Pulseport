@@ -50,11 +50,16 @@ public class CloudinaryImageStorage implements ImageStorage {
 
     @Override
     public String upload(String publicId, byte[] image, String contentType) {
+        return upload(publicId, image, contentType, properties.maxPixels());
+    }
+
+    @Override
+    public String upload(String publicId, byte[] image, String contentType, int maxPixels) {
         Map<String, String> params = signed(Map.of(
                 "public_id", fullId(publicId),
                 "overwrite", "true",
                 "invalidate", "true",
-                "transformation", "c_limit,h_" + properties.maxPixels() + ",w_" + properties.maxPixels()));
+                "transformation", "c_limit,h_" + maxPixels + ",w_" + maxPixels));
         String boundary = "pulseport-" + UUID.randomUUID();
         ByteArrayOutputStream body = new ByteArrayOutputStream(image.length + 2048);
         params.forEach((name, value) -> part(body, boundary, "Content-Disposition: form-data; name=\"" + name + "\"",

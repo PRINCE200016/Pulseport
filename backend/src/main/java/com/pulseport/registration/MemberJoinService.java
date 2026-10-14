@@ -44,6 +44,7 @@ public class MemberJoinService {
     static final Set<GymStatus> OPEN = EnumSet.of(GymStatus.ACTIVE, GymStatus.GRACE);
 
     private final BranchRepository branchRepository;
+    private final com.pulseport.branding.GymPageService gymPageService;
     private final GymRepository gymRepository;
     private final UserRepository userRepository;
     private final MemberProfileRepository memberProfileRepository;
@@ -57,7 +58,8 @@ public class MemberJoinService {
         Gym gym = gymRepository.findById(branch.getGymId()).orElseThrow(MemberJoinService::unknownLink);
         String reason = branch.getStatus() != BranchStatus.ACTIVE ? "BRANCH_INACTIVE"
                 : !OPEN.contains(gym.getStatus()) ? "GYM_UNAVAILABLE" : null;
-        return new JoinInfoResponse(gym.getName(), branch.getName(), branch.getCity(), reason == null, reason);
+        return new JoinInfoResponse(gym.getName(), branch.getName(), branch.getCity(), reason == null, reason,
+                reason == null ? gymPageService.publicPage(gym, branch) : null);
     }
 
     @Transactional

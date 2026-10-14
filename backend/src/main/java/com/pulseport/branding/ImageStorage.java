@@ -17,6 +17,9 @@ public interface ImageStorage {
      */
     String upload(String publicId, byte[] image, String contentType);
 
+    /** Like {@link #upload(String, byte[], String)}, shrinking the stored image to fit maxPixels x maxPixels. */
+    String upload(String publicId, byte[] image, String contentType, int maxPixels);
+
     /** Removes the image; a missing image is not an error. */
     void delete(String publicId);
 
