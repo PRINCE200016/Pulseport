@@ -26,6 +26,8 @@ public enum ErrorCode {
     PHONE_LOGIN_AMBIGUOUS(HttpStatus.BAD_REQUEST, "Multiple accounts use this phone number. Please log in with your email."),
     INVALID_STATUS_TRANSITION(HttpStatus.UNPROCESSABLE_ENTITY, "This status change is not allowed"),
     GYM_REJECTED(HttpStatus.FORBIDDEN, "Gym registration was rejected"),
+    /** External storage (logo images) is not configured or did not answer (M6.3). */
+    STORAGE_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "Image storage is unavailable. Please try again later"),
     INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "An unexpected internal error occurred");
 
     private final HttpStatus httpStatus;

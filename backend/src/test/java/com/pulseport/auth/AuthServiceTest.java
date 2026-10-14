@@ -36,6 +36,9 @@ import static org.mockito.Mockito.*;
 class AuthServiceTest {
 
     @Mock
+    private com.pulseport.gym.GymRepository gymRepository;
+
+    @Mock
     private UserRepository userRepository;
 
     @Mock
@@ -81,7 +84,8 @@ class AuthServiceTest {
                 environment,
                 fixedClock,
                 gymStatusCache,
-                accountStateCache
+                accountStateCache,
+                gymRepository
         );
         // Branch users belong to an active branch unless a test says otherwise
         lenient().when(accountStateCache.branchStatus(any())).thenReturn(Optional.of(BranchStatus.ACTIVE));

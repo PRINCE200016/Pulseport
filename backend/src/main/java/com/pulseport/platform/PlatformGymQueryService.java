@@ -96,7 +96,7 @@ public class PlatformGymQueryService {
         return new GymDetailDto(gym.getId(), gym.getGymCode(), gym.getName(), gym.getOwnerName(), gym.getEmail(),
                 gym.getPhone(), gym.getAddress(), gym.getCity(), gym.getState(), gym.getTimezone(), gym.getStatus(),
                 gym.getRejectionReason(), gym.getCreatedAt(), gym.getApprovedAt(), gym.getBlockedAt(),
-                gym.getDeletionScheduledAt(), gymDeletionService.dueAt(gym), gym.getDeletedAt(), owner, branches, usage,
+                gym.getDeletionScheduledAt(), gymDeletionService.dueAt(gym), gym.getDeletedAt(), gym.getLogoUrl(), owner, branches, usage,
                 dto(coverage.current(), plans), dto(coverage.upcoming(), plans), coverage.paidUntil());
     }
 

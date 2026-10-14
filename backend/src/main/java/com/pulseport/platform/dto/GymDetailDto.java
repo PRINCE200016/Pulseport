@@ -28,6 +28,8 @@ public record GymDetailDto(
         /** When the daily job deletes the data of a DELETION_SCHEDULED gym; otherwise null (M6.2). */
         Instant deletionDueAt,
         Instant deletedAt,
+        /** Gym logo in external image storage (M6.3); null when none. */
+        String logoUrl,
         Owner owner,
         List<BranchSummary> branches,
         Usage usage,

@@ -73,4 +73,8 @@ public class Gym {
     /** When the hard delete removed every tenant row; null while a DELETED gym still has data (M6.2). */
     @Column(name = "purged_at")
     private Instant purgedAt;
+
+    /** HTTPS URL of the gym logo in external image storage (M6.3); null when the gym has none. */
+    @Column(name = "logo_url", length = 500)
+    private String logoUrl;
 }

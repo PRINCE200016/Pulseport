@@ -11,11 +11,11 @@ import java.time.Instant;
  */
 public record GymProfileDto(Long id, String gymCode, String name, String ownerName, String email, String phone,
                             String address, String city, String state, String timezone, GymStatus status,
-                            Instant approvedAt, Instant createdAt) {
+                            Instant approvedAt, Instant createdAt, String logoUrl) {
 
     public static GymProfileDto from(Gym gym) {
         return new GymProfileDto(gym.getId(), gym.getGymCode(), gym.getName(), gym.getOwnerName(), gym.getEmail(),
                 gym.getPhone(), gym.getAddress(), gym.getCity(), gym.getState(), gym.getTimezone(), gym.getStatus(),
-                gym.getApprovedAt(), gym.getCreatedAt());
+                gym.getApprovedAt(), gym.getCreatedAt(), gym.getLogoUrl());
     }
 }
