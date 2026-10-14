@@ -77,4 +77,8 @@ public class Gym {
     /** HTTPS URL of the gym logo in external image storage (M6.3); null when the gym has none. */
     @Column(name = "logo_url", length = 500)
     private String logoUrl;
+
+    /** The gym whose code or link brought this gym to PulsePort (W2); null when none. */
+    @Column(name = "referred_by_gym_id")
+    private Long referredByGymId;
 }

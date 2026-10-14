@@ -16,8 +16,17 @@ import jakarta.validation.constraints.Size;
 public record CreateGymRequest(
         @NotNull(message = "Gym details are required") @Valid GymRegistrationRequest.GymDetails gym,
         @NotNull(message = "First branch details are required") @Valid GymRegistrationRequest.BranchDetails firstBranch,
-        @NotNull(message = "Owner details are required") @Valid OwnerContact owner
+        @NotNull(message = "Owner details are required") @Valid OwnerContact owner,
+        /** Optional code of the gym that recommended PulsePort (W2). */
+        @Size(max = 12) @Pattern(regexp = GymRegistrationRequest.REFERRAL_CODE,
+                message = GymRegistrationRequest.REFERRAL_CODE_MESSAGE) String referralCode
 ) {
+
+    /** Without a referral code (existing callers and tests). */
+    public CreateGymRequest(GymRegistrationRequest.GymDetails gym, GymRegistrationRequest.BranchDetails firstBranch,
+                            OwnerContact owner) {
+        this(gym, firstBranch, owner, null);
+    }
 
     public record OwnerContact(
             @NotBlank(message = "Full name is required") @Size(min = 2, max = 120) String fullName,

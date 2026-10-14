@@ -74,7 +74,7 @@ public class GymRegistrationService {
         validateToken(token);
         GymRegistrationRequest.OwnerDetails owner = request.owner();
         Gym gym = createPending(request.gym(), request.firstBranch(), owner.fullName(), owner.email(), owner.phone(),
-                passwordEncoder.encode(owner.password()));
+                passwordEncoder.encode(owner.password()), request.referralCode());
         log.info("Gym registration received: gymId={}", gym.getId());
         return new GymRegistrationResponse(gym.getName(), gym.getStatus());
     }
@@ -92,7 +92,7 @@ public class GymRegistrationService {
     public Long createByAdmin(CreateGymRequest request) {
         CreateGymRequest.OwnerContact owner = request.owner();
         Gym gym = createPending(request.gym(), request.firstBranch(), owner.fullName(), owner.email(), owner.phone(),
-                MemberCreationService.NO_PASSWORD);
+                MemberCreationService.NO_PASSWORD, request.referralCode());
         User user = userRepository.findByEmailIgnoreCase(gym.getEmail()).orElseThrow();
         events.publishEvent(new OwnerInvited(user.getEmail(), user.getFullName(), gym.getName(),
                 setPasswordService.issue(user.getId())));
@@ -110,7 +110,9 @@ public class GymRegistrationService {
 
     /** Gym (PENDING), first branch (INACTIVE) and owner account (PENDING) in the caller's transaction. */
     private Gym createPending(GymRegistrationRequest.GymDetails gymDetails, GymRegistrationRequest.BranchDetails firstBranch,
-                              String ownerName, String ownerEmail, String ownerPhone, String passwordHash) {
+                              String ownerName, String ownerEmail, String ownerPhone, String passwordHash,
+                              String referralCode) {
+        Long referrer = referrer(referralCode);
         String email = ownerEmail.trim().toLowerCase(Locale.ROOT);
         if (userRepository.existsByEmailIgnoreCase(email)) {
             throw duplicateEmail();
@@ -127,6 +129,7 @@ public class GymRegistrationService {
                 .state(gymDetails.state().trim())
                 .status(GymStatus.PENDING)
                 .createdAt(now)
+                .referredByGymId(referrer)
                 .build());
 
         branchRepository.save(Branch.builder()
@@ -156,6 +159,21 @@ public class GymRegistrationService {
             throw duplicateEmail();
         }
         return gym;
+    }
+
+    /**
+     * The referring gym for a code such as GYM0007 (W2, D43); null without a code. An unknown or deleted
+     * gym is a field error, so a typo is noticed instead of silently losing the referral.
+     */
+    private Long referrer(String code) {
+        if (code == null || code.isBlank()) {
+            return null;
+        }
+        return gymRepository.findByGymCode(code.trim().toUpperCase(Locale.ROOT))
+                .filter(g -> g.getStatus() != GymStatus.DELETED)
+                .map(Gym::getId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.VALIDATION_ERROR, "No gym has this code",
+                        List.of(new ApiResponse.FieldErrorItem("referralCode", "No gym has this code. Check it or leave it empty."))));
     }
 
     private static BusinessException duplicateEmail() {

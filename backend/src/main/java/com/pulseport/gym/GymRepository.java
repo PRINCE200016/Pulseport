@@ -19,6 +19,9 @@ public interface GymRepository extends JpaRepository<Gym, Long>, JpaSpecificatio
 
     Optional<Gym> findByGymCode(String gymCode);
 
+    /** Gyms that registered with this gym's referral code (W2). */
+    long countByReferredByGymId(Long gymId);
+
     /** Row-locked read used by GymStatusService so concurrent status changes are serialised. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT g FROM Gym g WHERE g.id = :id")

@@ -30,6 +30,10 @@ public record GymDetailDto(
         Instant deletedAt,
         /** Gym logo in external image storage (M6.3); null when none. */
         String logoUrl,
+        /** The gym that referred this one (W2); null when none. */
+        Referral referredBy,
+        /** Gyms registered with this gym's code (W2). */
+        long referralsMade,
         Owner owner,
         List<BranchSummary> branches,
         Usage usage,
@@ -45,4 +49,7 @@ public record GymDetailDto(
 
     /** Max values come from the current plan; null means no plan or unlimited members. */
     public record Usage(long activeBranches, Integer maxBranches, long activeMembers, Integer maxMembers) {}
+
+    @io.swagger.v3.oas.annotations.media.Schema(name = "GymReferral")
+    public record Referral(Long id, String gymCode, String name) {}
 }

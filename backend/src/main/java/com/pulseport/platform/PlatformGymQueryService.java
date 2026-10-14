@@ -96,8 +96,15 @@ public class PlatformGymQueryService {
         return new GymDetailDto(gym.getId(), gym.getGymCode(), gym.getName(), gym.getOwnerName(), gym.getEmail(),
                 gym.getPhone(), gym.getAddress(), gym.getCity(), gym.getState(), gym.getTimezone(), gym.getStatus(),
                 gym.getRejectionReason(), gym.getCreatedAt(), gym.getApprovedAt(), gym.getBlockedAt(),
-                gym.getDeletionScheduledAt(), gymDeletionService.dueAt(gym), gym.getDeletedAt(), gym.getLogoUrl(), owner, branches, usage,
+                gym.getDeletionScheduledAt(), gymDeletionService.dueAt(gym), gym.getDeletedAt(), gym.getLogoUrl(),
+                referral(gym.getReferredByGymId()), gymRepository.countByReferredByGymId(gym.getId()), owner, branches, usage,
                 dto(coverage.current(), plans), dto(coverage.upcoming(), plans), coverage.paidUntil());
+    }
+
+    private GymDetailDto.Referral referral(Long referrerId) {
+        return referrerId == null ? null : gymRepository.findById(referrerId)
+                .map(r -> new GymDetailDto.Referral(r.getId(), r.getGymCode(), r.getName()))
+                .orElse(null);
     }
 
     private Map<Long, SubscriptionPlan> plansById(List<Long> ids) {
