@@ -1,5 +1,5 @@
 {
-  "openapi": "3.0.1",
+  "openapi": "3.1.0",
   "info": {
     "title": "PulsePort API",
     "description": "Multi-tenant gym management API. Every response uses the envelope { success, data, message, errorCode, fieldErrors, requestId }. Access tokens are sent as \"Authorization: Bearer <token>\"; the refresh token is an HttpOnly cookie set by /api/v1/auth/login and /refresh.",
@@ -103,6 +103,10 @@
     {
       "name": "Member - me",
       "description": "The member's own profile, settings, goals, membership and Home screen"
+    },
+    {
+      "name": "Owner - gym page",
+      "description": "The welcome page members see when they scan a branch QR (add-on W1)"
     },
     {
       "name": "Member - achievements",
@@ -659,7 +663,7 @@
         ],
         "summary": "Delete a buddy template",
         "description": "Removes it for good; nothing references templates.",
-        "operationId": "delete_1",
+        "operationId": "delete",
         "parameters": [
           {
             "name": "id",
@@ -1047,6 +1051,195 @@
         ]
       }
     },
+    "/api/v1/owner/gym-page": {
+      "get": {
+        "tags": [
+          "Owner - gym page"
+        ],
+        "summary": "My gym welcome page",
+        "description": "Everything the page shows: tagline, about, welcome message, facilities, opening hours, WhatsApp, Instagram, website, offer, whether prices are shown, and the photos in order. Empty until first saved.",
+        "operationId": "get_3",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseGymPageDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "Owner - gym page"
+        ],
+        "summary": "Save my gym welcome page",
+        "description": "Replaces all text fields (blank clears one). facilities: codes from CARDIO, STRENGTH, FUNCTIONAL, PERSONAL_TRAINING, GROUP_CLASSES, YOGA, ZUMBA, NUTRITION, STEAM_SAUNA, AIR_CONDITIONED, LOCKERS, SHOWERS, PARKING, WOMEN_FRIENDLY. openingHours: empty or all seven days MON-SUN, each closed or HH:mm opens/closes with closes after opens. An offer past offerEndsOn is no longer shown. Audited (GYM_PAGE_UPDATED).",
+        "operationId": "update_6",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GymPageRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseGymPageDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/owner/gym-page/photos/order": {
+      "put": {
+        "tags": [
+          "Owner - gym page"
+        ],
+        "summary": "Reorder the photos",
+        "description": "photoIds: every photo of the gym exactly once, first shown first.",
+        "operationId": "reorder",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PhotoOrderRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseGymPageDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/api/v1/owner/branches/{id}": {
       "get": {
         "tags": [
@@ -1054,7 +1247,7 @@
         ],
         "summary": "Branch detail",
         "description": "404 if the branch belongs to another gym.",
-        "operationId": "get_3",
+        "operationId": "get_4",
         "parameters": [
           {
             "name": "id",
@@ -1120,7 +1313,7 @@
         ],
         "summary": "Update a branch",
         "description": "Name, address, city and phone.",
-        "operationId": "update_6",
+        "operationId": "update_7",
         "parameters": [
           {
             "name": "id",
@@ -1198,7 +1391,7 @@
         ],
         "summary": "Branch Admin detail",
         "description": "404 if the admin belongs to another gym.",
-        "operationId": "get_4",
+        "operationId": "get_5",
         "parameters": [
           {
             "name": "id",
@@ -1264,7 +1457,7 @@
         ],
         "summary": "Update a Branch Admin",
         "description": "Full name, phone and branch. Moving the admin to another active branch signs them out everywhere.",
-        "operationId": "update_7",
+        "operationId": "update_8",
         "parameters": [
           {
             "name": "id",
@@ -1874,7 +2067,7 @@
         ],
         "summary": "Member detail",
         "description": "Account, profile and coverage today. 404 outside the caller's scope.",
-        "operationId": "get_5",
+        "operationId": "get_6",
         "parameters": [
           {
             "name": "id",
@@ -1940,7 +2133,7 @@
         ],
         "summary": "Update basic member details",
         "description": "Full name, phone, gender, date of birth and emergency contact. The sign-in email cannot change.",
-        "operationId": "update_8",
+        "operationId": "update_9",
         "parameters": [
           {
             "name": "id",
@@ -3079,7 +3272,7 @@
         ],
         "summary": "List membership plans",
         "description": "Paginated (size up to 100). Filters: branchId (plans valid at that branch: its own plans and all-branch plans), accessType=SINGLE_BRANCH|ALL_BRANCHES, active=true|false.",
-        "operationId": "list_5",
+        "operationId": "list_4",
         "parameters": [
           {
             "name": "branchId",
@@ -3311,6 +3504,88 @@
         ]
       }
     },
+    "/api/v1/owner/gym-page/photos": {
+      "post": {
+        "tags": [
+          "Owner - gym page"
+        ],
+        "summary": "Add a photo",
+        "description": "Multipart field 'file' (PNG, JPEG or WebP by content, at most 1 MB) and optional 'caption' (80). At most 6 photos (400 VALIDATION_ERROR). Stored in Cloudinary, shrunk to fit 1600 x 1600; 503 STORAGE_UNAVAILABLE when image storage is not configured or not answering. Audited.",
+        "operationId": "addPhoto",
+        "parameters": [
+          {
+            "name": "caption",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseGymPageDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/api/v1/owner/branches": {
       "get": {
         "tags": [
@@ -3318,7 +3593,7 @@
         ],
         "summary": "List my branches",
         "description": "Paginated (size up to 100). Optional filter: status=ACTIVE|INACTIVE.",
-        "operationId": "list_6",
+        "operationId": "list_5",
         "parameters": [
           {
             "name": "status",
@@ -3462,7 +3737,7 @@
         ],
         "summary": "List Branch Admins",
         "description": "Paginated (size up to 100). Optional filters: branchId, status=ACTIVE|INACTIVE.",
-        "operationId": "list_7",
+        "operationId": "list_6",
         "parameters": [
           {
             "name": "branchId",
@@ -4080,7 +4355,7 @@
         ],
         "summary": "List members",
         "description": "Approved members (ACTIVE and INACTIVE). Filters: status, branchId (Gym Owner only; a Branch Admin always gets their own branch), membershipState=ACTIVE|EXPIRING|EXPIRED (coverage today), search (name, member code, email or phone). Sort: fullName, userCode, createdAt, approvedAt, id.",
-        "operationId": "list_9",
+        "operationId": "list_7",
         "parameters": [
           {
             "name": "status",
@@ -4414,16 +4689,16 @@
           "content": {
             "multipart/form-data": {
               "schema": {
-                "required": [
-                  "file"
-                ],
                 "type": "object",
                 "properties": {
                   "file": {
                     "type": "string",
                     "format": "binary"
                   }
-                }
+                },
+                "required": [
+                  "file"
+                ]
               }
             }
           }
@@ -4551,7 +4826,7 @@
         ],
         "summary": "List announcements",
         "description": "Newest first, expired ones included (active=false). Gym Owner: all, or branchId to see one branch plus the gym-wide ones. Branch Admin: own branch plus the gym-wide ones (read-only).",
-        "operationId": "list_12",
+        "operationId": "list_8",
         "parameters": [
           {
             "name": "branchId",
@@ -5688,6 +5963,150 @@
               "*/*": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiResponseMembershipPlanDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/owner/gym-page/photos/{id}": {
+      "delete": {
+        "tags": [
+          "Owner - gym page"
+        ],
+        "summary": "Remove a photo",
+        "description": "Also deletes the image from storage. Another gym's photo is 404. Audited.",
+        "operationId": "removePhoto",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseGymPageDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "patch": {
+        "tags": [
+          "Owner - gym page"
+        ],
+        "summary": "Change a photo's caption",
+        "description": "Blank removes it. Another gym's photo is 404.",
+        "operationId": "caption",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PhotoCaptionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseGymPageDto"
                 }
               }
             }
@@ -7382,7 +7801,7 @@
         ],
         "summary": "Delete a gym permanently now",
         "description": "Hard delete without waiting for the retention period. Only from DELETION_SCHEDULED (422 INVALID_STATUS_TRANSITION otherwise); confirmName must be the gym's exact name (400 VALIDATION_ERROR). Removes every row of the gym from every table (the audit trail is kept) and the logo; the gym row stays as a DELETED tombstone without contact details. Cannot be undone. Audited (GYM_DELETED).",
-        "operationId": "delete",
+        "operationId": "delete_1",
         "parameters": [
           {
             "name": "gymId",
@@ -7777,7 +8196,7 @@
         ],
         "summary": "Transfer history",
         "description": "Paginated (size up to 100), newest first. Optional filters: memberId, branchId (from or to). Sort: id, transferredAt.",
-        "operationId": "list_4",
+        "operationId": "list_9",
         "parameters": [
           {
             "name": "memberId",
@@ -9128,7 +9547,7 @@
         ],
         "summary": "Membership plans (read-only)",
         "description": "Gym Owner: every plan of the gym (optionally only those valid at branchId). Branch Admin: the plans of their own branch and the all-branch plans, whatever branchId is passed. Optional active filter.",
-        "operationId": "list_8",
+        "operationId": "list_10",
         "parameters": [
           {
             "name": "branchId",
@@ -9424,7 +9843,7 @@
         ],
         "summary": "Inactive members",
         "description": "ACTIVE members with no daily log and no attendance check-in for the last `days` full days and today (1 to 90, default 7), who joined before that. lastActiveDate falls back to the approval date. Gym Owner: optional branchId; Branch Admin: own branch. Sort: fullName, userCode, approvedAt, id.",
-        "operationId": "list_10",
+        "operationId": "list_11",
         "parameters": [
           {
             "name": "days",
@@ -9510,7 +9929,7 @@
         ],
         "summary": "Account deletion requests",
         "description": "Newest first; status PENDING, DONE or REJECTED (default all). Scope follows the member's current branch (D5). Gym Owner: every branch, optionally one branchId. Branch Admin: own branch, whatever branchId is passed. Processed requests show the anonymised account (name 'Deleted member').",
-        "operationId": "list_11",
+        "operationId": "list_12",
         "parameters": [
           {
             "name": "status",
@@ -10123,15 +10542,15 @@
   "components": {
     "schemas": {
       "StaffBuddyConsentRequest": {
-        "required": [
-          "consent"
-        ],
         "type": "object",
         "properties": {
           "consent": {
             "type": "boolean"
           }
-        }
+        },
+        "required": [
+          "consent"
+        ]
       },
       "ApiResponseStaffBuddyUsage": {
         "type": "object",
@@ -10198,28 +10617,26 @@
         }
       },
       "WorkoutTypeRequest": {
-        "required": [
-          "metValue",
-          "name"
-        ],
         "type": "object",
         "properties": {
           "name": {
+            "type": "string",
             "maxLength": 60,
-            "minLength": 0,
-            "type": "string"
+            "minLength": 0
           },
           "metValue": {
+            "type": "number",
             "maximum": 25,
-            "exclusiveMaximum": false,
-            "minimum": 0.1,
-            "exclusiveMinimum": false,
-            "type": "number"
+            "minimum": 0.1
           },
           "active": {
             "type": "boolean"
           }
-        }
+        },
+        "required": [
+          "metValue",
+          "name"
+        ]
       },
       "ApiResponseWorkoutTypeDto": {
         "type": "object",
@@ -10266,20 +10683,12 @@
         }
       },
       "SubscriptionPlanRequest": {
-        "required": [
-          "aiBuddyEnabled",
-          "aiDailyLimitPerMember",
-          "billingCycle",
-          "maxBranches",
-          "name",
-          "price"
-        ],
         "type": "object",
         "properties": {
           "name": {
+            "type": "string",
             "maxLength": 80,
-            "minLength": 0,
-            "type": "string"
+            "minLength": 0
           },
           "billingCycle": {
             "type": "string",
@@ -10289,32 +10698,39 @@
             ]
           },
           "price": {
-            "minimum": 0,
-            "exclusiveMinimum": false,
-            "type": "number"
+            "type": "number",
+            "minimum": 0
           },
           "maxBranches": {
-            "maximum": 1000,
-            "minimum": 1,
             "type": "integer",
-            "format": "int32"
+            "format": "int32",
+            "maximum": 1000,
+            "minimum": 1
           },
           "maxMembers": {
-            "maximum": 1000000,
-            "minimum": 1,
             "type": "integer",
-            "format": "int32"
+            "format": "int32",
+            "maximum": 1000000,
+            "minimum": 1
           },
           "aiBuddyEnabled": {
             "type": "boolean"
           },
           "aiDailyLimitPerMember": {
-            "maximum": 1000,
-            "minimum": 0,
             "type": "integer",
-            "format": "int32"
+            "format": "int32",
+            "maximum": 1000,
+            "minimum": 0
           }
-        }
+        },
+        "required": [
+          "aiBuddyEnabled",
+          "aiDailyLimitPerMember",
+          "billingCycle",
+          "maxBranches",
+          "name",
+          "price"
+        ]
       },
       "ApiResponseSubscriptionPlanDto": {
         "type": "object",
@@ -10387,32 +10803,32 @@
         }
       },
       "UpdatePlatformSettingsRequest": {
+        "type": "object",
+        "properties": {
+          "gracePeriodDays": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 30,
+            "minimum": 0
+          },
+          "deletionRetentionDays": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 365,
+            "minimum": 30
+          },
+          "chatRetentionDays": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 30,
+            "minimum": 1
+          }
+        },
         "required": [
           "chatRetentionDays",
           "deletionRetentionDays",
           "gracePeriodDays"
-        ],
-        "type": "object",
-        "properties": {
-          "gracePeriodDays": {
-            "maximum": 30,
-            "minimum": 0,
-            "type": "integer",
-            "format": "int32"
-          },
-          "deletionRetentionDays": {
-            "maximum": 365,
-            "minimum": 30,
-            "type": "integer",
-            "format": "int32"
-          },
-          "chatRetentionDays": {
-            "maximum": 30,
-            "minimum": 1,
-            "type": "integer",
-            "format": "int32"
-          }
-        }
+        ]
       },
       "ApiResponsePlatformSettingsDto": {
         "type": "object",
@@ -10465,11 +10881,6 @@
         }
       },
       "BuddyTemplateRequest": {
-        "required": [
-          "category",
-          "language",
-          "messageText"
-        ],
         "type": "object",
         "properties": {
           "category": {
@@ -10504,14 +10915,19 @@
             ]
           },
           "messageText": {
+            "type": "string",
             "maxLength": 500,
-            "minLength": 0,
-            "type": "string"
+            "minLength": 0
           },
           "active": {
             "type": "boolean"
           }
-        }
+        },
+        "required": [
+          "category",
+          "language",
+          "messageText"
+        ]
       },
       "ApiResponseBuddyTemplateDto": {
         "type": "object",
@@ -10594,30 +11010,29 @@
         }
       },
       "UpdateMembershipPlanRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 0
+          },
+          "durationDays": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 3660,
+            "minimum": 1
+          },
+          "price": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
         "required": [
           "durationDays",
           "name",
           "price"
-        ],
-        "type": "object",
-        "properties": {
-          "name": {
-            "maxLength": 80,
-            "minLength": 0,
-            "type": "string"
-          },
-          "durationDays": {
-            "maximum": 3660,
-            "minimum": 1,
-            "type": "integer",
-            "format": "int32"
-          },
-          "price": {
-            "minimum": 0,
-            "exclusiveMinimum": false,
-            "type": "number"
-          }
-        }
+        ]
       },
       "ApiResponseMembershipPlanDto": {
         "type": "object",
@@ -10694,6 +11109,45 @@
         }
       },
       "UpdateGymProfileRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 0
+          },
+          "ownerName": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 2
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 160,
+            "minLength": 0
+          },
+          "phone": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[6-9]\\d{9}$"
+          },
+          "address": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 0
+          },
+          "city": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 0
+          },
+          "state": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 0
+          }
+        },
         "required": [
           "city",
           "email",
@@ -10701,44 +11155,7 @@
           "ownerName",
           "phone",
           "state"
-        ],
-        "type": "object",
-        "properties": {
-          "name": {
-            "maxLength": 120,
-            "minLength": 0,
-            "type": "string"
-          },
-          "ownerName": {
-            "maxLength": 120,
-            "minLength": 2,
-            "type": "string"
-          },
-          "email": {
-            "maxLength": 160,
-            "minLength": 0,
-            "type": "string"
-          },
-          "phone": {
-            "pattern": "^[6-9]\\d{9}$",
-            "type": "string"
-          },
-          "address": {
-            "maxLength": 255,
-            "minLength": 0,
-            "type": "string"
-          },
-          "city": {
-            "maxLength": 100,
-            "minLength": 0,
-            "type": "string"
-          },
-          "state": {
-            "maxLength": 100,
-            "minLength": 0,
-            "type": "string"
-          }
-        }
+        ]
       },
       "ApiResponseGymProfileDto": {
         "type": "object",
@@ -10826,33 +11243,247 @@
           }
         }
       },
-      "BranchRequest": {
-        "required": [
-          "city",
-          "name"
-        ],
+      "GymPageRequest": {
         "type": "object",
         "properties": {
-          "name": {
+          "tagline": {
+            "type": "string",
             "maxLength": 120,
+            "minLength": 0
+          },
+          "about": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 0
+          },
+          "welcomeMessage": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 0
+          },
+          "facilities": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 14,
+            "minItems": 0
+          },
+          "openingHours": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OpeningDay"
+            },
+            "maxItems": 7,
+            "minItems": 0
+          },
+          "whatsapp": {
+            "type": "string",
+            "pattern": "^$|[6-9][0-9]{9}"
+          },
+          "instagram": {
+            "type": "string",
+            "pattern": "^$|@?[A-Za-z0-9._]{1,30}"
+          },
+          "website": {
+            "type": "string",
+            "maxLength": 200,
             "minLength": 0,
+            "pattern": "^$|https://[^ <>\"]+"
+          },
+          "offerTitle": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 0
+          },
+          "offerDetails": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 0
+          },
+          "offerEndsOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "showPrices": {
+            "type": "boolean"
+          }
+        }
+      },
+      "OpeningDay": {
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "string",
+            "pattern": "MON|TUE|WED|THU|FRI|SAT|SUN"
+          },
+          "closed": {
+            "type": "boolean"
+          },
+          "opens": {
+            "type": "string",
+            "pattern": "([01][0-9]|2[0-3]):[0-5][0-9]"
+          },
+          "closes": {
+            "type": "string",
+            "pattern": "([01][0-9]|2[0-3]):[0-5][0-9]"
+          }
+        },
+        "required": [
+          "day"
+        ]
+      },
+      "ApiResponseGymPageDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "#/components/schemas/GymPageDto"
+          },
+          "message": {
             "type": "string"
           },
-          "address": {
-            "maxLength": 255,
-            "minLength": 0,
+          "errorCode": {
             "type": "string"
           },
-          "city": {
-            "maxLength": 100,
-            "minLength": 0,
-            "type": "string"
+          "fieldErrors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldErrorItem"
+            }
           },
-          "phone": {
-            "pattern": "^[6-9]\\d{9}$",
+          "requestId": {
             "type": "string"
           }
         }
+      },
+      "GymPageDto": {
+        "type": "object",
+        "properties": {
+          "tagline": {
+            "type": "string"
+          },
+          "about": {
+            "type": "string"
+          },
+          "welcomeMessage": {
+            "type": "string"
+          },
+          "facilities": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "openingHours": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OpeningDay"
+            }
+          },
+          "whatsapp": {
+            "type": "string"
+          },
+          "instagram": {
+            "type": "string"
+          },
+          "website": {
+            "type": "string"
+          },
+          "offerTitle": {
+            "type": "string"
+          },
+          "offerDetails": {
+            "type": "string"
+          },
+          "offerEndsOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "showPrices": {
+            "type": "boolean"
+          },
+          "photos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GymPhotoDto"
+            }
+          },
+          "maxPhotos": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "GymPhotoDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "url": {
+            "type": "string"
+          },
+          "caption": {
+            "type": "string"
+          },
+          "position": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "PhotoOrderRequest": {
+        "type": "object",
+        "properties": {
+          "photoIds": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "maxItems": 6,
+            "minItems": 0
+          }
+        },
+        "required": [
+          "photoIds"
+        ]
+      },
+      "BranchRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 0
+          },
+          "address": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 0
+          },
+          "city": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 0
+          },
+          "phone": {
+            "type": "string",
+            "pattern": "^[6-9]\\d{9}$"
+          }
+        },
+        "required": [
+          "city",
+          "name"
+        ]
       },
       "ApiResponseBranchDto": {
         "type": "object",
@@ -10923,26 +11554,26 @@
         }
       },
       "UpdateBranchAdminRequest": {
-        "required": [
-          "branchId",
-          "fullName"
-        ],
         "type": "object",
         "properties": {
           "fullName": {
+            "type": "string",
             "maxLength": 120,
-            "minLength": 2,
-            "type": "string"
+            "minLength": 2
           },
           "phone": {
-            "pattern": "^[6-9]\\d{9}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[6-9]\\d{9}$"
           },
           "branchId": {
             "type": "integer",
             "format": "int64"
           }
-        }
+        },
+        "required": [
+          "branchId",
+          "fullName"
+        ]
       },
       "ApiResponseBranchAdminDto": {
         "type": "object",
@@ -11017,10 +11648,6 @@
         }
       },
       "WorkoutUpdateRequest": {
-        "required": [
-          "durationMinutes",
-          "workoutTypeId"
-        ],
         "type": "object",
         "properties": {
           "workoutTypeId": {
@@ -11028,12 +11655,16 @@
             "format": "int64"
           },
           "durationMinutes": {
-            "maximum": 600,
-            "minimum": 1,
             "type": "integer",
-            "format": "int32"
+            "format": "int32",
+            "maximum": 600,
+            "minimum": 1
           }
-        }
+        },
+        "required": [
+          "durationMinutes",
+          "workoutTypeId"
+        ]
       },
       "ApiResponseWorkoutDto": {
         "type": "object",
@@ -11109,8 +11740,8 @@
         "type": "object",
         "properties": {
           "uiLanguage": {
-            "pattern": "en|hi",
-            "type": "string"
+            "type": "string",
+            "pattern": "en|hi"
           },
           "buddyLanguage": {
             "type": "string",
@@ -11121,9 +11752,9 @@
             ]
           },
           "buddyName": {
+            "type": "string",
             "maxLength": 30,
-            "minLength": 1,
-            "type": "string"
+            "minLength": 1
           },
           "healthDataConsent": {
             "type": "boolean"
@@ -11160,32 +11791,32 @@
         }
       },
       "GoalsDto": {
+        "type": "object",
+        "properties": {
+          "stepGoal": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 100000,
+            "minimum": 1000
+          },
+          "sleepGoalMinutes": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 720,
+            "minimum": 180
+          },
+          "waterGoal": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 30,
+            "minimum": 1
+          }
+        },
         "required": [
           "sleepGoalMinutes",
           "stepGoal",
           "waterGoal"
-        ],
-        "type": "object",
-        "properties": {
-          "stepGoal": {
-            "maximum": 100000,
-            "minimum": 1000,
-            "type": "integer",
-            "format": "int32"
-          },
-          "sleepGoalMinutes": {
-            "maximum": 720,
-            "minimum": 180,
-            "type": "integer",
-            "format": "int32"
-          },
-          "waterGoal": {
-            "maximum": 30,
-            "minimum": 1,
-            "type": "integer",
-            "format": "int32"
-          }
-        }
+        ]
       },
       "MeProfileDto": {
         "type": "object",
@@ -11288,20 +11919,17 @@
         }
       },
       "UpdateMyProfileRequest": {
-        "required": [
-          "fullName",
-          "phone"
-        ],
         "type": "object",
         "properties": {
           "fullName": {
+            "type": "string",
             "maxLength": 120,
-            "minLength": 2,
-            "type": "string"
+            "minLength": 2
           },
           "phone": {
-            "pattern": "^[6-9]\\d{9}$",
-            "type": "string"
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[6-9]\\d{9}$"
           },
           "gender": {
             "type": "string",
@@ -11316,11 +11944,9 @@
             "format": "date"
           },
           "heightCm": {
+            "type": "number",
             "maximum": 260,
-            "exclusiveMaximum": false,
-            "minimum": 50,
-            "exclusiveMinimum": false,
-            "type": "number"
+            "minimum": 50
           },
           "fitnessGoal": {
             "type": "string",
@@ -11331,19 +11957,23 @@
             ]
           },
           "emergencyContact": {
-            "pattern": "^\\+?[0-9]{7,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^\\+?[0-9]{7,14}$"
           }
-        }
+        },
+        "required": [
+          "fullName",
+          "phone"
+        ]
       },
       "DailyLogRequest": {
         "type": "object",
         "properties": {
           "steps": {
-            "maximum": 100000,
-            "minimum": 0,
             "type": "integer",
-            "format": "int32"
+            "format": "int32",
+            "maximum": 100000,
+            "minimum": 0
           },
           "sleepStart": {
             "type": "string",
@@ -11354,16 +11984,16 @@
             "format": "date-time"
           },
           "sleepMinutes": {
-            "maximum": 1440,
-            "minimum": 0,
             "type": "integer",
-            "format": "int32"
+            "format": "int32",
+            "maximum": 1440,
+            "minimum": 0
           },
           "waterGlasses": {
-            "maximum": 30,
-            "minimum": 0,
             "type": "integer",
-            "format": "int32"
+            "format": "int32",
+            "maximum": 30,
+            "minimum": 0
           }
         }
       },
@@ -11476,20 +12106,17 @@
         }
       },
       "UpdateMemberRequest": {
-        "required": [
-          "fullName",
-          "phone"
-        ],
         "type": "object",
         "properties": {
           "fullName": {
+            "type": "string",
             "maxLength": 120,
-            "minLength": 2,
-            "type": "string"
+            "minLength": 2
           },
           "phone": {
-            "pattern": "^[6-9]\\d{9}$",
-            "type": "string"
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[6-9]\\d{9}$"
           },
           "gender": {
             "type": "string",
@@ -11504,10 +12131,14 @@
             "format": "date"
           },
           "emergencyContact": {
-            "pattern": "^\\+?[0-9]{7,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^\\+?[0-9]{7,14}$"
           }
-        }
+        },
+        "required": [
+          "fullName",
+          "phone"
+        ]
       },
       "ApiResponseMemberDetailDto": {
         "type": "object",
@@ -11745,9 +12376,9 @@
         "type": "object",
         "properties": {
           "message": {
+            "type": "string",
             "maxLength": 1000,
-            "minLength": 0,
-            "type": "string"
+            "minLength": 0
           },
           "intent": {
             "type": "string",
@@ -11761,8 +12392,8 @@
           },
           "branchId": {
             "type": "integer",
-            "description": "Owner only: look at one branch; ignored for other roles",
-            "format": "int64"
+            "format": "int64",
+            "description": "Owner only: look at one branch; ignored for other roles"
           },
           "language": {
             "type": "string",
@@ -11869,33 +12500,28 @@
         }
       },
       "MemberJoinRequest": {
-        "required": [
-          "email",
-          "fullName",
-          "healthDataConsent",
-          "password",
-          "phone"
-        ],
         "type": "object",
         "properties": {
           "fullName": {
+            "type": "string",
             "maxLength": 120,
-            "minLength": 2,
-            "type": "string"
+            "minLength": 2
           },
           "email": {
+            "type": "string",
+            "format": "email",
             "maxLength": 160,
-            "minLength": 0,
-            "type": "string"
+            "minLength": 0
           },
           "phone": {
-            "pattern": "^[6-9]\\d{9}$",
-            "type": "string"
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[6-9]\\d{9}$"
           },
           "password": {
+            "type": "string",
             "maxLength": 72,
-            "minLength": 8,
-            "type": "string"
+            "minLength": 8
           },
           "gender": {
             "type": "string",
@@ -11912,7 +12538,14 @@
           "healthDataConsent": {
             "type": "boolean"
           }
-        }
+        },
+        "required": [
+          "email",
+          "fullName",
+          "healthDataConsent",
+          "password",
+          "phone"
+        ]
       },
       "ApiResponseMemberJoinResponse": {
         "type": "object",
@@ -11959,69 +12592,64 @@
         }
       },
       "BranchDetails": {
-        "required": [
-          "city",
-          "name"
-        ],
         "type": "object",
         "properties": {
           "name": {
+            "type": "string",
             "maxLength": 120,
-            "minLength": 0,
-            "type": "string"
+            "minLength": 0
           },
           "address": {
+            "type": "string",
             "maxLength": 255,
-            "minLength": 0,
-            "type": "string"
+            "minLength": 0
           },
           "city": {
+            "type": "string",
             "maxLength": 100,
-            "minLength": 0,
-            "type": "string"
+            "minLength": 0
           },
           "phone": {
-            "pattern": "^[6-9]\\d{9}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[6-9]\\d{9}$"
           }
-        }
+        },
+        "required": [
+          "city",
+          "name"
+        ]
       },
       "GymDetails": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 0
+          },
+          "address": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 0
+          },
+          "city": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 0
+          },
+          "state": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 0
+          }
+        },
         "required": [
           "city",
           "name",
           "state"
-        ],
-        "type": "object",
-        "properties": {
-          "name": {
-            "maxLength": 120,
-            "minLength": 0,
-            "type": "string"
-          },
-          "address": {
-            "maxLength": 255,
-            "minLength": 0,
-            "type": "string"
-          },
-          "city": {
-            "maxLength": 100,
-            "minLength": 0,
-            "type": "string"
-          },
-          "state": {
-            "maxLength": 100,
-            "minLength": 0,
-            "type": "string"
-          }
-        }
+        ]
       },
       "GymRegistrationRequest": {
-        "required": [
-          "firstBranch",
-          "gym",
-          "owner"
-        ],
         "type": "object",
         "properties": {
           "gym": {
@@ -12032,38 +12660,51 @@
           },
           "owner": {
             "$ref": "#/components/schemas/OwnerDetails"
+          },
+          "referralCode": {
+            "type": "string",
+            "maxLength": 12,
+            "minLength": 0,
+            "pattern": "^$|[A-Za-z]{3}[0-9]{4,9}"
           }
-        }
+        },
+        "required": [
+          "firstBranch",
+          "gym",
+          "owner"
+        ]
       },
       "OwnerDetails": {
+        "type": "object",
+        "properties": {
+          "fullName": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 2
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 160,
+            "minLength": 0
+          },
+          "phone": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[6-9]\\d{9}$"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 72,
+            "minLength": 8
+          }
+        },
         "required": [
           "email",
           "fullName",
           "password",
           "phone"
-        ],
-        "type": "object",
-        "properties": {
-          "fullName": {
-            "maxLength": 120,
-            "minLength": 2,
-            "type": "string"
-          },
-          "email": {
-            "maxLength": 160,
-            "minLength": 0,
-            "type": "string"
-          },
-          "phone": {
-            "pattern": "^[6-9]\\d{9}$",
-            "type": "string"
-          },
-          "password": {
-            "maxLength": 72,
-            "minLength": 8,
-            "type": "string"
-          }
-        }
+        ]
       },
       "ApiResponseGymRegistrationResponse": {
         "type": "object",
@@ -12156,11 +12797,6 @@
         }
       },
       "CreateGymRequest": {
-        "required": [
-          "firstBranch",
-          "gym",
-          "owner"
-        ],
         "type": "object",
         "properties": {
           "gym": {
@@ -12171,32 +12807,45 @@
           },
           "owner": {
             "$ref": "#/components/schemas/OwnerContact"
+          },
+          "referralCode": {
+            "type": "string",
+            "maxLength": 12,
+            "minLength": 0,
+            "pattern": "^$|[A-Za-z]{3}[0-9]{4,9}"
           }
-        }
+        },
+        "required": [
+          "firstBranch",
+          "gym",
+          "owner"
+        ]
       },
       "OwnerContact": {
+        "type": "object",
+        "properties": {
+          "fullName": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 2
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 160,
+            "minLength": 0
+          },
+          "phone": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[6-9]\\d{9}$"
+          }
+        },
         "required": [
           "email",
           "fullName",
           "phone"
-        ],
-        "type": "object",
-        "properties": {
-          "fullName": {
-            "maxLength": 120,
-            "minLength": 2,
-            "type": "string"
-          },
-          "email": {
-            "maxLength": 160,
-            "minLength": 0,
-            "type": "string"
-          },
-          "phone": {
-            "pattern": "^[6-9]\\d{9}$",
-            "type": "string"
-          }
-        }
+        ]
       },
       "ApiResponseGymDetailDto": {
         "type": "object",
@@ -12336,6 +12985,13 @@
           "logoUrl": {
             "type": "string"
           },
+          "referredBy": {
+            "$ref": "#/components/schemas/GymReferral"
+          },
+          "referralsMade": {
+            "type": "integer",
+            "format": "int64"
+          },
           "owner": {
             "$ref": "#/components/schemas/Owner"
           },
@@ -12357,6 +13013,21 @@
           "paidUntil": {
             "type": "string",
             "format": "date"
+          }
+        }
+      },
+      "GymReferral": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "gymCode": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
           }
         }
       },
@@ -12468,10 +13139,6 @@
         }
       },
       "RecordSubscriptionRequest": {
-        "required": [
-          "amountPaid",
-          "planId"
-        ],
         "type": "object",
         "properties": {
           "planId": {
@@ -12483,16 +13150,19 @@
             "format": "date"
           },
           "amountPaid": {
-            "minimum": 0,
-            "exclusiveMinimum": false,
-            "type": "number"
+            "type": "number",
+            "minimum": 0
           },
           "paymentNote": {
+            "type": "string",
             "maxLength": 500,
-            "minLength": 0,
-            "type": "string"
+            "minLength": 0
           }
-        }
+        },
+        "required": [
+          "amountPaid",
+          "planId"
+        ]
       },
       "ApiResponseRecordSubscriptionResponse": {
         "type": "object",
@@ -12542,18 +13212,12 @@
         }
       },
       "CreateMembershipPlanRequest": {
-        "required": [
-          "accessType",
-          "durationDays",
-          "name",
-          "price"
-        ],
         "type": "object",
         "properties": {
           "name": {
+            "type": "string",
             "maxLength": 80,
-            "minLength": 0,
-            "type": "string"
+            "minLength": 0
           },
           "accessType": {
             "type": "string",
@@ -12567,23 +13231,24 @@
             "format": "int64"
           },
           "durationDays": {
-            "maximum": 3660,
-            "minimum": 1,
             "type": "integer",
-            "format": "int32"
+            "format": "int32",
+            "maximum": 3660,
+            "minimum": 1
           },
           "price": {
-            "minimum": 0,
-            "exclusiveMinimum": false,
-            "type": "number"
+            "type": "number",
+            "minimum": 0
           }
-        }
+        },
+        "required": [
+          "accessType",
+          "durationDays",
+          "name",
+          "price"
+        ]
       },
       "TransferMemberRequest": {
-        "required": [
-          "reason",
-          "toBranchId"
-        ],
         "type": "object",
         "properties": {
           "toBranchId": {
@@ -12591,11 +13256,15 @@
             "format": "int64"
           },
           "reason": {
+            "type": "string",
             "maxLength": 500,
-            "minLength": 0,
-            "type": "string"
+            "minLength": 0
           }
-        }
+        },
+        "required": [
+          "reason",
+          "toBranchId"
+        ]
       },
       "ApiResponseMemberTransferResultDto": {
         "type": "object",
@@ -12696,39 +13365,35 @@
         }
       },
       "CreateBranchAdminRequest": {
-        "required": [
-          "branchId",
-          "email",
-          "fullName"
-        ],
         "type": "object",
         "properties": {
           "fullName": {
+            "type": "string",
             "maxLength": 120,
-            "minLength": 2,
-            "type": "string"
+            "minLength": 2
           },
           "email": {
+            "type": "string",
+            "format": "email",
             "maxLength": 160,
-            "minLength": 0,
-            "type": "string"
+            "minLength": 0
           },
           "phone": {
-            "pattern": "^[6-9]\\d{9}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[6-9]\\d{9}$"
           },
           "branchId": {
             "type": "integer",
             "format": "int64"
           }
-        }
+        },
+        "required": [
+          "branchId",
+          "email",
+          "fullName"
+        ]
       },
       "WorkoutRequest": {
-        "required": [
-          "date",
-          "durationMinutes",
-          "workoutTypeId"
-        ],
         "type": "object",
         "properties": {
           "date": {
@@ -12740,18 +13405,19 @@
             "format": "int64"
           },
           "durationMinutes": {
-            "maximum": 600,
-            "minimum": 1,
             "type": "integer",
-            "format": "int32"
+            "format": "int32",
+            "maximum": 600,
+            "minimum": 1
           }
-        }
-      },
-      "WeightRequest": {
+        },
         "required": [
           "date",
-          "weightKg"
-        ],
+          "durationMinutes",
+          "workoutTypeId"
+        ]
+      },
+      "WeightRequest": {
         "type": "object",
         "properties": {
           "date": {
@@ -12759,13 +13425,15 @@
             "format": "date"
           },
           "weightKg": {
+            "type": "number",
             "maximum": 300,
-            "exclusiveMaximum": false,
-            "minimum": 20,
-            "exclusiveMinimum": false,
-            "type": "number"
+            "minimum": 20
           }
-        }
+        },
+        "required": [
+          "date",
+          "weightKg"
+        ]
       },
       "ApiResponseWeightDto": {
         "type": "object",
@@ -12812,9 +13480,9 @@
         "type": "object",
         "properties": {
           "reason": {
+            "type": "string",
             "maxLength": 500,
-            "minLength": 0,
-            "type": "string"
+            "minLength": 0
           }
         }
       },
@@ -12876,17 +13544,17 @@
         }
       },
       "BuddyChatRequest": {
-        "required": [
-          "message"
-        ],
         "type": "object",
         "properties": {
           "message": {
+            "type": "string",
             "maxLength": 1000,
-            "minLength": 0,
-            "type": "string"
+            "minLength": 0
           }
-        }
+        },
+        "required": [
+          "message"
+        ]
       },
       "ApiResponseBuddyChatResponse": {
         "type": "object",
@@ -12979,9 +13647,6 @@
         }
       },
       "AssignMembershipRequest": {
-        "required": [
-          "planId"
-        ],
         "type": "object",
         "properties": {
           "planId": {
@@ -12993,38 +13658,37 @@
             "format": "date"
           },
           "amount": {
-            "minimum": 0,
-            "exclusiveMinimum": false,
-            "type": "number"
+            "type": "number",
+            "minimum": 0
           },
           "notes": {
+            "type": "string",
             "maxLength": 500,
-            "minLength": 0,
-            "type": "string"
+            "minLength": 0
           }
-        }
+        },
+        "required": [
+          "planId"
+        ]
       },
       "CreateMemberRequest": {
-        "required": [
-          "email",
-          "fullName",
-          "phone"
-        ],
         "type": "object",
         "properties": {
           "fullName": {
+            "type": "string",
             "maxLength": 120,
-            "minLength": 2,
-            "type": "string"
+            "minLength": 2
           },
           "phone": {
-            "pattern": "^[6-9]\\d{9}$",
-            "type": "string"
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[6-9]\\d{9}$"
           },
           "email": {
+            "type": "string",
+            "format": "email",
             "maxLength": 160,
-            "minLength": 0,
-            "type": "string"
+            "minLength": 0
           },
           "gender": {
             "type": "string",
@@ -13045,7 +13709,12 @@
           "membership": {
             "$ref": "#/components/schemas/AssignMembershipRequest"
           }
-        }
+        },
+        "required": [
+          "email",
+          "fullName",
+          "phone"
+        ]
       },
       "ApiResponseMembershipDto": {
         "type": "object",
@@ -13149,21 +13818,21 @@
         }
       },
       "CheckInRequest": {
-        "required": [
-          "memberCode"
-        ],
         "type": "object",
         "properties": {
           "memberCode": {
+            "type": "string",
             "maxLength": 20,
-            "minLength": 0,
-            "type": "string"
+            "minLength": 0
           },
           "branchId": {
             "type": "integer",
             "format": "int64"
           }
-        }
+        },
+        "required": [
+          "memberCode"
+        ]
       },
       "ApiResponseAttendanceDto": {
         "type": "object",
@@ -13226,21 +13895,17 @@
         }
       },
       "CreateAnnouncementRequest": {
-        "required": [
-          "message",
-          "title"
-        ],
         "type": "object",
         "properties": {
           "title": {
+            "type": "string",
             "maxLength": 120,
-            "minLength": 0,
-            "type": "string"
+            "minLength": 0
           },
           "message": {
+            "type": "string",
             "maxLength": 2000,
-            "minLength": 0,
-            "type": "string"
+            "minLength": 0
           },
           "branchId": {
             "type": "integer",
@@ -13250,7 +13915,11 @@
             "type": "string",
             "format": "date-time"
           }
-        }
+        },
+        "required": [
+          "message",
+          "title"
+        ]
       },
       "AnnouncementDto": {
         "type": "object",
@@ -13414,23 +14083,23 @@
         }
       },
       "SetPasswordRequest": {
-        "required": [
-          "password",
-          "token"
-        ],
         "type": "object",
         "properties": {
           "token": {
+            "type": "string",
             "maxLength": 128,
-            "minLength": 0,
-            "type": "string"
+            "minLength": 0
           },
           "password": {
+            "type": "string",
             "maxLength": 72,
-            "minLength": 8,
-            "type": "string"
+            "minLength": 8
           }
-        }
+        },
+        "required": [
+          "password",
+          "token"
+        ]
       },
       "ApiResponseVoid": {
         "type": "object",
@@ -13438,9 +14107,7 @@
           "success": {
             "type": "boolean"
           },
-          "data": {
-            "type": "object"
-          },
+          "data": {},
           "message": {
             "type": "string"
           },
@@ -13459,27 +14126,29 @@
         }
       },
       "ResetPasswordRequest": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "minLength": 1
+          },
+          "otp": {
+            "type": "string",
+            "maxLength": 6,
+            "minLength": 6
+          },
+          "newPassword": {
+            "type": "string",
+            "maxLength": 72,
+            "minLength": 8
+          }
+        },
         "required": [
           "email",
           "newPassword",
           "otp"
-        ],
-        "type": "object",
-        "properties": {
-          "email": {
-            "type": "string"
-          },
-          "otp": {
-            "maxLength": 6,
-            "minLength": 6,
-            "type": "string"
-          },
-          "newPassword": {
-            "maxLength": 72,
-            "minLength": 8,
-            "type": "string"
-          }
-        }
+        ]
       },
       "ApiResponseRefreshResponse": {
         "type": "object",
@@ -13516,9 +14185,6 @@
         }
       },
       "LoginRequest": {
-        "required": [
-          "password"
-        ],
         "type": "object",
         "properties": {
           "identifier": {
@@ -13531,12 +14197,16 @@
             "type": "string"
           },
           "password": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
           "effectiveIdentifier": {
             "type": "string"
           }
-        }
+        },
+        "required": [
+          "password"
+        ]
       },
       "ApiResponseLoginResponse": {
         "type": "object",
@@ -13629,32 +14299,35 @@
         }
       },
       "ForgotPasswordRequest": {
-        "required": [
-          "email"
-        ],
         "type": "object",
         "properties": {
           "email": {
-            "type": "string"
+            "type": "string",
+            "format": "email",
+            "minLength": 1
           }
-        }
+        },
+        "required": [
+          "email"
+        ]
       },
       "ChangePasswordRequest": {
-        "required": [
-          "currentPassword",
-          "newPassword"
-        ],
         "type": "object",
         "properties": {
           "currentPassword": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
           "newPassword": {
+            "type": "string",
             "maxLength": 72,
-            "minLength": 8,
-            "type": "string"
+            "minLength": 8
           }
-        }
+        },
+        "required": [
+          "currentPassword",
+          "newPassword"
+        ]
       },
       "ApiResponseChangePasswordResponse": {
         "type": "object",
@@ -13691,23 +14364,23 @@
         }
       },
       "PlanStatusRequest": {
-        "required": [
-          "active"
-        ],
         "type": "object",
         "properties": {
           "active": {
             "type": "boolean"
           }
-        }
+        },
+        "required": [
+          "active"
+        ]
       },
       "OptionalNoteRequest": {
         "type": "object",
         "properties": {
           "note": {
+            "type": "string",
             "maxLength": 500,
-            "minLength": 0,
-            "type": "string"
+            "minLength": 0
           }
         }
       },
@@ -13774,17 +14447,17 @@
         }
       },
       "ReasonRequest": {
-        "required": [
-          "reason"
-        ],
         "type": "object",
         "properties": {
           "reason": {
+            "type": "string",
             "maxLength": 500,
-            "minLength": 0,
-            "type": "string"
+            "minLength": 0
           }
-        }
+        },
+        "required": [
+          "reason"
+        ]
       },
       "ApiResponseGymDecisionResponse": {
         "type": "object",
@@ -13952,10 +14625,6 @@
         }
       },
       "ApproveGymRequest": {
-        "required": [
-          "planId",
-          "startDate"
-        ],
         "type": "object",
         "properties": {
           "planId": {
@@ -13967,32 +14636,42 @@
             "format": "date"
           },
           "amountPaid": {
-            "minimum": 0,
-            "exclusiveMinimum": false,
-            "type": "number"
+            "type": "number",
+            "minimum": 0
           },
           "paymentNote": {
+            "type": "string",
             "maxLength": 500,
-            "minLength": 0,
-            "type": "string"
+            "minLength": 0
           }
-        }
+        },
+        "required": [
+          "planId",
+          "startDate"
+        ]
       },
       "MembershipPlanStatusRequest": {
-        "required": [
-          "active"
-        ],
         "type": "object",
         "properties": {
           "active": {
             "type": "boolean"
           }
+        },
+        "required": [
+          "active"
+        ]
+      },
+      "PhotoCaptionRequest": {
+        "type": "object",
+        "properties": {
+          "caption": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 0
+          }
         }
       },
       "BranchStatusRequest": {
-        "required": [
-          "status"
-        ],
         "type": "object",
         "properties": {
           "status": {
@@ -14002,23 +14681,23 @@
               "INACTIVE"
             ]
           }
-        }
+        },
+        "required": [
+          "status"
+        ]
       },
       "BranchSettingsRequest": {
-        "required": [
-          "attendanceEnabled"
-        ],
         "type": "object",
         "properties": {
           "attendanceEnabled": {
             "type": "boolean"
           }
-        }
+        },
+        "required": [
+          "attendanceEnabled"
+        ]
       },
       "BranchAdminStatusRequest": {
-        "required": [
-          "status"
-        ],
         "type": "object",
         "properties": {
           "status": {
@@ -14028,7 +14707,10 @@
               "INACTIVE"
             ]
           }
-        }
+        },
+        "required": [
+          "status"
+        ]
       },
       "ApiResponseNotificationDto": {
         "type": "object",
@@ -14134,22 +14816,19 @@
         }
       },
       "CancelMembershipRequest": {
-        "required": [
-          "reason"
-        ],
         "type": "object",
         "properties": {
           "reason": {
+            "type": "string",
             "maxLength": 500,
-            "minLength": 0,
-            "type": "string"
+            "minLength": 0
           }
-        }
+        },
+        "required": [
+          "reason"
+        ]
       },
       "MemberStatusRequest": {
-        "required": [
-          "status"
-        ],
         "type": "object",
         "properties": {
           "status": {
@@ -14159,20 +14838,23 @@
               "INACTIVE"
             ]
           }
-        }
+        },
+        "required": [
+          "status"
+        ]
       },
       "RejectDeletionRequest": {
-        "required": [
-          "reason"
-        ],
         "type": "object",
         "properties": {
           "reason": {
+            "type": "string",
             "maxLength": 500,
-            "minLength": 0,
-            "type": "string"
+            "minLength": 0
           }
-        }
+        },
+        "required": [
+          "reason"
+        ]
       },
       "ApiResponseProcessedRequest": {
         "type": "object",
@@ -14229,17 +14911,17 @@
         }
       },
       "RejectMemberRequest": {
-        "required": [
-          "reason"
-        ],
         "type": "object",
         "properties": {
           "reason": {
+            "type": "string",
             "maxLength": 500,
-            "minLength": 0,
-            "type": "string"
+            "minLength": 0
           }
-        }
+        },
+        "required": [
+          "reason"
+        ]
       },
       "ApiResponseMemberDecisionDto": {
         "type": "object",
@@ -14335,9 +15017,6 @@
         }
       },
       "ApproveMemberRequest": {
-        "required": [
-          "planId"
-        ],
         "type": "object",
         "properties": {
           "planId": {
@@ -14349,16 +15028,18 @@
             "format": "date"
           },
           "amount": {
-            "minimum": 0,
-            "exclusiveMinimum": false,
-            "type": "number"
+            "type": "number",
+            "minimum": 0
           },
           "notes": {
+            "type": "string",
             "maxLength": 500,
-            "minLength": 0,
-            "type": "string"
+            "minLength": 0
           }
-        }
+        },
+        "required": [
+          "planId"
+        ]
       },
       "ApiResponsePageResponseStaffBuddyMessage": {
         "type": "object",
@@ -14588,6 +15269,115 @@
           },
           "unavailableReason": {
             "type": "string"
+          },
+          "page": {
+            "$ref": "#/components/schemas/PublicGymPageDto"
+          }
+        }
+      },
+      "PublicGymOffer": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "details": {
+            "type": "string"
+          },
+          "endsOn": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      },
+      "PublicGymPageDto": {
+        "type": "object",
+        "properties": {
+          "gymCode": {
+            "type": "string"
+          },
+          "logoUrl": {
+            "type": "string"
+          },
+          "tagline": {
+            "type": "string"
+          },
+          "about": {
+            "type": "string"
+          },
+          "welcomeMessage": {
+            "type": "string"
+          },
+          "facilities": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "openingHours": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OpeningDay"
+            }
+          },
+          "branchAddress": {
+            "type": "string"
+          },
+          "branchPhone": {
+            "type": "string"
+          },
+          "whatsapp": {
+            "type": "string"
+          },
+          "instagram": {
+            "type": "string"
+          },
+          "website": {
+            "type": "string"
+          },
+          "offer": {
+            "$ref": "#/components/schemas/PublicGymOffer"
+          },
+          "photos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicGymPhoto"
+            }
+          },
+          "plans": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicGymPlan"
+            }
+          }
+        }
+      },
+      "PublicGymPhoto": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "caption": {
+            "type": "string"
+          }
+        }
+      },
+      "PublicGymPlan": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "durationDays": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "price": {
+            "type": "number"
+          },
+          "accessType": {
+            "type": "string"
           }
         }
       },
@@ -14658,14 +15448,14 @@
         "type": "object",
         "properties": {
           "page": {
-            "minimum": 0,
             "type": "integer",
-            "format": "int32"
+            "format": "int32",
+            "minimum": 0
           },
           "size": {
-            "minimum": 1,
             "type": "integer",
-            "format": "int32"
+            "format": "int32",
+            "minimum": 1
           },
           "sort": {
             "type": "array",
@@ -15265,9 +16055,7 @@
           },
           "details": {
             "type": "object",
-            "additionalProperties": {
-              "type": "object"
-            }
+            "additionalProperties": {}
           }
         }
       },
@@ -17535,17 +18323,17 @@
         }
       },
       "DeleteGymRequest": {
-        "required": [
-          "confirmName"
-        ],
         "type": "object",
         "properties": {
           "confirmName": {
+            "type": "string",
             "maxLength": 120,
-            "minLength": 0,
-            "type": "string"
+            "minLength": 0
           }
-        }
+        },
+        "required": [
+          "confirmName"
+        ]
       },
       "ApiResponseGymDeletedDto": {
         "type": "object",
@@ -17645,6 +18433,7 @@
       },
       "ErrorResponse": {
         "type": "object",
+        "description": "Error envelope. errorCode values are listed in spec section 9.2.",
         "properties": {
           "success": {
             "type": "boolean",
@@ -17674,8 +18463,7 @@
           "requestId": {
             "type": "string"
           }
-        },
-        "description": "Error envelope. errorCode values are listed in spec section 9.2."
+        }
       }
     },
     "securitySchemes": {
