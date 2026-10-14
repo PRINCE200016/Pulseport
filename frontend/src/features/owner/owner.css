@@ -101,3 +101,38 @@
 @media (prefers-reduced-motion: reduce) {
   .pp-limit__fill { transition: none; }
 }
+
+/* Gym logo (Design.md 8.8): 64 px preview on the surface colour, actions beside it */
+.pp-logo-field {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+.pp-logo-field__preview {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  border-radius: var(--pp-radius-md);
+  border: 1px solid var(--pp-border);
+  background: var(--pp-surface);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  font-weight: 600;
+  color: var(--pp-text-secondary);
+}
+.pp-logo-field__preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.pp-logo-field__body {
+  min-width: 0;
+  flex: 1;
+}
+.pp-logo-field__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}

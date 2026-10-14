@@ -6,7 +6,7 @@ import { useAuthStore } from '../store/authStore';
 import { BottomNav } from '../components/nav/BottomNav';
 import { NotificationBell } from '../components/NotificationBell';
 import { OfflineBar } from '../components/StatusBanner';
-import { Logo } from '../components/brand/PulseTrace';
+import { GymBrandSlot } from '../components/brand/GymBrandSlot';
 import { initials } from '../components/AccountSheet';
 import './shell.css';
 import '../i18n/strings/member';
@@ -41,9 +41,9 @@ export const MemberLayout = () => {
       </a>
       <div className="pp-shell__column">
         <header className="pp-topbar">
-          {/* GymBrandSlot (Design.md 2.3): the gym's logo replaces this once branding exists */}
+          {/* Gym logo and name when the gym has them (Design.md 2.3, 8.8) */}
           <Link to="/app" className="pp-topbar__title" aria-label={t('nav.homeLink')}>
-            <Logo />
+            <GymBrandSlot />
           </Link>
           <NotificationBell to="/app/notifications" />
           <Link to="/app/me" className="pp-icon-btn pp-pressable" aria-label={t('nav.profile')}>

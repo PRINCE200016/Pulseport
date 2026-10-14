@@ -18,3 +18,26 @@
   from { stroke-dashoffset: 1; }
   to { stroke-dashoffset: 0; }
 }
+
+/* Gym branding in the member header (Design.md 2.3, 8.8): logo at most 32 px tall, name truncated */
+.pp-gym-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+}
+.pp-gym-brand__logo {
+  display: block;
+  height: 32px;
+  max-width: 120px;
+  width: auto;
+  object-fit: contain;
+  border-radius: 6px;
+}
+.pp-gym-brand__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

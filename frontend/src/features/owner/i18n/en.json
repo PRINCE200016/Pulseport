@@ -218,6 +218,20 @@
       "retry": "Try again",
       "limits": "Excel files hold up to 50,000 rows and PDFs up to 5,000. Choose one branch or fewer days for a larger gym.",
       "download": "Download report"
+    },
+    "logo": {
+      "title": "Logo",
+      "hint": "Shown at the top of your members' app. PNG, JPEG or WebP, up to 1 MB; a square image works best.",
+      "alt": "Logo of {{name}}",
+      "upload": "Upload logo",
+      "replace": "Replace",
+      "remove": "Remove",
+      "removeConfirm": "Remove the logo? Members see the PulsePort brand again.",
+      "uploaded": "Logo updated",
+      "removed": "Logo removed",
+      "wrongType": "Choose a PNG, JPEG or WebP image.",
+      "tooBig": "The image must be 1 MB or smaller.",
+      "unavailable": "Logo uploads are not available right now. Please try again later."
     }
   }
 }
