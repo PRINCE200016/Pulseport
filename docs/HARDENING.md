@@ -7,16 +7,25 @@ MASTER_PLAN D42; setup steps for backups are in DEPLOYMENT.md section 9.
 
 ## 1. Security checklist (spec 12.2)
 
-| Area | Control | Status and evidence |
-|------|---------|---------------------|
-| Tenant isolation | Central Hibernate filters, TenantGuard, cross-tenant tests | Done. Filters are enabled per request from TenantContext; find-by-id goes through TenantGuard (out of scope = 404). `TenantIsolationIntegrationTest`, `TenantHibernateFiltersTest`. |
-| Authentication | BCrypt, short-lived JWT, rotating hashed refresh tokens, rate-limited login and OTP | Done. `AuthFlowIntegrationTest`, `RefreshTokenServiceIntegrationTest`, `RateLimitAndOverloadIntegrationTest`. |
-| Transport | HTTPS everywhere | Done by the hosts (Vercel and Render TLS); the API is reached same-origin through the Vercel rewrite. |
-| Secrets | Environment variables only | Done. gitleaks runs in CI over the full history; the only findings are documented placeholders, listed in `.gitleaksignore`. |
-| Input | Validation on every DTO, sanitised Excel import, size limits | Done. Every controller was reviewed: each request body is `@Valid`, each endpoint has a role rule. The member import reads cell values as text, never evaluating formulas, and is limited to 2 MB; request bodies are limited to 1 MB. Every exported spreadsheet escapes text that starts like a formula (`SpreadsheetText`). |
-| Auditability | Audit log for all admin actions | Done. `@Audited` on admin actions; `AuditAspectIntegrationTest`. |
-| Backups | Weekly pg_dump, tested restore | Done. `.github/workflows/backup.yml`: weekly dump of the public schema, restore into a throwaway PostgreSQL 18 with checks, AES-256 encryption, 90-day artifact. Needs the two repository secrets (DEPLOYMENT.md 9.1). |
-| Dependencies | Dependabot alerts | Done. `.github/dependabot.yml` (Maven and npm weekly, Actions monthly). |
+| Area | Control (spec 12.2) | Where it is enforced | Tests |
+|---|---|---|---|
+| Tenant isolation | Central Hibernate filters + TenantGuard + cross-tenant tests | `security/TenantHibernateFilters` (one definition), `TenantFilterEnabler` and `TenantAwareJpaTransactionManager` (request, REQUIRES_NEW and async), `TenantGuard` for find-by-id (out of scope = 404); staff scope follows the member's current branch (D5) via `ScopedMembers`; public pages resolve the gym only from the QR token | `TenantIsolationIntegrationTest`, per-feature scope tests (e.g. `MemberDataRightsIntegrationTest.scope`, `GymPageIntegrationTest.scopeAndRoles`, `PlatformRoleMatrixIntegrationTest`); `GymDeletionIntegrationTest.registryIsComplete` fails if a new table with `gym_id` is missing from the hard delete/export registry |
+| Authentication | BCrypt, short-lived JWT, rotating hashed refresh tokens, rate-limited login and OTP | BCrypt `PasswordEncoder`; access token 15 min (`JWT_ACCESS_TTL_MIN`); refresh tokens random, hashed, HttpOnly cookie, rotated, revoked on reuse (D9); login limits count failures (D7, D28); OTP stored as HMAC; account and branch changes take effect on the next request (D26); anonymised members cannot sign in | `AuthFlowIntegrationTest`, `RefreshTokenServiceIntegrationTest`, `RateLimitAndOverloadIntegrationTest`, `AuthServiceTest` |
+| Transport | HTTPS everywhere (Vercel and Render provide TLS) | Vercel and Render terminate TLS; the API is same-origin through the Vercel rewrite (no third-party cookies); `vercel.json` sets `X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy` | Staging check at F5 (security headers present) |
+| Secrets | Environment variables; rotate JWT and cron secrets if leaked | Only env vars (`.env*` git-ignored, `.env.example` placeholders); prod profile fails fast without required secrets (D21); keys never logged (`AiProperties`/`CloudinaryProperties` `toString`, Brevo key, OTP bodies hidden); Cloudinary secret only signs; gitleaks job in CI with `.gitleaksignore` for reviewed placeholders (D42) | `EmailSenderConfigTest`, `CloudinaryImageStorageTest` (secret never sent or logged), CI secret scan |
+| Input | Validation on every DTO; Excel import sanitised; file size limits | Bean Validation on request DTOs + one `@RestControllerAdvice`; import: FastExcel streaming, 2 MB / 1000 rows / zip-bomb guard, formula-safe cells (`SpreadsheetText`); body 1 MB, uploads 3 MB only on the import/logo/photo paths (`OverloadProtectionFilter.isUpload`); images checked by magic bytes, SVG refused (`ImageUploads`); HTML emails escape every value and link only http(s) (`EmailHtml`); PDF logo fetch only from `res.cloudinary.com` over HTTPS, 2 MB / 5 s (`RemoteImages`, SSRF guard); gym-page website must be https, external links `noopener noreferrer nofollow` | Import tests, `GymLogoIntegrationTest.validation`, `GymPageIntegrationTest.validation`, `WelcomeKitTest.htmlEscapes...` and `remoteImagesOnlyFetchCloudinaryHttpsAsPng` |
+| Auditability | Audit log for all admin actions | `@Audited` on state-changing admin/staff methods; gym status changes through `GymStatusService` (D10); audit rows contain no personal data for deletions; the audit trail survives a gym hard delete | `AuditAspectIntegrationTest`, audit assertions in feature tests |
+| Backups | Weekly pg_dump; tested restore | `.github/workflows/backup.yml` (weekly encrypted dump + restore check, 90 days); it needs the two repository secrets (DEPLOYMENT.md 9.1) | Workflow run |
+| Dependencies | Dependabot alerts on the GitHub repository | `.github/dependabot.yml`; Boot 3.5.16 + pinned patched libraries; accepted advisories with reasons in D42 | CI |
+
+The controller review found every request body `@Valid` and every endpoint behind a role rule.
+
+### 1.1 Follow-ups (not blockers)
+
+1. **No Content-Security-Policy header** in `frontend/vercel.json` (verified). A CSP would limit the damage of any future XSS. Suggested start: `default-src 'self'; img-src 'self' data: blob: https://res.cloudinary.com; connect-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'` — verify against the PWA service worker and AntD inline styles before enabling (try `Content-Security-Policy-Report-Only` first).
+2. **HSTS**: not set in `vercel.json`; verify whether Vercel adds `Strict-Transport-Security` on the production domain (it does for `*.vercel.app`); set it explicitly for a custom domain.
+3. **Public data**: the branch welcome page shows only owner-entered fields, branch address/phone and plans (D41); gym codes appear in referral links by design (D43) — acceptable, they are printed on posters anyway.
+4. **Startup time** on the free instance (~92 s at 0.1 CPU) can exceed Render's port scan once; a redeploy fixes it (observed 2026-10-15). Paid instance or lighter startup if it recurs.
 
 ## 2. Dependency scan
 
