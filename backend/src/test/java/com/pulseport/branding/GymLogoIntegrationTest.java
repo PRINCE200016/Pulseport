@@ -98,7 +98,7 @@ class GymLogoIntegrationTest extends IntegrationTestSupport {
         verify(imageStorage).upload(anyString(), eq(WEBP), eq("image/webp"));
 
         byte[] svg = "<svg xmlns=\"http://www.w3.org/2000/svg\"><script>alert(1)</script></svg>".getBytes();
-        byte[] tooBig = Arrays.copyOf(PNG, GymLogoService.MAX_BYTES + 1);
+        byte[] tooBig = Arrays.copyOf(PNG, ImageUploads.MAX_BYTES + 1);
         for (byte[] bad : new byte[][] {svg, "hello".getBytes(), new byte[0], tooBig}) {
             mockMvc.perform(upload(bad, "image/png", owner))
                     .andExpect(status().isBadRequest())

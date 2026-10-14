@@ -194,6 +194,13 @@ class OpenApiDocumentationIntegrationTest extends IntegrationTestSupport {
             "DELETE /api/v1/staff-buddy/messages",
             "GET /api/v1/staff-buddy/usage",
             "PUT /api/v1/staff-buddy/consent",
+            // Add-on W1
+            "GET /api/v1/owner/gym-page",
+            "PUT /api/v1/owner/gym-page",
+            "POST /api/v1/owner/gym-page/photos",
+            "PATCH /api/v1/owner/gym-page/photos/{id}",
+            "PUT /api/v1/owner/gym-page/photos/order",
+            "DELETE /api/v1/owner/gym-page/photos/{id}",
             "POST /api/v1/internal/jobs/daily");
 
     @Autowired
