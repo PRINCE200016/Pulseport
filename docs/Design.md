@@ -1132,7 +1132,7 @@ After login the app routes by `user.role`: `PLATFORM_ADMIN` → `/platform`, `GY
 
 These appeared in earlier drafts. They stay out of the MVP until their endpoints exist (section 14 lists the gap for each): Pulse Buddy chat and proposal card, Buddy templates (platform), AI usage (platform), streaks, badges and weekly recap, announcements, attendance desk and attendance history, inactive members list, member transfers and transfer history, reports, gym data export and deletion, member data download and account deletion, gym branding slot. When one of them is scheduled, its design is added here at the same level of detail as 8.1-8.6.
 
-Backend status: endpoints now exist for streaks, badges and the weekly summary (M5.1), Buddy templates (M5.2), Pulse Buddy chat, proposals, usage and the weekly recap (M5.3), announcements, attendance and the inactive members list (M5.4), and member transfers with history (M5.5); see 13.2.13 to 13.2.17 and section 14. Their screens are designed and built in F6. Owner reports (M6.1) and platform AI usage (M6.1) now have endpoints too. Still without backend: gym data export and deletion, member data download and account deletion, gym branding.
+Backend status: endpoints now exist for streaks, badges and the weekly summary (M5.1), Buddy templates (M5.2), Pulse Buddy chat, proposals, usage and the weekly recap (M5.3), announcements, attendance and the inactive members list (M5.4), and member transfers with history (M5.5); see 13.2.13 to 13.2.17 and section 14. Their screens are designed and built in F6. Owner reports and platform AI usage (M6.1), gym data export and deletion and member data rights (M6.2), and gym branding (M6.3) now have endpoints too; the Phase 6 screens are designed in 8.8.
 
 **Phase 5 reference: Pulse Buddy chat** (kept from the design baseline; the Buddy endpoints exist since M5.3, see 13.2.17, and the design is re-checked against them in F6; note the history is page-based, not cursor-based):
 
@@ -1163,6 +1163,28 @@ Backend status: endpoints now exist for streaks, badges and the weekly summary (
 
 ---
 
+### 8.8 Phase 6: data rights, gym deletion and branding (F7)
+
+Designed at the user's mini gate (2026-10-14: "design in the existing style"; logo in the member app only). Endpoints in 13.2.19 and 13.2.20.
+
+**Member › Profile › Your data** (`/app/me/data`; hub row "Your data", `SafetyOutlined`, detail "Deletion requested" while a request is pending). Two sections:
+- **Download your data**: one line of copy ("A copy of everything PulsePort stores about you: profile, memberships, logs with sleep times, workouts, weights, badges, visits and Pulsy chats."), a `SegmentedField` Excel / JSON (default Excel, easier to open on a phone) and a full-width `DownloadButton` "Download my data".
+- **Delete your account**: shows the latest request. None or REJECTED: copy that explains what happens ("Your gym reviews the request. When it is approved your logs, chats and personal details are deleted and you are signed out. Your gym keeps only its membership payment records, without your name or contact details."), the rejection reason in a warning `StatusBanner` when REJECTED, an optional reason (`TextArea`, 500) and a danger button **Request account deletion** that opens `ConfirmDangerModal` (consequences as above; confirm text "Send request"). PENDING: an info `StatusBanner` "Deletion requested on {date}. Your gym will review it." and no form. `409 DUPLICATE` refreshes the section.
+
+**Staff › Deletion requests** (`/owner/delete-requests`, `/branch/delete-requests`; nav item after Announcements, `DeleteOutlined`; `UserDeleteOutlined` already marks Inactive members). `PageHeader` + `BranchScope` (owner) + status `Segmented` Pending / Processed / All in `?status=` (default Pending). Cards like approvals (`pp-staff-card`): member name and code, branch (owner), requested relative time, the member's reason in quotes or "No reason given", status tag for processed ones (and the rejection reason). Actions on pending cards: **Reject** (text, danger → `ReasonModal`, min 2) and **Approve** (primary danger → `ConfirmDangerModal` "Delete {name}'s account?" with the consequences list: logs, chats, badges, visits and personal details deleted; memberships kept without name; the member is signed out and emailed; cannot be undone; confirm "Delete account"). After a decision the card leaves the Pending list (same motion as approvals). Empty Pending: "No deletion requests". `INVALID_STATUS_TRANSITION`/`NOT_FOUND` on a decision: message, card removed, list refreshed. Notification types `ACCOUNT_DELETION_REQUESTED` (staff, opens this page) and `ACCOUNT_DELETION_REJECTED` (member, opens Your data).
+
+**Platform › Gym detail › Data and deletion** (inside the Danger zone, below Hold/Block/Activate, Design.md 7.3 row pattern). Rows shown by status:
+- **Export data** (every status except DELETED): `DownloadButton` "Download ZIP"; description "One spreadsheet per table. Keep it before scheduling a deletion."
+- **Schedule deletion** (BLOCKED): `ConfirmDangerModal` with consequences "Users keep seeing 'scheduled for deletion' and cannot sign in", "All data is deleted after {n} days (Settings › retention)", "You can cancel until then"; confirm "Schedule deletion".
+- **Cancel deletion** (DELETION_SCHEDULED): `ReasonModal` with an optional note (minLength 0, not danger); the gym returns to BLOCKED.
+- **Delete permanently** (DELETION_SCHEDULED): `ConfirmDangerModal` with `requireTyping` = the gym's exact name; consequences "Every member, log, plan and payment record of this gym is deleted now", "The audit log is kept", "This cannot be undone"; confirm "Delete permanently".
+- Banners above the tabs: DELETION_SCHEDULED → warning "Data will be deleted on {deletionDueAt}." DELETED → warning "Data deleted on {deletedAt}. Only this record and the audit log remain."; tabs and Record renewal stay hidden for DELETED.
+
+**Owner › Gym profile › Logo** (first section of `/owner/gym`). A 64 px square preview (logo `object-fit: contain` on the surface colour, or the gym's initials), copy "Shown at the top of your members' app. PNG, JPEG or WebP, up to 1 MB; square works best." and buttons **Upload logo** / **Replace** (hidden file input, `accept="image/png,image/jpeg,image/webp"`) and **Remove** (text, danger, with a small confirm). Client checks size and type before upload (same rules as the server, which re-checks the content). Errors: `VALIDATION_ERROR` shows the field message under the control; `STORAGE_UNAVAILABLE` "Logo uploads are not available right now. Please try again later."
+
+**Member header `GymBrandSlot`** (2.3): when `/auth/me` returns `gymLogoUrl`, the header shows the logo (max 32 px tall, max 120 px wide, `alt` = gym name) and the gym name (truncated) instead of the PulsePort lockup; with a name but no logo, the PulsePort mark plus the gym name; if the image fails to load, the PulsePort lockup. Staff and Platform shells keep the PulsePort brand.
+
+
 ## 9. System states and error mapping
 
 | Backend signal | UI behaviour |
@@ -1187,6 +1209,7 @@ Backend status: endpoints now exist for streaks, badges and the weekly summary (
 | `PLAN_LIMIT_REACHED` (422) | Modal (bottom sheet on phone) with the API `message` (e.g. "Your plan allows 3 active branches. Upgrade your plan to add more.") + "Contact PulsePort to upgrade." (Branch Admin: "Contact the gym owner."). When it carries `fieldErrors` on a form field (platform plan and renewal forms), show it under that field instead |
 | `CONSENT_REQUIRED` (422) | Member: open the consent sheet, retry the save after consent. Join page: highlight the consent checkbox |
 | `AI_DISABLED` / `AI_LIMIT_REACHED` | Returned by `POST /me/buddy/chat` since M5.3 (13.2.17); handled by the Buddy chat states built in F6 (plan info card; limit state with quick log). `AI_LIMIT_REACHED` is a 429 without `Retry-After`: never treat it as `RATE_LIMITED` |
+| `STORAGE_UNAVAILABLE` | 503 from the owner logo upload (13.2.20) when image storage is not configured or not answering: message under the logo control "Logo uploads are not available right now. Please try again later."; the old logo stays. Not a global error page |
 | `RATE_LIMITED` (429) | Read the `Retry-After` header (seconds). Login: inline "Too many attempts. Try again in {n} minutes." Elsewhere: toast with the API `message`, either "Too many requests…" (a rate limit) or "The server is busy. Please try again in a few seconds." (overload guard). For GET requests, retry once automatically after `Retry-After` when it is 5 s or less; never auto-retry POST/PUT/PATCH/DELETE |
 | `INTERNAL_ERROR` | Toast or `ErrorResult` "Something failed on our side. Try again. Ref: {requestId}" |
 | Offline (`navigator.onLine` false) | Thin top bar "You're offline. Changes will need a connection to save." Disable Save buttons |
@@ -3671,6 +3694,21 @@ All endpoints: roles `PLATFORM_ADMIN`, `GYM_OWNER`, `BRANCH_ADMIN` (members 403)
 
 ---
 
+#### 13.2.19 Data rights and gym deletion (M6.2, D39)
+
+- `GET /me/data-export?format=xlsx|json` (member; default `json`) → file download (`Content-Disposition` names it). Every own row of every table, sleep times included, never the password hash; timestamps UTC. Unknown format → 400 `VALIDATION_ERROR` on `format`. Audited `MEMBER_DATA_EXPORTED`.
+- `GET /me/delete-request` (member) → the latest `{id, status: PENDING|DONE|REJECTED, reason, requestedAt, processedAt, rejectionReason}` or `data: null`. `POST /me/delete-request` `{reason? (≤500)}` → 201 the same shape; one pending request at a time (409 `DUPLICATE`). Staff of the member's current branch and the owner get an in-app `ACCOUNT_DELETION_REQUESTED`.
+- `GET /manage/delete-requests?status=&branchId=&page&size` (owner, branch admin; newest first; scope follows the member's current branch, D5) → page of `{id, memberId, memberCode, fullName, branchId, branchName, status, reason, requestedAt, processedAt, rejectionReason}`. Processed requests show `fullName` "Deleted member".
+- `PATCH /manage/delete-requests/{id}/approve` → `{id, gymId, memberId, memberCode, status: DONE}`: anonymises the member (logs, chats, badges, visits, notifications, sessions deleted; profile reset; name, email and phone replaced; INACTIVE; memberships kept). The member's next request gets 403 `ACCOUNT_INACTIVE`; staff get 404 for that member afterwards. `PATCH .../reject` `{reason (1-500)}` → `status: REJECTED`; the member gets `ACCOUNT_DELETION_REJECTED` in-app and by email. Already decided → 422 `INVALID_STATUS_TRANSITION`; out of scope → 404.
+- `GET /platform/gyms/{id}/export` → ZIP (`00-gym.xlsx`, one XLSX per table, `README.txt`); 422 once the gym is DELETED.
+- `PATCH /platform/gyms/{id}/schedule-deletion` (from BLOCKED) and `PATCH .../cancel-deletion` (from DELETION_SCHEDULED, back to BLOCKED), optional body `{note}` → `{id, gymCode, name, status, deletionScheduledAt, deletionDueAt}`. `DELETE /platform/gyms/{id}` `{confirmName}` (from DELETION_SCHEDULED; exact name, else 400 `VALIDATION_ERROR` on `confirmName`) → `{id, gymCode, name, status: DELETED, deletedAt, purgedAt, rowsDeleted}`. Gym detail gains `deletionDueAt`, `deletedAt` and `logoUrl`. Daily job step `GYMS_HARD_DELETED` (order 890) deletes gyms after `deletionRetentionDays`.
+
+#### 13.2.20 Gym branding (M6.3, D40)
+
+- `PUT /owner/gym/logo` (owner; `multipart/form-data`, field `file`) → the gym profile with `logoUrl`. PNG, JPEG or WebP by content, at most 1 MB, else 400 `VALIDATION_ERROR` on `file`; 503 `STORAGE_UNAVAILABLE` when image storage is not configured or not answering (the old logo stays). `DELETE /owner/gym/logo` → the profile with `logoUrl: null` (idempotent).
+- `GET /auth/me` adds `gymName` and `gymLogoUrl` (null for the Platform Admin and for gyms without a logo). `POST /auth/login` leaves both null: the member header reads them from `/auth/me`.
+
+
 ## 14. Open questions and backend gaps
 
 Screens and details the MVP design does **not** draw because the backend does not support them yet. Each needs either a backend change or a product decision before it is designed. Numbered for reference in reviews.
@@ -3686,14 +3724,14 @@ Screens and details the MVP design does **not** draw because the backend does no
 | G5 | Platform gym list has no branch or member counts | Columns removed from the Gyms list; counts appear only in gym detail (`usage`) |
 | G6 | Members list has no last-active or last-log date | Partly resolved by the backend in M5.4: `GET /manage/inactive-members` returns `lastActiveDate` and `daysInactive` for inactive members (13.2.14); F6 builds that list. The members list itself still has no last-active field, so its "Last active" column stays undesigned |
 | G7 | Platform dashboard has no members-across-gyms total, revenue series or AI usage | **Resolved by M6.1**: `activeMembers`, `revenueByMonth`, `aiUsage` on `GET /platform/dashboard` and `GET /platform/ai-usage` (8.2) |
-| G8 | Gym deletion lifecycle (schedule deletion, cancel, delete permanently) and gym data export | Danger zone shows only Put on hold, Block and Activate |
+| G8 | Gym deletion lifecycle (schedule deletion, cancel, delete permanently) and gym data export | **Resolved by M6.2** (13.2.19); F7 adds the Data and deletion rows to the Danger zone (8.8) |
 | G9 | Member branch transfers | **Resolved by the backend in M5.5** (13.2.15); F6 builds the Transfer action, transfer modal and transfer history |
 | G10 | Announcements, attendance (check-in desk and history), inactive members, reports | **Resolved by the backend in M5.4** for announcements, attendance and inactive members (13.2.14); F6 builds those screens. Reports still have no backend (8.7) |
 | G11 | Pulse Buddy (chat, proposals, usage limits, templates, AI usage), streaks, badges, weekly recap | **Resolved by the backend** in M5.1 (streaks, badges, weekly summary, 13.2.13), M5.2 (templates, Home `buddyMessage`, `buddyReaction`, 13.2.16) and M5.3 (chat, proposals, usage limits, history, weekly recap, 13.2.17); F6 builds the Buddy tab, Home streak and Buddy card, Progress recap and badges, and the Platform Admin Buddy templates screen. Platform AI usage still has no endpoint (G7). Until F6 the MVP screens stay as described (Buddy "coming soon", settings label "Used when Pulse Buddy launches") |
-| G12 | Member "download my data" and "delete my account" (Phase 6 data rights) | Not in the member Profile |
+| G12 | Member "download my data" and "delete my account" (Phase 6 data rights) | **Resolved by M6.2** (13.2.19); F7 adds Profile › Your data and the staff Deletion requests screen (8.8) |
 | G13 | Rejected member registrations cannot be listed by staff (approvals lists only pending) | No "Rejected" tab on Approvals |
 | G14 | Owners have no audit trail of their own staff's actions (audit log is Platform Admin only) | Not designed |
-| G15 | Gym branding (logo, name in the member header, spec 11.7) | `GymBrandSlot` stays empty |
+| G15 | Gym branding (logo, name in the member header, spec 11.7) | **Resolved by M6.3** (13.2.20); F7 fills `GymBrandSlot` and adds the logo control to the owner Gym profile (8.8) |
 | G16 | No contact email and no privacy policy or terms pages (found while building F2/F4) | Landing contact reads `VITE_CONTACT_EMAIL`; the join consent links `VITE_PRIVACY_URL`; both hidden while unset |
 | G17 | No `GET /platform/subscription-plans/{id}`, `GET /platform/workout-types/{id}` or `GET /owner/membership-plans/{id}` | Edit sheets find the record in the list (one page of 100) |
 | G18 | A Branch Admin has no endpoint that returns the gym name | Branch QR preview shows the branch name only |
