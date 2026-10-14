@@ -173,6 +173,17 @@ class OpenApiDocumentationIntegrationTest extends IntegrationTestSupport {
             // M6.1
             "GET /api/v1/owner/reports/{type}",
             "GET /api/v1/platform/ai-usage",
+            // M6.2
+            "GET /api/v1/me/data-export",
+            "GET /api/v1/me/delete-request",
+            "POST /api/v1/me/delete-request",
+            "GET /api/v1/manage/delete-requests",
+            "PATCH /api/v1/manage/delete-requests/{id}/approve",
+            "PATCH /api/v1/manage/delete-requests/{id}/reject",
+            "GET /api/v1/platform/gyms/{gymId}/export",
+            "PATCH /api/v1/platform/gyms/{gymId}/schedule-deletion",
+            "PATCH /api/v1/platform/gyms/{gymId}/cancel-deletion",
+            "DELETE /api/v1/platform/gyms/{gymId}",
             "POST /api/v1/internal/jobs/daily");
 
     @Autowired
