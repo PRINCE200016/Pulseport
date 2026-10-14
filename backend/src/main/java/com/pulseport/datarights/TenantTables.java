@@ -1,0 +1,58 @@
+package com.pulseport.datarights;
+
+import java.util.List;
+import java.util.Set;
+
+/**
+ * Every table that holds a gym's rows (M6.2). One list drives both the gym data export and the
+ * hard delete, and a test compares it with the database catalogue, so a new tenant table cannot be
+ * forgotten. audit_logs is deliberately not listed: the audit trail is kept indefinitely (spec 7.8).
+ *
+ * <p>The order is the delete order: rows that reference other tenant rows come first, users and
+ * then branches last (users.branch_id and several branch_id columns have no ON DELETE CASCADE).
+ * Tables that hang only off users (refresh_tokens, set_password_tokens) go with their user rows.</p>
+ */
+public final class TenantTables {
+
+    private TenantTables() {}
+
+    /**
+     * @param name table name
+     * @param key  single-column primary key, used for keyset paging and batched deletes
+     */
+    public record TenantTable(String name, String key) {}
+
+    public static final List<TenantTable> DELETE_ORDER = List.of(
+            new TenantTable("ai_messages", "id"),
+            new TenantTable("ai_usage_daily", "id"),
+            new TenantTable("ai_weekly_recaps", "id"),
+            new TenantTable("member_badges", "id"),
+            new TenantTable("notifications", "id"),
+            new TenantTable("attendance", "id"),
+            new TenantTable("announcements", "id"),
+            new TenantTable("daily_health_logs", "id"),
+            new TenantTable("workout_logs", "id"),
+            new TenantTable("weight_logs", "id"),
+            new TenantTable("member_branch_transfers", "id"),
+            new TenantTable("account_deletion_requests", "id"),
+            new TenantTable("member_memberships", "id"),
+            new TenantTable("membership_plans", "id"),
+            new TenantTable("member_profiles", "user_id"),
+            new TenantTable("gym_subscriptions", "id"),
+            new TenantTable("users", "id"),
+            new TenantTable("branches", "id"));
+
+    /** Tables with a gym_id column that are intentionally kept after a gym is deleted. */
+    public static final Set<String> KEPT = Set.of("audit_logs");
+
+    /**
+     * Columns never written to an export: password hashes and the fixed branch QR secret. Token
+     * tables (refresh, set-password, OTP) are not exported at all.
+     */
+    public static final Set<String> SECRET_COLUMNS = Set.of("password_hash", "member_qr_token");
+
+    /** Export order: the gym's structure first, activity last. */
+    public static List<TenantTable> exportOrder() {
+        return DELETE_ORDER.reversed();
+    }
+}

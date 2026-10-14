@@ -82,6 +82,7 @@ public class MemberManagementService {
         LocalDate today = membershipService.today();
         Specification<User> spec = (root, query, cb) -> cb.and(
                 cb.equal(root.get("role"), Role.MEMBER),
+                cb.isNull(root.get("anonymizedAt")),
                 status != null ? cb.equal(root.get("status"), status.name()) : root.get("status").in("ACTIVE", "INACTIVE"));
         if (branchId != null) {
             spec = spec.and((root, query, cb) -> cb.equal(root.get("branchId"), branchId));
