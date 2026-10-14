@@ -1185,6 +1185,16 @@ Designed at the user's mini gate (2026-10-14: "design in the existing style"; lo
 **Member header `GymBrandSlot`** (2.3): when `/auth/me` returns `gymLogoUrl`, the header shows the logo (max 32 px tall, max 120 px wide, `alt` = gym name) and the gym name (truncated) instead of the PulsePort lockup; with a name but no logo, the PulsePort mark plus the gym name; if the image fails to load, the PulsePort lockup. Staff and Platform shells keep the PulsePort brand.
 
 
+### 8.9 Gym welcome page and its editor (add-on W1, D41)
+
+**Branch QR → welcome page** (`/join/:branchQrToken`; the form moves to `?step=form`, so Back returns to the page). One column, max 560 px, sticky Pulse **Join {gym}** button. From top: hero (the first photo full-bleed under a dark gradient, or the Harbour-to-Pulse brand gradient; the logo in a white 60 px tile; gym name in Anek 26 px; branch and city), tagline, open-now pill (success "Open now · until 22:00" / muted "Closed now · opens at 06:00" / "Closed today", from the phone clock, G19), offer card (Pulse soft, gift icon, title, details, "Until {date}"), contact tiles (Call, WhatsApp with a prefilled message, Directions to Google Maps, Instagram, Website; external links `noopener noreferrer nofollow`), "A note from {gym}" quote, About, facility chips with icons, plan rows (name, days, price or "Ask at the desk"), the week's hours with today highlighted, address, a swipeable gallery of the other photos with captions, and a dashed "Powered by PulsePort" card linking to `/?ref=GYMCODE`. Sections without data are left out. A paused gym or inactive branch shows only the existing message, never the page.
+
+**Owner › Gym page** (`/owner/gym-page`, nav after Gym profile, `PictureOutlined`). Header action **Preview** (a sheet with the same `GymWelcome` component, unsaved changes included). Sections: Photos (count of 6; tiles with the first marked Cover, caption on blur, move earlier/later, remove with a confirm, add with the logo's client checks; changes apply at once), Introduction (tagline 120, welcome message 500, about 2000), Facilities (checkbox grid of the 14), Opening hours (switch to show them; seven rows: Open checkbox, two time inputs, closing must be after opening; "Copy Monday to Tuesday–Saturday"), WhatsApp and links (WhatsApp number, Instagram username, https website), Offer (title, details, end date), Plans (switch "Show plan prices"). Sticky **Save gym page**; the unsaved-changes guard applies.
+
+### 8.10 PulsePort welcome page on the platform QR (add-on W2, D43)
+
+`/register-gym/:token` first shows PulsePort's own page (`?step=form` opens the form): PulseTrace hero "Run your gym on PulsePort" with a one-paragraph lead and, when a referral code is known, a success pill "Recommended by gym GYM0007"; "What your gym gets" (eight icon cards: QR joining, own welcome page, renewals that remind themselves, member app, Pulsy, branches and staff, reports, English and Hindi); "How joining works" (three numbered steps); the landing page's live plans; an FAQ accordion (what happens after registering, members don't pay, phones, health data privacy, languages); sticky **Register your gym**. The form gains an optional group "Referred by a gym?" with **Gym code** (prefilled from `?ref=` or the code the landing page remembered; `GYM0007` format). The Platform Admin's Add gym sheet has the same field. Every statement on the page describes a feature that exists.
+
 ## 9. System states and error mapping
 
 | Backend signal | UI behaviour |
@@ -3708,6 +3718,21 @@ All endpoints: roles `PLATFORM_ADMIN`, `GYM_OWNER`, `BRANCH_ADMIN` (members 403)
 - `PUT /owner/gym/logo` (owner; `multipart/form-data`, field `file`) → the gym profile with `logoUrl`. PNG, JPEG or WebP by content, at most 1 MB, else 400 `VALIDATION_ERROR` on `file`; 503 `STORAGE_UNAVAILABLE` when image storage is not configured or not answering (the old logo stays). `DELETE /owner/gym/logo` → the profile with `logoUrl: null` (idempotent).
 - `GET /auth/me` adds `gymName` and `gymLogoUrl` (null for the Platform Admin and for gyms without a logo). `POST /auth/login` leaves both null: the member header reads them from `/auth/me`.
 
+
+#### 13.2.21 Gym welcome page (add-on W1, D41)
+
+- `GET /public/join/{token}` adds `page` (null while the gym or branch is not accepting registrations): `{gymCode, logoUrl, tagline, about, welcomeMessage, facilities[], openingHours[{day, closed, opens, closes}], branchAddress, branchPhone, whatsapp, instagram, website, offer{title, details, endsOn}|null, photos[{url, caption}], plans[{name, durationDays, price|null, accessType}]}`.
+- `GET /owner/gym-page` → `{tagline, about, welcomeMessage, facilities, openingHours, whatsapp, instagram, website, offerTitle, offerDetails, offerEndsOn, showPrices, photos[{id, url, caption, position}], maxPhotos, updatedAt}` (empty until first saved). `PUT /owner/gym-page` with the same text fields (blank clears; facilities from the 14 codes; hours empty or MON–SUN once each; `whatsapp` 10-digit mobile; `instagram` handle; `website` https) → the page; audited `GYM_PAGE_UPDATED`.
+- Photos: `POST /owner/gym-page/photos` (multipart `file`, optional `caption`; 400 at six photos; 503 `STORAGE_UNAVAILABLE`), `PATCH /owner/gym-page/photos/{id}` `{caption}`, `PUT /owner/gym-page/photos/order` `{photoIds}` (all of them, once each), `DELETE /owner/gym-page/photos/{id}`; each returns the page; another gym's photo is 404.
+
+#### 13.2.22 Referrals (add-on W2, D43)
+
+- `POST /public/gym-registration/{token}` and `POST /platform/gyms` accept optional `referralCode` (e.g. `GYM0007`, any case); an unknown or deleted gym's code → 400 `VALIDATION_ERROR` on `referralCode`.
+- `GET /platform/gyms/{id}` adds `referredBy {id, gymCode, name}|null` and `referralsMade`.
+
+#### 13.2.23 Welcome emails and kits (add-on W3, D44)
+
+No new endpoints. Emails: member "registration received" (on join), member "welcome to {gym}" with `welcome-kit-{membercode}.pdf` (on approval), owner "we received your registration" (on self-registration), owner "Welcome to PulsePort" with `pulseport-onboarding-kit-{gymcode}.pdf` (on approval), Branch Admin account email with `pulseport-branch-admin-quick-start.pdf` (new accounts, not resets). All have an HTML version and the PulsePort footer.
 
 ## 14. Open questions and backend gaps
 

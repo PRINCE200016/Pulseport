@@ -172,6 +172,9 @@ The address in `MAIL_FROM` must be a sender Brevo has verified, otherwise Brevo 
    | `CLOUDINARY_CLOUD_NAME`           | Optional (M6.3, D40). Cloudinary cloud name for gym logos. Without the three Cloudinary values the app starts and logo uploads answer `STORAGE_UNAVAILABLE` |
    | `CLOUDINARY_API_KEY`              | Optional. Cloudinary API key (Console, Settings > API Keys) |
    | `CLOUDINARY_API_SECRET`           | Optional. Cloudinary API secret; only signs upload and delete requests, never sent or logged |
+   | `PULSEPORT_WEBSITE_URL`           | Optional (W3, D44). Where PulsePort's own ads in gym pages, emails and welcome kits point (with `?ref=GYMCODE`). Default `PUBLIC_BASE_URL` |
+   | `PULSEPORT_SUPPORT_EMAIL`         | Optional. Support email printed in the gym owner's onboarding kit |
+   | `PULSEPORT_SUPPORT_PHONE`         | Optional. Support phone / WhatsApp printed in the onboarding kit, e.g. `+91 98765 00000` |
 
    The prod profile fails fast at startup, with a clear message in the Render log, when a required
    secret is missing, when `MAIL_PROVIDER` is not `BREVO`, or when `BREVO_API_KEY` or `MAIL_FROM` is
