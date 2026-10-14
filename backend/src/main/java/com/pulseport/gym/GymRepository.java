@@ -71,6 +71,17 @@ public interface GymRepository extends JpaRepository<Gym, Long>, JpaSpecificatio
     @Query("SELECT g.status, COUNT(g) FROM Gym g GROUP BY g.status")
     List<Object[]> countByStatus();
 
+    boolean existsByStatus(GymStatus status);
+
+    /** DELETION_SCHEDULED gyms scheduled at or before {@code cutoff} (retention over), oldest first (daily job). */
+    @Query("SELECT g.id FROM Gym g WHERE g.status = com.pulseport.gym.GymStatus.DELETION_SCHEDULED "
+            + "AND g.deletionScheduledAt <= :cutoff ORDER BY g.deletionScheduledAt, g.id")
+    List<Long> findIdsDueForDeletion(@Param("cutoff") java.time.Instant cutoff);
+
+    /** DELETED gyms whose data was not fully purged yet (an interrupted purge), oldest first. */
+    @Query("SELECT g.id FROM Gym g WHERE g.status = com.pulseport.gym.GymStatus.DELETED AND g.purgedAt IS NULL ORDER BY g.id")
+    List<Long> findIdsAwaitingPurge();
+
     /** Filters for the Platform Admin gym list; null or blank values are ignored. */
     static Specification<Gym> filter(GymStatus status, String city, String search) {
         Specification<Gym> spec = Specification.where(null);

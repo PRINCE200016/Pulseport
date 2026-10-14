@@ -79,4 +79,8 @@ public class User {
     @Column(name = "created_at", nullable = false)
     @Builder.Default
     private Instant createdAt = Instant.now();
+
+    /** Set when an approved deletion request removed the member's personal data (M6.2). */
+    @Column(name = "anonymized_at")
+    private Instant anonymizedAt;
 }

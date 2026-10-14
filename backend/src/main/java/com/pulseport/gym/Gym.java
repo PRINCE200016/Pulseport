@@ -69,4 +69,8 @@ public class Gym {
 
     @Column(name = "deleted_at")
     private Instant deletedAt;
+
+    /** When the hard delete removed every tenant row; null while a DELETED gym still has data (M6.2). */
+    @Column(name = "purged_at")
+    private Instant purgedAt;
 }
