@@ -16,6 +16,8 @@ const TONES: Record<string, { tone: Tone; outlined?: boolean }> = {
   INACTIVE: { tone: 'muted' },
   EXPIRED: { tone: 'muted' },
   CANCELLED: { tone: 'muted' },
+  // Account deletion request decided and carried out (M6.2)
+  DONE: { tone: 'muted' },
 };
 
 /** Sentence-case label with a status dot; never colour alone (Design.md 7.1, 10). */

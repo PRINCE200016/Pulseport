@@ -57,7 +57,9 @@
     "transfers": "ट्रांसफ़र",
     "buddyTemplates": "बडी टेम्पलेट",
     "aiUsage": "AI उपयोग",
-    "pulsy": "Pulsy"
+    "pulsy": "Pulsy",
+    "deleteRequests": "हटाने के अनुरोध",
+    "yourData": "आपका डेटा"
   },
   "roles": {
     "PLATFORM_ADMIN": "प्लेटफ़ॉर्म एडमिन",
@@ -164,7 +166,8 @@
     "REJECTED": "अस्वीकृत",
     "INACTIVE": "निष्क्रिय",
     "EXPIRED": "समाप्त",
-    "CANCELLED": "रद्द"
+    "CANCELLED": "रद्द",
+    "DONE": "खाता हटाया गया"
   },
   "list": {
     "showing": "{{total}} में से {{shown}} दिखाए जा रहे हैं",

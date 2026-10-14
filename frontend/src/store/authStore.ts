@@ -14,6 +14,9 @@ export interface AuthUser {
   branchId?: number | null;
   status?: string;
   uiLanguage?: string | null;
+  /** Gym branding for the member header (M6.3); only GET /auth/me fills them, login leaves them null. */
+  gymName?: string | null;
+  gymLogoUrl?: string | null;
 }
 
 /** unknown: boot has not finished restoring the session yet. */

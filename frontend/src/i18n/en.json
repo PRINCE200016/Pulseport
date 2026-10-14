@@ -57,7 +57,9 @@
     "transfers": "Transfers",
     "buddyTemplates": "Buddy templates",
     "aiUsage": "AI usage",
-    "pulsy": "Pulsy"
+    "pulsy": "Pulsy",
+    "deleteRequests": "Deletion requests",
+    "yourData": "Your data"
   },
   "roles": {
     "PLATFORM_ADMIN": "Platform admin",
@@ -164,7 +166,8 @@
     "REJECTED": "Rejected",
     "INACTIVE": "Inactive",
     "EXPIRED": "Expired",
-    "CANCELLED": "Cancelled"
+    "CANCELLED": "Cancelled",
+    "DONE": "Account deleted"
   },
   "list": {
     "showing": "Showing {{shown}} of {{total}}",

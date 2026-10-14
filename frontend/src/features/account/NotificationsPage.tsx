@@ -7,6 +7,7 @@ import {
   CheckCircleOutlined,
   ClockCircleOutlined,
   CloseCircleOutlined,
+  DeleteOutlined,
   InfoCircleOutlined,
   UserAddOutlined,
 } from '@ant-design/icons';
@@ -37,6 +38,8 @@ const ICONS: Partial<Record<NotificationType, ReactNode>> = {
   NEW_REGISTRATION: <UserAddOutlined />,
   MEMBERSHIP_EXPIRY: <ClockCircleOutlined />,
   MEMBERSHIP_EXPIRED: <ClockCircleOutlined />,
+  ACCOUNT_DELETION_REQUESTED: <DeleteOutlined />,
+  ACCOUNT_DELETION_REJECTED: <CloseCircleOutlined />,
 };
 
 /** The screen a notification opens, per role (Design.md 8.6). Null: the row only expands. */
@@ -54,6 +57,10 @@ export const destinationFor = (type: Notification['type'], role: UserRole): stri
     case 'GYM_SUBSCRIPTION_EXPIRY':
     case 'GYM_STATUS_CHANGED':
       return role === 'GYM_OWNER' ? '/owner/subscription' : null;
+    case 'ACCOUNT_DELETION_REQUESTED':
+      return staff ? `${home}/delete-requests` : null;
+    case 'ACCOUNT_DELETION_REJECTED':
+      return role === 'MEMBER' ? '/app/me/data' : null;
     default:
       return null;
   }

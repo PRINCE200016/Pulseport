@@ -7,6 +7,7 @@ import {
   CheckSquareOutlined,
   CommentOutlined,
   CreditCardOutlined,
+  DeleteOutlined,
   FireOutlined,
   HomeOutlined,
   IdcardOutlined,
@@ -65,6 +66,7 @@ export const ROLE_NAV: Record<StaffRole, NavItem[]> = {
     { to: '/owner/inactive-members', labelKey: 'nav.inactiveMembers', icon: <UserDeleteOutlined /> },
     { to: '/owner/attendance', labelKey: 'nav.attendance', icon: <CalendarOutlined /> },
     { to: '/owner/announcements', labelKey: 'nav.announcements', icon: <NotificationOutlined /> },
+    { to: '/owner/delete-requests', labelKey: 'nav.deleteRequests', icon: <DeleteOutlined /> },
     { to: '/owner/transfers', labelKey: 'nav.transfers', icon: <SwapOutlined /> },
     { to: '/owner/reports', labelKey: 'nav.reports', icon: <BarChartOutlined /> },
     { to: '/owner/branches', labelKey: 'nav.branches', icon: <BranchesOutlined />, groupStart: true },
@@ -83,6 +85,7 @@ export const ROLE_NAV: Record<StaffRole, NavItem[]> = {
     { to: '/branch/inactive-members', labelKey: 'nav.inactiveMembers', icon: <UserDeleteOutlined /> },
     { to: '/branch/attendance', labelKey: 'nav.attendance', icon: <CalendarOutlined /> },
     { to: '/branch/announcements', labelKey: 'nav.announcements', icon: <NotificationOutlined /> },
+    { to: '/branch/delete-requests', labelKey: 'nav.deleteRequests', icon: <DeleteOutlined /> },
     { to: '/branch/qr', labelKey: 'nav.qrPoster', icon: <QrcodeOutlined /> },
   ],
 };

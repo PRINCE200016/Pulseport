@@ -27,7 +27,10 @@ export const http = {
     (await apiClient.get<ApiEnvelope<T>>(url, { ...config, params: clean(params) })).data.data,
   post: async <T>(url: string, body?: unknown, config?: AxiosRequestConfig) =>
     (await apiClient.post<ApiEnvelope<T>>(url, body, config)).data.data,
-  put: async <T>(url: string, body?: unknown) => (await apiClient.put<ApiEnvelope<T>>(url, body)).data.data,
+  put: async <T>(url: string, body?: unknown, config?: AxiosRequestConfig) =>
+    (await apiClient.put<ApiEnvelope<T>>(url, body, config)).data.data,
   patch: async <T>(url: string, body?: unknown) => (await apiClient.patch<ApiEnvelope<T>>(url, body)).data.data,
-  delete: async <T>(url: string) => (await apiClient.delete<ApiEnvelope<T>>(url)).data.data,
+  // DELETE with a body (e.g. the gym name typed to confirm a permanent delete)
+  delete: async <T>(url: string, body?: unknown) =>
+    (await apiClient.delete<ApiEnvelope<T>>(url, body === undefined ? undefined : { data: body })).data.data,
 };
