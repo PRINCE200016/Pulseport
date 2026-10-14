@@ -91,6 +91,9 @@ public class PdfFonts {
      */
     static final float LEADING_FACTOR = 1.55f;
 
+    private static final int ZWNJ = 0x200C;
+    private static final int ZWJ = 0x200D;
+
     /** Text in any mix of Latin and Devanagari, each character in the font that has its glyph. */
     public Phrase phrase(String text, float size, boolean bold, Color color) {
         Font latin = new Font(bold ? latinBold : latinRegular, size, Font.NORMAL, color);
@@ -109,7 +112,11 @@ public class PdfFonts {
                 run.appendCodePoint(codePoint);
                 continue;
             }
-            Font font = latin.getBaseFont().charExists(codePoint) ? latin
+            // Both fonts have the zero-width joiners; one inside a Devanagari word must stay in that
+            // run, or the word is split into two chunks and its conjunct is not shaped.
+            boolean joiner = codePoint == ZWNJ || codePoint == ZWJ;
+            Font font = joiner && runFont != null ? runFont
+                    : latin.getBaseFont().charExists(codePoint) ? latin
                     : devanagari.getBaseFont().charExists(codePoint) ? devanagari : null;
             if (font == null) {
                 continue; // no glyph in either font: dropped, as FontSelector does
@@ -171,7 +178,8 @@ public class PdfFonts {
         int i = 0;
         while (i < text.length()) {
             int codePoint = text.codePointAt(i);
-            java.awt.Font font = Character.isWhitespace(codePoint) && runFont != null ? runFont
+            boolean staysInRun = Character.isWhitespace(codePoint) || codePoint == ZWNJ || codePoint == ZWJ;
+            java.awt.Font font = staysInRun && runFont != null ? runFont
                     : latin.charExists(codePoint) ? awtLatin : awtDevanagari;
             if (runFont != null && font != runFont) {
                 width += advance(runFont, text, runStart, i);

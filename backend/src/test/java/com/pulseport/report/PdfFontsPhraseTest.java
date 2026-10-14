@@ -43,6 +43,17 @@ class PdfFontsPhraseTest {
     }
 
     @Test
+    void joinersStayInTheDevanagariWord() {
+        // क्‍ष with a zero-width joiner, and an English word with a ZWNJ: one chunk each
+        Phrase hindi = fonts.phrase("क्‍ष", 10, false, Color.BLACK);
+        Phrase english = fonts.phrase("ab‌cd", 10, false, Color.BLACK);
+
+        assertThat(runs(hindi)).hasSize(1);
+        assertThat(runs(hindi).get(0)).contains("Devanagari").endsWith("|क्‍ष");
+        assertThat(runs(english)).hasSize(1);
+    }
+
+    @Test
     void thousandsOfCellsTakeWellUnderASecond() {
         fonts.phrase("warm up", 9, false, Color.BLACK);
         long start = System.nanoTime();
