@@ -68,7 +68,7 @@ jobs:
           sudo apt-get install -y -qq "postgresql-client-$PG_MAJOR"
           echo "/usr/lib/postgresql/$PG_MAJOR/bin" >> "$GITHUB_PATH"
 
-      - name: Check the server version
+      - name: Check the server and the database
         if: steps.check.outputs.ready == 'true'
         env:
           DB_URL: ${{ secrets.NEON_BACKUP_DATABASE_URL }}
@@ -77,6 +77,20 @@ jobs:
           echo "Neon server PostgreSQL $SERVER_MAJOR, client tools $PG_MAJOR"
           if [ "$SERVER_MAJOR" -gt "$PG_MAJOR" ]; then
             echo "::error::Neon runs PostgreSQL $SERVER_MAJOR; raise PG_MAJOR and the postgres service image in backup.yml to $SERVER_MAJOR."
+            exit 1
+          fi
+          # pg_tables lists tables even without access, so these two numbers tell a wrong database or branch
+          # (no tables) from missing grants (tables the role cannot read).
+          read -r DB TOTAL READABLE <<< "$(psql "$DB_URL" -tA -F ' ' -c "SELECT current_database(), COUNT(*), \
+            COUNT(*) FILTER (WHERE has_table_privilege(format('%I.%I', schemaname, tablename), 'SELECT')) \
+            FROM pg_tables WHERE schemaname = 'public'")"
+          echo "database=$DB public_tables=$TOTAL readable_by_backup_role=$READABLE"
+          if [ "$TOTAL" -eq 0 ] || ! psql "$DB_URL" -tAc "SELECT 1 FROM pg_tables WHERE schemaname = 'public' AND tablename = 'flyway_schema_history'" | grep -q 1; then
+            echo "::error::Database $DB has no PulsePort tables: NEON_BACKUP_DATABASE_URL points at another database or Neon branch. Use the same host (without -pooler) and database name as FLYWAY_URL on Render."
+            exit 1
+          fi
+          if [ "$READABLE" -lt "$TOTAL" ]; then
+            echo "::error::The backup role can read $READABLE of $TOTAL tables: rerun the GRANT statements of docs/DEPLOYMENT.md 9.1 as neondb_owner on this database."
             exit 1
           fi
 
@@ -97,7 +111,8 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: |
-          pg_restore --no-owner --no-privileges --exit-on-error -h localhost -U postgres -d restore_check "pulseport-$STAMP.dump"
+          # --clean --if-exists: the dump carries CREATE SCHEMA public, which every new database already has
+          pg_restore --clean --if-exists --no-owner --no-privileges --exit-on-error -h localhost -U postgres -d restore_check "pulseport-$STAMP.dump"
           psql -h localhost -U postgres -d restore_check -v ON_ERROR_STOP=1 -tA <<'SQL'
           SELECT 'tables=' || COUNT(*) FROM information_schema.tables WHERE table_schema = 'public';
           SELECT 'gyms=' || COUNT(*) FROM gyms;

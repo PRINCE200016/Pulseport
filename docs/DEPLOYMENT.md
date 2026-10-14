@@ -416,7 +416,7 @@ gyms, users, latest migration), encrypts it with AES-256 and keeps it as a priva
 3. Restore into an **empty** database (a new Neon branch or database, never over the live one), with
    PostgreSQL 18 client tools (the same major version as Neon or newer):
    ```bash
-   pg_restore --no-owner --no-privileges --exit-on-error -d "<empty database URL>" pulseport.dump
+   pg_restore --clean --if-exists --no-owner --no-privileges --exit-on-error -d "<empty database URL>" pulseport.dump
    ```
 4. Point `DATABASE_URL` and `FLYWAY_URL` on Render at the restored database only after checking it. Flyway
    sees the restored `flyway_schema_history` and applies only migrations newer than the backup.
