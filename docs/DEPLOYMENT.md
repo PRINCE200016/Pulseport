@@ -383,7 +383,7 @@ and a password manager.
 ## 9. Database backups (D42)
 
 `.github/workflows/backup.yml` dumps the database every Sunday at 02:00 India time (and on demand from
-the Actions tab), restores the dump into a throwaway PostgreSQL 17 in the same run and checks it (tables,
+the Actions tab), restores the dump into a throwaway PostgreSQL (same major version as Neon, 18) in the same run and checks it (tables,
 gyms, users, latest migration), encrypts it with AES-256 and keeps it as a private artifact for 90 days.
 
 ### 9.1 Set it up once
@@ -414,7 +414,7 @@ gyms, users, latest migration), encrypts it with AES-256 and keeps it as a priva
    gpg --output pulseport.dump --decrypt pulseport-<date>.dump.gpg
    ```
 3. Restore into an **empty** database (a new Neon branch or database, never over the live one), with
-   PostgreSQL 17 client tools:
+   PostgreSQL 18 client tools (the same major version as Neon or newer):
    ```bash
    pg_restore --no-owner --no-privileges --exit-on-error -d "<empty database URL>" pulseport.dump
    ```

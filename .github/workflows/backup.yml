@@ -19,13 +19,18 @@ on:
 permissions:
   contents: read
 
+env:
+  # PostgreSQL major version of the client tools and of the restore check; must be at least Neon's server
+  # version (18 in 2026). Change it together with the postgres image under services.
+  PG_MAJOR: "18"
+
 jobs:
   backup:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     services:
       restore:
-        image: postgres:17-alpine
+        image: postgres:18-alpine   # keep in step with PG_MAJOR
         env:
           POSTGRES_DB: restore_check
           POSTGRES_USER: postgres
@@ -52,7 +57,7 @@ jobs:
             echo "ready=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Install the PostgreSQL 17 client
+      - name: Install the PostgreSQL client
         if: steps.check.outputs.ready == 'true'
         run: |
           sudo install -d /usr/share/postgresql-common/pgdg
@@ -60,8 +65,20 @@ jobs:
           echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" \
             | sudo tee /etc/apt/sources.list.d/pgdg.list > /dev/null
           sudo apt-get update -qq
-          sudo apt-get install -y -qq postgresql-client-17
-          echo "/usr/lib/postgresql/17/bin" >> "$GITHUB_PATH"
+          sudo apt-get install -y -qq "postgresql-client-$PG_MAJOR"
+          echo "/usr/lib/postgresql/$PG_MAJOR/bin" >> "$GITHUB_PATH"
+
+      - name: Check the server version
+        if: steps.check.outputs.ready == 'true'
+        env:
+          DB_URL: ${{ secrets.NEON_BACKUP_DATABASE_URL }}
+        run: |
+          SERVER_MAJOR=$(( $(psql "$DB_URL" -tAc "SHOW server_version_num") / 10000 ))
+          echo "Neon server PostgreSQL $SERVER_MAJOR, client tools $PG_MAJOR"
+          if [ "$SERVER_MAJOR" -gt "$PG_MAJOR" ]; then
+            echo "::error::Neon runs PostgreSQL $SERVER_MAJOR; raise PG_MAJOR and the postgres service image in backup.yml to $SERVER_MAJOR."
+            exit 1
+          fi
 
       - name: Dump
         if: steps.check.outputs.ready == 'true'
