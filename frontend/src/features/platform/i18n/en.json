@@ -426,6 +426,36 @@
       "lastUsedCol": "Last used",
       "tooLong_one": "Choose a range of at most {{count}} day.",
       "tooLong_other": "Choose a range of at most {{count}} days."
+    },
+    "deletion": {
+      "title": "Data and deletion",
+      "export": "Export data",
+      "exportDesc": "One spreadsheet per table in a ZIP. Keep it before scheduling a deletion.",
+      "download": "Download ZIP",
+      "schedule": "Schedule deletion",
+      "scheduleDesc": "Deletes all data of this gym after the retention period. You can cancel until then.",
+      "scheduleTitle": "Schedule deletion of {{name}}?",
+      "scheduleLocked": "Its users keep seeing 'scheduled for deletion' and cannot sign in.",
+      "scheduleAfter_one": "All its data is deleted after {{count}} day.",
+      "scheduleAfter_other": "All its data is deleted after {{count}} days.",
+      "scheduleAfterSettings": "All its data is deleted after the retention period in Settings.",
+      "scheduleCancel": "You can cancel the deletion until then.",
+      "scheduleDone": "Deletion of {{name}} scheduled",
+      "cancel": "Cancel deletion",
+      "cancelDesc": "Keeps the data. The gym goes back to Blocked.",
+      "cancelTitle": "Cancel the deletion of {{name}}?",
+      "cancelHint": "The data stays and the gym is Blocked again; activate it or record a renewal to restore service.",
+      "cancelDone": "Deletion of {{name}} cancelled",
+      "delete": "Delete permanently",
+      "deleteDesc": "Deletes everything now, without waiting for the retention period.",
+      "deleteTitle": "Delete {{name}} permanently?",
+      "deleteAll": "Every member, log, plan and payment record of this gym is deleted now.",
+      "deleteAudit": "The audit log and this gym's record (without contact details) are kept.",
+      "deleteFinal": "This cannot be undone.",
+      "deleteDone": "{{name}} deleted",
+      "dueBanner": "This gym's data will be deleted on {{date}}.",
+      "scheduledBanner": "This gym's data is scheduled for deletion.",
+      "deletedBanner": "Data deleted on {{date}}. Only this record and the audit log remain."
     }
   }
 }

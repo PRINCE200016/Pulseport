@@ -16,6 +16,7 @@ import { useUrlState } from '../../hooks/useUrlState';
 import { formatCurrency, formatDate } from '../../utils/format';
 import { api, DANGER_ACTIONS, handleActionError, invalidatePlatform, keys, RENEWABLE, type GymDetail, type GymStatus, type GymSubscription } from './api';
 import { GymLifecycleTimeline, Kv, NotFoundBlock, PlanLimitMeter, TelLink } from './shared';
+import { DeletionBanner, DeletionZone } from './DeletionZone';
 import './platform.css';
 
 const TABS = ['overview', 'branches', 'subscriptions'] as const;
@@ -302,18 +303,24 @@ const GymDetailPage = () => {
           {t('platform.gym.waiting')} <Link to={`/platform/gym-requests/${g.id}`}>{t('platform.gym.openRequest')}</Link>
         </StatusBanner>
       )}
+      <DeletionBanner gym={g} />
       <GymLifecycleTimeline gym={g} />
-      <div className="pp-tabs-bar pp-scroll-x">
-        <Segmented
-          value={tab}
-          onChange={(v) => set({ tab: v === 'overview' ? null : String(v) })}
-          options={TABS.map((key) => ({ value: key, label: t(`platform.gym.tabs.${key}`) }))}
-          aria-label={t('platform.gym.sections')}
-        />
-      </div>
-      {tab === 'overview' && <Overview gym={g} />}
-      {tab === 'branches' && <Branches gym={g} />}
-      {tab === 'subscriptions' && <Subscriptions gymId={gymId} />}
+      {/* A deleted gym has no branches, members or subscriptions left to show (Design.md 8.8) */}
+      {g.status !== 'DELETED' && (
+        <>
+          <div className="pp-tabs-bar pp-scroll-x">
+            <Segmented
+              value={tab}
+              onChange={(v) => set({ tab: v === 'overview' ? null : String(v) })}
+              options={TABS.map((key) => ({ value: key, label: t(`platform.gym.tabs.${key}`) }))}
+              aria-label={t('platform.gym.sections')}
+            />
+          </div>
+          {tab === 'overview' && <Overview gym={g} />}
+          {tab === 'branches' && <Branches gym={g} />}
+          {tab === 'subscriptions' && <Subscriptions gymId={gymId} />}
+        </>
+      )}
       {RENEWABLE.includes(g.status as GymStatus) && (
         <StickyActionBar>
           <Button type="primary" size="large" onClick={() => navigate(`/platform/gyms/${gymId}/renew`)}>
@@ -322,6 +329,7 @@ const GymDetailPage = () => {
         </StickyActionBar>
       )}
       <DangerZone gym={g} />
+      <DeletionZone gym={g} />
       <Outlet />
     </div>
   );
