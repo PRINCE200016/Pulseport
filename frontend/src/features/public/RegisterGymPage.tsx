@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Button } from 'antd';
 import { useQuery } from '@tanstack/react-query';
 import { useForm, useWatch, type Control, type UseFormSetValue } from 'react-hook-form';
@@ -15,18 +15,23 @@ import { PageSkeleton } from '../../components/ui/Page';
 import { QueryError } from '../../components/ui/state';
 import { PulseTrace } from '../../components/brand/PulseTrace';
 import { AuthHeading, INDIAN_MOBILE, retryMinutes } from './shared';
+import { REFERRAL_CODE, referralCode } from './referral';
+import { RegisterWelcome } from './RegisterWelcome';
 import './public-screens.css';
 
 export type GymRegistrationValues = {
   gym: { name: string; city: string; state: string; address: string };
   firstBranch: { name: string; city: string; address: string; phone: string; sameAsGym: boolean };
   owner: { fullName: string; email: string; phone: string; password?: string };
+  /** Optional code of the gym that recommended PulsePort (W2). */
+  referralCode: string;
 };
 
 export const gymRegistrationDefaults: GymRegistrationValues = {
   gym: { name: '', city: '', state: '', address: '' },
   firstBranch: { name: '', city: '', address: '', phone: '', sameAsGym: false },
   owner: { fullName: '', email: '', phone: '', password: '' },
+  referralCode: '',
 };
 
 const blankToUndefined = (value: string) => value.trim() || undefined;
@@ -50,6 +55,7 @@ export const gymRegistrationSchema = (t: TFunction, withPassword: boolean) => {
       phone: z.string().regex(INDIAN_MOBILE, t('form.invalidPhone')),
       password: withPassword ? z.string().min(8, t('form.passwordLength')).max(72, t('form.passwordLength')) : z.string().optional(),
     }),
+    referralCode: z.string().trim().refine((v) => !v || REFERRAL_CODE.test(v), t('public.register.referralInvalid')),
   });
 };
 
@@ -65,7 +71,8 @@ export const useSameAsGym = (control: Control<GymRegistrationValues>, setValue: 
 };
 
 /** Request body without the owner password: trimmed, blanks left out. */
-export const registrationBody = ({ gym, firstBranch, owner }: GymRegistrationValues): Schemas['CreateGymRequest'] => ({
+export const registrationBody = ({ gym, firstBranch, owner, referralCode }: GymRegistrationValues): Schemas['CreateGymRequest'] => ({
+  referralCode: blankToUndefined(referralCode ?? '')?.toUpperCase(),
   gym: { name: gym.name.trim(), city: gym.city.trim(), state: gym.state.trim(), address: blankToUndefined(gym.address) },
   firstBranch: {
     name: firstBranch.name.trim(),
@@ -141,6 +148,20 @@ export const GymRegistrationFields = ({
           <PasswordField control={control} name="owner.password" label={t('public.register.ownerPassword')} hint={t('public.changePassword.hint')} />
         )}
       </fieldset>
+
+      <fieldset className="pp-form-group" id="pp-reg-referral">
+        <legend className="pp-form-group__title">{t('public.register.referralGroup')}</legend>
+        <TextField
+          control={control}
+          name="referralCode"
+          label={t('public.register.referralCode')}
+          hint={t('public.register.referralHint')}
+          required={false}
+          autoComplete="off"
+          spellCheck={false}
+          maxLength={12}
+        />
+      </fieldset>
     </>
   );
 };
@@ -149,6 +170,11 @@ export const GymRegistrationFields = ({
 export const RegisterGymPage = () => {
   const { t } = useTranslation();
   const { token = '' } = useParams();
+  const { search } = useLocation();
+  const [params, setParams] = useSearchParams();
+  // Welcome first (W2); ?step=form opens the form, so Back returns to the welcome page
+  const showForm = params.get('step') === 'form';
+  const referral = useMemo(() => referralCode(search), [search]);
   const link = useQuery({
     queryKey: ['public', 'gym-registration', token],
     queryFn: () => http.get<{ valid: boolean }>(`/public/gym-registration/${encodeURIComponent(token)}`),
@@ -167,10 +193,25 @@ export const RegisterGymPage = () => {
     }
     return <QueryError error={link.error} onRetry={() => void link.refetch()} />;
   }
-  return <RegisterGymForm token={token} />;
+  if (!showForm) {
+    return (
+      <RegisterWelcome
+        referredBy={referral || undefined}
+        onStart={() => {
+          setParams((p) => {
+            const next = new URLSearchParams(p);
+            next.set('step', 'form');
+            return next;
+          });
+          window.scrollTo({ top: 0 });
+        }}
+      />
+    );
+  }
+  return <RegisterGymForm token={token} referral={referral} />;
 };
 
-const RegisterGymForm = ({ token }: { token: string }) => {
+const RegisterGymForm = ({ token, referral }: { token: string; referral: string }) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [alert, setAlert] = useState<string | null>(null);
@@ -178,7 +219,7 @@ const RegisterGymForm = ({ token }: { token: string }) => {
 
   const { control, handleSubmit, setError, setValue, formState } = useForm<GymRegistrationValues>({
     resolver: zodResolver(schema),
-    defaultValues: gymRegistrationDefaults,
+    defaultValues: { ...gymRegistrationDefaults, referralCode: referral },
   });
   const sameAsGym = useSameAsGym(control, setValue, formState.isSubmitted);
 

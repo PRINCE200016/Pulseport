@@ -130,7 +130,11 @@
       "atLimit": "प्लान की सीमा पूरी हो गई। और जोड़ने के लिए बड़ा प्लान चाहिए।",
       "rejectionReason": "अस्वीकार करने का कारण",
       "noBranches": "इस जिम की अभी कोई ब्रांच नहीं है।",
-      "noSubscriptions": "अभी कोई सब्सक्रिप्शन दर्ज नहीं है।"
+      "noSubscriptions": "अभी कोई सब्सक्रिप्शन दर्ज नहीं है।",
+      "referredBy": "किसने सुझाया",
+      "referrals": "इसके सुझाए जिम",
+      "referralsCount_one": "{{count}} जिम",
+      "referralsCount_other": "{{count}} जिम"
     },
     "danger": {
       "title": "जोखिम वाले कार्य",

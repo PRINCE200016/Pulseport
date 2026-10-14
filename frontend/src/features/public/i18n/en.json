@@ -143,7 +143,82 @@
       "invalidTitle": "This registration link is not valid",
       "invalidBody": "This registration link is not valid. Ask PulsePort for a new one.",
       "tooMany_one": "Too many registrations from this network. Try again in {{count}} minute.",
-      "tooMany_other": "Too many registrations from this network. Try again in {{count}} minutes."
+      "tooMany_other": "Too many registrations from this network. Try again in {{count}} minutes.",
+      "referralGroup": "Referred by a gym? (optional)",
+      "referralCode": "Gym code",
+      "referralHint": "The code of the gym that told you about PulsePort, e.g. GYM0007. You'll find it on their PulsePort page or member welcome kit.",
+      "referralInvalid": "Enter a gym code like GYM0007, or leave it empty."
+    },
+    "welcome": {
+      "title": "Run your gym on PulsePort",
+      "lead": "Members join with a QR scan, renewals remind themselves, and every member gets an app with Pulsy, an AI workout buddy. Set up takes one form.",
+      "referred": "Recommended by gym {{code}}",
+      "featuresTitle": "What your gym gets",
+      "features": {
+        "qr": {
+          "title": "QR joining",
+          "body": "Print your branch poster; members scan, register and wait for your approval. No paperwork."
+        },
+        "page": {
+          "title": "Your own welcome page",
+          "body": "Logo, photos, facilities, hours, plans and offers: what new members see when they scan."
+        },
+        "renewals": {
+          "title": "Renewals that remind themselves",
+          "body": "Members and staff are reminded before memberships end; you see who is due this week."
+        },
+        "app": {
+          "title": "A member app",
+          "body": "Daily steps, sleep, water, workouts and weight, progress charts, streaks and badges."
+        },
+        "pulsy": {
+          "title": "Pulsy, the AI buddy",
+          "body": "Members chat to log workouts and get encouragement; your staff get a daily brief."
+        },
+        "branches": {
+          "title": "Branches and staff",
+          "body": "Every branch has its own admins, members and QR; you see the whole gym."
+        },
+        "reports": {
+          "title": "Reports",
+          "body": "Members, renewals, branch summary and activity as Excel or PDF."
+        },
+        "language": {
+          "title": "English and Hindi",
+          "body": "Every screen in both languages, on any phone; install it like an app."
+        }
+      },
+      "stepsTitle": "How joining works",
+      "step1Title": "Register your gym",
+      "step1Body": "Tell us about your gym, your first branch and yourself. It takes about three minutes.",
+      "step2Title": "We approve it",
+      "step2Body": "PulsePort reviews the registration, sets your plan and emails you a welcome kit.",
+      "step3Title": "Print your QR and go",
+      "step3Body": "Download your branch poster, put it at the desk, and members start joining.",
+      "faqTitle": "Questions owners ask",
+      "faq": {
+        "after": {
+          "q": "What happens after I register?",
+          "a": "Your registration waits for approval by PulsePort. We contact you, set your plan and start date, and you get an email with your gym code and a welcome kit. Then you sign in with the email and password you chose."
+        },
+        "members": {
+          "q": "Do my members pay for the app?",
+          "a": "No. Your gym's subscription covers the app for all your members."
+        },
+        "phone": {
+          "q": "Does it work on phones?",
+          "a": "Yes. PulsePort works in any phone browser and can be installed on the home screen like an app."
+        },
+        "privacy": {
+          "q": "Is members' health data private?",
+          "a": "Members agree before anything is logged. Your staff see activity summaries; detailed sleep times stay visible only to the member. Members can download or ask to delete their data."
+        },
+        "language": {
+          "q": "Which languages are supported?",
+          "a": "English and Hindi, and gym and branch names can be written in Devanagari."
+        }
+      },
+      "start": "Register your gym"
     }
   }
 }

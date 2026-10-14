@@ -203,3 +203,100 @@ fieldset.pp-form-group > legend + * { clear: both; }
   .pp-preview__stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .pp-preview__stats > :first-child { grid-column: auto; }
 }
+
+/* Registration welcome (Design.md 8.10, add-on W2) */
+.pp-reg-welcome {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 0 16px calc(var(--pp-actionbar-h, 72px) + 16px);
+}
+.pp-reg-welcome__hero {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 12px;
+  padding: 32px 0 8px;
+}
+.pp-reg-welcome__title {
+  margin: 0;
+  font-family: var(--pp-font-display);
+  font-size: 30px;
+  line-height: 36px;
+  font-weight: 700;
+}
+.pp-reg-welcome__lead {
+  margin: 0;
+  max-width: 560px;
+  color: var(--pp-text-secondary);
+  font-size: 16px;
+  line-height: 24px;
+}
+.pp-reg-welcome__ref {
+  margin: 0;
+  padding: 4px 12px;
+  border-radius: var(--pp-radius-pill);
+  background: var(--pp-success-soft);
+  color: var(--pp-success);
+  font-size: 13px;
+  font-weight: 600;
+}
+.pp-reg-welcome__features {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pp-reg-welcome__feature,
+.pp-reg-welcome__steps li {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 14px 16px;
+  border-radius: var(--pp-radius-md);
+  border: 1px solid var(--pp-border);
+  background: var(--pp-surface);
+}
+.pp-reg-welcome__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--pp-radius-sm);
+  background: var(--pp-primary-soft);
+  color: var(--pp-primary);
+  font-size: 18px;
+}
+.pp-reg-welcome__feature-title {
+  display: block;
+  font-weight: 700;
+}
+.pp-reg-welcome__feature-body {
+  display: block;
+  margin-top: 2px;
+  font-size: 14px;
+  color: var(--pp-text-secondary);
+}
+.pp-reg-welcome__steps {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pp-reg-welcome__step-n {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--pp-pulse-strong);
+  color: #fff;
+  font-weight: 700;
+}
+.pp-reg-welcome > * + * {
+  margin-top: 32px;
+}

@@ -55,6 +55,15 @@ const Overview = ({ gym }: { gym: GymDetail }) => {
             [t('platform.gym.timezone'), gym.timezone],
             [t('platform.gym.email'), gym.email && <a href={`mailto:${gym.email}`}>{gym.email}</a>],
             [t('platform.gym.phone'), <TelLink phone={gym.phone} />],
+            [
+              t('platform.gym.referredBy'),
+              gym.referredBy ? (
+                <Link to={`/platform/gyms/${gym.referredBy.id}`}>{`${gym.referredBy.name} (${gym.referredBy.gymCode})`}</Link>
+              ) : (
+                '-'
+              ),
+            ],
+            [t('platform.gym.referrals'), t('platform.gym.referralsCount', { count: gym.referralsMade ?? 0 })],
           ]}
         />
       </Section>

@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { Segmented, Skeleton } from 'antd';
 import { CheckOutlined, MinusOutlined } from '@ant-design/icons';
 import { useQuery } from '@tanstack/react-query';
@@ -11,6 +11,7 @@ import { StatusTag } from '../../components/StatusTag';
 import { PulseTrace } from '../../components/brand/PulseTrace';
 import { FadeIn, Stagger } from '../../components/motion/motion';
 import { useDocumentTitle } from './shared';
+import { rememberReferral } from './referral';
 import './public-screens.css';
 
 type Plan = Schemas['PublicPlanDto'];
@@ -23,6 +24,9 @@ const CONTACT_EMAIL = (import.meta.env.VITE_CONTACT_EMAIL as string | undefined)
 export const LandingPage = () => {
   const { t } = useTranslation();
   useDocumentTitle(t('public.landing.docTitle'));
+  const { search } = useLocation();
+  // A gym's PulsePort ad links here with ?ref=GYM0007; remember it for the registration form (W2)
+  useEffect(() => rememberReferral(new URLSearchParams(search).get('ref')), [search]);
   return (
     <div className="pp-landing">
       <Hero />
@@ -161,7 +165,7 @@ const ContactLink = () => {
   );
 };
 
-const Pricing = () => {
+export const Pricing = () => {
   const { t } = useTranslation();
   const plans = useQuery({
     queryKey: ['public', 'subscription-plans'],

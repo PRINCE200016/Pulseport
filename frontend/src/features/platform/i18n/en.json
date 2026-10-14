@@ -130,7 +130,11 @@
       "atLimit": "At the plan limit. A bigger plan is needed to add more.",
       "rejectionReason": "Rejection reason",
       "noBranches": "This gym has no branches yet.",
-      "noSubscriptions": "No subscriptions recorded yet."
+      "noSubscriptions": "No subscriptions recorded yet.",
+      "referredBy": "Referred by",
+      "referrals": "Gyms it referred",
+      "referralsCount_one": "{{count}} gym",
+      "referralsCount_other": "{{count}} gyms"
     },
     "danger": {
       "title": "Danger zone",
