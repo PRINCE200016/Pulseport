@@ -155,7 +155,10 @@ class MemberJoinAndApprovalIntegrationTest extends IntegrationTestSupport {
         List<MemberMembership> memberships = memberMembershipRepository.findByMemberIdOrderByStartDateDescIdDesc(memberId);
         assertThat(memberships).hasSize(1);
         assertThat(memberships.get(0).getAmount()).isEqualByComparingTo("1500");
-        verify(emailService).sendMemberApproved(eq(email), any(), any(), any(), eq(code), any(), eq(TODAY.plusDays(29)), any());
+        // W3: the welcome email carries everything the welcome kit needs
+        verify(emailService).sendMemberApproved(org.mockito.ArgumentMatchers.argThat(w -> w.email().equals(email)
+                && w.memberCode().equals(code) && w.endDate().equals(TODAY.plusDays(29)) && w.startDate().equals(TODAY)
+                && w.gymName().equals(fx.gymA().gym().getName())));
         assertThat(auditLogRepository.findByTargetTypeAndTargetIdOrderByIdAsc("USER", memberId))
                 .extracting(AuditLog::getAction).containsExactly("MEMBER_APPROVED");
 
@@ -295,7 +298,7 @@ class MemberJoinAndApprovalIntegrationTest extends IntegrationTestSupport {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.fieldErrors[?(@.field == 'healthDataConsent')]").exists())
                 .andExpect(jsonPath("$.fieldErrors[?(@.field == 'dateOfBirth')]").exists());
-        verify(emailService, never()).sendMemberApproved(any(), any(), any(), any(), any(), any(), any(), any());
+        verify(emailService, never()).sendMemberApproved(any());
     }
 
     @Test

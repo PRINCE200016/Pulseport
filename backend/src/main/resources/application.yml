@@ -165,3 +165,9 @@ pulseport:
     api-key: ${CLOUDINARY_API_KEY:}
     api-secret: ${CLOUDINARY_API_SECRET:}
     folder: ${CLOUDINARY_FOLDER:pulseport}
+
+  # PulsePort's own ads and support contacts in welcome kits, emails and gym pages (W3, D44)
+  marketing:
+    website: ${PULSEPORT_WEBSITE_URL:${app.public-base-url}}
+    support-email: ${PULSEPORT_SUPPORT_EMAIL:}
+    support-phone: ${PULSEPORT_SUPPORT_PHONE:}

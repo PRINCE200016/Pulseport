@@ -102,8 +102,11 @@ class PlatformGymApprovalIntegrationTest extends IntegrationTestSupport {
         assertThat(subscription.getPaymentNote()).isEqualTo("UPI ref 7781");
         assertThat(subscription.getCreatedBy()).isEqualTo(platformAdmin.getId());
 
-        verify(emailService).sendGymApproved(eq(email), eq("Asha Kulkarni"), anyString(), eq(gymCode),
-                eq(monthlyPlan.getName()), eq(LocalDate.of(2026, 11, 30)));
+        // W3: the onboarding email carries everything the kit needs, including the first branch's join link
+        verify(emailService).sendGymApproved(org.mockito.ArgumentMatchers.argThat(w -> w.email().equals(email)
+                && w.ownerName().equals("Asha Kulkarni") && w.gymCode().equals(gymCode)
+                && w.planName().equals(monthlyPlan.getName()) && w.endDate().equals(LocalDate.of(2026, 11, 30))
+                && w.branchJoinUrl() != null && w.branchJoinUrl().contains("/join/")));
 
         List<AuditLog> audit = auditLogRepository.findByTargetTypeAndTargetIdOrderByIdAsc("GYM", gymId);
         assertThat(audit).hasSize(1);

@@ -49,6 +49,30 @@ class BrevoApiEmailSenderTest {
     }
 
     @Test
+    void sendsHtmlAndAttachmentsAsBase64() throws Exception {
+        server.enqueue(new MockResponse().setResponseCode(201).setBody("{\"messageId\":\"<abc@brevo>\"}"));
+        byte[] pdf = "%PDF-1.4 kit".getBytes(java.nio.charset.StandardCharsets.US_ASCII);
+
+        sender.send(new EmailMessage("asha@example.com", "Welcome", "plain text", false, "<p>html</p>",
+                java.util.List.of(new EmailMessage.EmailAttachment("welcome-kit.pdf", "application/pdf", pdf))));
+
+        JsonNode body = new ObjectMapper().readTree(server.takeRequest(1, TimeUnit.SECONDS).getBody().readUtf8());
+        assertThat(body.at("/textContent").asText()).isEqualTo("plain text");
+        assertThat(body.at("/htmlContent").asText()).isEqualTo("<p>html</p>");
+        assertThat(body.at("/attachment/0/name").asText()).isEqualTo("welcome-kit.pdf");
+        assertThat(java.util.Base64.getDecoder().decode(body.at("/attachment/0/content").asText())).isEqualTo(pdf);
+    }
+
+    @Test
+    void plainEmailsHaveNoHtmlOrAttachmentFields() throws Exception {
+        server.enqueue(new MockResponse().setResponseCode(201).setBody("{}"));
+        sender.send(OTP_EMAIL);
+        JsonNode body = new ObjectMapper().readTree(server.takeRequest(1, TimeUnit.SECONDS).getBody().readUtf8());
+        assertThat(body.has("htmlContent")).isFalse();
+        assertThat(body.has("attachment")).isFalse();
+    }
+
+    @Test
     void sendsTheExpectedRequest(CapturedOutput output) throws Exception {
         server.enqueue(new MockResponse().setResponseCode(201).setBody("{\"messageId\":\"<abc@brevo>\"}"));
 

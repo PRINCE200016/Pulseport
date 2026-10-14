@@ -21,6 +21,7 @@ public class LoggingEmailSender implements EmailSender {
     @Override
     public void send(EmailMessage message) {
         String body = message.sensitive() && !logSensitiveContent ? HIDDEN_BODY : message.textBody();
-        log.info("[EMAIL NOT SENT - logging provider] to={} subject={}\n{}", message.to(), message.subject(), body);
+        log.info("[EMAIL NOT SENT - logging provider] to={} subject={} html={} attachments={}\n{}", message.to(),
+                message.subject(), message.htmlBody() != null, message.attachments(), body);
     }
 }

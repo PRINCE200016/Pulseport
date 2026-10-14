@@ -105,8 +105,7 @@ public class PlatformGymService {
         details.put("endDate", period.endDate().toString());
         gymStatusService.transition(gymId, GymAction.APPROVE, null, details);
 
-        eventPublisher.publishEvent(new GymDecisionEvents.GymApproved(owner.getEmail(), owner.getFullName(),
-                gym.getName(), gymCode, plan.getName(), period.endDate()));
+        eventPublisher.publishEvent(new GymDecisionEvents.GymApproved(gymId, subscription.getId()));
 
         return GymDecisionResponse.approved(gym, branchCode,
                 GymDecisionResponse.SubscriptionSummary.of(subscription, plan.getName()));

@@ -152,8 +152,7 @@ public class MemberApprovalService {
         notificationService.notify(saved, NotificationType.MEMBER_APPROVED, "Welcome to " + gym.getName(),
                 "Your membership is approved. Member code " + saved.getUserCode() + ", " + plan.getName() + " until "
                         + membership.getEndDate() + ".", "MEMBER_APPROVED:" + saved.getId(), false);
-        events.publishEvent(new MemberDecisionEvents.MemberApproved(saved.getEmail(), saved.getFullName(), gym.getName(),
-                branch.getName(), saved.getUserCode(), plan.getName(), membership.getEndDate()));
+        events.publishEvent(new MemberDecisionEvents.MemberApproved(saved.getId(), membership.getId()));
 
         return new MemberDecisionDto(saved.getId(), saved.getGymId(), saved.getBranchId(), saved.getFullName(),
                 saved.getStatus(), saved.getUserCode(), null,

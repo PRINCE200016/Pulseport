@@ -102,11 +102,21 @@ public class BrevoApiEmailSender implements EmailSender {
 
     private String payload(EmailMessage message) {
         try {
-            return JSON.writeValueAsString(Map.of(
-                    "sender", Map.of("name", fromName, "email", from),
-                    "to", List.of(Map.of("email", message.to())),
-                    "subject", message.subject(),
-                    "textContent", message.textBody()));
+            Map<String, Object> body = new java.util.LinkedHashMap<>();
+            body.put("sender", Map.of("name", fromName, "email", from));
+            body.put("to", List.of(Map.of("email", message.to())));
+            body.put("subject", message.subject());
+            body.put("textContent", message.textBody());
+            if (message.htmlBody() != null) {
+                body.put("htmlContent", message.htmlBody());
+            }
+            if (!message.attachments().isEmpty()) {
+                // Brevo takes attachments inline as base64 (at most 10 MB per email; welcome kits are far smaller)
+                body.put("attachment", message.attachments().stream()
+                        .map(a -> Map.of("name", a.fileName(), "content", java.util.Base64.getEncoder().encodeToString(a.content())))
+                        .toList());
+            }
+            return JSON.writeValueAsString(body);
         } catch (JsonProcessingException e) {
             throw new IllegalStateException(e);
         }

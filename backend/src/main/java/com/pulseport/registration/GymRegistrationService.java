@@ -75,6 +75,8 @@ public class GymRegistrationService {
         GymRegistrationRequest.OwnerDetails owner = request.owner();
         Gym gym = createPending(request.gym(), request.firstBranch(), owner.fullName(), owner.email(), owner.phone(),
                 passwordEncoder.encode(owner.password()), request.referralCode());
+        events.publishEvent(new com.pulseport.platform.GymDecisionEvents.GymRegistered(gym.getEmail(), owner.fullName().trim(),
+                gym.getName()));
         log.info("Gym registration received: gymId={}", gym.getId());
         return new GymRegistrationResponse(gym.getName(), gym.getStatus());
     }

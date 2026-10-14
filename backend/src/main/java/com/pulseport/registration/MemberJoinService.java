@@ -11,6 +11,7 @@ import com.pulseport.gym.BranchStatus;
 import com.pulseport.gym.Gym;
 import com.pulseport.gym.GymRepository;
 import com.pulseport.gym.GymStatus;
+import com.pulseport.member.MemberDecisionEvents;
 import com.pulseport.member.MemberProfile;
 import com.pulseport.member.MemberProfileRepository;
 import com.pulseport.notification.NotificationService;
@@ -50,6 +51,7 @@ public class MemberJoinService {
     private final MemberProfileRepository memberProfileRepository;
     private final PasswordEncoder passwordEncoder;
     private final NotificationService notificationService;
+    private final org.springframework.context.ApplicationEventPublisher events;
     private final Clock clock;
 
     @Transactional(readOnly = true)
@@ -115,6 +117,8 @@ public class MemberJoinService {
         notificationService.notifyBranchStaff(gym.getId(), branch.getId(), NotificationType.NEW_REGISTRATION, "New registration",
                 member.getFullName() + " registered at " + branch.getName() + " and is waiting for approval.",
                 "NEW_REGISTRATION:" + member.getId());
+        events.publishEvent(new MemberDecisionEvents.MemberJoined(member.getEmail(), member.getFullName(), gym.getName(),
+                branch.getName(), gym.getLogoUrl(), gym.getGymCode()));
         return new MemberJoinResponse(member.getId(), member.getStatus(), gym.getName(), branch.getName());
     }
 
