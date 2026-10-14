@@ -1,0 +1,28 @@
+# gitleaks: reviewed false positives (M6.4, 2026-10-14). Each line is commit:file:rule:line.
+# All are placeholders: CI-only and local-dev secrets, test fakes, the CDS training secret in the Dockerfile
+# and sample values in docs/Design.md. Production refuses the dev defaults (JwtService, AuthService).
+# Add a line here only after checking that the value is not a real secret.
+0e92f2da0d4475126963ddf44abdee035ce481c6:backend/src/test/java/com/pulseport/jobs/InternalJobControllerTest.java:generic-api-key:23
+0e92f2da0d4475126963ddf44abdee035ce481c6:backend/src/test/resources/application-test.yml:generic-api-key:22
+1674e86a57196cfeda548e846211288d9a873b4b:.github/workflows/ci.yml:generic-api-key:49
+1674e86a57196cfeda548e846211288d9a873b4b:.github/workflows/ci.yml:generic-api-key:50
+28db126c797442a0f8fb268d07b62c7e807cefd6:.github/workflows/ci.yml:generic-api-key:86
+28db126c797442a0f8fb268d07b62c7e807cefd6:.github/workflows/ci.yml:generic-api-key:87
+28db126c797442a0f8fb268d07b62c7e807cefd6:.github/workflows/ci.yml:generic-api-key:88
+421f7eb812e99e00e675264e88e6584e784d51d5:docker-compose.yml:generic-api-key:33
+421f7eb812e99e00e675264e88e6584e784d51d5:docker-compose.yml:generic-api-key:34
+5119ba77df8f436e2cdb025428184347a1135016:.github/workflows/ci.yml:generic-api-key:48
+5119ba77df8f436e2cdb025428184347a1135016:.github/workflows/ci.yml:generic-api-key:51
+921bde6d8d9cc2223098f886390adf710cd90ece:docs/Design.md:generic-api-key:1084
+921bde6d8d9cc2223098f886390adf710cd90ece:docs/Design.md:generic-api-key:1112
+921bde6d8d9cc2223098f886390adf710cd90ece:docs/Design.md:generic-api-key:1186
+921bde6d8d9cc2223098f886390adf710cd90ece:docs/Design.md:generic-api-key:1210
+921bde6d8d9cc2223098f886390adf710cd90ece:docs/Design.md:generic-api-key:1223
+9563e54929c857b300d1487f6119aa1f6885ef7f:backend/src/test/resources/application-test.yml:generic-api-key:36
+b5211c3fc87a7056c530b4f1d0e0b8e61dc11d9f:backend/src/main/java/com/pulseport/security/JwtService.java:generic-api-key:33
+b5211c3fc87a7056c530b4f1d0e0b8e61dc11d9f:backend/src/test/resources/application-test.yml:generic-api-key:32
+dfa0dbaba4b8be6ffc4fa646de579a320f9ccdf3:backend/src/test/java/com/pulseport/platform/TestEmailIntegrationTest.java:generic-api-key:36
+e424d9885377f7bbaecd0f78b68c5cb433e5f9a4:backend/src/test/java/com/pulseport/platform/TestEmailIntegrationTest.java:generic-api-key:36
+eec7f8dc55f56b4584c01e4dd86424067bd169d8:backend/Dockerfile:generic-api-key:43
+eec7f8dc55f56b4584c01e4dd86424067bd169d8:backend/Dockerfile:generic-api-key:44
+f1adc34de928daaf3e698dcb9dc15ab3a3380417:backend/src/main/java/com/pulseport/auth/AuthService.java:generic-api-key:36

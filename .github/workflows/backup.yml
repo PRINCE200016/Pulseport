@@ -1,0 +1,105 @@
+# Weekly database backup (spec 12.2 "Weekly pg_dump; tested restore", M6.4, D42).
+# 1. pg_dump of the Neon database (custom format), 2. restore into a throwaway Postgres in the same run
+# and check it (the tested restore), 3. encrypt with a passphrase, 4. keep it as a private artifact for
+# 90 days. Restore steps: docs/HARDENING.md, "Database backups".
+#
+# Repository secrets (Settings > Secrets and variables > Actions):
+#   NEON_BACKUP_DATABASE_URL  postgresql://user:password@host/db?sslmode=require, preferably Neon's
+#                             direct (non-pooled) endpoint and a read-only role
+#   BACKUP_PASSPHRASE         long random passphrase; keep a copy outside GitHub, it is needed to restore
+# Without them the job skips with a notice instead of failing.
+name: Backup
+
+on:
+  schedule:
+    # Sunday 02:00 India time (Saturday 20:30 UTC), when the gyms are closed
+    - cron: "30 20 * * 6"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      restore:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: restore_check
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - name: Check the secrets
+        id: check
+        env:
+          DB_URL: ${{ secrets.NEON_BACKUP_DATABASE_URL }}
+          PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          if [ -z "$DB_URL" ] || [ -z "$PASSPHRASE" ]; then
+            echo "::notice::NEON_BACKUP_DATABASE_URL or BACKUP_PASSPHRASE is not set; skipping the backup."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install the PostgreSQL 17 client
+        if: steps.check.outputs.ready == 'true'
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" \
+            | sudo tee /etc/apt/sources.list.d/pgdg.list > /dev/null
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client-17
+          echo "/usr/lib/postgresql/17/bin" >> "$GITHUB_PATH"
+
+      - name: Dump
+        if: steps.check.outputs.ready == 'true'
+        env:
+          DB_URL: ${{ secrets.NEON_BACKUP_DATABASE_URL }}
+        run: |
+          STAMP=$(date -u +%Y-%m-%d)
+          echo "STAMP=$STAMP" >> "$GITHUB_ENV"
+          pg_dump --format=custom --no-owner --no-privileges --file "pulseport-$STAMP.dump" "$DB_URL"
+          ls -lh "pulseport-$STAMP.dump"
+
+      - name: Restore into a throwaway database and check it
+        if: steps.check.outputs.ready == 'true'
+        env:
+          PGPASSWORD: postgres
+        run: |
+          pg_restore --no-owner --no-privileges --exit-on-error -h localhost -U postgres -d restore_check "pulseport-$STAMP.dump"
+          psql -h localhost -U postgres -d restore_check -v ON_ERROR_STOP=1 -tA <<'SQL'
+          SELECT 'tables=' || COUNT(*) FROM information_schema.tables WHERE table_schema = 'public';
+          SELECT 'gyms=' || COUNT(*) FROM gyms;
+          SELECT 'users=' || COUNT(*) FROM users;
+          SELECT 'latest_migration=V' || version FROM flyway_schema_history WHERE success ORDER BY installed_rank DESC LIMIT 1;
+          SQL
+
+      - name: Encrypt
+        if: steps.check.outputs.ready == 'true'
+        env:
+          PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 --symmetric --cipher-algo AES256 \
+            --output "pulseport-$STAMP.dump.gpg" "pulseport-$STAMP.dump" <<< "$PASSPHRASE"
+          rm "pulseport-$STAMP.dump"
+
+      - name: Keep for 90 days
+        if: steps.check.outputs.ready == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: pulseport-db-${{ env.STAMP }}
+          path: pulseport-${{ env.STAMP }}.dump.gpg
+          retention-days: 90
+          if-no-files-found: error

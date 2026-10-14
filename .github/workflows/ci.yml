@@ -140,3 +140,20 @@ jobs:
         env:
           VITE_API_BASE_URL: https://api.pulseport.com
         run: npx vite build
+
+  # ──────────────────────────────────────────────
+  # Secrets: no key, password or token in the git history (spec 12.2, M6.4).
+  # Reviewed placeholders are listed in .gitleaksignore.
+  # ──────────────────────────────────────────────
+  secrets:
+    name: Secret scan (gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Scan the full history
+        run: |
+          docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:v8.21.2 \
+            git /repo --no-banner --redact --gitleaks-ignore-path /repo/.gitleaksignore --exit-code 1

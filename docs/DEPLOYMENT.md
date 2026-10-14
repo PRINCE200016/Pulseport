@@ -379,3 +379,47 @@ openssl rand -hex 32
 
 Use different values for staging and production. Store them only in Render's environment variables
 and a password manager.
+
+## 9. Database backups (D42)
+
+`.github/workflows/backup.yml` dumps the database every Sunday at 02:00 India time (and on demand from
+the Actions tab), restores the dump into a throwaway PostgreSQL 17 in the same run and checks it (tables,
+gyms, users, latest migration), encrypts it with AES-256 and keeps it as a private artifact for 90 days.
+
+### 9.1 Set it up once
+
+1. In Neon, create a read-only role for backups (SQL Editor):
+   ```sql
+   CREATE ROLE backup_reader WITH LOGIN PASSWORD '<long random password>';
+   GRANT CONNECT ON DATABASE neondb TO backup_reader;
+   GRANT USAGE ON SCHEMA public TO backup_reader;
+   GRANT SELECT ON ALL TABLES IN SCHEMA public TO backup_reader;
+   GRANT SELECT ON ALL SEQUENCES IN SCHEMA public TO backup_reader;
+   ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT ON TABLES TO backup_reader;
+   ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT ON SEQUENCES TO backup_reader;
+   ```
+2. GitHub > Settings > Secrets and variables > Actions > New repository secret:
+   - `NEON_BACKUP_DATABASE_URL`: `postgresql://backup_reader:<password>@<direct-host>/neondb?sslmode=require`
+     (the **direct** endpoint, without `-pooler`)
+   - `BACKUP_PASSPHRASE`: a long random value (section 8). Keep a copy in your password manager: without it
+     no backup can be restored.
+3. Actions > Backup > Run workflow, and check that the run lists `tables=`, `gyms=`, `users=` and
+   `latest_migration=`. Until both secrets exist the job ends with a notice and does nothing.
+
+### 9.2 Restore
+
+1. Actions > Backup > the run to restore > Artifacts: download `pulseport-db-<date>` and unzip it.
+2. Decrypt (asks for `BACKUP_PASSPHRASE`):
+   ```bash
+   gpg --output pulseport.dump --decrypt pulseport-<date>.dump.gpg
+   ```
+3. Restore into an **empty** database (a new Neon branch or database, never over the live one), with
+   PostgreSQL 17 client tools:
+   ```bash
+   pg_restore --no-owner --no-privileges --exit-on-error -d "<empty database URL>" pulseport.dump
+   ```
+4. Point `DATABASE_URL` and `FLYWAY_URL` on Render at the restored database only after checking it. Flyway
+   sees the restored `flyway_schema_history` and applies only migrations newer than the backup.
+
+Neon's own point-in-time restore (7 days on the free plan) is faster for recent mistakes; these weekly
+dumps cover longer windows and the case where the Neon project itself is lost.
