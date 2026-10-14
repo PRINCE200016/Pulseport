@@ -491,3 +491,8 @@
 /* Attendance history */
 .pp-visit-time { flex: none; font-size: 14px; color: var(--pp-text-secondary); }
 .pp-pager { display: flex; justify-content: space-between; gap: 8px; }
+
+/* Profile › Your data (Design.md 8.8) */
+.pp-data-format {
+  margin: 0 0 12px;
+}

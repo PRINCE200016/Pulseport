@@ -57,7 +57,20 @@ export const meKeys = {
   buddyMessages: ['me', 'buddy', 'messages'] as const,
   announcements: ['me', 'announcements'] as const,
   attendance: (page: number) => ['me', 'attendance', page] as const,
+  deleteRequest: ['me', 'delete-request'] as const,
 };
+
+export type MyDeletionRequestDto = Schemas['MyDeletionRequestDto'];
+
+/**
+ * The member's latest account deletion request, or null if they never asked (13.2.19). The envelope
+ * leaves out a null `data`, and a query may not resolve to undefined, so the absence becomes null.
+ */
+export const useMyDeleteRequest = () =>
+  useQuery({
+    queryKey: meKeys.deleteRequest,
+    queryFn: async () => (await http.get<MyDeletionRequestDto | undefined>('/me/delete-request')) ?? null,
+  });
 
 /** Buddy name from the member profile; the backend default is Pulsy. */
 export const buddyNameOf = (profile?: MeProfileDto) => profile?.buddyName?.trim() || 'Pulsy';

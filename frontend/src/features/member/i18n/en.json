@@ -386,6 +386,29 @@
       "range": "{{from}} - {{to}}",
       "newer": "Newer",
       "older": "Older"
+    },
+    "data": {
+      "title": "Your data",
+      "hubPending": "Deletion requested",
+      "downloadTitle": "Download your data",
+      "downloadBody": "A copy of everything PulsePort stores about you: profile, memberships, logs with sleep times, workouts, weights, badges, visits and Pulsy chats.",
+      "format": "File format",
+      "excel": "Excel",
+      "json": "JSON",
+      "download": "Download my data",
+      "deleteTitle": "Delete your account",
+      "deleteBody": "Your gym reviews the request. When it is approved, your logs, chats and personal details are deleted and you are signed out. Your gym keeps only its membership payment records, without your name or contact details.",
+      "reason": "Reason for your gym",
+      "request": "Request account deletion",
+      "confirmTitle": "Ask your gym to delete your account?",
+      "consequenceReview": "Your gym reviews the request; you can keep using the app until then.",
+      "consequenceData": "Once approved, your logs, workouts, Pulsy chats and personal details are deleted and cannot be brought back.",
+      "consequenceMemberships": "Your gym keeps its membership payment records without your name.",
+      "confirm": "Send request",
+      "sent": "Request sent to your gym",
+      "pending": "Deletion requested on {{date}}. Your gym will review it.",
+      "rejected": "Your gym did not approve your request of {{date}}.",
+      "rejectedReason": "Reason: {{reason}}"
     }
   }
 }

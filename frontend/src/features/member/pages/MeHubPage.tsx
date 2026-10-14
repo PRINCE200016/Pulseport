@@ -12,6 +12,7 @@ import {
   LogoutOutlined,
   MobileOutlined,
   RightOutlined,
+  SafetyOutlined,
   SettingOutlined,
   TrophyOutlined,
   UserOutlined,
@@ -24,7 +25,7 @@ import { initials } from '../../../components/AccountSheet';
 import { toast } from '../../../app/navigation';
 import { logout } from '../../../api/session';
 import { formatDay, formatMinutes, formatNumber } from '../../../utils/format';
-import { showsAttendance, useMyAttendance, useHome, useProfile } from '../api';
+import { showsAttendance, useMyAttendance, useMyDeleteRequest, useHome, useProfile } from '../api';
 import { MembershipStateTag } from '../components/MembershipAlert';
 import { MemberLanguageSwitch } from '../components/MemberLanguageSwitch';
 import { InstallApp } from '../components/InstallApp';
@@ -51,6 +52,7 @@ export const MeHubPage = () => {
   const profile = useProfile();
   const home = useHome();
   const attendance = useMyAttendance();
+  const deletion = useMyDeleteRequest();
 
   if (profile.isLoading) return <PageSkeleton variant="detail" />;
   if (profile.error || !profile.data) return <QueryError error={profile.error} onRetry={() => void profile.refetch()} />;
@@ -138,6 +140,12 @@ export const MeHubPage = () => {
         />
         <Row to="/app/me/settings" icon={<SettingOutlined />} label={t('member.me.settings')} />
         <Row to="/app/me/password" icon={<KeyOutlined />} label={t('account.changePassword')} />
+        <Row
+          to="/app/me/data"
+          icon={<SafetyOutlined />}
+          label={t('nav.yourData')}
+          detail={deletion.data?.status === 'PENDING' ? t('member.data.hubPending') : undefined}
+        />
       </ul>
 
       <section className="pp-hub-prefs" aria-label={t('member.me.preferences')}>
