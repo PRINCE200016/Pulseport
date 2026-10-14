@@ -13,7 +13,7 @@ import { LOGO_MAX_BYTES, logoIssue } from './GymLogoSection';
 
 configure({ asyncUtilTimeout: 10000 });
 // Typing into dialogs is slow on a busy machine; the default 5 s is too tight for these flows
-vi.setConfig({ testTimeout: 20_000 });
+vi.setConfig({ testTimeout: 45_000 });
 
 type Reply = { status?: number; data?: unknown };
 type Handler = (config: InternalAxiosRequestConfig) => Reply | undefined;

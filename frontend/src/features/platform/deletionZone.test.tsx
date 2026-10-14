@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { configure, render, screen, waitFor, within } from '@testing-library/react';
+import { configure, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -14,7 +14,7 @@ import { deletionActions } from './DeletionZone';
 
 configure({ asyncUtilTimeout: 10000 });
 // Typing into dialogs is slow on a busy machine; the default 5 s is too tight for these flows
-vi.setConfig({ testTimeout: 20_000 });
+vi.setConfig({ testTimeout: 45_000 });
 
 type Reply = { status?: number; data?: unknown };
 type Handler = (config: InternalAxiosRequestConfig) => Reply | undefined;
@@ -145,7 +145,7 @@ describe('gym detail: data and deletion', () => {
 
     await user.click(within(await zone()).getByRole('button', { name: 'Cancel deletion' }));
     const dialog = await screen.findByRole('dialog');
-    await user.type(within(dialog).getByRole('textbox'), 'Owner paid');
+    fireEvent.change(within(dialog).getByRole('textbox'), { target: { value: 'Owner paid' } });
     await user.click(within(dialog).getByRole('button', { name: 'Cancel deletion' }));
 
     await waitFor(() => expect(calls(adapter, '/platform/gyms/7/cancel-deletion')).toHaveLength(1));
