@@ -129,6 +129,8 @@ STOPPED – waiting for approval.
 | D36 | The member's AI buddy is named **Pulsy** by default and greets each member on their first interaction of the day with a template message (no AI call). |
 | D37 | Subscription pricing is **per gym** (decided by the user on 2026-10-13): one subscription plan price covers the whole gym, whatever its number of branches. Platform revenue figures sum subscription payments per gym; branch counts only limit the plan (max_branches). |
 | D38 | **Staff Pulsy** (M6.5, approved by the user on 2026-10-13): Pulsy also assists the Platform Admin, Gym Owners and Branch Admins. Read-only, like the member buddy (D35): it answers from figures the backend computes with the existing tenant-scoped dashboard queries (platform totals; the owner's gym or one branch; the Branch Admin's own branch) and sends the AI **numbers and business names only** (gym and branch names), never member names, phones or emails; when an answer concerns people, the app lists them from its own data behind an action button. Outputs: a reply, action buttons from a fixed per-role catalogue (opening a screen), and drafts (announcement, renewal reminder) that staff edit and post through the normal forms; it never changes data. Owners and Branch Admins need the gym plan's AI flag (ai_buddy_enabled) and a one-time staff AI consent; the Platform Admin needs only the consent. Staff limits: per user per day (AI_STAFF_DAILY_LIMIT, default 30) and for all staff per day (AI_STAFF_DAILY_CAP, default 60), both inside the platform cap (AI_GLOBAL_DAILY_CAP), so staff can never use up the members' replies. Quick questions ("What should I do today?" and the like) and the daily brief are answered from templates without an AI call. Chats are kept 30 days like member chats. |
+| D39 | **Data rights and gym deletion** (M6.2, decided by the user on 2026-10-13). Member deletion requests (one PENDING per member) are decided by the Gym Owner or the Branch Admin of the member's current branch (D5). Approval **anonymises** the member in one transaction: logs, workouts, weights, badges, visits, Buddy chats, recaps, AI usage, notifications, sessions, set-password links and reset codes are deleted; the profile is reset (consents off); name, email and phone are replaced, the password can never match, status INACTIVE, `users.anonymized_at` set. Memberships (the gym's payment records) and transfer history stay with the anonymised account; staff endpoints treat it as not found and it can never be reactivated. The member's old address gets a confirmation email after commit. Member export: `GET /me/data-export` as JSON or XLSX, every own row including sleep times, never the password hash. Gym deletion follows spec 4.9 with the M1.3a transition table: schedule only from BLOCKED, cancel back to BLOCKED, immediate delete only from DELETION_SCHEDULED with the exact gym name. Hard delete removes every row of every table in `TenantTables` (a test compares it with all tables having `gym_id`) in batches of 5000, each in its own short transaction, plus the users' reset codes and the logo; the audit trail is kept, and the gym row stays as a DELETED tombstone without contact details (`purged_at`). An interrupted purge is finished by the daily job (step GYMS_HARD_DELETED), which also deletes gyms whose `deletion_retention_days` have passed. The gym export (ZIP of one XLSX per table) is not enforced before scheduling. |
+| D40 | **Gym logo storage: Cloudinary free tier** (M6.3, decided by the user on 2026-10-13). Signed uploads over the REST API (no SDK); credentials only from `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` (the secret only signs and is never sent or logged); without them the app starts and uploads answer the new error code `STORAGE_UNAVAILABLE` (503). One fixed public id per gym (`pulseport/gyms/{id}/logo`), overwritten and CDN-invalidated on each upload and shrunk to fit 512 x 512 by an incoming transformation. Accepted: PNG, JPEG, WebP detected from the first bytes (SVG refused), at most 1 MB. Only the HTTPS URL is stored (`gyms.logo_url`, D19). `/auth/me` returns `gymName` and `gymLogoUrl` for the member header; the gym profile and the Platform gym detail return `logoUrl`. Provider calls never run inside a database transaction. |
 
 ---
 
@@ -517,7 +519,7 @@ with meaningless tests.
 
 ## 11. Additional error codes (beyond spec 9.2)
 `TOKEN_INVALID` (401), `PASSWORD_CHANGE_REQUIRED` (403), `PHONE_LOGIN_AMBIGUOUS` (400),
-`INVALID_STATUS_TRANSITION` (422), `GYM_REJECTED` (403). Add new ones only with a report note.
+`INVALID_STATUS_TRANSITION` (422), `GYM_REJECTED` (403), `STORAGE_UNAVAILABLE` (503, M6.3: image storage not configured or not answering). Add new ones only with a report note.
 
 ---
 
@@ -527,7 +529,7 @@ with meaningless tests.
 | Production email provider (Gmail SMTP / Brevo / other) | M1.5 |
 | Subscription pricing: per gym or per branch | Decided: per gym (D37) |
 | AI provider, model and API key | M5.3 |
-| Image storage provider for logos | M6.3 |
+| Image storage provider for logos | Decided: Cloudinary free tier (D40) |
 | Frontend design | GATE F0 and mini gates |
 
 ---
