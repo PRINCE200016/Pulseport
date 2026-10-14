@@ -184,6 +184,9 @@ class OpenApiDocumentationIntegrationTest extends IntegrationTestSupport {
             "PATCH /api/v1/platform/gyms/{gymId}/schedule-deletion",
             "PATCH /api/v1/platform/gyms/{gymId}/cancel-deletion",
             "DELETE /api/v1/platform/gyms/{gymId}",
+            // M6.3
+            "PUT /api/v1/owner/gym/logo",
+            "DELETE /api/v1/owner/gym/logo",
             "POST /api/v1/internal/jobs/daily");
 
     @Autowired
