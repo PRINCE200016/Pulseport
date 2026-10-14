@@ -19,17 +19,17 @@ const AREAS: Area[] = [
   {
     name: 'owner',
     signIn: (page) => signIn(page, 'owner@irontemple.demo'),
-    paths: ['/owner', '/owner/members', '/owner/branches', '/owner/reports', '/owner/transfers', '/owner/announcements', '/owner/pulsy'],
+    paths: ['/owner', '/owner/members', '/owner/branches', '/owner/reports', '/owner/transfers', '/owner/announcements', '/owner/pulsy', '/owner/delete-requests', '/owner/gym'],
   },
   {
     name: 'branch',
     signIn: (page) => signIn(page, 'kothrud@irontemple.demo'),
-    paths: ['/branch', '/branch/approvals', '/branch/renewals', '/branch/attendance', '/branch/inactive-members', '/branch/pulsy'],
+    paths: ['/branch', '/branch/approvals', '/branch/renewals', '/branch/attendance', '/branch/inactive-members', '/branch/pulsy', '/branch/delete-requests'],
   },
   {
     name: 'member',
     signIn: (page) => signIn(page, 'aarav.sharma0@member.demo'),
-    paths: ['/app', '/app/log', '/app/progress', '/app/buddy', '/app/me', '/app/me/badges', '/app/me/settings'],
+    paths: ['/app', '/app/log', '/app/progress', '/app/buddy', '/app/me', '/app/me/badges', '/app/me/settings', '/app/me/data'],
   },
 ];
 
