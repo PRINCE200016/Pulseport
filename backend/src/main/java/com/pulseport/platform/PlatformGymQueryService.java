@@ -46,6 +46,7 @@ public class PlatformGymQueryService {
     private final GymSubscriptionRepository gymSubscriptionRepository;
     private final SubscriptionPlanRepository subscriptionPlanRepository;
     private final Clock clock;
+    private final GymDeletionService gymDeletionService;
 
     @Transactional(readOnly = true)
     public PageResponse<GymListItemDto> list(GymStatus status, String city, String search, Pageable pageable) {
@@ -95,7 +96,7 @@ public class PlatformGymQueryService {
         return new GymDetailDto(gym.getId(), gym.getGymCode(), gym.getName(), gym.getOwnerName(), gym.getEmail(),
                 gym.getPhone(), gym.getAddress(), gym.getCity(), gym.getState(), gym.getTimezone(), gym.getStatus(),
                 gym.getRejectionReason(), gym.getCreatedAt(), gym.getApprovedAt(), gym.getBlockedAt(),
-                gym.getDeletionScheduledAt(), owner, branches, usage,
+                gym.getDeletionScheduledAt(), gymDeletionService.dueAt(gym), gym.getDeletedAt(), owner, branches, usage,
                 dto(coverage.current(), plans), dto(coverage.upcoming(), plans), coverage.paidUntil());
     }
 

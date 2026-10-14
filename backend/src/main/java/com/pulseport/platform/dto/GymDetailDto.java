@@ -25,6 +25,9 @@ public record GymDetailDto(
         Instant approvedAt,
         Instant blockedAt,
         Instant deletionScheduledAt,
+        /** When the daily job deletes the data of a DELETION_SCHEDULED gym; otherwise null (M6.2). */
+        Instant deletionDueAt,
+        Instant deletedAt,
         Owner owner,
         List<BranchSummary> branches,
         Usage usage,

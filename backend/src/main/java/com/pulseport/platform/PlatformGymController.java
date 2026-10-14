@@ -1,6 +1,16 @@
 package com.pulseport.platform;
 
 import com.pulseport.common.ApiResponse;
+import com.pulseport.datarights.GymDataExportService;
+import com.pulseport.platform.dto.DeleteGymRequest;
+import com.pulseport.platform.dto.GymDeletedDto;
+import com.pulseport.platform.dto.GymDeletionStatusDto;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import java.io.IOException;
 import com.pulseport.platform.dto.ApproveGymRequest;
 import com.pulseport.platform.dto.CreateGymRequest;
 import com.pulseport.registration.GymRegistrationService;
@@ -34,6 +44,8 @@ public class PlatformGymController {
     private final PlatformGymService platformGymService;
     private final PlatformGymQueryService platformGymQueryService;
     private final GymRegistrationService gymRegistrationService;
+    private final GymDataExportService gymDataExportService;
+    private final GymDeletionService gymDeletionService;
 
     @GetMapping
     @PreAuthorize("hasRole('PLATFORM_ADMIN')")
@@ -114,5 +126,59 @@ public class PlatformGymController {
                                                    @Valid @RequestBody(required = false) OptionalNoteRequest request) {
         String note = request != null ? request.note() : null;
         return ApiResponse.success(platformGymService.changeStatus(gymId, GymAction.ACTIVATE, note), "Gym activated");
+    }
+
+    @GetMapping("/{gymId}/export")
+    @PreAuthorize("hasRole('PLATFORM_ADMIN')")
+    @Operation(summary = "Export all data of a gym (ZIP)",
+            description = "A ZIP with one XLSX per table (gym, branches, users, profiles, plans, memberships, subscriptions, "
+                    + "logs, badges, visits, announcements, notifications, Buddy chats, transfers, deletion requests) and a "
+                    + "README with row counts. Password hashes and QR secrets are left out; timestamps are UTC. Take it "
+                    + "before scheduling a deletion (spec 4.9). 422 INVALID_STATUS_TRANSITION once the gym is DELETED. "
+                    + "Audited (GYM_DATA_EXPORTED).")
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "The ZIP file",
+            content = @Content(mediaType = "application/zip", schema = @Schema(type = "string", format = "binary")))
+    public void export(@PathVariable Long gymId, HttpServletResponse response) throws IOException {
+        GymDataExportService.GymExport export = gymDataExportService.prepare(gymId);
+        response.setContentType("application/zip");
+        response.setHeader(HttpHeaders.CONTENT_DISPOSITION,
+                ContentDisposition.attachment().filename(export.fileName()).build().toString());
+        response.setHeader(HttpHeaders.CACHE_CONTROL, "no-store");
+        gymDataExportService.write(export, response.getOutputStream());
+        response.flushBuffer();
+    }
+
+    @PatchMapping("/{gymId}/schedule-deletion")
+    @PreAuthorize("hasRole('PLATFORM_ADMIN')")
+    @Operation(summary = "Schedule deletion of a gym's data",
+            description = "Allowed only from BLOCKED (export the data first). The gym becomes DELETION_SCHEDULED, its users "
+                    + "get GYM_PENDING_DELETION and the owner is notified. The daily job deletes the data after "
+                    + "deletion_retention_days (deletionDueAt). Optional note. 422 INVALID_STATUS_TRANSITION otherwise.")
+    public ApiResponse<GymDeletionStatusDto> scheduleDeletion(@PathVariable Long gymId,
+                                                             @Valid @RequestBody(required = false) OptionalNoteRequest request) {
+        return ApiResponse.success(gymDeletionService.schedule(gymId, request != null ? request.note() : null),
+                "Deletion scheduled");
+    }
+
+    @PatchMapping("/{gymId}/cancel-deletion")
+    @PreAuthorize("hasRole('PLATFORM_ADMIN')")
+    @Operation(summary = "Cancel a scheduled deletion",
+            description = "Allowed only from DELETION_SCHEDULED; the gym returns to BLOCKED with its data intact. Optional "
+                    + "note. 422 INVALID_STATUS_TRANSITION otherwise.")
+    public ApiResponse<GymDeletionStatusDto> cancelDeletion(@PathVariable Long gymId,
+                                                           @Valid @RequestBody(required = false) OptionalNoteRequest request) {
+        return ApiResponse.success(gymDeletionService.cancel(gymId, request != null ? request.note() : null),
+                "Deletion cancelled");
+    }
+
+    @DeleteMapping("/{gymId}")
+    @PreAuthorize("hasRole('PLATFORM_ADMIN')")
+    @Operation(summary = "Delete a gym permanently now",
+            description = "Hard delete without waiting for the retention period. Only from DELETION_SCHEDULED (422 "
+                    + "INVALID_STATUS_TRANSITION otherwise); confirmName must be the gym's exact name (400 VALIDATION_ERROR). "
+                    + "Removes every row of the gym from every table (the audit trail is kept) and the logo; the gym row stays "
+                    + "as a DELETED tombstone without contact details. Cannot be undone. Audited (GYM_DELETED).")
+    public ApiResponse<GymDeletedDto> delete(@PathVariable Long gymId, @Valid @RequestBody DeleteGymRequest request) {
+        return ApiResponse.success(gymDeletionService.deleteNow(gymId, request.confirmName()), "Gym deleted");
     }
 }
