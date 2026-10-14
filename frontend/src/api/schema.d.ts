@@ -87,7 +87,7 @@ export interface paths {
          * Delete a buddy template
          * @description Removes it for good; nothing references templates.
          */
-        delete: operations["delete"];
+        delete: operations["delete_1"];
         options?: never;
         head?: never;
         patch?: never;
@@ -132,6 +132,30 @@ export interface paths {
         put: operations["update_5"];
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/owner/gym/logo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Upload or replace the gym logo
+         * @description Multipart field 'file': PNG, JPEG or WebP (checked from the file's content; SVG is refused), at most 1 MB. Stored in Cloudinary and shrunk to fit 512 x 512; the gym keeps only the HTTPS URL, which /auth/me returns to every user of the gym for the app header. 400 VALIDATION_ERROR on a wrong type or size; 503 STORAGE_UNAVAILABLE when image storage is not configured or does not answer. Audited.
+         */
+        put: operations["upload"];
+        post?: never;
+        /**
+         * Remove the gym logo
+         * @description The app header shows the PulsePort brand again. Idempotent. Audited.
+         */
+        delete: operations["remove"];
         options?: never;
         head?: never;
         patch?: never;
@@ -662,6 +686,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/delete-request": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My account deletion request
+         * @description The latest request with its status (PENDING, DONE, REJECTED) and the rejection reason; data is null if the member never asked.
+         */
+        get: operations["myDeleteRequest"];
+        put?: never;
+        /**
+         * Request account deletion
+         * @description Sends the request to the Gym Owner and the Branch Admins of the member's branch (in-app). The optional reason is shown to them. 409 DUPLICATE while a request is pending. When staff approve, the account is anonymised and the member is signed out.
+         */
+        post: operations["requestDeletion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/buddy/chat": {
         parameters: {
             query?: never;
@@ -781,7 +829,7 @@ export interface paths {
          * List announcements
          * @description Newest first, expired ones included (active=false). Gym Owner: all, or branchId to see one branch plus the gym-wide ones. Branch Admin: own branch plus the gym-wide ones (read-only).
          */
-        get: operations["list_11"];
+        get: operations["list_12"];
         put?: never;
         /**
          * Post an announcement
@@ -956,6 +1004,26 @@ export interface paths {
         patch: operations["setStatus"];
         trace?: never;
     };
+    "/api/v1/platform/gyms/{gymId}/schedule-deletion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Schedule deletion of a gym's data
+         * @description Allowed only from BLOCKED (export the data first). The gym becomes DELETION_SCHEDULED, its users get GYM_PENDING_DELETION and the owner is notified. The daily job deletes the data after deletion_retention_days (deletionDueAt). Optional note. 422 INVALID_STATUS_TRANSITION otherwise.
+         */
+        patch: operations["scheduleDeletion"];
+        trace?: never;
+    };
     "/api/v1/platform/gyms/{gymId}/reject": {
         parameters: {
             query?: never;
@@ -994,6 +1062,26 @@ export interface paths {
          * @description Allowed from ACTIVE or GRACE. Users can still log in but only see the hold state. 422 INVALID_STATUS_TRANSITION otherwise.
          */
         patch: operations["hold"];
+        trace?: never;
+    };
+    "/api/v1/platform/gyms/{gymId}/cancel-deletion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Cancel a scheduled deletion
+         * @description Allowed only from DELETION_SCHEDULED; the gym returns to BLOCKED with its data intact. Optional note. 422 INVALID_STATUS_TRANSITION otherwise.
+         */
+        patch: operations["cancelDeletion"];
         trace?: never;
     };
     "/api/v1/platform/gyms/{gymId}/block": {
@@ -1216,6 +1304,46 @@ export interface paths {
         patch: operations["changeStatus_2"];
         trace?: never;
     };
+    "/api/v1/manage/delete-requests/{id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Reject a deletion request
+         * @description The member is told the reason (in-app and email). 422 INVALID_STATUS_TRANSITION if already processed. Audited.
+         */
+        patch: operations["reject_1"];
+        trace?: never;
+    };
+    "/api/v1/manage/delete-requests/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Approve: anonymise the member
+         * @description Deletes the member's logs, workouts, weights, badges, visits, Buddy chats, recaps, usage, notifications, sessions and password links; resets the profile; replaces name, email and phone; the account becomes INACTIVE and cannot sign in or be reactivated. Memberships (payment records) and transfer history stay with the anonymised account. Emails the member's old address. Cannot be undone. 422 INVALID_STATUS_TRANSITION if already processed. Audited.
+         */
+        patch: operations["approve_1"];
+        trace?: never;
+    };
     "/api/v1/manage/attendance/{id}/check-out": {
         parameters: {
             query?: never;
@@ -1253,7 +1381,7 @@ export interface paths {
          * Reject a member registration
          * @description The member sees the reason when trying to log in.
          */
-        patch: operations["reject_1"];
+        patch: operations["reject_2"];
         trace?: never;
     };
     "/api/v1/manage/approvals/{memberId}/approve": {
@@ -1273,7 +1401,7 @@ export interface paths {
          * Approve a member
          * @description Issues the member code, activates the account and creates the first membership. The plan must be active and valid at the member's branch. 422 PLAN_LIMIT_REACHED at the gym's max_members.
          */
-        patch: operations["approve_1"];
+        patch: operations["approve_2"];
         trace?: never;
     };
     "/api/v1/test/tenant-probe/users": {
@@ -1409,6 +1537,30 @@ export interface paths {
          * @description Profile, owner, branches, usage against plan limits, current and upcoming subscription.
          */
         get: operations["detail"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete a gym permanently now
+         * @description Hard delete without waiting for the retention period. Only from DELETION_SCHEDULED (422 INVALID_STATUS_TRANSITION otherwise); confirmName must be the gym's exact name (400 VALIDATION_ERROR). Removes every row of the gym from every table (the audit trail is kept) and the logo; the gym row stays as a DELETED tombstone without contact details. Cannot be undone. Audited (GYM_DELETED).
+         */
+        delete: operations["delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/gyms/{gymId}/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export all data of a gym (ZIP)
+         * @description A ZIP with one XLSX per table (gym, branches, users, profiles, plans, memberships, subscriptions, logs, badges, visits, announcements, notifications, Buddy chats, transfers, deletion requests) and a README with row counts. Password hashes and QR secrets are left out; timestamps are UTC. Take it before scheduling a deletion (spec 4.9). 422 INVALID_STATUS_TRANSITION once the gym is DELETED. Audited (GYM_DATA_EXPORTED).
+         */
+        get: operations["export"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1717,6 +1869,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/data-export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Download my data (JSON or XLSX)
+         * @description Everything PulsePort stores about the member: account, profile and consents, memberships, daily logs (with sleep times), workouts, weights, badges, visits, transfers, Buddy chats, recaps and usage, notifications and deletion requests. JSON (default) or XLSX with one sheet per table. Timestamps are UTC. Never includes the password hash. Audited (MEMBER_DATA_EXPORTED).
+         */
+        get: operations["dataExport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/buddy/usage": {
         parameters: {
             query?: never;
@@ -1941,6 +2113,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/manage/delete-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Account deletion requests
+         * @description Newest first; status PENDING, DONE or REJECTED (default all). Scope follows the member's current branch (D5). Gym Owner: every branch, optionally one branchId. Branch Admin: own branch, whatever branchId is passed. Processed requests show the anonymised account (name 'Deleted member').
+         */
+        get: operations["list_11"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/manage/dashboard": {
         parameters: {
             query?: never;
@@ -2092,7 +2284,7 @@ export interface paths {
          * Delete an announcement
          * @description 404 outside the caller's scope. A Branch Admin cannot delete a gym-wide announcement (403 FORBIDDEN).
          */
-        delete: operations["delete_1"];
+        delete: operations["delete_2"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2295,6 +2487,7 @@ export interface components {
             approvedAt?: string;
             /** Format: date-time */
             createdAt?: string;
+            logoUrl?: string;
         };
         BranchRequest: {
             name: string;
@@ -2746,6 +2939,11 @@ export interface components {
             blockedAt?: string;
             /** Format: date-time */
             deletionScheduledAt?: string;
+            /** Format: date-time */
+            deletionDueAt?: string;
+            /** Format: date-time */
+            deletedAt?: string;
+            logoUrl?: string;
             owner?: components["schemas"]["Owner"];
             branches?: components["schemas"]["BranchSummary"][];
             usage?: components["schemas"]["Usage"];
@@ -2905,6 +3103,29 @@ export interface components {
             date?: string;
             weightKg?: number;
             buddyReaction?: string;
+        };
+        DeleteRequestBody: {
+            reason?: string;
+        };
+        ApiResponseMyDeletionRequestDto: {
+            success?: boolean;
+            data?: components["schemas"]["MyDeletionRequestDto"];
+            message?: string;
+            errorCode?: string;
+            fieldErrors?: components["schemas"]["FieldErrorItem"][];
+            requestId?: string;
+        };
+        MyDeletionRequestDto: {
+            /** Format: int64 */
+            id?: number;
+            /** @enum {string} */
+            status?: "PENDING" | "DONE" | "REJECTED";
+            reason?: string;
+            /** Format: date-time */
+            requestedAt?: string;
+            /** Format: date-time */
+            processedAt?: string;
+            rejectionReason?: string;
         };
         BuddyChatRequest: {
             message: string;
@@ -3156,6 +3377,8 @@ export interface components {
             branchId?: number;
             status?: string;
             uiLanguage?: string;
+            gymName?: string;
+            gymLogoUrl?: string;
         };
         ForgotPasswordRequest: {
             email: string;
@@ -3177,6 +3400,29 @@ export interface components {
         };
         PlanStatusRequest: {
             active: boolean;
+        };
+        OptionalNoteRequest: {
+            note?: string;
+        };
+        ApiResponseGymDeletionStatusDto: {
+            success?: boolean;
+            data?: components["schemas"]["GymDeletionStatusDto"];
+            message?: string;
+            errorCode?: string;
+            fieldErrors?: components["schemas"]["FieldErrorItem"][];
+            requestId?: string;
+        };
+        GymDeletionStatusDto: {
+            /** Format: int64 */
+            id?: number;
+            gymCode?: string;
+            name?: string;
+            /** @enum {string} */
+            status?: "PENDING" | "ACTIVE" | "REJECTED" | "GRACE" | "ON_HOLD" | "BLOCKED" | "DELETION_SCHEDULED" | "DELETED";
+            /** Format: date-time */
+            deletionScheduledAt?: string;
+            /** Format: date-time */
+            deletionDueAt?: string;
         };
         ReasonRequest: {
             reason: string;
@@ -3245,9 +3491,6 @@ export interface components {
             amountPaid?: number;
             paymentNote?: string;
         };
-        OptionalNoteRequest: {
-            note?: string;
-        };
         MembershipPlanStatusRequest: {
             active: boolean;
         };
@@ -3274,7 +3517,7 @@ export interface components {
             /** Format: int64 */
             id?: number;
             /** @enum {string} */
-            type?: "GYM_APPROVED" | "GYM_REJECTED" | "GYM_SUBSCRIPTION_EXPIRY" | "GYM_STATUS_CHANGED" | "NEW_REGISTRATION" | "MEMBER_APPROVED" | "MEMBER_REJECTED" | "MEMBERSHIP_EXPIRY" | "MEMBERSHIP_EXPIRED" | "INACTIVITY_NUDGE" | "LOG_REMINDER" | "ANNOUNCEMENT" | "BADGE_EARNED" | "WEEKLY_RECAP_READY";
+            type?: "GYM_APPROVED" | "GYM_REJECTED" | "GYM_SUBSCRIPTION_EXPIRY" | "GYM_STATUS_CHANGED" | "NEW_REGISTRATION" | "MEMBER_APPROVED" | "MEMBER_REJECTED" | "MEMBERSHIP_EXPIRY" | "MEMBERSHIP_EXPIRED" | "INACTIVITY_NUDGE" | "LOG_REMINDER" | "ANNOUNCEMENT" | "BADGE_EARNED" | "WEEKLY_RECAP_READY" | "ACCOUNT_DELETION_REQUESTED" | "ACCOUNT_DELETION_REJECTED";
             title?: string;
             message?: string;
             read?: boolean;
@@ -3299,6 +3542,28 @@ export interface components {
         MemberStatusRequest: {
             /** @enum {string} */
             status: "ACTIVE" | "INACTIVE";
+        };
+        RejectDeletionRequest: {
+            reason: string;
+        };
+        ApiResponseProcessedRequest: {
+            success?: boolean;
+            data?: components["schemas"]["ProcessedRequest"];
+            message?: string;
+            errorCode?: string;
+            fieldErrors?: components["schemas"]["FieldErrorItem"][];
+            requestId?: string;
+        };
+        ProcessedRequest: {
+            /** Format: int64 */
+            id?: number;
+            /** Format: int64 */
+            gymId?: number;
+            /** Format: int64 */
+            memberId?: number;
+            memberCode?: string;
+            /** @enum {string} */
+            status?: "PENDING" | "DONE" | "REJECTED";
         };
         RejectMemberRequest: {
             reason: string;
@@ -4319,6 +4584,44 @@ export interface components {
             /** Format: int32 */
             totalPages?: number;
         };
+        ApiResponsePageResponseDeletionRequestDto: {
+            success?: boolean;
+            data?: components["schemas"]["PageResponseDeletionRequestDto"];
+            message?: string;
+            errorCode?: string;
+            fieldErrors?: components["schemas"]["FieldErrorItem"][];
+            requestId?: string;
+        };
+        DeletionRequestDto: {
+            /** Format: int64 */
+            id?: number;
+            /** Format: int64 */
+            memberId?: number;
+            memberCode?: string;
+            fullName?: string;
+            /** Format: int64 */
+            branchId?: number;
+            branchName?: string;
+            /** @enum {string} */
+            status?: "PENDING" | "DONE" | "REJECTED";
+            reason?: string;
+            /** Format: date-time */
+            requestedAt?: string;
+            /** Format: date-time */
+            processedAt?: string;
+            rejectionReason?: string;
+        };
+        PageResponseDeletionRequestDto: {
+            items?: components["schemas"]["DeletionRequestDto"][];
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            size?: number;
+            /** Format: int64 */
+            totalItems?: number;
+            /** Format: int32 */
+            totalPages?: number;
+        };
         ApiResponseManageDashboardDto: {
             success?: boolean;
             data?: components["schemas"]["ManageDashboardDto"];
@@ -4422,6 +4725,32 @@ export interface components {
             errorCode?: string;
             fieldErrors?: components["schemas"]["FieldErrorItem"][];
             requestId?: string;
+        };
+        DeleteGymRequest: {
+            confirmName: string;
+        };
+        ApiResponseGymDeletedDto: {
+            success?: boolean;
+            data?: components["schemas"]["GymDeletedDto"];
+            message?: string;
+            errorCode?: string;
+            fieldErrors?: components["schemas"]["FieldErrorItem"][];
+            requestId?: string;
+        };
+        GymDeletedDto: {
+            /** Format: int64 */
+            id?: number;
+            gymCode?: string;
+            name?: string;
+            /** @enum {string} */
+            status?: "PENDING" | "ACTIVE" | "REJECTED" | "GRACE" | "ON_HOLD" | "BLOCKED" | "DELETION_SCHEDULED" | "DELETED";
+            /** Format: date-time */
+            deletedAt?: string;
+            /** Format: date-time */
+            purgedAt?: string;
+            rowsDeleted?: {
+                [key: string]: number;
+            };
         };
         ApiResponseInteger: {
             success?: boolean;
@@ -4760,7 +5089,7 @@ export interface operations {
             };
         };
     };
-    delete: {
+    delete_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -4921,6 +5250,107 @@ export interface operations {
                 "application/json": components["schemas"]["UpdateGymProfileRequest"];
             };
         };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseGymProfileDto"];
+                };
+            };
+            /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    upload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseGymProfileDto"];
+                };
+            };
+            /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             /** @description OK */
             200: {
@@ -6916,6 +7346,104 @@ export interface operations {
             };
         };
     };
+    myDeleteRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMyDeletionRequestDto"];
+                };
+            };
+            /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    requestDeletion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["DeleteRequestBody"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMyDeletionRequestDto"];
+                };
+            };
+            /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     chat: {
         parameters: {
             query?: never;
@@ -7280,7 +7808,7 @@ export interface operations {
             };
         };
     };
-    list_11: {
+    list_12: {
         parameters: {
             query: {
                 branchId?: number;
@@ -7713,6 +8241,59 @@ export interface operations {
             };
         };
     };
+    scheduleDeletion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                gymId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["OptionalNoteRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseGymDeletionStatusDto"];
+                };
+            };
+            /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     reject: {
         parameters: {
             query?: never;
@@ -7788,6 +8369,59 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseGymStatusResponse"];
+                };
+            };
+            /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    cancelDeletion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                gymId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["OptionalNoteRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseGymDeletionStatusDto"];
                 };
             };
             /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
@@ -8392,6 +9026,108 @@ export interface operations {
             };
         };
     };
+    reject_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RejectDeletionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseProcessedRequest"];
+                };
+            };
+            /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    approve_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseProcessedRequest"];
+                };
+            };
+            /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     checkOut: {
         parameters: {
             query?: never;
@@ -8441,7 +9177,7 @@ export interface operations {
             };
         };
     };
-    reject_1: {
+    reject_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -8494,7 +9230,7 @@ export interface operations {
             };
         };
     };
-    approve_1: {
+    approve_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -8883,6 +9619,108 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseGymDetailDto"];
+                };
+            };
+            /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                gymId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeleteGymRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseGymDeletedDto"];
+                };
+            };
+            /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    export: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                gymId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The ZIP file */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/zip": string;
                 };
             };
             /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
@@ -9655,6 +10493,57 @@ export interface operations {
             };
         };
     };
+    dataExport: {
+        parameters: {
+            query?: {
+                /** @description json (default) or xlsx */
+                format?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The export file */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
+                };
+            };
+            /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     usage: {
         parameters: {
             query?: never;
@@ -10244,6 +11133,57 @@ export interface operations {
             };
         };
     };
+    list_11: {
+        parameters: {
+            query: {
+                status?: "PENDING" | "DONE" | "REJECTED";
+                branchId?: number;
+                pageable: components["schemas"]["Pageable"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePageResponseDeletionRequestDto"];
+                };
+            };
+            /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     dashboard_1: {
         parameters: {
             query?: {
@@ -10570,7 +11510,7 @@ export interface operations {
             };
         };
     };
-    delete_1: {
+    delete_2: {
         parameters: {
             query?: never;
             header?: never;
