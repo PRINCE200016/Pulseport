@@ -87,7 +87,9 @@ jobs:
         run: |
           STAMP=$(date -u +%Y-%m-%d)
           echo "STAMP=$STAMP" >> "$GITHUB_ENV"
-          pg_dump --format=custom --no-owner --no-privileges --file "pulseport-$STAMP.dump" "$DB_URL"
+          # Only the public schema: every PulsePort table lives there (Flyway). Neon's own schemas, such as
+          # neon_auth, are not ours and the read-only backup role cannot read them.
+          pg_dump --format=custom --no-owner --no-privileges --schema=public --file "pulseport-$STAMP.dump" "$DB_URL"
           ls -lh "pulseport-$STAMP.dump"
 
       - name: Restore into a throwaway database and check it

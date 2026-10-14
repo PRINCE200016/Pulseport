@@ -382,7 +382,7 @@ and a password manager.
 
 ## 9. Database backups (D42)
 
-`.github/workflows/backup.yml` dumps the database every Sunday at 02:00 India time (and on demand from
+`.github/workflows/backup.yml` dumps the database (the `public` schema, which holds every PulsePort table) every Sunday at 02:00 India time (and on demand from
 the Actions tab), restores the dump into a throwaway PostgreSQL (same major version as Neon, 18) in the same run and checks it (tables,
 gyms, users, latest migration), encrypts it with AES-256 and keeps it as a private artifact for 90 days.
 
