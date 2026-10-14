@@ -361,6 +361,34 @@
       "doneTitle": "Member transferred",
       "newPlan": "This member's plan covers only {{branch}}. Record a new plan for {{newBranch}}.",
       "signedOut": "The member was signed out and sees the new branch after logging in."
+    },
+    "deletion": {
+      "title": "Deletion requests",
+      "subtitle": "Members who asked for their account to be deleted.",
+      "filterLabel": "Show requests",
+      "filter": {
+        "PENDING": "Pending",
+        "PROCESSED": "Processed",
+        "ALL": "All"
+      },
+      "requested": "Requested {{when}}",
+      "noReason": "No reason given",
+      "processedOn": "on {{date}}",
+      "approve": "Delete account",
+      "approveTitle": "Delete {{name}}'s account?",
+      "consequenceData": "Their logs, workouts, weights, badges, visits, Pulsy chats and personal details are deleted.",
+      "consequenceMemberships": "Their memberships stay in your records without their name or contact details.",
+      "consequenceSignOut": "They are signed out and get an email that the account was deleted.",
+      "consequenceFinal": "This cannot be undone.",
+      "reject": "Reject",
+      "rejectTitle": "Reject the request of {{name}}?",
+      "rejectHint": "The member sees this reason in the app and by email.",
+      "approved": "The account of {{name}} was deleted",
+      "rejected": "Request of {{name}} rejected",
+      "gone": "This request is no longer here.",
+      "emptyTitle": "No pending deletion requests.",
+      "emptyBody": "When a member asks to delete their account, the request appears here.",
+      "emptyAllTitle": "No deletion requests here."
     }
   }
 }

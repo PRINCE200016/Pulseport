@@ -17,6 +17,7 @@ export type InactiveMember = Schemas['InactiveMemberDto'];
 export type Announcement = Schemas['AnnouncementDto'];
 export type Visit = Schemas['AttendanceDto'];
 export type TransferResult = Schemas['MemberTransferResultDto'];
+export type DeletionRequest = Schemas['DeletionRequestDto'];
 
 /**
  * Row of GET /manage/renewals-due (Design.md 13.2.6). shortcut: the OpenAPI file names this DTO and
@@ -58,6 +59,7 @@ export const staffKeys = {
   inactive: (days: string, branchId: string) => ['staff', 'inactive', days, branchId] as const,
   announcements: (branchId: string) => ['staff', 'announcements', branchId] as const,
   attendance: (date: string, branchId: string) => ['staff', 'attendance', date, branchId] as const,
+  deletionRequests: (status: string, branchId: string) => ['staff', 'delete-requests', status, branchId] as const,
 };
 
 export const useDashboard = (branchId: string) =>

@@ -193,3 +193,8 @@ a.pp-staff-card__title { text-decoration: none; }
 .pp-qr-poster__steps { color: #52646C; font-size: 13px; line-height: 18px; max-width: 32ch; }
 .pp-qr-actions { display: flex; flex-direction: column; gap: 12px; }
 .pp-qr-actions p { margin: 0; }
+
+/* Deletion requests (Design.md 8.8): the member's own words, wrapped */
+.pp-deletion-reason {
+  overflow-wrap: anywhere;
+}

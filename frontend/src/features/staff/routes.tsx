@@ -23,6 +23,7 @@ const AnnouncementsPage = page(() => import('./AnnouncementsPage'), 'Announcemen
 const AnnouncementSheet = page(() => import('./AnnouncementsPage'), 'AnnouncementSheet');
 const AttendancePage = page(() => import('./AttendancePage'), 'AttendancePage');
 const TransferSheet = page(() => import('./TransferSheet'), 'TransferSheet');
+const DeletionRequestsPage = page(() => import('./DeletionRequestsPage'), 'DeletionRequestsPage');
 const StaffPulsyPage = page(() => import('../staffBuddy/StaffPulsyPage'), 'StaffPulsyPage');
 
 /**
@@ -56,6 +57,7 @@ export const staffRoutes = (role: Exclude<StaffRole, 'PLATFORM_ADMIN'>): RouteOb
       { path: 'inactive-members', element: <InactiveMembersPage /> },
       { path: 'announcements', element: <AnnouncementsPage />, children: [{ path: 'new', element: <AnnouncementSheet /> }] },
       { path: 'attendance', element: <AttendancePage /> },
+      { path: 'delete-requests', element: <DeletionRequestsPage /> },
       { path: 'pulsy', element: <StaffPulsyPage /> },
       ...(role === 'BRANCH_ADMIN' ? [{ path: 'qr', element: <QrPage /> }] : []),
     ],
