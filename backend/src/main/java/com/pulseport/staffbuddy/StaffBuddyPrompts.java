@@ -60,9 +60,9 @@ final class StaffBuddyPrompts {
 
     static String unavailable(BuddyLanguage language) {
         return switch (language == null ? BuddyLanguage.ENGLISH : language) {
-            case HINGLISH -> "Abhi main AI se jawab nahi de pa raha. Neeche ke quick questions abhi bhi kaam karte hain.";
-            case HINDI -> "अभी मैं AI से जवाब नहीं दे पा रहा। नीचे दिए गए झटपट सवाल अभी भी काम करते हैं।";
-            case ENGLISH -> "I can't answer with the AI right now. The quick questions below still work.";
+            case HINGLISH -> "Abhi main AI se jawab nahi de pa raha. Quick questions abhi bhi kaam karte hain.";
+            case HINDI -> "अभी मैं AI से जवाब नहीं दे पा रहा। झटपट सवाल अभी भी काम करते हैं।";
+            case ENGLISH -> "I can't answer with the AI right now. The quick questions still work.";
         };
     }
 }

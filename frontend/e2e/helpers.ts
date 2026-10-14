@@ -46,7 +46,7 @@ export const signInAdmin = async (page: Page) => {
 
 /** Reads one value for a test input the UI never exposes (e.g. a branch QR token). */
 export const sql = (query: string): string =>
-  execFileSync('docker', ['exec', process.env.E2E_DB_CONTAINER ?? 'pulseport-db', 'psql', '-U', 'postgres', '-d', 'pulseport', '-tAc', query], {
+  execFileSync('docker', ['exec', process.env.E2E_DB_CONTAINER ?? 'pulseport-db', 'psql', '-U', 'postgres', '-d', process.env.E2E_DB_NAME ?? 'pulseport', '-tAc', query], {
     encoding: 'utf8',
   }).trim();
 

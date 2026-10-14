@@ -14,17 +14,17 @@ const AREAS: Area[] = [
   {
     name: 'platform',
     signIn: signInAdmin,
-    paths: ['/platform', '/platform/gym-requests', '/platform/gyms', '/platform/plans', '/platform/buddy-templates', '/platform/ai-usage', '/platform/settings'],
+    paths: ['/platform', '/platform/gym-requests', '/platform/gyms', '/platform/plans', '/platform/buddy-templates', '/platform/ai-usage', '/platform/pulsy', '/platform/settings'],
   },
   {
     name: 'owner',
     signIn: (page) => signIn(page, 'owner@irontemple.demo'),
-    paths: ['/owner', '/owner/members', '/owner/branches', '/owner/reports', '/owner/transfers', '/owner/announcements'],
+    paths: ['/owner', '/owner/members', '/owner/branches', '/owner/reports', '/owner/transfers', '/owner/announcements', '/owner/pulsy'],
   },
   {
     name: 'branch',
     signIn: (page) => signIn(page, 'kothrud@irontemple.demo'),
-    paths: ['/branch', '/branch/approvals', '/branch/renewals', '/branch/attendance', '/branch/inactive-members'],
+    paths: ['/branch', '/branch/approvals', '/branch/renewals', '/branch/attendance', '/branch/inactive-members', '/branch/pulsy'],
   },
   {
     name: 'member',

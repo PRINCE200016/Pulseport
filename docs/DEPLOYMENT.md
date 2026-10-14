@@ -167,6 +167,8 @@ The address in `MAIL_FROM` must be a sender Brevo has verified, otherwise Brevo 
    | `GEMINI_MODEL`                    | Optional, default `gemini-2.5-flash-lite` |
    | `AI_GLOBAL_DAILY_CAP`             | Optional, default `200` successful AI calls per day for the whole platform (keep below the free-tier daily quota); then template fallbacks |
    | `AI_MEMBER_DAILY_LIMIT`           | Optional, default `20` messages per member per day; a plan's lower `ai_daily_limit_per_member` wins |
+   | `AI_STAFF_DAILY_LIMIT`            | Optional, default `30` Staff Pulsy AI answers per staff user (Platform Admin, owner, Branch Admin) per day (D38); quick questions and the dashboard brief never count |
+   | `AI_STAFF_DAILY_CAP`              | Optional, default `60` Staff Pulsy AI answers per day for all staff together; staff answers also count toward `AI_GLOBAL_DAILY_CAP`, so keep this well below it to leave room for members |
    | `CLOUDINARY_CLOUD_NAME`           | Optional (M6.3, D40). Cloudinary cloud name for gym logos. Without the three Cloudinary values the app starts and logo uploads answer `STORAGE_UNAVAILABLE` |
    | `CLOUDINARY_API_KEY`              | Optional. Cloudinary API key (Console, Settings > API Keys) |
    | `CLOUDINARY_API_SECRET`           | Optional. Cloudinary API secret; only signs upload and delete requests, never sent or logged |

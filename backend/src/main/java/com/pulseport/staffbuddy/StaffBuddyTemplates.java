@@ -39,7 +39,7 @@ final class StaffBuddyTemplates {
         long inactive = num(f, "members_inactive_7_days");
         long logged = num(f, "members_logged_today");
         String summary = l.t(
-                "Today at %s: %s approvals waiting, %s renewals due today (%s this week), %s members inactive for 7+ days, %s logged today.",
+                "Today at %s: approvals waiting %s · renewals due today %s (this week %s) · inactive for 7+ days %s · logged today %s.",
                 "आज %s में: %s मंज़ूरी बाकी, आज %s रिन्यूअल (इस हफ़्ते %s), %s सदस्य 7+ दिन से निष्क्रिय, आज %s ने लॉग किया।",
                 "Aaj %s mein: %s approvals pending, aaj %s renewals (is hafte %s), %s members 7+ din se inactive, aaj %s ne log kiya.")
                 .formatted(f.scopeName(), l.n(approvals), l.n(dueToday), l.n(dueWeek), l.n(inactive), l.n(logged));
@@ -72,7 +72,7 @@ final class StaffBuddyTemplates {
         long blocked = num(f, "gyms_blocked");
         long inactive = num(f, "inactive_gyms_14_days");
         String summary = l.t(
-                "On PulsePort: %s gym requests waiting, %s renewals due in 15 days, %s gyms in grace, %s blocked, %s gyms with no logins for 14 days.",
+                "On PulsePort: gym requests waiting %s · renewals due in 15 days %s · in grace %s · blocked %s · no logins for 14 days %s.",
                 "PulsePort पर: %s जिम अनुरोध बाकी, 15 दिनों में %s रिन्यूअल, %s जिम ग्रेस में, %s ब्लॉक, %s जिम में 14 दिनों से कोई लॉगिन नहीं।",
                 "PulsePort par: %s gym requests pending, 15 din mein %s renewals, %s gyms grace mein, %s blocked, %s gyms mein 14 din se koi login nahi.")
                 .formatted(l.n(requests), l.n(renewals), l.n(grace), l.n(blocked), l.n(inactive));
@@ -104,7 +104,7 @@ final class StaffBuddyTemplates {
                 best = logged;
                 busiest = e.getKey();
             }
-            text.append(l.t("%s: %s active, %s waiting, %s renewals this week, %s logged today. ",
+            text.append(l.t("%s: active %s · waiting %s · renewals this week %s · logged today %s. ",
                     "%s: %s सक्रिय, %s बाकी, इस हफ़्ते %s रिन्यूअल, आज %s ने लॉग किया। ",
                     "%s: %s active, %s pending, is hafte %s renewals, aaj %s ne log kiya. ").formatted(e.getKey(),
                     l.n(((Number) r.get("active_members")).longValue()), l.n(((Number) r.get("pending_approvals")).longValue()),
@@ -121,7 +121,7 @@ final class StaffBuddyTemplates {
         long inactive = num(f, "members_inactive_7_days");
         long dueWeek = num(f, "renewals_due_this_week");
         String text = l.t(
-                "%s members have not logged or visited for 7+ days, and %s memberships end this week. A short friendly call helps most; open the lists to see who.",
+                "Not logged or visited for 7+ days: %s. Memberships ending this week: %s. A short friendly call helps most; open the lists to see who.",
                 "%s सदस्यों ने 7+ दिनों से लॉग या विज़िट नहीं किया, और इस हफ़्ते %s सदस्यता खत्म हो रही हैं। एक छोटी, दोस्ताना कॉल सबसे ज़्यादा मदद करती है; कौन हैं, यह सूची में देखें।",
                 "%s members ne 7+ din se log ya visit nahi kiya, aur is hafte %s memberships khatam ho rahi hain. Ek chhoti friendly call sabse zyada help karti hai; list mein dekho kaun hain.")
                 .formatted(l.n(inactive), l.n(dueWeek));
@@ -135,7 +135,7 @@ final class StaffBuddyTemplates {
         @SuppressWarnings("unchecked")
         List<String> names = (List<String>) f.figures().getOrDefault("inactive_gym_names", List.of());
         String text = l.t(
-                "%s gyms are in grace and %s are blocked; %s renew within 15 days; %s had no logins for 14 days%s.",
+                "In grace: %s · blocked: %s · renewing within 15 days: %s · no logins for 14 days: %s%s.",
                 "%s जिम ग्रेस में हैं और %s ब्लॉक; 15 दिनों में %s का रिन्यूअल; %s में 14 दिनों से कोई लॉगिन नहीं%s।",
                 "%s gyms grace mein hain aur %s blocked; 15 din mein %s ka renewal; %s mein 14 din se koi login nahi%s.")
                 .formatted(l.n(num(f, "gyms_in_grace")), l.n(num(f, "gyms_blocked")), l.n(num(f, "gym_renewals_due_in_15_days")),

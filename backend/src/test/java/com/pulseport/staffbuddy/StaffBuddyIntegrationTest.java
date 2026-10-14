@@ -74,7 +74,7 @@ class StaffBuddyIntegrationTest extends IntegrationTestSupport {
     void briefPerScope() throws Exception {
         String branch = get_(admin1, URL + "/brief").andExpect(status().isOk()).andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
         assertThat((String) JsonPath.read(branch, "$.data.scope")).isEqualTo(fx.gymA().gym().getName() + " · " + fx.gymA().branch1().branch().getName());
-        assertThat((String) JsonPath.read(branch, "$.data.text")).contains(": 1 approvals waiting");
+        assertThat((String) JsonPath.read(branch, "$.data.text")).contains("approvals waiting 1 ·");
         assertThat((List<String>) JsonPath.read(branch, "$.data.actions[*].action")).contains("APPROVALS");
         assertThat((List<Integer>) JsonPath.read(branch, "$.data.actions[?(@.action == 'APPROVALS')].count")).containsExactly(1);
 

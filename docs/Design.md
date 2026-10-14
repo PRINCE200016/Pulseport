@@ -1120,6 +1120,14 @@ After login the app routes by `user.role`: `PLATFORM_ADMIN` → `/platform`, `GY
 - Data: `GET /auth/me`; `POST /auth/logout`; change password per 8.1.
 - Shows name, email, role, gym and branch (read-only), language and theme switches (staff language is stored on the device only, section 14), **Change password**, **Log out** (revokes the refresh token, clears memory, goes to `/login`).
 
+**Pulsy for staff** · `/platform/pulsy`, `/owner/pulsy`, `/branch/pulsy` (M6.5, D38)
+- Data: `GET /staff-buddy/usage`, `GET /staff-buddy/messages?size=50`, `POST /staff-buddy/chat`, `PUT /staff-buddy/consent`, `DELETE /staff-buddy/messages` (13.2.18). Reply language follows the UI: Hindi UI → `HINDI`, else `ENGLISH`.
+- Phone: `PageHeader` "Pulsy" with "Your assistant for today's work. Pulsy reads your figures; it never changes anything." and **Clear chat** (confirm) once there is history; a row of quick-question chips per role (Platform Admin: What should I do today? · Which gyms need attention? · How is revenue?; owner: What should I do today? · How are my branches doing? · Who needs a call?; Branch Admin: What should I do today? · Who needs a call?); the chat (newest at the bottom; staff right in `--pp-primary`, Pulsy left on surface with the Pulse mark), a role welcome bubble when empty, "Pulsy is thinking…" while waiting. Under Pulsy's latest answer: action buttons (label + count, opening the screen from the fixed per-role list) and a draft card (announcement: title and text with **Use in announcement**, which opens New announcement filled in, and **Copy**; reminder: text and **Copy**).
+- Composer: plan without AI → "AI answers are not part of your gym's plan."; no consent → consent card ("Turn on AI answers", what goes to Google, **I agree, turn on**); else text area (max 1000, Enter sends, Shift+Enter new line) + **Send**, meter "{n} of {limit} AI answers left today." + "Only numbers and gym or branch names go to the AI, never member details.", and **Turn off AI answers**. "Quick questions always work: they use your figures, not the AI." whenever AI answers are off.
+- Errors: `AI_LIMIT_REACHED`, `AI_DISABLED`, `CONSENT_REQUIRED` show the API message as a toast and refresh the usage; `fallback` answers are shown like any answer.
+- Dashboards: **Pulsy's brief** card under the needs-action strip on the Platform, owner and branch dashboards (`GET /staff-buddy/brief`, owner's `branchId` follows the dashboard scope): Pulse mark, title, the brief text, action buttons, **Ask Pulsy**. Hidden on error (the dashboard shows the same figures).
+- Nav: "Pulsy" (`CommentOutlined`) in each staff sider: Platform after AI usage, owner and branch after Renewals.
+
 ### 8.7 Later-phase screens (not built in the MVP)
 
 These appeared in earlier drafts. They stay out of the MVP until their endpoints exist (section 14 lists the gap for each): Pulse Buddy chat and proposal card, Buddy templates (platform), AI usage (platform), streaks, badges and weekly recap, announcements, attendance desk and attendance history, inactive members list, member transfers and transfer history, reports, gym data export and deletion, member data download and account deletion, gym branding slot. When one of them is scheduled, its design is added here at the same level of detail as 8.1-8.6.
@@ -1952,7 +1960,7 @@ Audit action codes that can currently appear in the audit log (useful for the `a
 
 - `gymsByStatus` always contains every `GymStatus` key, zero counts included. `totalGyms` excludes `DELETED` and `REJECTED`. `revenue` sums `amountPaid` of non-cancelled subscriptions **recorded** (by `createdAt`) in the current calendar month/year, India time. `renewalsDueIn15Days` uses the same rule as `GET /platform/renewals-due?days=15`. `asOf` is today in Asia/Kolkata.
 - From M4.3 the response also has `inactiveGyms` (count of `ACTIVE`/`GRACE` gyms where nobody — owner, staff or member — logged in during the last 14 days) and `inactiveGymList`: up to 10 of them, longest inactive first, e.g. `[ { "id": 12, "gymCode": "GYM0012", "name": "Shakti Fitness", "lastLoginAt": null } ]` (`lastLoginAt` null = never).
-- From M6.1 the response also has `activeMembers` (ACTIVE members across all gyms except DELETED and REJECTED), `revenueByMonth` (12 entries, oldest first, the current month last, zero months included: `[ { "month": "2026-10", "amount": 45980.00 } ]`, same recording rule as `revenue`; pricing is per gym, D37) and `aiUsage`: `{ "today": 28, "globalDailyCap": 200, "last30Days": 4310, "membersLast30Days": 87 }` (`today` counts chat replies and weekly recaps, the figure the cap uses; `last30Days` and `membersLast30Days` count chat replies from today back 29 days).
+- From M6.1 the response also has `activeMembers` (ACTIVE members across all gyms except DELETED and REJECTED), `revenueByMonth` (12 entries, oldest first, the current month last, zero months included: `[ { "month": "2026-10", "amount": 45980.00 } ]`, same recording rule as `revenue`; pricing is per gym, D37) and `aiUsage`: `{ "today": 28, "globalDailyCap": 200, "last30Days": 4310, "membersLast30Days": 87 }` (`today` counts member chat replies, Staff Pulsy answers (M6.5) and weekly recaps, the figure the cap uses; `last30Days` and `membersLast30Days` count chat replies from today back 29 days).
 - Errors: generic only.
 
 ##### GET /api/v1/platform/ai-usage
@@ -3623,6 +3631,19 @@ All `MEMBER` only (others 403), always the caller's own data (D4). Two switches 
 ##### Configuration (server, environment variables)
 
 `GEMINI_API_KEY` (without it the app starts and every chat is a fallback), `GEMINI_MODEL` (default `gemini-2.5-flash`), `AI_TIMEOUT` (10 s), `AI_MAX_OUTPUT_TOKENS` (300), `AI_MEMBER_DAILY_LIMIT` (20, ceiling over the plan limit), `AI_GLOBAL_DAILY_CAP` (200), `AI_HISTORY_MESSAGES` (6), `AI_CHAT_RETENTION_DAYS` (30).
+
+#### 13.2.18 Staff Pulsy (M6.5, D38)
+
+All endpoints: roles `PLATFORM_ADMIN`, `GYM_OWNER`, `BRANCH_ADMIN` (members 403). Scope comes from the JWT: the platform, the owner's gym (or one branch with `branchId`), the Branch Admin's own branch (`branchId` ignored). Pulsy only reads; it never changes data.
+
+- `GET /api/v1/staff-buddy/brief?branchId=&language=` → `{ "date", "scope", "text", "actions": [ { "action": "APPROVALS", "count": 2 } ] }`. Template text (same as the TODAY quick question): no AI, consent or quota.
+- `POST /api/v1/staff-buddy/chat` body `{ "message"?: string (max 1000), "intent"?: TODAY|BRANCHES|CALL_LIST|GYMS_ATTENTION|REVENUE, "branchId"?, "language"?: ENGLISH|HINDI|HINGLISH }` (message or intent required) → `{ "reply", "actions": [ { "action", "count" } ], "draft": null | { "kind": "ANNOUNCEMENT"|"REMINDER", "title"?, "text" }, "fallback", "remaining" }`.
+  - Intent: answered from templates over the figures; no AI call, no quota; an intent outside the role's set (TODAY all; BRANCHES owner; CALL_LIST owner and Branch Admin; GYMS_ATTENTION and REVENUE Platform Admin) → 400 `VALIDATION_ERROR` on `intent`.
+  - Message: the AI gets only the caller's figures (numbers, gym and branch names, never member names, phones or emails). Checks: gym staff need the gym plan's `ai_buddy_enabled` (403 `AI_DISABLED`), everyone the staff AI consent (422 `CONSENT_REQUIRED`), then the per-user daily limit (429 `AI_LIMIT_REACHED`); a reached staff cap or platform cap, a provider failure or an invalid model reply gives `fallback: true` and gives the reply back.
+  - `actions`: at most 3, always from the caller's list (Platform Admin: GYM_REQUESTS, PLATFORM_RENEWALS, GRACE_GYMS, BLOCKED_GYMS, INACTIVE_GYMS, AI_USAGE; owner and Branch Admin: APPROVALS, RENEWALS, INACTIVE_MEMBERS, MEMBERS, NEW_ANNOUNCEMENT, ATTENDANCE; owner also REPORTS, BRANCHES, TRANSFERS). `draft` only for gym staff: announcement title ≤ 120 and text ≤ 1000; reminder text ≤ 500.
+- `GET /api/v1/staff-buddy/messages?page=&size=` (newest first, 30-day retention), `DELETE /api/v1/staff-buddy/messages` → `{ "deleted": n }` (audited `STAFF_AI_HISTORY_CLEARED`).
+- `GET /api/v1/staff-buddy/usage` → `{ "date", "used", "limit", "remaining", "planEnabled", "consentGiven" }` (never errors). `PUT /api/v1/staff-buddy/consent` body `{ "consent": true|false }` → the usage (audited `STAFF_AI_CONSENT_CHANGED`).
+- Limits: `AI_STAFF_DAILY_LIMIT` per user per day (default 30), `AI_STAFF_DAILY_CAP` for all staff (default 60); staff answers also count toward `AI_GLOBAL_DAILY_CAP` and in the platform dashboard's `aiUsage.today`.
 
 ### 13.3 Backend changelog (newest first)
 
