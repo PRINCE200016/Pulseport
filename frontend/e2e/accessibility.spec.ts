@@ -19,7 +19,7 @@ const AREAS: Area[] = [
   {
     name: 'owner',
     signIn: (page) => signIn(page, 'owner@irontemple.demo'),
-    paths: ['/owner', '/owner/members', '/owner/branches', '/owner/reports', '/owner/transfers', '/owner/announcements', '/owner/pulsy', '/owner/delete-requests', '/owner/gym'],
+    paths: ['/owner', '/owner/members', '/owner/branches', '/owner/reports', '/owner/transfers', '/owner/announcements', '/owner/pulsy', '/owner/delete-requests', '/owner/gym', '/owner/gym-page'],
   },
   {
     name: 'branch',

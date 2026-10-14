@@ -1,5 +1,5 @@
 import { useEffect, useMemo } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Input, Skeleton } from 'antd';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -23,6 +23,7 @@ import {
 } from '../../../components/form/form';
 import { isoToday } from '../../../utils/format';
 import { SaveButton } from '../components/SaveButton';
+import { GymWelcome } from '../../../components/welcome/GymWelcome';
 import '../member.css';
 import '../../../i18n/strings/member';
 
@@ -49,11 +50,17 @@ const Message = ({ title }: { title: string }) => (
   </section>
 );
 
-/** Member join from a branch QR (Design.md 8.1): branch card, short form, consent required. */
+/**
+ * Member join from a branch QR (Design.md 8.1, 8.9): first the gym's welcome page (W1), then on
+ * "Join" the short form with consent required. The step is in the URL (?step=form), so Back returns
+ * to the welcome page.
+ */
 export const JoinPage = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { branchQrToken = '' } = useParams();
+  const [params, setParams] = useSearchParams();
+  const showForm = params.get('step') === 'form';
   const info = useQuery({
     queryKey: ['public', 'join', branchQrToken],
     queryFn: () => http.get<Schemas['JoinInfoResponse']>(`/public/join/${encodeURIComponent(branchQrToken)}`),
@@ -121,6 +128,30 @@ export const JoinPage = () => {
   }
 
   const rateLimited = join.error && toApiError(join.error).code === 'RATE_LIMITED' ? toApiError(join.error).message : null;
+
+  if (!showForm && info.data.page) {
+    return (
+      <GymWelcome
+        gymName={gym}
+        branchName={[info.data.branchName, info.data.branchCity].filter(Boolean).join(', ')}
+        page={info.data.page}
+        joinAction={
+          <StickyActionBar>
+            <SaveButton
+              pulse
+              label={joinLabel(gym, t)}
+              loading={false}
+              saved={false}
+              onClick={() => {
+                setParams({ step: 'form' });
+                window.scrollTo({ top: 0 });
+              }}
+            />
+          </StickyActionBar>
+        }
+      />
+    );
+  }
 
   return (
     <div className="pp-join">

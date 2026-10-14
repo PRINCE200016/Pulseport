@@ -14,7 +14,11 @@ test('a member joins by QR, is approved by the branch admin and saves a first lo
   const memberContext = await browser.newContext();
   const member = await memberContext.newPage();
   await member.goto(`/join/${kothrudToken}`);
+  // The QR opens the gym's welcome page first (add-on W1); Join opens the form
+  await expect(member.getByRole('article', { name: /Welcome to Iron Temple/ })).toBeVisible();
   await expect(member.getByRole('heading', { level: 1 })).toHaveText(/Iron Temple/);
+  await member.getByRole('button', { name: /^Join Iron Temple/ }).click();
+  await expect(member).toHaveURL(/step=form/);
   await member.getByLabel('Full name').fill(name);
   await member.getByLabel('Mobile number').fill(phone);
   await member.getByLabel('Email').fill(email);

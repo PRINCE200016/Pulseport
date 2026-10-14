@@ -1,0 +1,125 @@
+import { describe, expect, it, vi } from 'vitest';
+import { configure, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { createMemoryRouter, RouterProvider } from 'react-router-dom';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { App as AntdApp } from 'antd';
+import { AxiosError, type InternalAxiosRequestConfig } from 'axios';
+import '../../i18n/i18n';
+import '../../i18n/strings/member';
+import { apiClient } from '../../api/axios';
+import { mapsUrl, openNow, whatsappUrl } from '../../components/welcome/GymWelcome';
+import { joinRoutes } from './routes';
+
+configure({ asyncUtilTimeout: 10000 });
+vi.setConfig({ testTimeout: 45_000 });
+// jsdom has no scrolling
+window.scrollTo = vi.fn();
+
+const week = (sunday: { closed: boolean; opens?: string; closes?: string } = { closed: true }) => [
+  ...['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'].map((day) => ({ day, closed: false, opens: '06:00', closes: '22:00' })),
+  { day: 'SUN', ...sunday },
+];
+
+const page = {
+  gymCode: 'GYM0007',
+  logoUrl: 'https://res.cloudinary.com/x/logo.png',
+  tagline: "Pune's friendliest strength gym",
+  about: 'Since 2015.',
+  welcomeMessage: 'Welcome to the family!',
+  facilities: ['CARDIO', 'STEAM_SAUNA'],
+  openingHours: week(),
+  branchAddress: '12 MG Road, Pune',
+  branchPhone: '9876500001',
+  whatsapp: '9876543210',
+  instagram: 'irontemple',
+  website: 'https://irontemple.in',
+  offer: { title: 'Diwali offer', details: '20% off yearly plans', endsOn: '2026-11-05' },
+  photos: [
+    { url: 'https://res.cloudinary.com/x/1.jpg', caption: 'Cardio floor' },
+    { url: 'https://res.cloudinary.com/x/2.jpg', caption: 'Steam room' },
+  ],
+  plans: [
+    { name: 'Monthly', durationDays: 30, price: 1500, accessType: 'ALL_BRANCHES' },
+    { name: 'Yearly', durationDays: 365, accessType: 'ALL_BRANCHES' },
+  ],
+};
+
+const useServer = (data: unknown) => {
+  apiClient.defaults.adapter = vi.fn(async (config: InternalAxiosRequestConfig) => {
+    if (config.url === '/public/join/tok') return { status: 200, data: { success: true, data }, headers: {}, config, statusText: '' };
+    const response = { status: 404, data: { success: false, errorCode: 'NOT_FOUND' }, headers: {}, config, statusText: '' };
+    throw new AxiosError('failed', '404', config, null, response);
+  });
+};
+
+const renderJoin = () => {
+  const router = createMemoryRouter(joinRoutes, { initialEntries: ['/join/tok'] });
+  render(
+    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+      <AntdApp>
+        <RouterProvider router={router} />
+      </AntdApp>
+    </QueryClientProvider>,
+  );
+  return router;
+};
+
+describe('welcome page helpers', () => {
+  it('knows whether the gym is open now', () => {
+    const monday10am = new Date(2026, 9, 12, 10, 0);
+    const monday11pm = new Date(2026, 9, 12, 23, 0);
+    const sunday = new Date(2026, 9, 18, 10, 0);
+    expect(openNow(week(), monday10am)?.open).toBe(true);
+    expect(openNow(week(), monday11pm)?.open).toBe(false);
+    expect(openNow(week(), sunday)).toMatchObject({ open: false, today: { day: 'SUN', closed: true } });
+    expect(openNow([], monday10am)).toBeNull();
+  });
+
+  it('builds the map and WhatsApp links', () => {
+    expect(mapsUrl('Iron Temple', '12 MG Road, Pune')).toBe(
+      'https://www.google.com/maps/search/?api=1&query=Iron%20Temple%2C%2012%20MG%20Road%2C%20Pune',
+    );
+    expect(whatsappUrl('9876543210', 'Iron Temple', 'Hi {gym}')).toBe('https://wa.me/919876543210?text=Hi%20Iron%20Temple');
+  });
+});
+
+describe('branch QR welcome page', () => {
+  it('shows the gym page first, then the join form on Join; Back returns to the page', async () => {
+    const user = userEvent.setup();
+    useServer({ gymName: 'Iron Temple', branchName: 'Kothrud', branchCity: 'Pune', acceptingRegistrations: true, page });
+    const router = renderJoin();
+
+    const welcome = await screen.findByRole('article', { name: 'Welcome to Iron Temple' });
+    expect(within(welcome).getByRole('heading', { name: 'Iron Temple' })).toBeInTheDocument();
+    expect(within(welcome).getByText("Pune's friendliest strength gym")).toBeInTheDocument();
+    expect(within(welcome).getByText('Diwali offer')).toBeInTheDocument();
+    expect(within(welcome).getByText('Steam & sauna')).toBeInTheDocument();
+    expect(within(welcome).getByText('Ask at the desk')).toBeInTheDocument();
+    expect(within(welcome).getByRole('link', { name: /WhatsApp/ })).toHaveAttribute('href', expect.stringContaining('https://wa.me/919876543210'));
+    expect(within(welcome).getByRole('link', { name: /Call/ })).toHaveAttribute('href', 'tel:+919876500001');
+    expect(within(welcome).getByRole('link', { name: /Website/ })).toHaveAttribute('rel', 'noopener noreferrer nofollow');
+    expect(within(welcome).getByRole('link', { name: 'Own a gym? See PulsePort' })).toHaveAttribute('href', '/?ref=GYM0007');
+    expect(within(welcome).getByRole('img', { name: 'Steam room' })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /Join Iron Temple/ }));
+    expect(await screen.findByLabelText(/Full name/)).toBeInTheDocument();
+    expect(router.state.location.search).toBe('?step=form');
+
+    await router.navigate(-1);
+    expect(await screen.findByRole('article', { name: 'Welcome to Iron Temple' })).toBeInTheDocument();
+  });
+
+  it('goes straight to the form when the API sends no page (older backend)', async () => {
+    useServer({ gymName: 'Iron Temple', branchName: 'Kothrud', acceptingRegistrations: true });
+    renderJoin();
+    expect(await screen.findByLabelText(/Full name/)).toBeInTheDocument();
+  });
+
+  it('a paused gym shows only the not-taking-registrations message', async () => {
+    useServer({ gymName: 'Iron Temple', branchName: 'Kothrud', acceptingRegistrations: false, unavailableReason: 'GYM_UNAVAILABLE' });
+    renderJoin();
+    expect(await screen.findByRole('status')).toBeInTheDocument();
+    expect(screen.queryByRole('article')).not.toBeInTheDocument();
+  });
+});

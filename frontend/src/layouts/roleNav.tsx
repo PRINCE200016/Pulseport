@@ -14,6 +14,7 @@ import {
   LineChartOutlined,
   MessageOutlined,
   NotificationOutlined,
+  PictureOutlined,
   QrcodeOutlined,
   ReloadOutlined,
   SettingOutlined,
@@ -73,6 +74,7 @@ export const ROLE_NAV: Record<StaffRole, NavItem[]> = {
     { to: '/owner/branch-admins', labelKey: 'nav.branchAdmins', icon: <IdcardOutlined /> },
     { to: '/owner/plans', labelKey: 'nav.membershipPlans', icon: <CreditCardOutlined /> },
     { to: '/owner/gym', labelKey: 'nav.gymProfile', icon: <ShopOutlined />, groupStart: true },
+    { to: '/owner/gym-page', labelKey: 'nav.gymPage', icon: <PictureOutlined /> },
     { to: '/owner/subscription', labelKey: 'nav.mySubscription', icon: <SettingOutlined /> },
   ],
   BRANCH_ADMIN: [

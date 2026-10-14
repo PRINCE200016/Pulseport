@@ -59,7 +59,8 @@
     "aiUsage": "AI उपयोग",
     "pulsy": "Pulsy",
     "deleteRequests": "हटाने के अनुरोध",
-    "yourData": "आपका डेटा"
+    "yourData": "आपका डेटा",
+    "gymPage": "जिम पेज"
   },
   "roles": {
     "PLATFORM_ADMIN": "प्लेटफ़ॉर्म एडमिन",
@@ -267,6 +268,61 @@
       "REPORTS": "रिपोर्ट",
       "BRANCHES": "ब्रांच",
       "TRANSFERS": "ट्रांसफ़र"
+    }
+  },
+  "welcome": {
+    "label": "{{gym}} में आपका स्वागत है",
+    "photoAlt": "{{gym}}, फ़ोटो {{n}}",
+    "call": "कॉल करें",
+    "whatsapp": "WhatsApp",
+    "whatsappText": "नमस्ते {gym}, मैंने PulsePort पर आपका पेज देखा और जुड़ने के बारे में जानना चाहता/चाहती हूँ।",
+    "directions": "रास्ता",
+    "instagram": "Instagram",
+    "website": "वेबसाइट",
+    "contact": "जिम से संपर्क करें",
+    "openNow": "अभी खुला · {{closes}} तक",
+    "closedNow": "अभी बंद · {{opens}} बजे खुलेगा",
+    "closedToday": "आज बंद",
+    "offer": "ऑफ़र",
+    "offerEnds": "{{date}} तक",
+    "messageFrom": "{{gym}} की ओर से",
+    "about": "हमारे बारे में",
+    "facilities": "सुविधाएँ",
+    "plans": "मेंबरशिप प्लान",
+    "days_one": "{{count}} दिन",
+    "days_other": "{{count}} दिन",
+    "askPrice": "डेस्क पर पूछें",
+    "hours": "खुलने का समय",
+    "closed": "बंद",
+    "address": "पता",
+    "gallery": "जिम के अंदर",
+    "poweredLabel": "PulsePort के बारे में",
+    "poweredBody": "यह जिम PulsePort पर चलता है: मेंबरशिप, रिन्यूअल, प्रोग्रेस ट्रैकिंग और Pulsy, एक AI वर्कआउट साथी, एक ही ऐप में।",
+    "poweredLink": "आपका जिम है? PulsePort देखें",
+    "day": {
+      "MON": "सोमवार",
+      "TUE": "मंगलवार",
+      "WED": "बुधवार",
+      "THU": "गुरुवार",
+      "FRI": "शुक्रवार",
+      "SAT": "शनिवार",
+      "SUN": "रविवार"
+    },
+    "facility": {
+      "CARDIO": "कार्डियो",
+      "STRENGTH": "स्ट्रेंथ ट्रेनिंग",
+      "FUNCTIONAL": "फ़ंक्शनल ट्रेनिंग",
+      "PERSONAL_TRAINING": "पर्सनल ट्रेनिंग",
+      "GROUP_CLASSES": "ग्रुप क्लास",
+      "YOGA": "योग",
+      "ZUMBA": "ज़ुम्बा और डांस",
+      "NUTRITION": "डाइट गाइडेंस",
+      "STEAM_SAUNA": "स्टीम और सॉना",
+      "AIR_CONDITIONED": "एयर-कंडीशन्ड",
+      "LOCKERS": "लॉकर",
+      "SHOWERS": "शावर",
+      "PARKING": "पार्किंग",
+      "WOMEN_FRIENDLY": "महिलाओं के लिए सुविधाजनक"
     }
   }
 }

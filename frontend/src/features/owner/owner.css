@@ -136,3 +136,90 @@
   gap: 8px;
   margin-top: 12px;
 }
+
+/* Gym page editor (Design.md 8.9) */
+.pp-facility-picker {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+}
+.pp-facility-option {
+  margin: 0;
+}
+.pp-hours-editor {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pp-hours-editor__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--pp-border);
+}
+.pp-hours-editor__day {
+  width: 92px;
+  font-weight: 600;
+}
+.pp-hours-editor__times {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.pp-hours-editor__times input {
+  width: 112px;
+}
+.pp-hours-editor__error {
+  flex-basis: 100%;
+  margin: 0;
+}
+.pp-photo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.pp-photo-tile {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+.pp-photo-tile img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--pp-radius-md);
+  border: 1px solid var(--pp-border);
+}
+.pp-photo-tile__cover {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  padding: 2px 8px;
+  border-radius: var(--pp-radius-pill);
+  background: var(--pp-primary);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+}
+.pp-photo-tile__actions {
+  display: flex;
+  gap: 6px;
+}
+.pp-photo-tile--add {
+  min-height: 112px;
+  place-items: center;
+  border: 1px dashed var(--pp-border-strong);
+  border-radius: var(--pp-radius-md);
+}
+.pp-page-preview {
+  border: 1px solid var(--pp-border);
+  border-radius: var(--pp-radius-lg);
+  padding: 0 16px 16px;
+  overflow: hidden;
+}

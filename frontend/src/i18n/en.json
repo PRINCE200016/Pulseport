@@ -59,7 +59,8 @@
     "aiUsage": "AI usage",
     "pulsy": "Pulsy",
     "deleteRequests": "Deletion requests",
-    "yourData": "Your data"
+    "yourData": "Your data",
+    "gymPage": "Gym page"
   },
   "roles": {
     "PLATFORM_ADMIN": "Platform admin",
@@ -267,6 +268,61 @@
       "REPORTS": "Reports",
       "BRANCHES": "Branches",
       "TRANSFERS": "Transfers"
+    }
+  },
+  "welcome": {
+    "label": "Welcome to {{gym}}",
+    "photoAlt": "{{gym}}, photo {{n}}",
+    "call": "Call",
+    "whatsapp": "WhatsApp",
+    "whatsappText": "Hi {gym}, I saw your page on PulsePort and would like to know more about joining.",
+    "directions": "Directions",
+    "instagram": "Instagram",
+    "website": "Website",
+    "contact": "Contact the gym",
+    "openNow": "Open now · until {{closes}}",
+    "closedNow": "Closed now · opens at {{opens}}",
+    "closedToday": "Closed today",
+    "offer": "Offer",
+    "offerEnds": "Until {{date}}",
+    "messageFrom": "A note from {{gym}}",
+    "about": "About us",
+    "facilities": "Facilities",
+    "plans": "Membership plans",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days",
+    "askPrice": "Ask at the desk",
+    "hours": "Opening hours",
+    "closed": "Closed",
+    "address": "Address",
+    "gallery": "Inside the gym",
+    "poweredLabel": "About PulsePort",
+    "poweredBody": "This gym runs on PulsePort: memberships, renewals, progress tracking and Pulsy, an AI workout buddy, in one app.",
+    "poweredLink": "Own a gym? See PulsePort",
+    "day": {
+      "MON": "Monday",
+      "TUE": "Tuesday",
+      "WED": "Wednesday",
+      "THU": "Thursday",
+      "FRI": "Friday",
+      "SAT": "Saturday",
+      "SUN": "Sunday"
+    },
+    "facility": {
+      "CARDIO": "Cardio",
+      "STRENGTH": "Strength training",
+      "FUNCTIONAL": "Functional training",
+      "PERSONAL_TRAINING": "Personal training",
+      "GROUP_CLASSES": "Group classes",
+      "YOGA": "Yoga",
+      "ZUMBA": "Zumba & dance",
+      "NUTRITION": "Diet guidance",
+      "STEAM_SAUNA": "Steam & sauna",
+      "AIR_CONDITIONED": "Air-conditioned",
+      "LOCKERS": "Lockers",
+      "SHOWERS": "Showers",
+      "PARKING": "Parking",
+      "WOMEN_FRIENDLY": "Women-friendly"
     }
   }
 }
