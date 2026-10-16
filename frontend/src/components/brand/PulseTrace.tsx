@@ -1,18 +1,22 @@
+import { useId } from 'react';
 import './brand.css';
 
 interface PulseTraceProps {
   /** Draws left to right on a 1.2 s loop (loading); static under reduced motion. */
   animated?: boolean;
-  /** Flat line with no peak: status pages that are waiting or paused. */
+  /** A level line with no rise: status pages that are waiting or paused. */
   flat?: boolean;
   width?: number;
   className?: string;
 }
 
-/** The brand's only decorative motif (Design.md 1.3): flat line, one sharp peak, flat line. */
+/**
+ * The brand's motif (Design.md 1.3, D46): a momentum line that steps up twice and ends in a dot,
+ * like a training log going up. Used for loading, empty and status states.
+ */
 export const PulseTrace = ({ animated = false, flat = false, width = 160, className }: PulseTraceProps) => (
   <svg
-    className={['pp-trace', animated ? 'pp-trace--animated' : '', className].filter(Boolean).join(' ')}
+    className={['pp-trace', animated ? 'pp-trace--animated' : '', flat ? 'pp-trace--flat' : '', className].filter(Boolean).join(' ')}
     width={width}
     height={(width * 48) / 160}
     viewBox="0 0 160 48"
@@ -22,28 +26,42 @@ export const PulseTrace = ({ animated = false, flat = false, width = 160, classN
   >
     <path
       pathLength={1}
-      d={flat ? 'M2 30 H158' : 'M2 30 H62 L72 30 L80 6 L90 42 L98 30 H158'}
+      d={flat ? 'M6 26 H146' : 'M6 40 H44 L60 27 H90 L106 12 H146'}
       stroke="currentColor"
-      strokeWidth={3}
+      strokeWidth={4}
       strokeLinecap="round"
       strokeLinejoin="round"
     />
+    <circle className="pp-trace__dot" cx={152} cy={flat ? 26 : 12} r={5} />
   </svg>
 );
 
-/** Logo: "port" outline with the pulse passing through, plus the wordmark (Design.md 2.1). */
-export const Logo = ({ wordmark = true, size = 28 }: { wordmark?: boolean; size?: number }) => (
-  <span className="pp-logo">
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
-      <rect x="3" y="3" width="18" height="18" rx="5" stroke="var(--pp-logo-outline)" strokeWidth="2" />
-      <path
-        d="M1 13 H8 L10 13 L12 7 L14 17 L16 13 H23"
-        stroke="var(--pp-pulse)"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
+/** The mark alone: an indigo tile with a bold P and an ember chevron for progress (Design.md 2.1). */
+export const LogoMark = ({ size = 28 }: { size?: number }) => {
+  const gradient = `pp-logo-g${useId().replace(/:/g, '')}`;
+  return (
+    <svg className="pp-logo__mark" width={size} height={size} viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id={gradient} x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="#4F46E5" />
+          <stop offset="1" stopColor="#6D28D9" />
+        </linearGradient>
+      </defs>
+      <rect width="32" height="32" rx="9" fill={`url(#${gradient})`} />
+      <path d="M11 24.5V7.5h6.25a5.25 5.25 0 0 1 0 10.5H11" fill="none" stroke="#FFFFFF" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M18.5 25.5l3.5-3.5 3.5 3.5" fill="none" stroke="#FF8A4C" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
-    {wordmark && <span className="pp-logo__word">PulsePort</span>}
+  );
+};
+
+/** Logo: the mark plus the "PulsePort" wordmark (Design.md 2.1). */
+export const Logo = ({ wordmark = true, size = 28, inverse = false }: { wordmark?: boolean; size?: number; inverse?: boolean }) => (
+  <span className={inverse ? 'pp-logo pp-logo--inverse' : 'pp-logo'}>
+    <LogoMark size={size} />
+    {wordmark && (
+      <span className="pp-logo__word">
+        Pulse<span className="pp-logo__port">Port</span>
+      </span>
+    )}
   </span>
 );

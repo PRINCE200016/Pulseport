@@ -1,29 +1,40 @@
-:root { --pp-logo-outline: #0D4A5E; }
-:root[data-theme="dark"] { --pp-logo-outline: #EEF2F3; }
-
-.pp-logo { display: inline-flex; align-items: center; gap: 8px; color: var(--pp-logo-outline); }
+.pp-logo { display: inline-flex; align-items: center; gap: 10px; color: var(--pp-text); }
+.pp-logo__mark { flex: none; display: block; border-radius: 9px; box-shadow: 0 4px 12px rgba(67, 56, 202, 0.28); }
 .pp-logo__word {
-  font-family: var(--pp-font-display);
-  font-variation-settings: 'wdth' 87.5;
+  font-family: 'Poppins', var(--pp-font-display);
   font-weight: 700;
   font-size: 20px;
   line-height: 1;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
 }
+.pp-logo__port { color: var(--pp-primary); }
+/* On photos and the brand gradient the wordmark is white */
+.pp-logo--inverse { color: #FFFFFF; }
+.pp-logo--inverse .pp-logo__port { color: #C7C4FF; }
 
-.pp-trace { display: block; color: var(--pp-pulse); }
+.pp-trace { display: block; color: var(--pp-primary); }
+.pp-trace__dot { fill: var(--pp-pulse); }
+.pp-trace--flat { color: var(--pp-border-strong); }
+.pp-trace--flat .pp-trace__dot { fill: var(--pp-border-strong); }
 .pp-trace path { stroke-dasharray: 1; stroke-dashoffset: 0; }
-.pp-trace--animated path { animation: pp-trace-draw 1.2s linear infinite both; }
+.pp-trace--animated path { animation: pp-trace-draw 1.2s var(--pp-ease-in-out) infinite both; }
+.pp-trace--animated .pp-trace__dot { animation: pp-trace-dot 1.2s var(--pp-ease-out) infinite both; transform-box: fill-box; transform-origin: center; }
 
 @keyframes pp-trace-draw {
   from { stroke-dashoffset: 1; }
   to { stroke-dashoffset: 0; }
+}
+@keyframes pp-trace-dot {
+  0%, 70% { opacity: 0; transform: scale(0.4); }
+  85%, 100% { opacity: 1; transform: scale(1); }
 }
 
 /* Gym branding in the member header (Design.md 2.3, 8.8): logo at most 32 px tall, name truncated */
 .pp-gym-brand {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   min-width: 0;
   max-width: 100%;
 }
@@ -33,11 +44,13 @@
   max-width: 120px;
   width: auto;
   object-fit: contain;
-  border-radius: 6px;
+  border-radius: 8px;
 }
 .pp-gym-brand__name {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  font-family: var(--pp-font-display);
+  font-weight: 600;
 }

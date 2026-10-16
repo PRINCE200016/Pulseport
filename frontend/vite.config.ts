@@ -9,13 +9,13 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.ico', 'icons/*.png'],
+      includeAssets: ['favicon.ico', 'favicon.svg', 'icons/*.png'],
       manifest: {
         name: 'PulsePort',
         short_name: 'PulsePort',
         description: 'Gym management for every branch, and a pocket wellness tracker for members',
-        theme_color: '#0D4A5E',
-        background_color: '#F5F7F8',
+        theme_color: '#4338CA',
+        background_color: '#F6F6FB',
         display: 'standalone',
         orientation: 'portrait',
         icons: [
