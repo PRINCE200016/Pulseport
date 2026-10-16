@@ -9,6 +9,7 @@ import { formatCurrency, formatNumber } from '../../utils/format';
 import { ListCard, StatCard } from '../../components/ui/Page';
 import { StatusTag } from '../../components/StatusTag';
 import { PulseTrace } from '../../components/brand/PulseTrace';
+import { HeroPhotoLayer } from '../../components/brand/HeroBanner';
 import { FadeIn, Stagger } from '../../components/motion/motion';
 import { useDocumentTitle } from './shared';
 import { rememberReferral } from './referral';
@@ -46,7 +47,8 @@ export const LandingPage = () => {
 const Hero = () => {
   const { t } = useTranslation();
   return (
-    <section className="pp-hero" aria-labelledby="pp-hero-title">
+    <section className="pp-hero pp-hero--photo" aria-labelledby="pp-hero-title">
+      <HeroPhotoLayer photo="gym" />
       <FadeIn className="pp-hero__text">
         <h1 id="pp-hero-title" className="pp-hero__title">
           {t('public.landing.heroTitle')}

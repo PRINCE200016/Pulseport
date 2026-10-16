@@ -1,4 +1,5 @@
 import { Button, Grid } from 'antd';
+import { ExclamationCircleOutlined } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
 import { useQueries, type QueryKey } from '@tanstack/react-query';
 import { toApiError } from '../../api/errors';
@@ -21,6 +22,9 @@ export const QueryError = ({ error, onRetry }: { error: unknown; onRetry?: () =>
   if (apiError.code === 'FORBIDDEN') return <ErrorResult code={403} />;
   return (
     <div className="pp-query-error" role="alert">
+      <span className="pp-query-error__art" aria-hidden="true">
+        <ExclamationCircleOutlined />
+      </span>
       <p className="pp-query-error__title">
         {apiError.code === 'OFFLINE' || apiError.code === 'NETWORK_ERROR' ? t('errors.network') : apiError.message ?? t('errors.generic')}
       </p>

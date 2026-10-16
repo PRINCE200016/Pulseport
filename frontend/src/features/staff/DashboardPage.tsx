@@ -10,11 +10,12 @@ import { StatusTag } from '../../components/StatusTag';
 import { useAuthStore } from '../../store/authStore';
 import { useUrlState } from '../../hooks/useUrlState';
 import { PulsyBriefCard } from '../staffBuddy/PulsyParts';
-import { formatNumber } from '../../utils/format';
+import { formatDay, formatNumber } from '../../utils/format';
 import { useDashboard, useStaff, type MemberRenewalDue } from './api';
 import { BranchScope, RenewalRow, TrendChart } from './components';
 import { RenewSheet } from './RenewSheet';
 import './staff.css';
+import { HeroBanner } from '../../components/brand/HeroBanner';
 
 const greetingKey = (hour: number) => (hour < 12 ? 'morning' : hour < 17 ? 'afternoon' : 'evening');
 
@@ -53,7 +54,10 @@ export const DashboardPage = () => {
   return (
     <div className="pp-page">
       {header}
-      <p className="pp-staff-greeting">{t(`staff.dashboard.greeting.${greetingKey(new Date().getHours())}`, { name: firstName })}</p>
+      <HeroBanner photo="gym">
+        <p className="pp-staff-greeting">{t(`staff.dashboard.greeting.${greetingKey(new Date().getHours())}`, { name: firstName })}</p>
+        <p className="pp-hero-banner__sub">{formatDay(new Date())}</p>
+      </HeroBanner>
 
       <ActionStrip
         label={t('staff.dashboard.needsAction')}

@@ -1,6 +1,8 @@
 import { useEffect, type ReactNode } from 'react';
 import { z } from 'zod';
 import type { TFunction } from 'i18next';
+import { useTranslation } from 'react-i18next';
+import { HeroBanner } from '../../components/brand/HeroBanner';
 import './public-screens.css';
 
 /** Retry-After is in seconds; copy speaks in whole minutes, never 0. */
@@ -27,9 +29,13 @@ export const useDocumentTitle = (title: string) => {
 
 /** The one h1 of a public page plus an optional intro line. */
 export const AuthHeading = ({ title, children }: { title: string; children?: ReactNode }) => {
+  const { t } = useTranslation();
   useDocumentTitle(title);
   return (
     <header className="pp-auth__head">
+      <HeroBanner photo="auth" className="pp-auth-hero">
+        <p className="pp-auth-hero__tagline">{t('public.heroTagline')}</p>
+      </HeroBanner>
       <h1 className="pp-auth__title">{title}</h1>
       {children && <p className="pp-auth__intro">{children}</p>}
     </header>

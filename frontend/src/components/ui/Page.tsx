@@ -160,7 +160,9 @@ interface EmptyStateProps {
 /** Pulse trace + message + the action that fills the screen (Design.md 7.1, 4.1). */
 export const EmptyState = ({ title, description, action }: EmptyStateProps) => (
   <m.div className="pp-empty" role="status" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={motionTokens.base}>
-    <PulseTrace flat width={120} />
+    <span className="pp-empty__art" aria-hidden="true">
+      <PulseTrace width={64} />
+    </span>
     <p className="pp-empty__title">{title}</p>
     {description && <p className="pp-empty__description">{description}</p>}
     {action}

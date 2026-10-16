@@ -1,0 +1,54 @@
+/* Photo heroes (D46): brand gradient underneath, photo fades in, dark overlay keeps text readable */
+.pp-hero-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 400ms var(--pp-ease-out);
+}
+.pp-hero-photo[data-loaded] { opacity: 1; }
+.pp-hero-overlay { position: absolute; inset: 0; background: var(--pp-gradient-hero); }
+
+.pp-hero-banner {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 128px;
+  display: flex;
+  align-items: flex-end;
+  padding: 20px;
+  border-radius: var(--pp-radius-lg);
+  background: var(--pp-hero-fallback);
+  box-shadow: var(--pp-shadow-md);
+  color: #FFFFFF;
+}
+.pp-hero-banner__content { position: relative; z-index: 1; min-width: 0; width: 100%; display: flex; flex-direction: column; gap: 4px; }
+.pp-hero-banner__content :is(h1, h2, h3, p) { color: #FFFFFF; }
+.pp-hero-banner .pp-page-header__subtitle,
+.pp-hero-banner .pp-home__date,
+.pp-hero-banner .pp-hero-banner__sub { color: rgba(255, 255, 255, 0.86); }
+.pp-hero-banner .pp-hero-banner__sub { margin: 0; font-size: 14px; line-height: 20px; }
+.pp-hero-banner .pp-staff-greeting { margin: 0; }
+@media (min-width: 992px) {
+  .pp-hero-banner { min-height: 152px; padding: 28px 32px; }
+}
+
+/* Sign-in pages: a photo band on phone; from md the whole page sits on the photo (PublicLayout) */
+.pp-auth-hero { min-height: 112px; margin: -16px -16px 16px; border-radius: 0 0 var(--pp-radius-lg) var(--pp-radius-lg); box-shadow: none; }
+.pp-auth-hero__tagline { margin: 0; font-family: var(--pp-font-display); font-size: 17px; line-height: 24px; font-weight: 600; max-width: 28ch; }
+@media (min-width: 768px) {
+  .pp-auth-hero { display: none; }
+}
+.pp-public__backdrop { display: none; }
+@media (min-width: 768px) {
+  .pp-public__backdrop { display: block; position: fixed; inset: 0; z-index: 0; background: var(--pp-hero-fallback); }
+  .pp-public--backdrop .pp-public__bar,
+  .pp-public--backdrop .pp-public__main,
+  .pp-public--backdrop .pp-banner { position: relative; z-index: 1; }
+  .pp-public--backdrop .pp-public__bar { background: transparent; }
+  .pp-public--backdrop .pp-public__bar .pp-logo { color: #FFFFFF; }
+  .pp-public--backdrop .pp-public__bar .pp-logo__port { color: #C7C4FF; }
+  .pp-public--backdrop .pp-public__main:not(.pp-public__main--wide) { border: 0; box-shadow: var(--pp-shadow-lg); }
+}

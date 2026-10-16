@@ -8,6 +8,7 @@ import { NotificationBell } from '../components/NotificationBell';
 import { OfflineBar } from '../components/StatusBanner';
 import { GymBrandSlot } from '../components/brand/GymBrandSlot';
 import { initials } from '../components/AccountSheet';
+import { useRouteEnter } from '../components/motion/useRouteEnter';
 import './shell.css';
 import '../i18n/strings/member';
 
@@ -25,6 +26,7 @@ const TABS = [
  */
 export const MemberLayout = () => {
   const { t } = useTranslation();
+  const mainRef = useRouteEnter<HTMLElement>();
   const { pathname } = useLocation();
   const user = useAuthStore((s) => s.user);
   const active = (to: string) => (to === '/app' ? pathname === '/app' : pathname === to || pathname.startsWith(`${to}/`));
@@ -53,7 +55,7 @@ export const MemberLayout = () => {
           </Link>
         </header>
         <OfflineBar />
-        <main id="main" className="pp-shell__main" tabIndex={-1}>
+        <main id="main" className="pp-shell__main" tabIndex={-1} ref={mainRef}>
           <Outlet />
         </main>
       </div>

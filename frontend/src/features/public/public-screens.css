@@ -300,3 +300,30 @@ fieldset.pp-form-group > legend + * { clear: both; }
 .pp-reg-welcome > * + * {
   margin-top: 32px;
 }
+
+/* Landing hero on a gym photo (D46): white text over the brand overlay, an ember call to action */
+.pp-hero--photo {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  margin: -16px -16px 0;
+  padding: 32px 16px;
+  background: var(--pp-hero-fallback);
+  color: #FFFFFF;
+}
+.pp-hero--photo > .pp-hero__text, .pp-hero--photo > .pp-hero__visual { position: relative; z-index: 1; }
+.pp-hero--photo .pp-hero__title { color: #FFFFFF; }
+.pp-hero--photo .pp-hero__sub { color: rgba(255, 255, 255, 0.88); }
+.pp-hero--photo .pp-button-link,
+:root[data-theme='dark'] .pp-hero--photo .pp-button-link { background: #C2410C; color: #FFFFFF; box-shadow: 0 8px 20px rgba(194, 65, 12, 0.35); }
+.pp-hero--photo .pp-landing__secondary { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.6); color: #FFFFFF; }
+@media (hover: hover) and (pointer: fine) {
+  .pp-hero--photo .pp-button-link:hover, :root[data-theme='dark'] .pp-hero--photo .pp-button-link:hover { background: #9A3412; color: #FFFFFF; }
+  .pp-hero--photo .pp-landing__secondary:hover { border-color: #FFFFFF; color: #FFFFFF; background: rgba(255, 255, 255, 0.16); }
+}
+.pp-hero--photo .pp-preview__frame { background: var(--pp-bg); box-shadow: var(--pp-shadow-lg); border: 0; color: var(--pp-text); }
+.pp-hero--photo .pp-preview__caption { color: rgba(255, 255, 255, 0.8); }
+@media (min-width: 768px) {
+  .pp-hero--photo { margin: 0; padding: 48px 40px; border-radius: 28px; box-shadow: var(--pp-shadow-md); }
+}
+.pp-how__step { border-left-color: transparent; border-image: var(--pp-gradient-brand) 1; }

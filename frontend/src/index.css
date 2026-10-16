@@ -71,4 +71,78 @@ h1, h2, h3 { font-family: var(--pp-font-display); text-wrap: balance; }
 @media (hover: hover) and (pointer: fine) {
   .pp-button-link:hover { background: var(--pp-primary-hover); color: var(--pp-surface); }
 }
-:root[data-theme='dark'] .pp-button-link, :root[data-theme='dark'] .pp-button-link:hover { color: #0B2530; }
+.pp-button-link:hover, .pp-button-link:active, .pp-button-link:visited { color: var(--pp-on-primary); }
+:root[data-theme='dark'] .pp-button-link, :root[data-theme='dark'] .pp-button-link:hover { color: var(--pp-on-primary); }
+
+h1, h2, h3 { letter-spacing: -0.01em; }
+
+/* Motion (Design.md 5, D46): transform and opacity only; the reduced-motion rule in tokens.css ends them at once */
+@keyframes pp-rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes pp-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Every page arrives with a short fade and rise (the shells add the class on each route change) */
+.pp-route-enter { animation: pp-rise var(--pp-dur-enter) var(--pp-ease-out) both; }
+
+/* Cards, KPI tiles and list rows enter one after another on first render, at most 8 staggered */
+.pp-stat-grid > *,
+.pp-card-list__items > *,
+.pp-action-strip > *,
+.pp-stagger > * { animation: pp-rise var(--pp-dur-enter) var(--pp-ease-out) both; }
+.pp-stat-grid > :nth-child(2), .pp-card-list__items > :nth-child(2), .pp-action-strip > :nth-child(2), .pp-stagger > :nth-child(2) { animation-delay: 40ms; }
+.pp-stat-grid > :nth-child(3), .pp-card-list__items > :nth-child(3), .pp-action-strip > :nth-child(3), .pp-stagger > :nth-child(3) { animation-delay: 80ms; }
+.pp-stat-grid > :nth-child(4), .pp-card-list__items > :nth-child(4), .pp-action-strip > :nth-child(4), .pp-stagger > :nth-child(4) { animation-delay: 120ms; }
+.pp-stat-grid > :nth-child(5), .pp-card-list__items > :nth-child(5), .pp-stagger > :nth-child(5) { animation-delay: 160ms; }
+.pp-stat-grid > :nth-child(6), .pp-card-list__items > :nth-child(6), .pp-stagger > :nth-child(6) { animation-delay: 200ms; }
+.pp-card-list__items > :nth-child(7), .pp-stagger > :nth-child(7) { animation-delay: 240ms; }
+.pp-card-list__items > :nth-child(n + 8), .pp-stagger > :nth-child(n + 8) { animation-delay: 280ms; }
+.pp-data-table .ant-table-tbody > tr { animation: pp-fade var(--pp-dur-enter) var(--pp-ease-out) both; }
+
+/* Buttons: a soft lift on hover, a press on tap */
+.ant-btn { transition-property: color, background-color, border-color, box-shadow, transform; }
+.ant-btn:not(:disabled):active { transform: scale(0.97); }
+@media (hover: hover) and (pointer: fine) {
+  .ant-btn-primary:not(:disabled):not(.ant-btn-dangerous):hover { box-shadow: 0 8px 20px rgba(67, 56, 202, 0.28); }
+}
+
+/* Modals scale and fade in (AntD's zoom, tuned to the motion tokens) */
+.ant-modal .ant-modal-content { box-shadow: var(--pp-shadow-lg); }
+.ant-zoom-enter, .ant-zoom-appear { animation-duration: var(--pp-dur-sheet) !important; animation-timing-function: var(--pp-ease-out) !important; }
+
+/* Sheets (AntD Drawer from the bottom): never taller than the screen, the body scrolls, a drag handle on top */
+.pp-sheet--bottom .ant-drawer-content-wrapper { max-height: 90vh; max-height: 90dvh; }
+.pp-sheet--bottom .ant-drawer-content { max-height: 90vh; max-height: 90dvh; border-radius: 24px 24px 0 0; }
+.pp-sheet--bottom .ant-drawer-body { min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+.pp-sheet--bottom .ant-drawer-header { position: relative; padding-top: 20px; border-bottom: 0; }
+.pp-sheet--bottom .ant-drawer-header::before {
+  content: '';
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  width: 40px;
+  height: 5px;
+  margin-left: -20px;
+  border-radius: var(--pp-radius-pill);
+  background: var(--pp-border-strong);
+}
+.pp-sheet .ant-drawer-mask { background: rgba(15, 14, 29, 0.5); }
+
+/* Tables: rounded, with the soft card shadow */
+.pp-data-table .ant-table { border-radius: var(--pp-radius-md); box-shadow: var(--pp-shadow-sm); }
+.pp-data-table .ant-table-container { border-radius: var(--pp-radius-md); overflow: hidden; }
+.ant-table-wrapper .ant-table-thead > tr > th { font-weight: 600; font-size: 13px; }
+/* Any table still shown on a phone scrolls sideways inside itself, never the page */
+.ant-table-wrapper { max-width: 100%; }
+.ant-table-content { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+/* Form controls: one radius, a clear focus ring */
+.ant-input, .ant-input-affix-wrapper, .ant-select-selector, .ant-picker, .ant-input-number { transition: border-color var(--pp-dur-fast) var(--pp-ease-out), box-shadow var(--pp-dur-fast) var(--pp-ease-out) !important; }
+.ant-input:focus, .ant-input-affix-wrapper-focused, .ant-select-focused .ant-select-selector, .ant-picker-focused, .ant-input-number-focused {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--pp-primary) 18%, transparent) !important;
+}
+.ant-card { box-shadow: var(--pp-shadow-sm); }

@@ -11,6 +11,7 @@ import { api, keys, type GymStatus } from './api';
 import { RenewalCard } from './Renewals';
 import { PulsyBriefCard } from '../staffBuddy/PulsyParts';
 import './platform.css';
+import { HeroBanner } from '../../components/brand/HeroBanner';
 
 const STATUS_ORDER: GymStatus[] = ['ACTIVE', 'GRACE', 'ON_HOLD', 'BLOCKED', 'PENDING', 'REJECTED', 'DELETION_SCHEDULED'];
 
@@ -20,7 +21,11 @@ const DashboardPage = () => {
   const dashboard = useQuery({ queryKey: keys.dashboard, queryFn: api.dashboard });
   const renewals = useQuery({ queryKey: [...keys.renewals, 'top5'], queryFn: () => api.renewals(15, 0, 5) });
 
-  const header = <PageHeader title={t('platform.dashboard.title')} subtitle={`${t('platform.dashboard.greeting', { name })} ${formatDay(new Date())}`} />;
+  const header = (
+    <HeroBanner photo="platform">
+      <PageHeader title={t('platform.dashboard.title')} subtitle={`${t('platform.dashboard.greeting', { name })} ${formatDay(new Date())}`} />
+    </HeroBanner>
+  );
 
   if (dashboard.isLoading)
     return (

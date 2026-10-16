@@ -21,6 +21,7 @@ import { InstallApp } from '../components/InstallApp';
 import { useHomeInstallHint } from '../install';
 import { readFlag, writeFlag } from '../storage';
 import '../member.css';
+import { HeroBanner } from '../../../components/brand/HeroBanner';
 
 const greetingKey = (hour: number) => (hour < 12 ? 'morning' : hour < 17 ? 'afternoon' : 'evening');
 
@@ -75,10 +76,12 @@ export const HomePage = () => {
 
   return (
     <div className="pp-member-page pp-home">
-      <header className="pp-home__head">
-        <h1 className="pp-home__greeting">{t(`member.home.greeting.${greetingKey(new Date().getHours())}`, { name: firstName })}</h1>
-        <p className="pp-home__date">{formatDay(data.date)}</p>
-      </header>
+      <HeroBanner photo="member" className="pp-home__hero">
+        <header className="pp-home__head">
+          <h1 className="pp-home__greeting">{t(`member.home.greeting.${greetingKey(new Date().getHours())}`, { name: firstName })}</h1>
+          <p className="pp-home__date">{formatDay(data.date)}</p>
+        </header>
+      </HeroBanner>
 
       {data.membership?.alert && (
         <MembershipAlert state={data.membership.state} daysLeft={data.membership.daysLeft} paidUntil={data.membership.paidUntil} />
