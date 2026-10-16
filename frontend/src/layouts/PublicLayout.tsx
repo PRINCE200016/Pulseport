@@ -19,7 +19,7 @@ export const PublicLayout = ({ wide = false }: { wide?: boolean }) => {
     <div className={wide ? 'pp-public' : 'pp-public pp-public--backdrop'}>
       {!wide && (
         <div className="pp-public__backdrop" aria-hidden="true">
-          <HeroPhotoLayer photo="auth" />
+          <HeroPhotoLayer photo="signIn" />
         </div>
       )}
       <a className="pp-skip-link" href="#main">

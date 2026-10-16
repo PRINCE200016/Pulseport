@@ -33,7 +33,7 @@ export const AuthHeading = ({ title, children }: { title: string; children?: Rea
   useDocumentTitle(title);
   return (
     <header className="pp-auth__head">
-      <HeroBanner photo="auth" className="pp-auth-hero">
+      <HeroBanner photo="signIn" className="pp-auth-hero">
         <p className="pp-auth-hero__tagline">{t('public.heroTagline')}</p>
       </HeroBanner>
       <h1 className="pp-auth__title">{title}</h1>

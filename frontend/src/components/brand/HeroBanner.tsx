@@ -6,7 +6,7 @@ import './hero.css';
  * screen needs. If a photo does not load, the brand gradient under it stays.
  */
 const PHOTOS = {
-  auth: '1517836357463-d25dfeac3438',
+  signIn: '1517836357463-d25dfeac3438',
   gym: '1534438327276-14e5300c3a48',
   platform: '1593079831268-3381b0db4a77',
   member: '1583454110551-21f2fa2afe61',
