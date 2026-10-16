@@ -6,7 +6,7 @@
 
 | | |
 |---|---|
-| Version | 1.2 (mobile-first for every role, per-role shells, full screen inventory mapped to every backend endpoint, coverage matrix, backend gaps) |
+| Version | 1.3 (visual refresh R1, section 1.6). 1.2: (mobile-first for every role, per-role shells, full screen inventory mapped to every backend endpoint, coverage matrix, backend gaps) |
 | Date | 11 October 2026 |
 | Audience | Frontend developers, UI/UX designers, QA |
 | Backend status | Kept current by the backend team after every milestone. Implemented so far: Phase 1 (auth, gym onboarding, subscriptions, platform admin) and M2.0–M2.3 (rate limits, gym profile, branches, branch admins, branch QR, membership plans, set-password links, member registration and approvals, member management and memberships, bulk import) , Phase 3 (workout types, member health tracking, staff activity view) and Phase 4 (notifications, reminders, dashboards, demo data). Backend MVP complete. See section 13 and `docs/PROGRESS.md` |
@@ -104,6 +104,38 @@ These rules turn general interface-quality guidance into checks a reviewer can r
 - Forms warn before leaving with unsaved changes (route change or closing a sheet).
 - No gesture-only actions: everything a swipe does also has a visible button.
 
+
+### 1.6 Visual refresh R1 (D46, 17 October 2026)
+
+The user found the first look too close to a hospital app (white and teal, an ECG heartbeat logo) and asked for a premium fitness look, a new logo, photo backgrounds and motion across the app. R1 changes the look only; screens, data and behaviour are unchanged. Where this section and an older rule in sections 1-7 disagree, this section wins. The code is the source for exact values: `src/app/tokens.css`, `src/app/theme.ts`, `src/components/brand/*`.
+
+**Palette.** Indigo replaces Harbour as the primary; Ember (orange) replaces Pulse pink as the member-effort accent; Turmeric stays for achievements; status colours are unchanged. All text pairs pass WCAG AA (checked: primary on white 7.9:1, white on Ember strong 5.2:1, dark-mode tertiary on raised 4.9:1).
+
+| Token | Light | Dark |
+|---|---|---|
+| `--pp-primary` / hover / soft | `#4338CA` / `#3730A3` / `#ECEBFC` | `#A5A1FF` / `#BEBBFF` / `#2A2758` |
+| `--pp-on-primary` | `#FFFFFF` | `#14123A` |
+| `--pp-pulse` (Ember) / strong / soft | `#EA580C` / `#C2410C` / `#FFF0E6` | `#FF8A4C` / `#FF8A4C` / `#3A2014` |
+| `--pp-on-pulse` | `#FFFFFF` | `#1F0E05` |
+| `--pp-bg` / surface / raised | `#F6F6FB` / `#FFFFFF` / `#FFFFFF` | `#0F0E1D` / `#181730` / `#211F3D` |
+| `--pp-border` / strong | `#E3E2EE` / `#C3C1D6` | `#2E2C52` / `#474470` |
+| `--pp-text` / secondary / tertiary | `#17162B` / `#545372` / `#63627F` | `#ECECF7` / `#B0AFCB` / `#8E8DAD` |
+
+Short aliases `--primary`, `--accent`, `--bg`, `--surface` and `--text` point at the tokens so the theme can be changed in one place. Light, dark and system modes stay (Account > Theme).
+
+**Gradients and shadows (replaces "no gradients" and "borders, not shadows" in 1.3, 1.5 and 3.3).** Allowed in exactly these places: the logo mark; the brand gradient (`--pp-gradient-brand`, indigo to violet) on the avatar, the active More tile and the non-zero action-strip items; the Ember gradient on the member Log tab; and the photo overlay (`--pp-gradient-hero`). Cards, KPI tiles, list cards and tables use soft shadows (`--pp-shadow-sm`, lifting to `--pp-shadow-md` on hover with a fine pointer); sheets and modals use `--pp-shadow-lg`. Still no blobs, glows or glassmorphism.
+
+**Radius.** `--pp-radius-sm` 8 px (inputs, tags), `--pp-radius-md` 12 px (buttons, cards), `--pp-radius-lg` 20 px (member cards, hero banners); sheets and modals 20-24 px at the top.
+
+**Typography (replaces the 3.2 families).** Poppins for display (headings, KPI numbers, the wordmark; it includes Devanagari) and Inter for body and UI, with Mukta as the Devanagari body face (first in Hindi). One Google Fonts request. Anek is no longer used.
+
+**Logo (replaces 2.1 and 2.2).** Mark: a rounded tile (radius 9 of 32) in the brand gradient with a bold white "P" and an Ember upward chevron for progress. Wordmark: "Pulse" in the text colour and "Port" in primary, Poppins 700. An inverse lockup (white wordmark) is used on photos. No cross, plus sign, heartbeat trace or other medical shape. Files: `public/favicon.svg`, `public/favicon.ico` (48 px), `public/icons/icon-192.png`, `icon-512.png`, `maskable-512.png` (mark in the 80% safe zone) and `apple-touch-icon.png`; manifest `theme_color` `#4338CA`, `background_color` `#F6F6FB`. The decorative motif (`PulseTrace`) is now a momentum line that steps up twice and ends in an Ember dot, used for loading, empty and status states.
+
+**Photos (replaces "nowhere else" in 1.3).** Free-licence gym photos from Unsplash, loaded from the Unsplash image CDN at 640/1080/1600 px with `srcset`, `loading="lazy"`, `decoding="async"` and no referrer, fading in over the brand gradient (which stays if a photo fails or Data Saver is on), always under the dark overlay so white text keeps at least 4.5:1. Used only in: the sign-in pages (a photo band on phone; from md the whole page sits on the photo behind the centred card), the landing hero, and the greeting banner (`HeroBanner`) on the Platform, Owner/Branch and member Home dashboards.
+
+**More sheet (replaces the 56 px row list in 6.2 and 7.1).** A custom bottom sheet (`components/nav/MoreSheet.tsx`): at most 80% of the dynamic viewport (`80dvh`, with an `80vh` fallback), 24 px top corners, a drag handle, a title with a 44 px close button, a search box when there are more than 8 destinations, then the destinations as icon tiles (44 px icon above a two-line label, about 84 px tall) in a 4-column grid (3 columns below 375 px), grouped under small headings (Operations, Members, Reports and insights, Catalogue, Gym setup, Settings), then the Account row. Only the body scrolls (`overflow-y: auto`, `-webkit-overflow-scrolling: touch`, `overscroll-behavior: contain`) and it keeps `env(safe-area-inset-bottom)` padding. The page behind is locked with the iOS-safe `position: fixed` body lock and its scroll offset is restored on close. It closes on a drag down from the handle (more than 96 px or a fast flick), a scrim tap, the close button, Esc, choosing a tile and any route change; the search text resets each time it opens. Focus moves into the sheet, Tab is trapped, and focus returns to More on close. Generic bottom sheets (`Sheet`) are capped at 90% height with a scrolling body and the same handle.
+
+**Motion (amends section 5).** Pages enter with a 260 ms fade and 8 px rise on each path change (not on query-string changes). KPI tiles, list cards, action-strip items and More tiles enter staggered (40 ms apart, at most 8). Buttons press to `scale(0.97)`; KPI and list cards lift 2 px with a stronger shadow on hover (fine pointer only); modals scale and fade in 280 ms; the More sheet slides up in 280 ms and closes in 220 ms while the scrim fades. Only `transform` and `opacity` animate, and `prefers-reduced-motion` ends every animation at once (delays included).
 
 ---
 
@@ -455,7 +487,7 @@ Restraint: one orchestrated moment per surface, everything else answers a user a
 5. Nothing appears from `scale(0)`. Entering popovers start at `scale(0.96)` + `opacity: 0` and scale from their trigger (`transform-origin` at the trigger); modals stay centred.
 6. Keyboard-initiated actions (Enter to submit, Esc to close, arrow keys in lists) are not animated beyond the default focus ring.
 7. Interruptible: sheets, toggles and toasts use CSS transitions (not keyframes) so a second tap reverses smoothly. A bottom sheet can be dismissed by dragging down (velocity above 0.11 px/ms closes it regardless of distance) and always also by its close button, the scrim and Esc.
-8. Hover motion only under `@media (hover: hover) and (pointer: fine)`. No hover lift on cards, no scroll-triggered entrances, no parallax, no page transitions (skeletons fill the space).
+8. Hover motion only under `@media (hover: hover) and (pointer: fine)`. Cards may lift 2 px on hover and pages enter with a 260 ms fade and rise (R1, 1.6); no scroll-triggered entrances, no parallax.
 9. Stagger only where a list arrives at once and only on first load: 40 ms between items, maximum 6 items staggered, never blocking interaction.
 10. Reduced motion (`prefers-reduced-motion: reduce`): all movement (ring fill, slide-in, scale, trace loop) is removed; short opacity and colour fades (≤ 120 ms) stay because they explain state changes. The Today Pulse ring renders at its final value; the loading trace becomes a static trace with the text "Loading…".
 
@@ -469,7 +501,7 @@ Restraint: one orchestrated moment per surface, everything else answers a user a
 | Bottom sheet / drawer | Slides from its edge (`translateY(100%)` / `translateX(100%)`) with a scrim fading to 45% | open 280 ms, close 200 ms, `--pp-ease-drawer` |
 | Bottom navigation active indicator | Indicator pill moves to the new item | 200 ms, `--pp-ease-in-out` |
 | Loading / WakingUp | Pulse trace draws left to right repeatedly | 1.2 s loop, linear; static under reduced motion |
-| Page transitions | None (instant). Skeletons fill the space | — |
+| Page enter (R1) | The shell main area fades in and rises 8 px on each path change | 260 ms, `--pp-ease-out` |
 
 The Buddy typing indicator and badge celebrations belong to Phase 5 (section 14).
 
@@ -522,7 +554,7 @@ The three admin shells share one `AdminLayout` implementation (6.2) configured p
 ```
 
 - **AppTopBar (56 px):** logo mark (top-level pages) or back arrow (detail pages, 44 px target) left; page title (h3, one line, truncates); notification bell with unread badge (`NotificationBell`) and avatar button right. The avatar opens the **Account sheet**: name, role, gym and branch, language (EN / हिं), theme (System / Light / Dark), Change password, Log out.
-- **BottomNav (64 px + `env(safe-area-inset-bottom)`):** exactly four role destinations plus **More**. Icon 24 px above a 12 px label (labels always visible, no icon-only navigation). Count badges (approvals, renewals) use warning-soft with warning text, never red. Active item: filled icon, Harbour text, indicator pill. **More** opens the `MoreSheet`: a bottom sheet listing the remaining destinations as 56 px rows with icons, followed by the Account rows.
+- **BottomNav (64 px + `env(safe-area-inset-bottom)`):** exactly four role destinations plus **More**. Icon 24 px above a 12 px label (labels always visible, no icon-only navigation). Count badges (approvals, renewals) use warning-soft with warning text, never red. Active item: filled icon, Harbour text, indicator pill. **More** opens the `MoreSheet`: a grouped tile grid in a bottom sheet (section 1.6), followed by the Account row.
 - **Lists:** server lists render as `ListCard` stacks (one card = one record, the whole card is tappable, minimum 44 px tall, chevron right). A **Load more** button at the end (not infinite scroll), so the page number stays in the URL.
 - **Filters:** a search field (always visible) plus a **Filter** button that opens `FilterSheet` (bottom sheet with the filter controls, **Apply** and **Clear** in its sticky footer). Active filters show as removable chips under the search field.
 - **Create / edit forms:** full-screen sheets on phone (route-backed, so Back closes them) with Close (×) and the title in the sheet header and the primary action in a sticky footer.
@@ -676,7 +708,7 @@ Build these in `src/components/` (shared) and `src/features/*/components/` (feat
 | `AppTopBar` | Admin and member top bar (6.2, 6.3) | `title`, `back?`, `scope?` | 56 px; back arrow 44 px target; title truncates to one line; bell + avatar right |
 | `BottomNav` | Phone navigation for every shell | `items[4]`, `more?` | 64 px + safe area; labels always visible; badge counts; active indicator pill moves 200 ms. Replaced by `NavRail` at md and the sider at lg |
 | `NavRail` | Tablet navigation | `items` | 72 px wide, icon + short label, same items as `BottomNav` |
-| `MoreSheet` | Overflow destinations on phone | `items`, `accountItems` | Bottom sheet, 56 px rows, closes on selection, Esc, scrim tap or drag down |
+| `MoreSheet` | Overflow destinations on phone and tablet | `items` (with `group`), `groups`, `footer` | Bottom sheet up to 80dvh, grouped 4-column tile grid, search above 8 items; closes on selection, Esc, scrim tap, close button or drag down (1.6) |
 | `AccountSheet` | Avatar menu | — | Name, role, gym/branch; language, theme, Change password, Log out. Same content as the desktop avatar dropdown |
 | `ListCard` | Phone rendering of a table row | `title`, `status?`, `meta`, `keyValue`, `to?`, `actions?` | Whole card tappable (link, supports open-in-new-tab on desktop), min 44 px, max 4 lines, ⋯ action sheet |
 | `FilterSheet` | Phone filters | `filters[]`, `value`, `onApply` | Bottom sheet; sticky **Apply** / **Clear**; writes to the URL query on Apply |
