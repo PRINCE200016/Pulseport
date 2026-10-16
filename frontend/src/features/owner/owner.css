@@ -32,7 +32,7 @@
   background: #FFFFFF; /* a QR code needs a light quiet zone in dark mode too */
 }
 .pp-qr-preview img { display: block; width: 176px; height: 176px; image-rendering: pixelated; }
-.pp-qr-preview .pp-muted { color: #52646C; text-align: center; font-size: 13px; }
+.pp-qr-preview .pp-muted { color: #545372; text-align: center; font-size: 13px; }
 
 /* Switch with a label and helper text; the whole row is the hit area */
 .pp-switch-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px; cursor: pointer; }

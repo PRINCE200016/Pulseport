@@ -121,7 +121,7 @@ export const TodayPulse = ({ date, steps, sleepMinutes, water, goals }: TodayPul
                     <path
                       d={`M${C - 3} ${C - ring.r} l2.2 2.2 l4 -4.4`}
                       fill="none"
-                      stroke="#1C2A31"
+                      stroke="#17162B"
                       strokeWidth={1.8}
                       strokeLinecap="round"
                       strokeLinejoin="round"

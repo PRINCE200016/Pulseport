@@ -14,7 +14,7 @@
   display: flex;
   align-items: flex-end;
   padding: 16px;
-  background: linear-gradient(135deg, #0d4a5e 0%, #136b85 60%, #e8445a 140%);
+  background: var(--pp-hero-fallback);
   overflow: hidden;
 }
 .pp-welcome__hero--photo {
