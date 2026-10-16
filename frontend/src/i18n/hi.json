@@ -60,7 +60,18 @@
     "pulsy": "Pulsy",
     "deleteRequests": "हटाने के अनुरोध",
     "yourData": "आपका डेटा",
-    "gymPage": "जिम पेज"
+    "gymPage": "जिम पेज",
+    "close": "बंद करें",
+    "moreSearch": "मेन्यू में खोजें…",
+    "moreNoMatch": "मेन्यू में \"{{query}}\" से कुछ नहीं मिला",
+    "groups": {
+      "operations": "संचालन",
+      "members": "सदस्य",
+      "insights": "रिपोर्ट और जानकारी",
+      "catalogue": "कैटलॉग",
+      "setup": "जिम सेटअप",
+      "settings": "सेटिंग्स"
+    }
   },
   "roles": {
     "PLATFORM_ADMIN": "प्लेटफ़ॉर्म एडमिन",

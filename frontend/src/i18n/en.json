@@ -60,7 +60,18 @@
     "pulsy": "Pulsy",
     "deleteRequests": "Deletion requests",
     "yourData": "Your data",
-    "gymPage": "Gym page"
+    "gymPage": "Gym page",
+    "close": "Close",
+    "moreSearch": "Search the menu…",
+    "moreNoMatch": "Nothing in the menu matches \"{{query}}\"",
+    "groups": {
+      "operations": "Operations",
+      "members": "Members",
+      "insights": "Reports and insights",
+      "catalogue": "Catalogue",
+      "setup": "Gym setup",
+      "settings": "Settings"
+    }
   },
   "roles": {
     "PLATFORM_ADMIN": "Platform admin",

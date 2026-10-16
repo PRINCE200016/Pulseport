@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { screen, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { Route } from 'react-router-dom';
 import { AdminLayout } from './AdminLayout';
 import { MemberLayout } from './MemberLayout';
@@ -47,6 +47,63 @@ describe('shells', () => {
     for (const label of ['Branches', 'Branch admins', 'Membership plans', 'Gym profile', 'My subscription']) {
       expect(screen.queryByRole('link', { name: label })).not.toBeInTheDocument();
     }
+  });
+
+  describe('More sheet', () => {
+    const openMore = () => fireEvent.click(within(bottomNav()).getByRole('button', { name: 'More' }));
+    const sheet = () => screen.getByRole('dialog', { name: 'More' });
+    const closed = () => waitFor(() => expect(screen.queryByRole('dialog', { name: 'More' })).not.toBeInTheDocument());
+
+    it('shows the owner overflow as grouped tiles with a search box, and locks the page', () => {
+      signIn('GYM_OWNER');
+      renderAt('/owner/reports', <Route path="/owner/*" element={<AdminLayout role="GYM_OWNER" />} />);
+      openMore();
+      expect(within(bottomNav()).getByRole('button', { name: 'More' })).toHaveAttribute('aria-expanded', 'true');
+      const headings = within(sheet()).getAllByRole('heading', { level: 3 }).map((h) => h.textContent);
+      expect(headings).toEqual(['Operations', 'Members', 'Reports and insights', 'Gym setup']);
+      expect(within(sheet()).getByRole('link', { name: 'Reports' })).toHaveAttribute('aria-current', 'page');
+      expect(within(sheet()).queryByRole('link', { name: 'Approvals' })).not.toBeInTheDocument();
+      expect(document.body.style.position).toBe('fixed');
+
+      fireEvent.change(within(sheet()).getByRole('searchbox', { name: 'Search the menu…' }), { target: { value: 'branch' } });
+      expect(within(sheet()).getAllByRole('link').map((l) => l.textContent)).toEqual(['Branches', 'Branch admins']);
+      fireEvent.change(within(sheet()).getByRole('searchbox'), { target: { value: 'zzz' } });
+      expect(within(sheet()).getByRole('status')).toHaveTextContent('Nothing in the menu matches "zzz"');
+    });
+
+    it('has no search box when the menu is short', () => {
+      signIn('BRANCH_ADMIN');
+      renderAt('/branch', <Route path="/branch/*" element={<AdminLayout role="BRANCH_ADMIN" />} />);
+      openMore();
+      expect(within(sheet()).queryByRole('searchbox')).not.toBeInTheDocument();
+      expect(within(sheet()).getByRole('link', { name: 'QR poster' })).toBeInTheDocument();
+    });
+
+    it('closes on the close button, Esc, the scrim and a chosen tile, and opens again each time', async () => {
+      signIn('BRANCH_ADMIN');
+      renderAt('/branch', <Route path="/branch/*" element={<AdminLayout role="BRANCH_ADMIN" />} />);
+
+      openMore();
+      fireEvent.click(within(sheet()).getByRole('button', { name: 'Close' }));
+      await closed();
+      expect(document.body.style.position).toBe('');
+
+      openMore();
+      fireEvent.keyDown(sheet(), { key: 'Escape' });
+      await closed();
+
+      openMore();
+      fireEvent.click(screen.getByTestId('more-scrim'));
+      await closed();
+
+      openMore();
+      fireEvent.click(within(sheet()).getByRole('link', { name: 'Attendance' }));
+      await closed();
+      expect(within(bottomNav()).getByRole('button', { name: 'More' })).toHaveAttribute('aria-expanded', 'false');
+
+      openMore();
+      expect(within(sheet()).getByRole('link', { name: 'Attendance' })).toHaveAttribute('aria-current', 'page');
+    });
   });
 
   it('gives members five tabs with Log in the middle and no grace banner', () => {

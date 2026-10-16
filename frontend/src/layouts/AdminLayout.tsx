@@ -7,14 +7,15 @@ import { formatDay } from '../utils/format';
 import { ArrowLeftOutlined, EllipsisOutlined } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
 import { useAuthStore, homeFor } from '../store/authStore';
-import { ROLE_NAV, isActive, type StaffRole } from './roleNav';
+import { NAV_GROUPS, ROLE_NAV, isActive, type StaffRole } from './roleNav';
 import { BottomNav, NavRail } from '../components/nav/BottomNav';
-import { Sheet } from '../components/Sheet';
+import { MoreSheet } from '../components/nav/MoreSheet';
 import { AccountSheet, initials } from '../components/AccountSheet';
 import { NotificationBell } from '../components/NotificationBell';
 import { OfflineBar, StatusBanner } from '../components/StatusBanner';
 import { Logo } from '../components/brand/PulseTrace';
 import { useChromeBack, useChromeTitle } from '../app/chrome';
+import { useRouteEnter } from '../components/motion/useRouteEnter';
 import './shell.css';
 import '../i18n/strings/admin';
 
@@ -24,6 +25,7 @@ import '../i18n/strings/admin';
  */
 export const AdminLayout = ({ role }: { role: StaffRole }) => {
   const { t } = useTranslation();
+  const mainRef = useRouteEnter<HTMLElement>();
   const { pathname } = useLocation();
   const user = useAuthStore((s) => s.user);
   const gymStatus = useAuthStore((s) => s.gymStatus);
@@ -42,6 +44,9 @@ export const AdminLayout = ({ role }: { role: StaffRole }) => {
   useEffect(() => {
     document.title = `${title} · PulsePort`;
   }, [title]);
+
+  // Any navigation (a tile, back, a link elsewhere) leaves the More sheet closed
+  useEffect(() => setMoreOpen(false), [pathname]);
 
   const counts = useNavCounts(role);
   const badgeFor = (to: string) => counts[to];
@@ -149,46 +154,46 @@ export const AdminLayout = ({ role }: { role: StaffRole }) => {
         <OfflineBar />
         {graceCopy && <StatusBanner tone="warning">{graceCopy}</StatusBanner>}
 
-        <main id="main" className="pp-shell__main" tabIndex={-1}>
+        <main id="main" className="pp-shell__main" tabIndex={-1} ref={mainRef}>
           <Outlet />
         </main>
       </div>
 
       <BottomNav items={navEntries} more={more} />
 
-      <Sheet open={moreOpen} onClose={() => setMoreOpen(false)} title={t('nav.more')}>
-        <ul className="pp-sheet-list">
-          {overflow.map((item) => (
-            <li key={item.to}>
-              <Link
-                to={item.to}
-                className="pp-sheet-row"
-                aria-current={isActive(item, pathname, home) ? 'page' : undefined}
-                onClick={() => setMoreOpen(false)}
-              >
-                {item.icon}
-                {t(item.labelKey)}
-              </Link>
-            </li>
-          ))}
-          <li className="pp-sheet-divider" role="separator" />
-          <li>
-            <button
-              type="button"
-              className="pp-sheet-row"
-              onClick={() => {
-                setMoreOpen(false);
-                setAccountOpen(true);
-              }}
-            >
-              <span className="pp-avatar" aria-hidden="true">
-                {initials(user?.fullName)}
-              </span>
-              {t('account.title')}
-            </button>
-          </li>
-        </ul>
-      </Sheet>
+      <MoreSheet
+        open={moreOpen}
+        onClose={() => setMoreOpen(false)}
+        title={t('nav.more')}
+        groups={NAV_GROUPS.map((key) => ({ key, label: t(`nav.groups.${key}`) }))}
+        items={overflow.map((item) => {
+          const badge = badgeFor(item.to);
+          return {
+            to: item.to,
+            label: t(item.labelKey),
+            icon: item.icon,
+            group: item.group ?? 'operations',
+            active: isActive(item, pathname, home),
+            badge: badge?.count,
+            badgeLabel: badge ? t(badge.labelKey, { count: badge.count }) : undefined,
+          };
+        })}
+        footer={
+          <button
+            type="button"
+            className="pp-sheet-row pp-pressable"
+            onClick={() => {
+              setMoreOpen(false);
+              setAccountOpen(true);
+            }}
+          >
+            <span className="pp-avatar" aria-hidden="true">
+              {initials(user?.fullName)}
+            </span>
+            {t('account.title')}
+          </button>
+        }
+      />
       <AccountSheet open={accountOpen} onClose={() => setAccountOpen(false)} />
     </div>
   );

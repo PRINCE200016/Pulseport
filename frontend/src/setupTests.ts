@@ -40,3 +40,6 @@ if (typeof Blob.prototype.text !== 'function') {
     });
   };
 }
+
+// jsdom has no scrolling; the sheet scroll lock restores the offset with scrollTo
+window.scrollTo = (() => {}) as typeof window.scrollTo;
