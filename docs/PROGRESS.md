@@ -50,16 +50,16 @@ See `docs/MASTER_PLAN.md` for milestone scope. Statuses: TODO, IN_PROGRESS, WAIT
 | W3 (add-on) | DONE   | 2026-10-15 | (see W1) | Branded HTML emails; PDF welcome kit for members, onboarding kit for owners (with branch join QR), quick start for Branch Admins; "registration received" emails; PulsePort referral footer everywhere (D44). Not tried against live Brevo/Cloudinary |
 | R1 (UI refresh) | DONE | 2026-10-17 | 201 frontend, 15 E2E incl. 10 axe scans (light + dark) | New More bottom sheet (scrolls, drag/scrim/close/Esc/selection close, grouped tile grid with search, body scroll lock); new logo, favicon and PWA icons; Indigo + Ember palette; Poppins + Inter; photo heroes on sign-in, landing and dashboards; soft shadows and motion (D46, Design.md 1.6). Frontend only |
 | R2 (plans + mobile) | DONE | 2026-10-20 | see report | Plan descriptions and up to 12 benefits for subscription and membership plans, with quick-add suggestions, shown on pricing, My subscription, the gym welcome page and the member Membership page (V19, D47). Mobile pass of every route at 360 px (Chromium) and 375 px (WebKit): gallery overflow, badge tiles, hours editor, switches, wrapping buttons, iOS font weight (Design.md 8.11, 8.12) |
-| M7.1 | TODO | | | Plan tiers and feature gating (V21, D48) |
-| M7.2 | TODO | | | Enquiries and trial passes (V22) |
-| M7.3 | TODO | | | Member self check-in by QR and at-risk list (V23) |
-| M7.4 | TODO | | | Membership freeze (V24) |
-| M7.5 | TODO | | | Trainers and personal training packages (V25) |
-| M7.6 | TODO | | | Classes and slot booking (V26) |
-| M7.7 | TODO | | | Workout and diet plans (V27) |
-| M7.8 | TODO | | | Member referral rewards (V28) |
-| M7.9 | TODO | | | Staff attendance and payroll summary (V29) |
+| M7.1 | TODO | | | Plan tiers and feature gating (V22, D48) |
+| M7.2 | TODO | | | Enquiries and trial passes (V23) |
+| M7.3 | TODO | | | Member self check-in by QR and at-risk list (V24) |
+| M7.4 | TODO | | | Membership freeze (V25) |
+| M7.5 | TODO | | | Trainers and personal training packages (V26) |
+| M7.6 | TODO | | | Classes and slot booking (V27) |
+| M7.7 | TODO | | | Workout and diet plans (V28) |
+| M7.8 | TODO | | | Member referral rewards (V29) |
+| M7.9 | TODO | | | Staff attendance and payroll summary (V30) |
 | M7.10 | TODO | | | Owner money dashboard |
-| M7.11 | TODO | | | WhatsApp one-tap reminders (V30, D50) |
-| M7.12 | TODO | | | Android app with automatic health sync from Health Connect (V31, D49) |
+| M7.11 | TODO | | | WhatsApp one-tap reminders (V31, D50) |
+| M7.12 | TODO | | | Android app with automatic health sync from Health Connect (V32, D49) |
 | F7        | DONE   | 2026-10-14 | 184 frontend, 15 E2E | Mini gate: designed in the existing style (Design.md 8.8, 13.2.19-20), logo in the member app only. Member Profile › Your data (Excel/JSON download, deletion request with status); staff Deletion requests (approve with consequences, reject with reason, Pending/Processed/All); Platform gym detail Data and deletion (export ZIP, schedule, cancel, delete with the exact name, scheduled/deleted banners); owner Gym profile logo (upload, replace, remove); gym logo and name in the member header; notification icons and links for the two new types. Found in the browser check: an empty /me/delete-request envelope broke the page (fixed, regression test). Reports and AI usage screens came with M6.1 |
