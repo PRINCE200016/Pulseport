@@ -8,7 +8,7 @@ import { AxiosError, type InternalAxiosRequestConfig } from 'axios';
 import '../../i18n/i18n';
 import '../../i18n/strings/member';
 import { apiClient } from '../../api/axios';
-import { mapsUrl, openNow, whatsappUrl } from '../../components/welcome/GymWelcome';
+import { directionsUrl, mapsUrl, openNow, whatsappUrl } from '../../components/welcome/GymWelcome';
 import { joinRoutes } from './routes';
 
 configure({ asyncUtilTimeout: 10000 });
@@ -82,6 +82,17 @@ describe('welcome page helpers', () => {
     );
     expect(whatsappUrl('9876543210', 'Iron Temple', 'Hi {gym}')).toBe('https://wa.me/919876543210?text=Hi%20Iron%20Temple');
   });
+
+  it('directions navigate to the exact location, else the owner’s link, else an address search (D52)', () => {
+    const base = { gymName: 'Iron Temple', address: '12 MG Road, Pune' };
+    expect(directionsUrl({ ...base, latitude: 18.52043, longitude: 73.856744, mapUrl: 'https://maps.app.goo.gl/x' })).toBe(
+      'https://www.google.com/maps/dir/?api=1&destination=18.52043,73.856744',
+    );
+    expect(directionsUrl({ ...base, mapUrl: 'https://maps.app.goo.gl/x' })).toBe('https://maps.app.goo.gl/x');
+    expect(directionsUrl(base)).toBe(mapsUrl('Iron Temple', '12 MG Road, Pune'));
+    // Only the gym name would search for any gym of that name
+    expect(directionsUrl({ gymName: 'Iron Temple' })).toBeUndefined();
+  });
 });
 
 describe('branch QR welcome page', () => {
@@ -111,6 +122,27 @@ describe('branch QR welcome page', () => {
 
     await router.navigate(-1);
     expect(await screen.findByRole('article', { name: 'Welcome to Iron Temple' })).toBeInTheDocument();
+  });
+
+  it('Directions go to the branch location the owner set, and are hidden without any location (D52)', async () => {
+    useServer({
+      gymName: 'Iron Temple',
+      branchName: 'Kothrud',
+      acceptingRegistrations: true,
+      page: { ...page, branchLatitude: 18.52043, branchLongitude: 73.856744 },
+    });
+    renderJoin();
+    const welcome = await screen.findByRole('article', { name: 'Welcome to Iron Temple' });
+    const route = 'https://www.google.com/maps/dir/?api=1&destination=18.52043,73.856744';
+    expect(within(welcome).getByRole('link', { name: /^Directions/ })).toHaveAttribute('href', route);
+    expect(within(welcome).getByRole('link', { name: /Get directions/ })).toHaveAttribute('href', route);
+  });
+
+  it('hides Directions when the branch has neither a location nor an address', async () => {
+    useServer({ gymName: 'Iron Temple', branchName: 'Kothrud', acceptingRegistrations: true, page: { ...page, branchAddress: undefined } });
+    renderJoin();
+    const welcome = await screen.findByRole('article', { name: 'Welcome to Iron Temple' });
+    expect(within(welcome).queryByRole('link', { name: /Directions/ })).not.toBeInTheDocument();
   });
 
   it('goes straight to the form when the API sends no page (older backend)', async () => {

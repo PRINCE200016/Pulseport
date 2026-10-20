@@ -65,6 +65,27 @@ export const openNow = (hours: OpeningDay[] | undefined, now = new Date()) => {
 export const mapsUrl = (gymName: string, address?: string) =>
   `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([gymName, address].filter(Boolean).join(', '))}`;
 
+export interface BranchPlace {
+  gymName: string;
+  address?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
+  mapUrl?: string | null;
+}
+
+/**
+ * Where the Directions button goes (D52): turn-by-turn navigation to the branch's exact location
+ * when the owner set one, else the Google Maps link the owner pasted, else a search for the gym
+ * and its address. Without any of these there is nothing reliable to show: undefined.
+ */
+export const directionsUrl = ({ gymName, address, latitude, longitude, mapUrl }: BranchPlace) => {
+  if (latitude != null && longitude != null) {
+    return `https://www.google.com/maps/dir/?api=1&destination=${latitude},${longitude}`;
+  }
+  if (mapUrl) return mapUrl;
+  return address ? mapsUrl(gymName, address) : undefined;
+};
+
 export const whatsappUrl = (number: string, gymName: string, text: string) =>
   `https://wa.me/91${number}?text=${encodeURIComponent(text.replace('{gym}', gymName))}`;
 
@@ -88,12 +109,19 @@ export const GymWelcome = ({ gymName, branchName, page, joinAction, preview = fa
   const [cover, ...gallery] = photos;
   const status = openNow(page.openingHours);
   const external = { target: '_blank', rel: 'noopener noreferrer nofollow' } as const;
+  const directions = directionsUrl({
+    gymName,
+    address: page.branchAddress,
+    latitude: page.branchLatitude,
+    longitude: page.branchLongitude,
+    mapUrl: page.branchMapUrl,
+  });
   const contacts: { key: string; href: string; icon: ReactNode; label: string }[] = [
     ...(page.branchPhone ? [{ key: 'call', href: `tel:+91${page.branchPhone}`, icon: <PhoneOutlined />, label: t('welcome.call') }] : []),
     ...(page.whatsapp
       ? [{ key: 'wa', href: whatsappUrl(page.whatsapp, gymName, t('welcome.whatsappText')), icon: <WhatsAppOutlined />, label: t('welcome.whatsapp') }]
       : []),
-    { key: 'map', href: mapsUrl(gymName, page.branchAddress), icon: <EnvironmentOutlined />, label: t('welcome.directions') },
+    ...(directions ? [{ key: 'map', href: directions, icon: <EnvironmentOutlined />, label: t('welcome.directions') }] : []),
     ...(page.instagram
       ? [{ key: 'ig', href: `https://instagram.com/${encodeURIComponent(page.instagram)}`, icon: <InstagramOutlined />, label: t('welcome.instagram') }]
       : []),
@@ -213,6 +241,11 @@ export const GymWelcome = ({ gymName, branchName, page, joinAction, preview = fa
         <section className="pp-welcome__section">
           <h2 className="pp-welcome__h2">{t('welcome.address')}</h2>
           <p className="pp-welcome__about">{page.branchAddress}</p>
+          {directions && (
+            <a className="pp-welcome__directions" href={directions} {...external}>
+              <EnvironmentOutlined aria-hidden="true" /> {t('welcome.getDirections')}
+            </a>
+          )}
         </section>
       )}
 
