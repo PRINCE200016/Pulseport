@@ -178,11 +178,20 @@ public class MeService {
     }
 
     private MeProfileDto profileDto(User member, MemberProfile p) {
+        Branch branch = member.getBranchId() == null ? null : branchRepository.findById(member.getBranchId()).orElse(null);
         return new MeProfileDto(member.getId(), member.getUserCode(), member.getFullName(), member.getEmail(), member.getPhone(),
-                member.getUiLanguage(), member.getGymId(), gymName(member), member.getBranchId(), branchName(member),
+                member.getUiLanguage(), member.getGymId(), gymName(member), member.getBranchId(), branch == null ? null : branch.getName(),
                 p.getGender(), p.getDateOfBirth(), p.getHeightCm(), p.getFitnessGoal(), p.getEmergencyContact(), goals(p),
                 p.getCurrentStreak(), p.getLongestStreak(), Boolean.TRUE.equals(p.getHealthDataConsent()), p.getConsentAt(),
-                Boolean.TRUE.equals(p.getAiBuddyEnabled()), p.getAiConsentAt(), p.getBuddyName(), p.getBuddyLanguage());
+                Boolean.TRUE.equals(p.getAiBuddyEnabled()), p.getAiConsentAt(), p.getBuddyName(), p.getBuddyLanguage(),
+                branch == null ? null : branchLocation(branch));
+    }
+
+    private static MeProfileDto.BranchLocation branchLocation(Branch branch) {
+        String address = String.join(", ", java.util.stream.Stream.of(branch.getAddress(), branch.getCity())
+                .filter(s -> s != null && !s.isBlank()).toList());
+        return new MeProfileDto.BranchLocation(address.isEmpty() ? null : address, branch.getLatitude(), branch.getLongitude(),
+                branch.getMapUrl());
     }
 
     private static GoalsDto goals(MemberProfile p) {

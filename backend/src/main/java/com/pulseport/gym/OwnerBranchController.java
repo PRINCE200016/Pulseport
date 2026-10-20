@@ -3,6 +3,7 @@ package com.pulseport.gym;
 import com.pulseport.common.ApiResponse;
 import com.pulseport.common.PageResponse;
 import com.pulseport.gym.dto.BranchDto;
+import com.pulseport.gym.dto.BranchLocationRequest;
 import com.pulseport.gym.dto.BranchRequest;
 import com.pulseport.gym.dto.BranchSettingsRequest;
 import com.pulseport.gym.dto.BranchStatusRequest;
@@ -65,6 +66,16 @@ public class OwnerBranchController {
     @Operation(summary = "Update a branch", description = "Name, address, city and phone.")
     public ApiResponse<BranchDto> update(@PathVariable Long id, @Valid @RequestBody BranchRequest request) {
         return ApiResponse.success(branchService.update(id, request), "Branch updated");
+    }
+
+    @PutMapping("/{id}/location")
+    @PreAuthorize("hasRole('GYM_OWNER')")
+    @Operation(summary = "Set the branch location for directions",
+            description = "D52. latitude and longitude together (e.g. from the owner's phone at the gym) and/or a Google "
+                    + "Maps link; without coordinates, those written in the link are used. All empty clears the location. "
+                    + "The gym welcome page's Directions button navigates to it.")
+    public ApiResponse<BranchDto> updateLocation(@PathVariable Long id, @Valid @RequestBody BranchLocationRequest request) {
+        return ApiResponse.success(branchService.updateLocation(id, request), "Branch location updated");
     }
 
     @PatchMapping("/{id}/status")

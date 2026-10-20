@@ -203,6 +203,7 @@ public class GymPageService {
                 .filter(s -> s != null && !s.isBlank()).toList());
         return new PublicGymPageDto(gym.getGymCode(), gym.getLogoUrl(), page.getTagline(), page.getAbout(), page.getWelcomeMessage(),
                 List.copyOf(page.getFacilities()), List.copyOf(page.getOpeningHours()), address.isEmpty() ? null : address,
+                branch.getLatitude(), branch.getLongitude(), branch.getMapUrl(),
                 branch.getPhone(), page.getWhatsapp(), page.getInstagram(), page.getWebsite(), offer, photos, plans);
     }
 

@@ -6,6 +6,7 @@ import com.pulseport.common.CodeGenerator;
 import com.pulseport.common.ErrorCode;
 import com.pulseport.common.PageResponse;
 import com.pulseport.gym.dto.BranchDto;
+import com.pulseport.gym.dto.BranchLocationRequest;
 import com.pulseport.gym.dto.BranchRequest;
 import com.pulseport.security.AccountStateCache;
 import com.pulseport.security.TenantContext;
@@ -16,6 +17,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.Optional;
 
 /**
@@ -105,6 +108,31 @@ public class BranchService {
     public BranchDto updateSettings(Long id, Boolean attendanceEnabled) {
         Branch branch = scopedBranch(id);
         branch.setAttendanceEnabled(attendanceEnabled);
+        return BranchDto.from(branchRepository.save(branch));
+    }
+
+    /**
+     * Sets or clears the branch location for directions (D52). Coordinates win; without them the
+     * coordinates written in a pasted Google Maps link are used, and a short link is kept as a link.
+     */
+    @Transactional
+    @Audited(action = "BRANCH_LOCATION_UPDATED", targetType = "BRANCH", targetId = "#id", gymId = "#result.gymId()",
+            details = "{hasCoordinates: #result.latitude() != null, hasMapLink: #result.mapUrl() != null}")
+    public BranchDto updateLocation(Long id, BranchLocationRequest request) {
+        Branch branch = scopedBranch(id);
+        String mapUrl = OwnerGymService.blankToNull(request.mapUrl());
+        BigDecimal latitude = request.latitude();
+        BigDecimal longitude = request.longitude();
+        if (latitude == null) {
+            BigDecimal[] fromLink = MapLinks.coordinates(mapUrl).orElse(null);
+            if (fromLink != null) {
+                latitude = fromLink[0];
+                longitude = fromLink[1];
+            }
+        }
+        branch.setLatitude(latitude == null ? null : latitude.setScale(6, RoundingMode.HALF_UP));
+        branch.setLongitude(longitude == null ? null : longitude.setScale(6, RoundingMode.HALF_UP));
+        branch.setMapUrl(mapUrl == null ? null : mapUrl.trim());
         return BranchDto.from(branchRepository.save(branch));
     }
 
