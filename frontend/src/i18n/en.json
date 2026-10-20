@@ -71,7 +71,8 @@
       "catalogue": "Catalogue",
       "setup": "Gym setup",
       "settings": "Settings"
-    }
+    },
+    "enquiries": "Enquiries"
   },
   "roles": {
     "PLATFORM_ADMIN": "Platform admin",
@@ -179,7 +180,12 @@
     "INACTIVE": "Inactive",
     "EXPIRED": "Expired",
     "CANCELLED": "Cancelled",
-    "DONE": "Account deleted"
+    "DONE": "Account deleted",
+    "NEW": "New",
+    "FOLLOW_UP": "Follow-up",
+    "TRIAL": "On trial",
+    "JOINED": "Joined",
+    "LOST": "Lost"
   },
   "list": {
     "showing": "Showing {{shown}} of {{total}}",

@@ -18,6 +18,12 @@ const TONES: Record<string, { tone: Tone; outlined?: boolean }> = {
   CANCELLED: { tone: 'muted' },
   // Account deletion request decided and carried out (M6.2)
   DONE: { tone: 'muted' },
+  // Enquiry pipeline (M7.2)
+  NEW: { tone: 'info' },
+  FOLLOW_UP: { tone: 'warning' },
+  TRIAL: { tone: 'info', outlined: true },
+  JOINED: { tone: 'success' },
+  LOST: { tone: 'muted' },
 };
 
 /** Sentence-case label with a status dot; never colour alone (Design.md 7.1, 10). */

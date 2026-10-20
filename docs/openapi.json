@@ -121,6 +121,10 @@
       "description": "Pulse Buddy usage across gyms"
     },
     {
+      "name": "Enquiries",
+      "description": "Walk-in and phone enquiries, follow-ups and trial passes (M7.2, feature ENQUIRIES)"
+    },
+    {
       "name": "Manage - deletion requests",
       "description": "Members' account deletion requests (Gym Owner: all branches; Branch Admin: members of own branch)"
     },
@@ -2162,6 +2166,150 @@
               "*/*": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiResponseMemberDetailDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/manage/enquiries/{id}": {
+      "get": {
+        "tags": [
+          "Enquiries"
+        ],
+        "summary": "Enquiry detail",
+        "description": "The enquiry and its notes, oldest first. 404 outside the caller's scope. Needs the ENQUIRIES feature on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).",
+        "operationId": "detail",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseEnquiryDetailDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "Enquiries"
+        ],
+        "summary": "Edit an enquiry",
+        "description": "Contact details, source, interest and next follow-up. Needs the ENQUIRIES feature on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).",
+        "operationId": "update_10",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateEnquiryRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseEnquiryDto"
                 }
               }
             }
@@ -4752,6 +4900,327 @@
         ]
       }
     },
+    "/api/v1/manage/enquiries": {
+      "get": {
+        "tags": [
+          "Enquiries"
+        ],
+        "summary": "List enquiries",
+        "description": "view: DUE (open, follow-up today or earlier), OPEN (default), TRIAL, JOINED, LOST or ALL; q searches name and phone. Gym Owner may pass branchId; a Branch Admin always sees their own branch. Needs the ENQUIRIES feature on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).",
+        "operationId": "list_8",
+        "parameters": [
+          {
+            "name": "view",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "DUE",
+                "OPEN",
+                "TRIAL",
+                "JOINED",
+                "LOST",
+                "ALL"
+              ]
+            }
+          },
+          {
+            "name": "branchId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "pageable",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Pageable"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponsePageResponseEnquiryDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Enquiries"
+        ],
+        "summary": "Add an enquiry",
+        "description": "Gym Owner: branchId is required. Branch Admin: own branch. With nextFollowUp the status starts as FOLLOW_UP. Needs the ENQUIRIES feature on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).",
+        "operationId": "create_8",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateEnquiryRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseEnquiryDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/manage/enquiries/{id}/trial": {
+      "post": {
+        "tags": [
+          "Enquiries"
+        ],
+        "summary": "Start a trial pass",
+        "description": "1-7 days from startDate (today by default, never in the past) with a short code; the follow-up moves to the last trial day. 422 INVALID_STATUS_TRANSITION on a closed enquiry. Needs the ENQUIRIES feature on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).",
+        "operationId": "startTrial",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrialPassRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseEnquiryDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/manage/enquiries/{id}/notes": {
+      "post": {
+        "tags": [
+          "Enquiries"
+        ],
+        "summary": "Add a follow-up note",
+        "description": "Optionally sets the next follow-up date. Needs the ENQUIRIES feature on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).",
+        "operationId": "addNote",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnquiryNoteRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseEnquiryNoteDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/api/v1/manage/attendance/check-in": {
       "post": {
         "tags": [
@@ -4826,7 +5295,7 @@
         ],
         "summary": "List announcements",
         "description": "Newest first, expired ones included (active=false). Gym Owner: all, or branchId to see one branch plus the gym-wide ones. Branch Admin: own branch plus the gym-wide ones (read-only).",
-        "operationId": "list_8",
+        "operationId": "list_9",
         "parameters": [
           {
             "name": "branchId",
@@ -4900,7 +5369,7 @@
         ],
         "summary": "Post an announcement",
         "description": "Gym Owner: branchId, or none for every branch. Branch Admin: always their own branch (another branchId is 404). expiresAt defaults to 30 days, at most 90 days ahead. Active members addressed get an in-app ANNOUNCEMENT notification.",
-        "operationId": "create_8",
+        "operationId": "create_9",
         "requestBody": {
           "content": {
             "application/json": {
@@ -6664,6 +7133,84 @@
         ]
       }
     },
+    "/api/v1/manage/enquiries/{id}/status": {
+      "patch": {
+        "tags": [
+          "Enquiries"
+        ],
+        "summary": "Change an enquiry's status",
+        "description": "NEW, FOLLOW_UP, JOINED (optional memberId of the new member) or LOST (lostReason required). TRIAL is set by the trial pass action. Needs the ENQUIRIES feature on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).",
+        "operationId": "changeStatus_3",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnquiryStatusRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseEnquiryDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/api/v1/manage/delete-requests/{id}/reject": {
       "patch": {
         "tags": [
@@ -7735,7 +8282,7 @@
         ],
         "summary": "Gym detail",
         "description": "Profile, owner, branches, usage against plan limits, current and upcoming subscription.",
-        "operationId": "detail",
+        "operationId": "detail_1",
         "parameters": [
           {
             "name": "gymId",
@@ -8196,7 +8743,7 @@
         ],
         "summary": "Transfer history",
         "description": "Paginated (size up to 100), newest first. Optional filters: memberId, branchId (from or to). Sort: id, transferredAt.",
-        "operationId": "list_9",
+        "operationId": "list_10",
         "parameters": [
           {
             "name": "memberId",
@@ -9547,7 +10094,7 @@
         ],
         "summary": "Membership plans (read-only)",
         "description": "Gym Owner: every plan of the gym (optionally only those valid at branchId). Branch Admin: the plans of their own branch and the all-branch plans, whatever branchId is passed. Optional active filter.",
-        "operationId": "list_10",
+        "operationId": "list_11",
         "parameters": [
           {
             "name": "branchId",
@@ -9843,7 +10390,7 @@
         ],
         "summary": "Inactive members",
         "description": "ACTIVE members with no daily log and no attendance check-in for the last `days` full days and today (1 to 90, default 7), who joined before that. lastActiveDate falls back to the approval date. Gym Owner: optional branchId; Branch Admin: own branch. Sort: fullName, userCode, approvedAt, id.",
-        "operationId": "list_11",
+        "operationId": "list_12",
         "parameters": [
           {
             "name": "days",
@@ -9922,6 +10469,74 @@
         ]
       }
     },
+    "/api/v1/manage/enquiries/summary": {
+      "get": {
+        "tags": [
+          "Enquiries"
+        ],
+        "summary": "Enquiry counts",
+        "description": "Counts by status plus follow-ups due today and overdue, for tabs and the dashboard. Needs the ENQUIRIES feature on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).",
+        "operationId": "summary",
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseEnquirySummaryDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/api/v1/manage/delete-requests": {
       "get": {
         "tags": [
@@ -9929,7 +10544,7 @@
         ],
         "summary": "Account deletion requests",
         "description": "Newest first; status PENDING, DONE or REJECTED (default all). Scope follows the member's current branch (D5). Gym Owner: every branch, optionally one branchId. Branch Admin: own branch, whatever branchId is passed. Processed requests show the anonymised account (name 'Deleted member').",
-        "operationId": "list_12",
+        "operationId": "list_13",
         "parameters": [
           {
             "name": "status",
@@ -12459,6 +13074,166 @@
           }
         }
       },
+      "UpdateEnquiryRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 0
+          },
+          "phone": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[6-9]\\d{9}$"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 160,
+            "minLength": 0
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "WALK_IN",
+              "PHONE",
+              "INSTAGRAM",
+              "WHATSAPP",
+              "REFERRAL",
+              "WEBSITE",
+              "OTHER"
+            ]
+          },
+          "interest": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 0
+          },
+          "nextFollowUp": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "name",
+          "phone",
+          "source"
+        ]
+      },
+      "ApiResponseEnquiryDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "#/components/schemas/EnquiryDto"
+          },
+          "message": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "fieldErrors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldErrorItem"
+            }
+          },
+          "requestId": {
+            "type": "string"
+          }
+        }
+      },
+      "EnquiryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "gymId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "branchId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "branchName": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "WALK_IN",
+              "PHONE",
+              "INSTAGRAM",
+              "WHATSAPP",
+              "REFERRAL",
+              "WEBSITE",
+              "OTHER"
+            ]
+          },
+          "interest": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "NEW",
+              "FOLLOW_UP",
+              "TRIAL",
+              "JOINED",
+              "LOST"
+            ]
+          },
+          "nextFollowUp": {
+            "type": "string",
+            "format": "date"
+          },
+          "overdue": {
+            "type": "boolean"
+          },
+          "lostReason": {
+            "type": "string"
+          },
+          "trialCode": {
+            "type": "string"
+          },
+          "trialStart": {
+            "type": "string",
+            "format": "date"
+          },
+          "trialEnd": {
+            "type": "string",
+            "format": "date"
+          },
+          "memberId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
       "StaffBuddyChatRequest": {
         "type": "object",
         "properties": {
@@ -13919,6 +14694,146 @@
           }
         }
       },
+      "CreateEnquiryRequest": {
+        "type": "object",
+        "properties": {
+          "branchId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 0
+          },
+          "phone": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[6-9]\\d{9}$"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 160,
+            "minLength": 0
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "WALK_IN",
+              "PHONE",
+              "INSTAGRAM",
+              "WHATSAPP",
+              "REFERRAL",
+              "WEBSITE",
+              "OTHER"
+            ]
+          },
+          "interest": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 0
+          },
+          "nextFollowUp": {
+            "type": "string",
+            "format": "date"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "name",
+          "phone",
+          "source"
+        ]
+      },
+      "TrialPassRequest": {
+        "type": "object",
+        "properties": {
+          "days": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 7,
+            "minimum": 1
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "days"
+        ]
+      },
+      "EnquiryNoteRequest": {
+        "type": "object",
+        "properties": {
+          "note": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 0
+          },
+          "nextFollowUp": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "note"
+        ]
+      },
+      "ApiResponseEnquiryNoteDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "#/components/schemas/EnquiryNoteDto"
+          },
+          "message": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "fieldErrors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldErrorItem"
+            }
+          },
+          "requestId": {
+            "type": "string"
+          }
+        }
+      },
+      "EnquiryNoteDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "note": {
+            "type": "string"
+          },
+          "createdBy": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "createdByName": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
       "CheckInRequest": {
         "type": "object",
         "properties": {
@@ -14958,6 +15873,37 @@
               "ACTIVE",
               "INACTIVE"
             ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "EnquiryStatusRequest": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "NEW",
+              "FOLLOW_UP",
+              "TRIAL",
+              "JOINED",
+              "LOST"
+            ]
+          },
+          "lostReason": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 0
+          },
+          "nextFollowUp": {
+            "type": "string",
+            "format": "date"
+          },
+          "memberId": {
+            "type": "integer",
+            "format": "int64"
           }
         },
         "required": [
@@ -18137,6 +19083,149 @@
           "totalPages": {
             "type": "integer",
             "format": "int32"
+          }
+        }
+      },
+      "ApiResponsePageResponseEnquiryDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "#/components/schemas/PageResponseEnquiryDto"
+          },
+          "message": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "fieldErrors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldErrorItem"
+            }
+          },
+          "requestId": {
+            "type": "string"
+          }
+        }
+      },
+      "PageResponseEnquiryDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EnquiryDto"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "size": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalItems": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "ApiResponseEnquiryDetailDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "#/components/schemas/EnquiryDetailDto"
+          },
+          "message": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "fieldErrors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldErrorItem"
+            }
+          },
+          "requestId": {
+            "type": "string"
+          }
+        }
+      },
+      "EnquiryDetailDto": {
+        "type": "object",
+        "properties": {
+          "enquiry": {
+            "$ref": "#/components/schemas/EnquiryDto"
+          },
+          "notes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EnquiryNoteDto"
+            }
+          }
+        }
+      },
+      "ApiResponseEnquirySummaryDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "#/components/schemas/EnquirySummaryDto"
+          },
+          "message": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "fieldErrors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldErrorItem"
+            }
+          },
+          "requestId": {
+            "type": "string"
+          }
+        }
+      },
+      "EnquirySummaryDto": {
+        "type": "object",
+        "properties": {
+          "byStatus": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          "dueToday": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "overdue": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "open": {
+            "type": "integer",
+            "format": "int64"
           }
         }
       },

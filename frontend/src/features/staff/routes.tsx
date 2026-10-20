@@ -25,6 +25,9 @@ const AttendancePage = page(() => import('./AttendancePage'), 'AttendancePage');
 const TransferSheet = page(() => import('./TransferSheet'), 'TransferSheet');
 const DeletionRequestsPage = page(() => import('./DeletionRequestsPage'), 'DeletionRequestsPage');
 const StaffPulsyPage = page(() => import('../staffBuddy/StaffPulsyPage'), 'StaffPulsyPage');
+const EnquiriesPage = page(() => import('./EnquiriesPage'), 'EnquiriesPage');
+const EnquirySheet = page(() => import('./EnquiriesPage'), 'EnquirySheet');
+const EnquiryDetailSheet = page(() => import('./EnquiriesPage'), 'EnquiryDetailSheet');
 
 /**
  * Screens shared by the Owner and Branch shells (Design.md 8.4): one design, mounted under each
@@ -59,6 +62,15 @@ export const staffRoutes = (role: Exclude<StaffRole, 'PLATFORM_ADMIN'>): RouteOb
       { path: 'attendance', element: <AttendancePage /> },
       { path: 'delete-requests', element: <DeletionRequestsPage /> },
       { path: 'pulsy', element: <StaffPulsyPage /> },
+      {
+        path: 'enquiries',
+        element: <EnquiriesPage />,
+        children: [
+          { path: 'new', element: <EnquirySheet /> },
+          { path: ':id', element: <EnquiryDetailSheet /> },
+          { path: ':id/edit', element: <EnquirySheet /> },
+        ],
+      },
       ...(role === 'BRANCH_ADMIN' ? [{ path: 'qr', element: <QrPage /> }] : []),
     ],
   },

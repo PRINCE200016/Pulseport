@@ -406,6 +406,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/manage/enquiries/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Enquiry detail
+         * @description The enquiry and its notes, oldest first. 404 outside the caller's scope. Needs the ENQUIRIES feature on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).
+         */
+        get: operations["detail"];
+        /**
+         * Edit an enquiry
+         * @description Contact details, source, interest and next follow-up. Needs the ENQUIRIES feature on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).
+         */
+        put: operations["update_10"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/staff-buddy/chat": {
         parameters: {
             query?: never;
@@ -902,6 +926,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/manage/enquiries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List enquiries
+         * @description view: DUE (open, follow-up today or earlier), OPEN (default), TRIAL, JOINED, LOST or ALL; q searches name and phone. Gym Owner may pass branchId; a Branch Admin always sees their own branch. Needs the ENQUIRIES feature on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).
+         */
+        get: operations["list_8"];
+        put?: never;
+        /**
+         * Add an enquiry
+         * @description Gym Owner: branchId is required. Branch Admin: own branch. With nextFollowUp the status starts as FOLLOW_UP. Needs the ENQUIRIES feature on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).
+         */
+        post: operations["create_8"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/manage/enquiries/{id}/trial": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start a trial pass
+         * @description 1-7 days from startDate (today by default, never in the past) with a short code; the follow-up moves to the last trial day. 422 INVALID_STATUS_TRANSITION on a closed enquiry. Needs the ENQUIRIES feature on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).
+         */
+        post: operations["startTrial"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/manage/enquiries/{id}/notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add a follow-up note
+         * @description Optionally sets the next follow-up date. Needs the ENQUIRIES feature on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).
+         */
+        post: operations["addNote"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/manage/attendance/check-in": {
         parameters: {
             query?: never;
@@ -933,13 +1021,13 @@ export interface paths {
          * List announcements
          * @description Newest first, expired ones included (active=false). Gym Owner: all, or branchId to see one branch plus the gym-wide ones. Branch Admin: own branch plus the gym-wide ones (read-only).
          */
-        get: operations["list_8"];
+        get: operations["list_9"];
         put?: never;
         /**
          * Post an announcement
          * @description Gym Owner: branchId, or none for every branch. Branch Admin: always their own branch (another branchId is 404). expiresAt defaults to 30 days, at most 90 days ahead. Active members addressed get an in-app ANNOUNCEMENT notification.
          */
-        post: operations["create_8"];
+        post: operations["create_9"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1432,6 +1520,26 @@ export interface paths {
         patch: operations["changeStatus_2"];
         trace?: never;
     };
+    "/api/v1/manage/enquiries/{id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Change an enquiry's status
+         * @description NEW, FOLLOW_UP, JOINED (optional memberId of the new member) or LOST (lostReason required). TRIAL is set by the trial pass action. Needs the ENQUIRIES feature on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).
+         */
+        patch: operations["changeStatus_3"];
+        trace?: never;
+    };
     "/api/v1/manage/delete-requests/{id}/reject": {
         parameters: {
             query?: never;
@@ -1725,7 +1833,7 @@ export interface paths {
          * Gym detail
          * @description Profile, owner, branches, usage against plan limits, current and upcoming subscription.
          */
-        get: operations["detail"];
+        get: operations["detail_1"];
         put?: never;
         post?: never;
         /**
@@ -1829,7 +1937,7 @@ export interface paths {
          * Transfer history
          * @description Paginated (size up to 100), newest first. Optional filters: memberId, branchId (from or to). Sort: id, transferredAt.
          */
-        get: operations["list_9"];
+        get: operations["list_10"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2213,7 +2321,7 @@ export interface paths {
          * Membership plans (read-only)
          * @description Gym Owner: every plan of the gym (optionally only those valid at branchId). Branch Admin: the plans of their own branch and the all-branch plans, whatever branchId is passed. Optional active filter.
          */
-        get: operations["list_10"];
+        get: operations["list_11"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2293,7 +2401,27 @@ export interface paths {
          * Inactive members
          * @description ACTIVE members with no daily log and no attendance check-in for the last `days` full days and today (1 to 90, default 7), who joined before that. lastActiveDate falls back to the approval date. Gym Owner: optional branchId; Branch Admin: own branch. Sort: fullName, userCode, approvedAt, id.
          */
-        get: operations["list_11"];
+        get: operations["list_12"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/manage/enquiries/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Enquiry counts
+         * @description Counts by status plus follow-ups due today and overdue, for tabs and the dashboard. Needs the ENQUIRIES feature on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).
+         */
+        get: operations["summary"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2313,7 +2441,7 @@ export interface paths {
          * Account deletion requests
          * @description Newest first; status PENDING, DONE or REJECTED (default all). Scope follows the member's current branch (D5). Gym Owner: every branch, optionally one branchId. Branch Admin: own branch, whatever branchId is passed. Processed requests show the anonymised account (name 'Deleted member').
          */
-        get: operations["list_12"];
+        get: operations["list_13"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3092,6 +3220,57 @@ export interface components {
             /** @enum {string} */
             buddyLanguage?: "HINGLISH" | "HINDI" | "ENGLISH";
         };
+        UpdateEnquiryRequest: {
+            name: string;
+            phone: string;
+            /** Format: email */
+            email?: string;
+            /** @enum {string} */
+            source: "WALK_IN" | "PHONE" | "INSTAGRAM" | "WHATSAPP" | "REFERRAL" | "WEBSITE" | "OTHER";
+            interest?: string;
+            /** Format: date */
+            nextFollowUp?: string;
+        };
+        ApiResponseEnquiryDto: {
+            success?: boolean;
+            data?: components["schemas"]["EnquiryDto"];
+            message?: string;
+            errorCode?: string;
+            fieldErrors?: components["schemas"]["FieldErrorItem"][];
+            requestId?: string;
+        };
+        EnquiryDto: {
+            /** Format: int64 */
+            id?: number;
+            /** Format: int64 */
+            gymId?: number;
+            /** Format: int64 */
+            branchId?: number;
+            branchName?: string;
+            name?: string;
+            phone?: string;
+            email?: string;
+            /** @enum {string} */
+            source?: "WALK_IN" | "PHONE" | "INSTAGRAM" | "WHATSAPP" | "REFERRAL" | "WEBSITE" | "OTHER";
+            interest?: string;
+            /** @enum {string} */
+            status?: "NEW" | "FOLLOW_UP" | "TRIAL" | "JOINED" | "LOST";
+            /** Format: date */
+            nextFollowUp?: string;
+            overdue?: boolean;
+            lostReason?: string;
+            trialCode?: string;
+            /** Format: date */
+            trialStart?: string;
+            /** Format: date */
+            trialEnd?: string;
+            /** Format: int64 */
+            memberId?: number;
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: date-time */
+            updatedAt?: string;
+        };
         StaffBuddyChatRequest: {
             message?: string;
             /** @enum {string} */
@@ -3563,6 +3742,49 @@ export interface components {
             email?: string;
             reason?: string;
         };
+        CreateEnquiryRequest: {
+            /** Format: int64 */
+            branchId?: number;
+            name: string;
+            phone: string;
+            /** Format: email */
+            email?: string;
+            /** @enum {string} */
+            source: "WALK_IN" | "PHONE" | "INSTAGRAM" | "WHATSAPP" | "REFERRAL" | "WEBSITE" | "OTHER";
+            interest?: string;
+            /** Format: date */
+            nextFollowUp?: string;
+            note?: string;
+        };
+        TrialPassRequest: {
+            /** Format: int32 */
+            days: number;
+            /** Format: date */
+            startDate?: string;
+        };
+        EnquiryNoteRequest: {
+            note: string;
+            /** Format: date */
+            nextFollowUp?: string;
+        };
+        ApiResponseEnquiryNoteDto: {
+            success?: boolean;
+            data?: components["schemas"]["EnquiryNoteDto"];
+            message?: string;
+            errorCode?: string;
+            fieldErrors?: components["schemas"]["FieldErrorItem"][];
+            requestId?: string;
+        };
+        EnquiryNoteDto: {
+            /** Format: int64 */
+            id?: number;
+            note?: string;
+            /** Format: int64 */
+            createdBy?: number;
+            createdByName?: string;
+            /** Format: date-time */
+            createdAt?: string;
+        };
         CheckInRequest: {
             memberCode: string;
             /** Format: int64 */
@@ -3891,6 +4113,15 @@ export interface components {
         MemberStatusRequest: {
             /** @enum {string} */
             status: "ACTIVE" | "INACTIVE";
+        };
+        EnquiryStatusRequest: {
+            /** @enum {string} */
+            status: "NEW" | "FOLLOW_UP" | "TRIAL" | "JOINED" | "LOST";
+            lostReason?: string;
+            /** Format: date */
+            nextFollowUp?: string;
+            /** Format: int64 */
+            memberId?: number;
         };
         RejectDeletionRequest: {
             reason: string;
@@ -5019,6 +5250,56 @@ export interface components {
             totalItems?: number;
             /** Format: int32 */
             totalPages?: number;
+        };
+        ApiResponsePageResponseEnquiryDto: {
+            success?: boolean;
+            data?: components["schemas"]["PageResponseEnquiryDto"];
+            message?: string;
+            errorCode?: string;
+            fieldErrors?: components["schemas"]["FieldErrorItem"][];
+            requestId?: string;
+        };
+        PageResponseEnquiryDto: {
+            items?: components["schemas"]["EnquiryDto"][];
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            size?: number;
+            /** Format: int64 */
+            totalItems?: number;
+            /** Format: int32 */
+            totalPages?: number;
+        };
+        ApiResponseEnquiryDetailDto: {
+            success?: boolean;
+            data?: components["schemas"]["EnquiryDetailDto"];
+            message?: string;
+            errorCode?: string;
+            fieldErrors?: components["schemas"]["FieldErrorItem"][];
+            requestId?: string;
+        };
+        EnquiryDetailDto: {
+            enquiry?: components["schemas"]["EnquiryDto"];
+            notes?: components["schemas"]["EnquiryNoteDto"][];
+        };
+        ApiResponseEnquirySummaryDto: {
+            success?: boolean;
+            data?: components["schemas"]["EnquirySummaryDto"];
+            message?: string;
+            errorCode?: string;
+            fieldErrors?: components["schemas"]["FieldErrorItem"][];
+            requestId?: string;
+        };
+        EnquirySummaryDto: {
+            byStatus?: {
+                [key: string]: number;
+            };
+            /** Format: int64 */
+            dueToday?: number;
+            /** Format: int64 */
+            overdue?: number;
+            /** Format: int64 */
+            open?: number;
         };
         ApiResponsePageResponseDeletionRequestDto: {
             success?: boolean;
@@ -6703,6 +6984,108 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseMemberDetailDto"];
+                };
+            };
+            /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    detail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseEnquiryDetailDto"];
+                };
+            };
+            /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    update_10: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateEnquiryRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseEnquiryDto"];
                 };
             };
             /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
@@ -8500,6 +8883,215 @@ export interface operations {
             };
         };
     };
+    list_8: {
+        parameters: {
+            query: {
+                view?: "DUE" | "OPEN" | "TRIAL" | "JOINED" | "LOST" | "ALL";
+                branchId?: number;
+                q?: string;
+                pageable: components["schemas"]["Pageable"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePageResponseEnquiryDto"];
+                };
+            };
+            /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    create_8: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateEnquiryRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseEnquiryDto"];
+                };
+            };
+            /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    startTrial: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TrialPassRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseEnquiryDto"];
+                };
+            };
+            /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    addNote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EnquiryNoteRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseEnquiryNoteDto"];
+                };
+            };
+            /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     checkIn: {
         parameters: {
             query?: never;
@@ -8551,7 +9143,7 @@ export interface operations {
             };
         };
     };
-    list_8: {
+    list_9: {
         parameters: {
             query: {
                 branchId?: number;
@@ -8601,7 +9193,7 @@ export interface operations {
             };
         };
     };
-    create_8: {
+    create_9: {
         parameters: {
             query?: never;
             header?: never;
@@ -9871,6 +10463,59 @@ export interface operations {
             };
         };
     };
+    changeStatus_3: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EnquiryStatusRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseEnquiryDto"];
+                };
+            };
+            /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     reject_1: {
         parameters: {
             query?: never;
@@ -10641,7 +11286,7 @@ export interface operations {
             };
         };
     };
-    detail: {
+    detail_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -10946,7 +11591,7 @@ export interface operations {
             };
         };
     };
-    list_9: {
+    list_10: {
         parameters: {
             query: {
                 memberId?: number;
@@ -11923,7 +12568,7 @@ export interface operations {
             };
         };
     };
-    list_10: {
+    list_11: {
         parameters: {
             query: {
                 branchId?: number;
@@ -12122,7 +12767,7 @@ export interface operations {
             };
         };
     };
-    list_11: {
+    list_12: {
         parameters: {
             query: {
                 days?: number;
@@ -12173,7 +12818,56 @@ export interface operations {
             };
         };
     };
-    list_12: {
+    summary: {
+        parameters: {
+            query?: {
+                branchId?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseEnquirySummaryDto"];
+                };
+            };
+            /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_13: {
         parameters: {
             query: {
                 status?: "PENDING" | "DONE" | "REJECTED";

@@ -71,7 +71,8 @@
       "catalogue": "कैटलॉग",
       "setup": "जिम सेटअप",
       "settings": "सेटिंग्स"
-    }
+    },
+    "enquiries": "पूछताछ"
   },
   "roles": {
     "PLATFORM_ADMIN": "प्लेटफ़ॉर्म एडमिन",
@@ -179,7 +180,12 @@
     "INACTIVE": "निष्क्रिय",
     "EXPIRED": "समाप्त",
     "CANCELLED": "रद्द",
-    "DONE": "खाता हटाया गया"
+    "DONE": "खाता हटाया गया",
+    "NEW": "नई",
+    "FOLLOW_UP": "फ़ॉलो-अप",
+    "TRIAL": "ट्रायल पर",
+    "JOINED": "जुड़ गए",
+    "LOST": "छूट गई"
   },
   "list": {
     "showing": "{{total}} में से {{shown}} दिखाए जा रहे हैं",

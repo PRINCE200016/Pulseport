@@ -22,6 +22,7 @@ import {
   SolutionOutlined,
   SwapOutlined,
   TeamOutlined,
+  UserAddOutlined,
   UserDeleteOutlined,
   UploadOutlined,
 } from '@ant-design/icons';
@@ -69,6 +70,7 @@ export const ROLE_NAV: Record<StaffRole, NavItem[]> = {
     { to: '/owner/approvals', labelKey: 'nav.approvals', icon: <CheckSquareOutlined />, primary: true },
     { to: '/owner/members', labelKey: 'nav.members', icon: <TeamOutlined />, primary: true },
     { to: '/owner/renewals', labelKey: 'nav.renewals', icon: <ReloadOutlined />, primary: true },
+    { to: '/owner/enquiries', labelKey: 'nav.enquiries', icon: <UserAddOutlined />, group: 'operations' },
     { to: '/owner/pulsy', labelKey: 'nav.pulsy', icon: <CommentOutlined />, group: 'insights' },
     { to: '/owner/import', labelKey: 'nav.bulkImport', icon: <UploadOutlined />, group: 'operations' },
     { to: '/owner/inactive-members', labelKey: 'nav.inactiveMembers', icon: <UserDeleteOutlined />, group: 'members' },
@@ -89,6 +91,7 @@ export const ROLE_NAV: Record<StaffRole, NavItem[]> = {
     { to: '/branch/approvals', labelKey: 'nav.approvals', icon: <CheckSquareOutlined />, primary: true },
     { to: '/branch/members', labelKey: 'nav.members', icon: <TeamOutlined />, primary: true },
     { to: '/branch/renewals', labelKey: 'nav.renewals', icon: <ReloadOutlined />, primary: true },
+    { to: '/branch/enquiries', labelKey: 'nav.enquiries', icon: <UserAddOutlined />, group: 'operations' },
     { to: '/branch/pulsy', labelKey: 'nav.pulsy', icon: <CommentOutlined />, group: 'insights' },
     { to: '/branch/import', labelKey: 'nav.bulkImport', icon: <UploadOutlined />, group: 'operations' },
     { to: '/branch/inactive-members', labelKey: 'nav.inactiveMembers', icon: <UserDeleteOutlined />, group: 'members' },

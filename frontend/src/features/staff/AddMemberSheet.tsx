@@ -40,7 +40,10 @@ export const AddMemberSheet = () => {
   const { t } = useTranslation();
   const { message } = App.useApp();
   const navigate = useNavigate();
-  const { search } = useLocation();
+  const { search, state } = useLocation();
+  // Converting an enquiry (M7.2): prefill from it, then mark it joined with the new member
+  const fromEnquiry = (state as { fromEnquiry?: { id: number; name?: string; phone?: string; email?: string | null; branchId?: number } } | null)
+    ?.fromEnquiry;
   const { isOwner, base } = useStaff();
   const client = useQueryClient();
   const planLimit = usePlanLimitModal();
@@ -51,7 +54,16 @@ export const AddMemberSheet = () => {
   const schema = useMemo(() => makeSchema(t, isOwner), [t, isOwner]);
   const { control, handleSubmit, setError, formState } = useForm<AddValues>({
     resolver: zodResolver(schema),
-    defaultValues: { fullName: '', phone: '', email: '', gender: null, dateOfBirth: null, branchId: null, planId: null, startDate: today },
+    defaultValues: {
+      fullName: fromEnquiry?.name ?? '',
+      phone: fromEnquiry?.phone ?? '',
+      email: fromEnquiry?.email ?? '',
+      gender: null,
+      dateOfBirth: null,
+      branchId: isOwner ? (fromEnquiry?.branchId ?? null) : null,
+      planId: null,
+      startDate: today,
+    },
   });
   const [branchId, planId, startDate] = useWatch({ control, name: ['branchId', 'planId', 'startDate'] });
   // A Branch Admin's plan list is already scoped to their branch
@@ -70,6 +82,12 @@ export const AddMemberSheet = () => {
         membership: v.planId ? { planId: v.planId, startDate: v.startDate || undefined } : undefined,
       } satisfies Schemas['CreateMemberRequest']),
     onSuccess: (member) => {
+      if (fromEnquiry) {
+        void http
+          .patch(`/manage/enquiries/${fromEnquiry.id}/status`, { status: 'JOINED', memberId: member.id })
+          .then(() => client.invalidateQueries({ queryKey: ['staff', 'enquiries'] }))
+          .catch(() => undefined);
+      }
       void message.success(t('staff.add.done', { name: member.fullName, code: member.memberCode }), 2.5);
       invalidateStaff(client);
     },

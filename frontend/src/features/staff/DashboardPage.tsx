@@ -11,7 +11,8 @@ import { useAuthStore } from '../../store/authStore';
 import { useUrlState } from '../../hooks/useUrlState';
 import { PulsyBriefCard } from '../staffBuddy/PulsyParts';
 import { formatDay, formatNumber } from '../../utils/format';
-import { useDashboard, useStaff, type MemberRenewalDue } from './api';
+import { usePlanFeatures } from '../../components/plans/features';
+import { staffKeys, useDashboard, useStaff, type EnquirySummary, type MemberRenewalDue } from './api';
 import { BranchScope, RenewalRow, TrendChart } from './components';
 import { RenewSheet } from './RenewSheet';
 import './staff.css';
@@ -26,6 +27,13 @@ export const DashboardPage = () => {
   const firstName = useAuthStore((s) => s.user?.fullName?.split(' ')[0] ?? '');
   const { values, set } = useUrlState(['branchId'] as const);
   const query = useDashboard(values.branchId);
+  // Enquiry follow-ups due (M7.2), only when the plan includes enquiries
+  const features = usePlanFeatures();
+  const followUps = useQuery({
+    queryKey: staffKeys.enquirySummary(isOwner ? values.branchId : ''),
+    queryFn: () => http.get<EnquirySummary>('/manage/enquiries/summary', { branchId: isOwner ? values.branchId : '' }),
+    enabled: !features.loading && features.has('ENQUIRIES'),
+  });
   const scoped = isOwner && !!values.branchId;
   const q = (path: string) => `${base}/${path}${scoped ? `?branchId=${values.branchId}` : ''}`;
 
@@ -67,6 +75,9 @@ export const DashboardPage = () => {
           { label: t('staff.dashboard.endThisWeek'), count: d.renewalsDueThisWeek, to: q('renewals') },
           { label: t('staff.dashboard.expiredThisMonth'), count: d.expiredThisMonth, to: `${q('members')}${scoped ? '&' : '?'}membershipState=EXPIRED` },
           { label: t('staff.dashboard.inactiveMembers'), count: d.inactiveMembers, to: q('inactive-members') },
+          ...(followUps.data
+            ? [{ label: t('staff.enquiries.followUpsDue'), count: (followUps.data.dueToday ?? 0) + (followUps.data.overdue ?? 0), to: q('enquiries') }]
+            : []),
         ]}
       />
 

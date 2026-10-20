@@ -33,6 +33,9 @@ public final class TenantTables {
             new TenantTable("notifications", "id"),
             new TenantTable("attendance", "id"),
             new TenantTable("announcements", "id"),
+            // Enquiries (M7.2): notes first; enquiries.member_id references users
+            new TenantTable("enquiry_notes", "id"),
+            new TenantTable("enquiries", "id"),
             new TenantTable("daily_health_logs", "id"),
             new TenantTable("workout_logs", "id"),
             new TenantTable("weight_logs", "id"),
