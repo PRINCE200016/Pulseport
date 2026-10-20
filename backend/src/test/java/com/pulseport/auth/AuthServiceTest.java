@@ -5,6 +5,7 @@ import com.pulseport.common.BusinessException;
 import com.pulseport.notification.EmailService;
 import com.pulseport.common.ErrorCode;
 import com.pulseport.gym.BranchStatus;
+import com.pulseport.gym.PlanFeatureGuard;
 import com.pulseport.security.AccountStateCache;
 import com.pulseport.security.GymStatusCache;
 import com.pulseport.security.JwtService;
@@ -65,6 +66,9 @@ class AuthServiceTest {
     @Mock
     private AccountStateCache accountStateCache;
 
+    @Mock
+    private PlanFeatureGuard planFeatureGuard;
+
     private OtpProperties otpProperties;
     private Clock fixedClock;
     private AuthService authService;
@@ -85,7 +89,8 @@ class AuthServiceTest {
                 fixedClock,
                 gymStatusCache,
                 accountStateCache,
-                gymRepository
+                gymRepository,
+                planFeatureGuard
         );
         // Branch users belong to an active branch unless a test says otherwise
         lenient().when(accountStateCache.branchStatus(any())).thenReturn(Optional.of(BranchStatus.ACTIVE));

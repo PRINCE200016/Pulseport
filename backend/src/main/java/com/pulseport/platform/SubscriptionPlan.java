@@ -52,6 +52,12 @@ public class SubscriptionPlan {
     @Column(name = "description", length = 200)
     private String description;
 
+    /** Phase 7 feature codes ({@link PlanFeature}) the plan includes (D48); new plans include all. */
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "features", columnDefinition = "jsonb", nullable = false)
+    @Builder.Default
+    private List<String> features = new ArrayList<>(PlanFeature.allCodes());
+
     /** What the plan includes, one line each, at most 12 (D47). */
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = "benefits", columnDefinition = "jsonb", nullable = false)

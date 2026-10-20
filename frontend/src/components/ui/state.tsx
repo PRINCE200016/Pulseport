@@ -5,6 +5,7 @@ import { useQueries, type QueryKey } from '@tanstack/react-query';
 import { toApiError } from '../../api/errors';
 import type { Page } from '../../api/http';
 import { ErrorResult } from '../ErrorResult';
+import { UpgradeCard } from '../plans/features';
 
 // Small state helpers kept apart from DataTable so light screens (the member app) do not load
 // AntD's Table with them.
@@ -20,6 +21,7 @@ export const QueryError = ({ error, onRetry }: { error: unknown; onRetry?: () =>
   const apiError = toApiError(error);
   if (apiError.code === 'NOT_FOUND') return <ErrorResult code={404} />;
   if (apiError.code === 'FORBIDDEN') return <ErrorResult code={403} />;
+  if (apiError.code === 'FEATURE_NOT_IN_PLAN') return <UpgradeCard />;
   return (
     <div className="pp-query-error" role="alert">
       <span className="pp-query-error__art" aria-hidden="true">

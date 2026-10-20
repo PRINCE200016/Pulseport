@@ -1,6 +1,7 @@
 package com.pulseport.platform.dto;
 
 import com.pulseport.platform.BillingCycle;
+import com.pulseport.platform.PlanFeature;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.Max;
@@ -11,6 +12,7 @@ import jakarta.validation.constraints.Size;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Set;
 
 /** Body of POST and PUT /platform/subscription-plans (spec 3.1, 7.3). */
 public record SubscriptionPlanRequest(
@@ -27,5 +29,7 @@ public record SubscriptionPlanRequest(
         @NotNull(message = "AI daily limit is required") @Min(0) @Max(1000) Integer aiDailyLimitPerMember,
         @Size(max = 200, message = "Description can be at most 200 characters") String description,
         @Size(max = 12, message = "Add at most 12 benefits")
-        List<@Size(max = 80, message = "Each benefit can be at most 80 characters") String> benefits
+        List<@Size(max = 80, message = "Each benefit can be at most 80 characters") String> benefits,
+        /** Phase 7 features the plan includes (D48); absent keeps the current set (all for a new plan). */
+        Set<PlanFeature> features
 ) {}

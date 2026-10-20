@@ -4,6 +4,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import com.pulseport.gym.GymStatus;
 import com.pulseport.gym.SubscriptionStatus;
 import com.pulseport.platform.BillingCycle;
+import com.pulseport.platform.PlanFeature;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -32,7 +33,7 @@ public record OwnerSubscriptionDto(
 
     public record Plan(String name, BillingCycle billingCycle, BigDecimal price, Integer maxBranches,
                        Integer maxMembers, boolean aiBuddyEnabled, Integer aiDailyLimitPerMember,
-                       String description, List<String> benefits) {}
+                       String description, List<String> benefits, List<PlanFeature> features) {}
 
     /**
      * @param daysLeft to the end date; negative once it has passed

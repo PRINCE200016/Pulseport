@@ -10736,6 +10736,26 @@
             },
             "maxItems": 12,
             "minItems": 0
+          },
+          "features": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "ENQUIRIES",
+                "SELF_CHECK_IN",
+                "FREEZE",
+                "PERSONAL_TRAINING",
+                "CLASSES",
+                "WORKOUT_PLANS",
+                "REFERRALS",
+                "STAFF_ATTENDANCE",
+                "MONEY_DASHBOARD",
+                "WHATSAPP_TOOLS",
+                "HEALTH_SYNC"
+              ]
+            },
+            "uniqueItems": true
           }
         },
         "required": [
@@ -10815,6 +10835,25 @@
             "type": "array",
             "items": {
               "type": "string"
+            }
+          },
+          "features": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "ENQUIRIES",
+                "SELF_CHECK_IN",
+                "FREEZE",
+                "PERSONAL_TRAINING",
+                "CLASSES",
+                "WORKOUT_PLANS",
+                "REFERRALS",
+                "STAFF_ATTENDANCE",
+                "MONEY_DASHBOARD",
+                "WHATSAPP_TOOLS",
+                "HEALTH_SYNC"
+              ]
             }
           },
           "active": {
@@ -14358,6 +14397,25 @@
           },
           "gymLogoUrl": {
             "type": "string"
+          },
+          "planFeatures": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "ENQUIRIES",
+                "SELF_CHECK_IN",
+                "FREEZE",
+                "PERSONAL_TRAINING",
+                "CLASSES",
+                "WORKOUT_PLANS",
+                "REFERRALS",
+                "STAFF_ATTENDANCE",
+                "MONEY_DASHBOARD",
+                "WHATSAPP_TOOLS",
+                "HEALTH_SYNC"
+              ]
+            }
           }
         }
       },
@@ -15294,6 +15352,25 @@
             "type": "array",
             "items": {
               "type": "string"
+            }
+          },
+          "features": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "ENQUIRIES",
+                "SELF_CHECK_IN",
+                "FREEZE",
+                "PERSONAL_TRAINING",
+                "CLASSES",
+                "WORKOUT_PLANS",
+                "REFERRALS",
+                "STAFF_ATTENDANCE",
+                "MONEY_DASHBOARD",
+                "WHATSAPP_TOOLS",
+                "HEALTH_SYNC"
+              ]
             }
           }
         }
@@ -16538,6 +16615,25 @@
             "type": "array",
             "items": {
               "type": "string"
+            }
+          },
+          "features": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "ENQUIRIES",
+                "SELF_CHECK_IN",
+                "FREEZE",
+                "PERSONAL_TRAINING",
+                "CLASSES",
+                "WORKOUT_PLANS",
+                "REFERRALS",
+                "STAFF_ATTENDANCE",
+                "MONEY_DASHBOARD",
+                "WHATSAPP_TOOLS",
+                "HEALTH_SYNC"
+              ]
             }
           }
         }

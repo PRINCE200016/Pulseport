@@ -6,6 +6,7 @@ import com.pulseport.common.ErrorCode;
 import com.pulseport.gym.BranchStatus;
 import com.pulseport.gym.Gym;
 import com.pulseport.gym.GymRepository;
+import com.pulseport.gym.PlanFeatureGuard;
 import com.pulseport.notification.EmailService;
 import com.pulseport.security.AccountStateCache;
 import com.pulseport.security.GymStatusCache;
@@ -53,6 +54,7 @@ public class AuthService {
     private final GymStatusCache gymStatusCache;
     private final AccountStateCache accountStateCache;
     private final GymRepository gymRepository;
+    private final PlanFeatureGuard planFeatureGuard;
 
     /**
      * Hash checked when the account does not exist, so an unknown identifier costs the same BCrypt
@@ -353,7 +355,7 @@ public class AuthService {
 
         // Gym name and logo brand the app header for gym users (M6.3)
         Gym gym = user.getGymId() == null ? null : gymRepository.findById(user.getGymId()).orElse(null);
-        return UserSummaryDto.from(user, gym);
+        return UserSummaryDto.from(user, gym, gym == null ? null : planFeatureGuard.features(gym));
     }
 
     public String computeOtpHmac(String otp) {

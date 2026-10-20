@@ -10,6 +10,7 @@ import { ListCard, StatCard } from '../../components/ui/Page';
 import { StatusTag } from '../../components/StatusTag';
 import { PulseTrace } from '../../components/brand/PulseTrace';
 import { BenefitList } from '../../components/plans/PlanBenefits';
+import { FeatureList } from '../../components/plans/features';
 import { HeroPhotoLayer } from '../../components/brand/HeroBanner';
 import { FadeIn, Stagger } from '../../components/motion/motion';
 import { useDocumentTitle } from './shared';
@@ -251,6 +252,12 @@ const PlanCard = ({ plan }: { plan: Plan }) => {
         </li>
       </ul>
       <BenefitList benefits={plan.benefits} className="pp-plan__benefits" />
+      {!!plan.features?.length && (
+        <div className="pp-plan__features">
+          <span className="pp-plan__features-title">{t('plans.featuresLabel')}</span>
+          <FeatureList features={plan.features} />
+        </div>
+      )}
     </article>
   );
 };

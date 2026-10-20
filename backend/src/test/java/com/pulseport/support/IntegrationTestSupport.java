@@ -9,7 +9,13 @@ import com.pulseport.gym.BranchRepository;
 import com.pulseport.gym.Gym;
 import com.pulseport.gym.GymStatus;
 import com.pulseport.gym.GymRepository;
+import com.pulseport.gym.GymSubscription;
+import com.pulseport.gym.GymSubscriptionRepository;
+import com.pulseport.gym.SubscriptionStatus;
+import com.pulseport.platform.BillingCycle;
+import com.pulseport.platform.PlanFeature;
 import com.pulseport.platform.PlatformSettingsRepository;
+import com.pulseport.platform.SubscriptionPlan;
 import com.pulseport.platform.SubscriptionPlanRepository;
 import com.pulseport.security.AccountStateCache;
 import com.pulseport.security.ApiRateLimitFilter;
@@ -38,6 +44,10 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.testcontainers.containers.PostgreSQLContainer;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -94,6 +104,7 @@ public abstract class IntegrationTestSupport {
     @Autowired protected GymStatusCache gymStatusCache;
     @Autowired protected PlatformSettingsRepository platformSettingsRepository;
     @Autowired protected SubscriptionPlanRepository subscriptionPlanRepository;
+    @Autowired protected GymSubscriptionRepository gymSubscriptionRepository;
 
     @BeforeEach
     void resetSharedState() {
@@ -114,6 +125,25 @@ public abstract class IntegrationTestSupport {
                 .phone("9000000000")
                 .status(status)
                 .build());
+    }
+
+    /**
+     * Puts the gym on a fresh plan with exactly these Phase 7 features (D48), with an ACTIVE
+     * subscription covering today; earlier subscriptions are cancelled.
+     */
+    protected SubscriptionPlan subscribeGym(Gym gym, PlanFeature... features) {
+        SubscriptionPlan plan = subscriptionPlanRepository.save(SubscriptionPlan.builder().name(unique("Plan"))
+                .billingCycle(BillingCycle.MONTHLY).price(new BigDecimal("999.00")).maxBranches(10)
+                .features(new ArrayList<>(PlanFeature.codes(List.of(features)))).build());
+        gymSubscriptionRepository.findByGymIdOrderByStartDateDescIdDesc(gym.getId()).forEach(s -> {
+            s.setStatus(SubscriptionStatus.CANCELLED);
+            gymSubscriptionRepository.save(s);
+        });
+        LocalDate today = LocalDate.now(ZoneId.of(gym.getTimezone()));
+        gymSubscriptionRepository.save(GymSubscription.builder().gymId(gym.getId()).planId(plan.getId())
+                .startDate(today.minusDays(5)).endDate(today.plusDays(25)).graceEndDate(today.plusDays(32))
+                .status(SubscriptionStatus.ACTIVE).amountPaid(new BigDecimal("999.00")).build());
+        return plan;
     }
 
     protected Branch createBranch(Gym gym) {

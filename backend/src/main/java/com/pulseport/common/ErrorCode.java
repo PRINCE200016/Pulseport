@@ -28,6 +28,8 @@ public enum ErrorCode {
     GYM_REJECTED(HttpStatus.FORBIDDEN, "Gym registration was rejected"),
     /** External storage (logo images) is not configured or did not answer (M6.3). */
     STORAGE_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "Image storage is unavailable. Please try again later"),
+    /** A Phase 7 feature that the gym's current plan does not include (D48). */
+    FEATURE_NOT_IN_PLAN(HttpStatus.FORBIDDEN, "This feature is not part of your plan"),
     INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "An unexpected internal error occurred");
 
     private final HttpStatus httpStatus;

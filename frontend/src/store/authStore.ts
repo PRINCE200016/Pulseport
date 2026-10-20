@@ -17,6 +17,8 @@ export interface AuthUser {
   /** Gym branding for the member header (M6.3); only GET /auth/me fills them, login leaves them null. */
   gymName?: string | null;
   gymLogoUrl?: string | null;
+  /** Phase 7 features of the gym plan (D48); only GET /auth/me fills it. */
+  planFeatures?: string[] | null;
 }
 
 /** unknown: boot has not finished restoring the session yet. */

@@ -66,7 +66,7 @@ class AuthControllerTest {
         when(jwtProperties.refreshTtlDays()).thenReturn(30L);
 
         UserSummaryDto summary = new UserSummaryDto(
-                1L, "USR001", "Admin User", "admin@pulseport.com", null, Role.PLATFORM_ADMIN, null, null, "ACTIVE", "en", null, null
+                1L, "USR001", "Admin User", "admin@pulseport.com", null, Role.PLATFORM_ADMIN, null, null, "ACTIVE", "en", null, null, null
         );
         LoginResponse loginResponse = new LoginResponse("mock-jwt-access-token", summary, false);
         when(authService.login(any(LoginRequest.class)))
@@ -188,7 +188,7 @@ class AuthControllerTest {
         TenantContext.set(200L, Role.MEMBER, 2L, 5L);
 
         UserSummaryDto summary = new UserSummaryDto(
-                200L, "M001", "Member Name", "member@pulseport.com", null, Role.MEMBER, 2L, 5L, "ACTIVE", "en", null, null
+                200L, "M001", "Member Name", "member@pulseport.com", null, Role.MEMBER, 2L, 5L, "ACTIVE", "en", null, null, null
         );
         when(authService.me(200L)).thenReturn(summary);
 

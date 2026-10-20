@@ -5,6 +5,7 @@ import com.pulseport.common.BusinessException;
 import com.pulseport.common.ErrorCode;
 import com.pulseport.common.PlanBenefits;
 import com.pulseport.gym.dto.OwnerSubscriptionDto;
+import com.pulseport.platform.PlanFeature;
 import com.pulseport.platform.SubscriptionPlan;
 import com.pulseport.platform.SubscriptionPlanRepository;
 import com.pulseport.security.Role;
@@ -62,7 +63,7 @@ public class OwnerSubscriptionService {
                 plan == null ? null : new OwnerSubscriptionDto.Plan(plan.getName(), plan.getBillingCycle(),
                         plan.getPrice(), plan.getMaxBranches(), plan.getMaxMembers(),
                         Boolean.TRUE.equals(plan.getAiBuddyEnabled()), plan.getAiDailyLimitPerMember(),
-                        plan.getDescription(), PlanBenefits.orEmpty(plan.getBenefits())),
+                        plan.getDescription(), PlanBenefits.orEmpty(plan.getBenefits()), PlanFeature.parse(plan.getFeatures())),
                 period(coverage.current(), plans, today, zone), period(coverage.upcoming(), plans, today, zone),
                 coverage.paidUntil(), usage,
                 all.stream().map(s -> period(s, plans, today, zone)).toList());

@@ -2544,6 +2544,7 @@ export interface components {
             aiDailyLimitPerMember: number;
             description?: string;
             benefits?: string[];
+            features?: ("ENQUIRIES" | "SELF_CHECK_IN" | "FREEZE" | "PERSONAL_TRAINING" | "CLASSES" | "WORKOUT_PLANS" | "REFERRALS" | "STAFF_ATTENDANCE" | "MONEY_DASHBOARD" | "WHATSAPP_TOOLS" | "HEALTH_SYNC")[];
         };
         ApiResponseSubscriptionPlanDto: {
             success?: boolean;
@@ -2569,6 +2570,7 @@ export interface components {
             aiDailyLimitPerMember?: number;
             description?: string;
             benefits?: string[];
+            features?: ("ENQUIRIES" | "SELF_CHECK_IN" | "FREEZE" | "PERSONAL_TRAINING" | "CLASSES" | "WORKOUT_PLANS" | "REFERRALS" | "STAFF_ATTENDANCE" | "MONEY_DASHBOARD" | "WHATSAPP_TOOLS" | "HEALTH_SYNC")[];
             active?: boolean;
             /** Format: date-time */
             createdAt?: string;
@@ -3721,6 +3723,7 @@ export interface components {
             uiLanguage?: string;
             gymName?: string;
             gymLogoUrl?: string;
+            planFeatures?: ("ENQUIRIES" | "SELF_CHECK_IN" | "FREEZE" | "PERSONAL_TRAINING" | "CLASSES" | "WORKOUT_PLANS" | "REFERRALS" | "STAFF_ATTENDANCE" | "MONEY_DASHBOARD" | "WHATSAPP_TOOLS" | "HEALTH_SYNC")[];
         };
         ForgotPasswordRequest: {
             /** Format: email */
@@ -4023,6 +4026,7 @@ export interface components {
             aiDailyLimitPerMember?: number;
             description?: string;
             benefits?: string[];
+            features?: ("ENQUIRIES" | "SELF_CHECK_IN" | "FREEZE" | "PERSONAL_TRAINING" | "CLASSES" | "WORKOUT_PLANS" | "REFERRALS" | "STAFF_ATTENDANCE" | "MONEY_DASHBOARD" | "WHATSAPP_TOOLS" | "HEALTH_SYNC")[];
         };
         ApiResponseJoinInfoResponse: {
             success?: boolean;
@@ -4469,6 +4473,7 @@ export interface components {
             aiDailyLimitPerMember?: number;
             description?: string;
             benefits?: string[];
+            features?: ("ENQUIRIES" | "SELF_CHECK_IN" | "FREEZE" | "PERSONAL_TRAINING" | "CLASSES" | "WORKOUT_PLANS" | "REFERRALS" | "STAFF_ATTENDANCE" | "MONEY_DASHBOARD" | "WHATSAPP_TOOLS" | "HEALTH_SYNC")[];
         };
         ApiResponsePageResponseMembershipPlanDto: {
             success?: boolean;

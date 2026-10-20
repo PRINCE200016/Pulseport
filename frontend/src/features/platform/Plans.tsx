@@ -23,6 +23,7 @@ import {
   DESCRIPTION_LENGTH,
   descriptionSchema,
 } from '../../components/plans/PlanBenefits';
+import { FeaturesField, PLAN_FEATURES } from '../../components/plans/features';
 import { Stagger } from '../../components/motion/motion';
 import { useUrlState } from '../../hooks/useUrlState';
 import { formatCurrency } from '../../utils/format';
@@ -141,6 +142,7 @@ const schema = (t: TFunction) => {
       aiDailyLimitPerMember: z.number().int().min(0, range(0, 1000)).max(1000, range(0, 1000)).nullable().optional(),
       description: descriptionSchema(t),
       benefits: benefitsSchema(t),
+      features: z.array(z.enum(PLAN_FEATURES)),
     });
 };
 type Values = z.infer<ReturnType<typeof schema>>;
@@ -159,10 +161,10 @@ export const PlanSheet = () => {
 
   const form = useForm<Values>({
     resolver: zodResolver(schema(t)),
-    defaultValues: { name: '', billingCycle: 'MONTHLY', aiBuddyEnabled: false, aiDailyLimitPerMember: 0, maxMembers: null, description: '', benefits: [] },
+    defaultValues: { name: '', billingCycle: 'MONTHLY', aiBuddyEnabled: false, aiDailyLimitPerMember: 0, maxMembers: null, description: '', benefits: [], features: [...PLAN_FEATURES] },
   });
   useEffect(() => {
-    if (plan) form.reset({ ...plan, maxMembers: plan.maxMembers ?? null, description: plan.description ?? '', benefits: plan.benefits ?? [] } as Values);
+    if (plan) form.reset({ ...plan, maxMembers: plan.maxMembers ?? null, description: plan.description ?? '', benefits: plan.benefits ?? [], features: (plan.features ?? []) as Values['features'] } as Values);
   }, [plan]);
   const buddy = form.watch('aiBuddyEnabled');
 
@@ -267,6 +269,7 @@ export const PlanSheet = () => {
             min={0}
             max={1000}
           />
+          <FeaturesField control={form.control} name="features" />
           <BenefitsField control={form.control} name="benefits" kind="subscription" />
           {plan && (
             <div className="pp-switch-row">

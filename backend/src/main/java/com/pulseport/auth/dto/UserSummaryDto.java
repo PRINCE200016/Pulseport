@@ -2,7 +2,9 @@ package com.pulseport.auth.dto;
 
 import com.pulseport.auth.User;
 import com.pulseport.gym.Gym;
+import com.pulseport.platform.PlanFeature;
 import com.pulseport.security.Role;
+import java.util.List;
 
 /**
  * The signed-in user. {@code gymName} and {@code gymLogoUrl} (M6.3) brand the app header for gym
@@ -21,13 +23,19 @@ public record UserSummaryDto(
         String status,
         String uiLanguage,
         String gymName,
-        String gymLogoUrl
+        String gymLogoUrl,
+        /** Phase 7 features of the gym's current plan (D48); null for the Platform Admin and in the login response. */
+        List<PlanFeature> planFeatures
 ) {
     public static UserSummaryDto from(User user) {
         return from(user, null);
     }
 
     public static UserSummaryDto from(User user, Gym gym) {
+        return from(user, gym, null);
+    }
+
+    public static UserSummaryDto from(User user, Gym gym, List<PlanFeature> planFeatures) {
         return new UserSummaryDto(
                 user.getId(),
                 user.getUserCode(),
@@ -40,7 +48,8 @@ public record UserSummaryDto(
                 user.getStatus(),
                 user.getUiLanguage(),
                 gym != null ? gym.getName() : null,
-                gym != null ? gym.getLogoUrl() : null
+                gym != null ? gym.getLogoUrl() : null,
+                planFeatures
         );
     }
 }

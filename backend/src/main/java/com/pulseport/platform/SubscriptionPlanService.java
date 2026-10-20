@@ -21,6 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 
 /** Plans the platform sells to gyms (spec 3.1). Every change is audited. */
@@ -130,6 +131,9 @@ public class SubscriptionPlanService {
         plan.setAiDailyLimitPerMember(request.aiDailyLimitPerMember());
         plan.setDescription(PlanBenefits.description(request.description()));
         plan.setBenefits(PlanBenefits.normalise(request.benefits()));
+        if (request.features() != null) {
+            plan.setFeatures(new ArrayList<>(PlanFeature.codes(request.features())));
+        }
     }
 
     private SubscriptionPlan find(Long id) {

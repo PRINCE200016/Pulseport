@@ -4,6 +4,7 @@ import { EmptyState, PageHeader, PageSkeleton, Section } from '../../components/
 import { QueryError } from '../../components/ui/data';
 import { StatusTag } from '../../components/StatusTag';
 import { BenefitList } from '../../components/plans/PlanBenefits';
+import { FeatureList } from '../../components/plans/features';
 import { Stagger } from '../../components/motion/motion';
 import { formatCurrency, formatDate, formatNumber } from '../../utils/format';
 import { ownerApi, ownerKeys, type Period } from './api';
@@ -91,6 +92,12 @@ export const SubscriptionPage = () => {
         <PlanLimitMeter used={usage?.membersUsed} max={usage?.membersMax} labelKey="owner.meter.members" />
         {plan && <p className="pp-muted">{plan.aiBuddyEnabled ? t('owner.subscription.buddyIncluded') : t('owner.subscription.buddyNotIncluded')}</p>}
       </Section>
+
+      {plan && (
+        <Section title={t('plans.featuresIncluded')} id="pp-sub-features">
+          <FeatureList features={plan.features} showMissing />
+        </Section>
+      )}
 
       {!!plan?.benefits?.length && (
         <Section title={t('plans.includes')} id="pp-sub-benefits">

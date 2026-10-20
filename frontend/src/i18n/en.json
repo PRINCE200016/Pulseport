@@ -377,6 +377,62 @@
         "onboarding": "Onboarding call",
         "export": "Full data export"
       }
+    },
+    "featuresLabel": "Features included",
+    "featuresHint": "Gyms on this plan can use the ticked features. Untick to keep a feature for higher plans.",
+    "featuresIncluded": "Features in your plan",
+    "notIncluded": "(not in your plan)",
+    "allFeatures": "Select all",
+    "upgrade": {
+      "title": "Not in your plan",
+      "owner": "Contact PulsePort to upgrade your plan and turn this on.",
+      "staff": "Ask the gym owner to upgrade the PulsePort plan to use this."
+    },
+    "feature": {
+      "ENQUIRIES": {
+        "title": "Enquiries and trial passes",
+        "desc": "Track walk-ins and calls, follow up on time and turn visitors into members."
+      },
+      "SELF_CHECK_IN": {
+        "title": "QR self check-in",
+        "desc": "Members check in by scanning the branch QR; see who is at risk of leaving."
+      },
+      "FREEZE": {
+        "title": "Membership freeze",
+        "desc": "Pause a membership for travel or injury; the end date moves automatically."
+      },
+      "PERSONAL_TRAINING": {
+        "title": "Personal training",
+        "desc": "Trainers, PT packages, sessions left and trainer commission."
+      },
+      "CLASSES": {
+        "title": "Classes and booking",
+        "desc": "Weekly class schedule with capacity, member booking and waitlist."
+      },
+      "WORKOUT_PLANS": {
+        "title": "Workout and diet plans",
+        "desc": "Build plans once and assign them; members see today's workout and meals."
+      },
+      "REFERRALS": {
+        "title": "Member referral rewards",
+        "desc": "Members share a link and earn bonus days when a friend joins."
+      },
+      "STAFF_ATTENDANCE": {
+        "title": "Staff attendance and payroll",
+        "desc": "Staff check-in, leave and a monthly salary summary."
+      },
+      "MONEY_DASHBOARD": {
+        "title": "Money dashboard",
+        "desc": "Collections by day and branch, upcoming dues and best-selling plans."
+      },
+      "WHATSAPP_TOOLS": {
+        "title": "WhatsApp reminders",
+        "desc": "Ready lists with one-tap WhatsApp messages for renewals, birthdays and follow-ups."
+      },
+      "HEALTH_SYNC": {
+        "title": "Automatic step and sleep sync",
+        "desc": "The Android app reads steps, sleep and more from the phone, no typing needed."
+      }
     }
   }
 }
