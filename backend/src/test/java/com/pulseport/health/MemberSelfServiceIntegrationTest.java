@@ -21,6 +21,7 @@ import org.springframework.test.web.servlet.ResultActions;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.hamcrest.Matchers.hasSize;
@@ -242,14 +243,16 @@ class MemberSelfServiceIntegrationTest extends IntegrationTestSupport {
                 .andExpect(status().isBadRequest());
 
         MembershipPlan plan = membershipPlanRepository.save(MembershipPlan.builder().gymId(member.getGymId())
-                .accessType(AccessType.ALL_BRANCHES).name(unique("Monthly")).durationDays(30).price(BigDecimal.TEN).build());
+                .accessType(AccessType.ALL_BRANCHES).name(unique("Monthly")).durationDays(30).price(BigDecimal.TEN)
+                .benefits(new ArrayList<>(List.of("Locker"))).build());
         memberMembershipRepository.save(MemberMembership.builder().gymId(member.getGymId()).branchId(member.getBranchId())
                 .memberId(member.getId()).planId(plan.getId()).startDate(TODAY.minusDays(27)).endDate(TODAY.plusDays(2))
                 .status(MembershipStatus.ACTIVE).build());
         mockMvc.perform(get("/api/v1/me/membership").header("Authorization", bearer(token)))
                 .andExpect(jsonPath("$.data.state").value("EXPIRING"))
                 .andExpect(jsonPath("$.data.daysLeft").value(2))
-                .andExpect(jsonPath("$.data.history", hasSize(1)));
+                .andExpect(jsonPath("$.data.history", hasSize(1)))
+                .andExpect(jsonPath("$.data.planBenefits[0]").value("Locker"));
         mockMvc.perform(get("/api/v1/me/home").header("Authorization", bearer(token)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.date").value(TODAY.toString()))

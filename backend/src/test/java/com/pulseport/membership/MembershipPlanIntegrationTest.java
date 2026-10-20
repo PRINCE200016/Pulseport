@@ -16,11 +16,15 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.ResultActions;
 
+import java.util.Collections;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.containsInAnyOrder;
+import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.startsWith;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -146,6 +150,53 @@ class MembershipPlanIntegrationTest extends IntegrationTestSupport {
         assertThat(auditLogRepository.findByTargetTypeAndTargetIdOrderByIdAsc("MEMBERSHIP_PLAN", id))
                 .extracting(AuditLog::getAction)
                 .containsExactly("MEMBERSHIP_PLAN_CREATED", "MEMBERSHIP_PLAN_UPDATED", "MEMBERSHIP_PLAN_STATUS_CHANGED");
+    }
+
+    @Test
+    @DisplayName("benefits (D47): saved trimmed without blanks or repeats, replaced on update, read by staff")
+    void benefits() throws Exception {
+        String body = mockMvc.perform(post(OWNER_PLANS).header("Authorization", bearer(ownerA)).contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name": "Gold 6 Months", "accessType": "ALL_BRANCHES", "durationDays": 180, "price": 7500,
+                                 "description": "  Our most popular plan  ",
+                                 "benefits": [" Locker ", "", "Steam and sauna", "locker", "2 personal training   sessions"]}"""))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.data.description").value("Our most popular plan"))
+                .andExpect(jsonPath("$.data.benefits", contains("Locker", "Steam and sauna", "2 personal training sessions")))
+                .andReturn().getResponse().getContentAsString();
+        long id = ((Number) JsonPath.read(body, "$.data.id")).longValue();
+
+        mockMvc.perform(put(OWNER_PLANS + "/{id}", id).header("Authorization", bearer(ownerA)).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\": \"Gold 6 Months\", \"durationDays\": 180, \"price\": 7500, \"description\": \" \", \"benefits\": [\"Diet plan\"]}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.description").doesNotExist())
+                .andExpect(jsonPath("$.data.benefits", contains("Diet plan")));
+
+        // Older clients send no benefits: the plan gets an empty list, never null
+        create(ownerA, "Plain", "ALL_BRANCHES", null)
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.data.benefits", hasSize(0)));
+
+        String admin = accessTokenFor(fx.gymA().branch1().admin());
+        mockMvc.perform(get(MANAGE_PLANS).header("Authorization", bearer(admin)))
+                .andExpect(jsonPath("$.data.items[?(@.name == 'Gold 6 Months')].benefits[0]", hasItem("Diet plan")));
+    }
+
+    @Test
+    @DisplayName("benefits validation: at most 12 lines of at most 80 characters, description at most 200")
+    void benefitsValidation() throws Exception {
+        String thirteen = String.join(",", Collections.nCopies(13, "\"Benefit\""));
+        mockMvc.perform(post(OWNER_PLANS).header("Authorization", bearer(ownerA)).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\": \"Too many\", \"accessType\": \"ALL_BRANCHES\", \"durationDays\": 30, \"price\": 1,"
+                                + " \"description\": \"" + "d".repeat(201) + "\", \"benefits\": [" + thirteen + "]}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[*].field", hasItem("benefits")))
+                .andExpect(jsonPath("$.fieldErrors[*].field", hasItem("description")));
+        mockMvc.perform(post(OWNER_PLANS).header("Authorization", bearer(ownerA)).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\": \"Too long\", \"accessType\": \"ALL_BRANCHES\", \"durationDays\": 30, \"price\": 1,"
+                                + " \"benefits\": [\"" + "x".repeat(81) + "\"]}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[0].field", startsWith("benefits")));
     }
 
     @Test

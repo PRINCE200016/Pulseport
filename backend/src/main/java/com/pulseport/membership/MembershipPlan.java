@@ -2,10 +2,14 @@ package com.pulseport.membership;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import org.hibernate.annotations.Filter;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * A plan a gym sells to its members (spec 7.5). A Branch Admin sees the plans of their own branch
@@ -45,6 +49,16 @@ public class MembershipPlan {
 
     @Column(name = "price", nullable = false, precision = 10, scale = 2)
     private BigDecimal price;
+
+    /** Short line under the plan name (D47). */
+    @Column(name = "description", length = 200)
+    private String description;
+
+    /** What the plan includes, one line each, at most 12 (D47). */
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "benefits", columnDefinition = "jsonb", nullable = false)
+    @Builder.Default
+    private List<String> benefits = new ArrayList<>();
 
     @Column(name = "is_active", nullable = false)
     @Builder.Default

@@ -2542,6 +2542,8 @@ export interface components {
             aiBuddyEnabled: boolean;
             /** Format: int32 */
             aiDailyLimitPerMember: number;
+            description?: string;
+            benefits?: string[];
         };
         ApiResponseSubscriptionPlanDto: {
             success?: boolean;
@@ -2565,6 +2567,8 @@ export interface components {
             aiBuddyEnabled?: boolean;
             /** Format: int32 */
             aiDailyLimitPerMember?: number;
+            description?: string;
+            benefits?: string[];
             active?: boolean;
             /** Format: date-time */
             createdAt?: string;
@@ -2635,6 +2639,8 @@ export interface components {
             /** Format: int32 */
             durationDays: number;
             price: number;
+            description?: string;
+            benefits?: string[];
         };
         ApiResponseMembershipPlanDto: {
             success?: boolean;
@@ -2658,6 +2664,8 @@ export interface components {
             /** Format: int32 */
             durationDays?: number;
             price?: number;
+            description?: string;
+            benefits?: string[];
             active?: boolean;
             /** Format: date-time */
             createdAt?: string;
@@ -3356,6 +3364,8 @@ export interface components {
             /** Format: int32 */
             durationDays: number;
             price: number;
+            description?: string;
+            benefits?: string[];
         };
         TransferMemberRequest: {
             /** Format: int64 */
@@ -4011,6 +4021,8 @@ export interface components {
             aiBuddyEnabled?: boolean;
             /** Format: int32 */
             aiDailyLimitPerMember?: number;
+            description?: string;
+            benefits?: string[];
         };
         ApiResponseJoinInfoResponse: {
             success?: boolean;
@@ -4061,6 +4073,8 @@ export interface components {
             durationDays?: number;
             price?: number;
             accessType?: string;
+            description?: string;
+            benefits?: string[];
         };
         ApiResponseRegistrationLinkResponse: {
             success?: boolean;
@@ -4453,6 +4467,8 @@ export interface components {
             aiBuddyEnabled?: boolean;
             /** Format: int32 */
             aiDailyLimitPerMember?: number;
+            description?: string;
+            benefits?: string[];
         };
         ApiResponsePageResponseMembershipPlanDto: {
             success?: boolean;
@@ -4671,6 +4687,8 @@ export interface components {
             current?: components["schemas"]["MembershipDto"];
             upcoming?: components["schemas"]["MembershipDto"];
             history?: components["schemas"]["MembershipDto"][];
+            planDescription?: string;
+            planBenefits?: string[];
         };
         ApiResponseHomeDto: {
             success?: boolean;

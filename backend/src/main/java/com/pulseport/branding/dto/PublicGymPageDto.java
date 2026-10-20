@@ -25,5 +25,6 @@ public record PublicGymPageDto(String gymCode, String logoUrl, String tagline, S
 
     /** price is null when the gym hides its prices. */
     @Schema(name = "PublicGymPlan")
-    public record Plan(String name, int durationDays, BigDecimal price, String accessType) {}
+    public record Plan(String name, int durationDays, BigDecimal price, String accessType, String description,
+                       List<String> benefits) {}
 }

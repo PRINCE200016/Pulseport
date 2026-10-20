@@ -22,6 +22,7 @@ import org.springframework.mock.web.MockMultipartFile;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -99,7 +100,8 @@ class GymPageIntegrationTest extends IntegrationTestSupport {
     @DisplayName("the owner saves the page; the branch QR shows it with the branch details, plans and the running offer")
     void saveAndShow() throws Exception {
         planRepository.save(MembershipPlan.builder().gymId(branch.getGymId()).accessType(AccessType.ALL_BRANCHES)
-                .name(unique("Monthly")).durationDays(30).price(new BigDecimal("1500.00")).build());
+                .name(unique("Monthly")).durationDays(30).price(new BigDecimal("1500.00"))
+                .description("Train any time").benefits(new ArrayList<>(List.of("Locker", "Steam and sauna"))).build());
         planRepository.save(MembershipPlan.builder().gymId(branch.getGymId()).accessType(AccessType.SINGLE_BRANCH)
                 .branchId(fx.gymA().branch2().branch().getId()).name(unique("Other branch")).durationDays(30).price(BigDecimal.TEN).build());
 
@@ -117,6 +119,8 @@ class GymPageIntegrationTest extends IntegrationTestSupport {
                 .andExpect(jsonPath("$.data.page.offer.title").value("Diwali offer"))
                 .andExpect(jsonPath("$.data.page.plans", hasSize(1)))
                 .andExpect(jsonPath("$.data.page.plans[0].price").value(1500.0))
+                .andExpect(jsonPath("$.data.page.plans[0].description").value("Train any time"))
+                .andExpect(jsonPath("$.data.page.plans[0].benefits", hasSize(2)))
                 .andExpect(jsonPath("$.data.page.openingHours[6].closed").value(true));
         assertThat(auditLogRepository.findAll()).anyMatch(a -> "GYM_PAGE_UPDATED".equals(a.getAction())
                 && branch.getGymId().equals(a.getGymId()));

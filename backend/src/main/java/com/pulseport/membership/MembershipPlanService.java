@@ -5,6 +5,7 @@ import com.pulseport.common.ApiResponse;
 import com.pulseport.common.BusinessException;
 import com.pulseport.common.ErrorCode;
 import com.pulseport.common.PageResponse;
+import com.pulseport.common.PlanBenefits;
 import com.pulseport.gym.Branch;
 import com.pulseport.gym.BranchRepository;
 import com.pulseport.gym.BranchService;
@@ -98,6 +99,8 @@ public class MembershipPlanService {
                 .name(name)
                 .durationDays(request.durationDays())
                 .price(request.price())
+                .description(PlanBenefits.description(request.description()))
+                .benefits(PlanBenefits.normalise(request.benefits()))
                 .active(true)
                 .createdAt(Instant.now(clock))
                 .build();
@@ -114,6 +117,8 @@ public class MembershipPlanService {
         plan.setName(name);
         plan.setDurationDays(request.durationDays());
         plan.setPrice(request.price());
+        plan.setDescription(PlanBenefits.description(request.description()));
+        plan.setBenefits(PlanBenefits.normalise(request.benefits()));
         plan.setUpdatedAt(Instant.now(clock));
         return toDto(save(plan));
     }

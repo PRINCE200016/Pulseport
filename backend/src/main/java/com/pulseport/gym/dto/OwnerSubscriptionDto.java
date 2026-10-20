@@ -31,7 +31,8 @@ public record OwnerSubscriptionDto(
 ) {
 
     public record Plan(String name, BillingCycle billingCycle, BigDecimal price, Integer maxBranches,
-                       Integer maxMembers, boolean aiBuddyEnabled, Integer aiDailyLimitPerMember) {}
+                       Integer maxMembers, boolean aiBuddyEnabled, Integer aiDailyLimitPerMember,
+                       String description, List<String> benefits) {}
 
     /**
      * @param daysLeft to the end date; negative once it has passed

@@ -10721,6 +10721,21 @@
             "format": "int32",
             "maximum": 1000,
             "minimum": 0
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 0
+          },
+          "benefits": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 80,
+              "minLength": 0
+            },
+            "maxItems": 12,
+            "minItems": 0
           }
         },
         "required": [
@@ -10792,6 +10807,15 @@
           "aiDailyLimitPerMember": {
             "type": "integer",
             "format": "int32"
+          },
+          "description": {
+            "type": "string"
+          },
+          "benefits": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           },
           "active": {
             "type": "boolean"
@@ -11026,6 +11050,21 @@
           "price": {
             "type": "number",
             "minimum": 0
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 0
+          },
+          "benefits": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 80,
+              "minLength": 0
+            },
+            "maxItems": 12,
+            "minItems": 0
           }
         },
         "required": [
@@ -11094,6 +11133,15 @@
           },
           "price": {
             "type": "number"
+          },
+          "description": {
+            "type": "string"
+          },
+          "benefits": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           },
           "active": {
             "type": "boolean"
@@ -13239,6 +13287,21 @@
           "price": {
             "type": "number",
             "minimum": 0
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 0
+          },
+          "benefits": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 80,
+              "minLength": 0
+            },
+            "maxItems": 12,
+            "minItems": 0
           }
         },
         "required": [
@@ -15223,6 +15286,15 @@
           "aiDailyLimitPerMember": {
             "type": "integer",
             "format": "int32"
+          },
+          "description": {
+            "type": "string"
+          },
+          "benefits": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         }
       },
@@ -15378,6 +15450,15 @@
           },
           "accessType": {
             "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "benefits": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         }
       },
@@ -16449,6 +16530,15 @@
           "aiDailyLimitPerMember": {
             "type": "integer",
             "format": "int32"
+          },
+          "description": {
+            "type": "string"
+          },
+          "benefits": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         }
       },
@@ -17041,6 +17131,15 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/MembershipDto"
+            }
+          },
+          "planDescription": {
+            "type": "string"
+          },
+          "planBenefits": {
+            "type": "array",
+            "items": {
+              "type": "string"
             }
           }
         }

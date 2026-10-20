@@ -5,6 +5,7 @@ import com.pulseport.common.ApiResponse;
 import com.pulseport.common.BusinessException;
 import com.pulseport.common.ErrorCode;
 import com.pulseport.common.PageResponse;
+import com.pulseport.common.PlanBenefits;
 import com.pulseport.common.PlatformTime;
 import com.pulseport.gym.BranchRepository;
 import com.pulseport.gym.BranchStatus;
@@ -127,6 +128,8 @@ public class SubscriptionPlanService {
         plan.setMaxMembers(request.maxMembers());
         plan.setAiBuddyEnabled(request.aiBuddyEnabled());
         plan.setAiDailyLimitPerMember(request.aiDailyLimitPerMember());
+        plan.setDescription(PlanBenefits.description(request.description()));
+        plan.setBenefits(PlanBenefits.normalise(request.benefits()));
     }
 
     private SubscriptionPlan find(Long id) {

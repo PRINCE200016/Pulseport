@@ -2,9 +2,13 @@ package com.pulseport.platform;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "subscription_plans")
@@ -43,6 +47,16 @@ public class SubscriptionPlan {
     @Column(name = "ai_daily_limit_per_member", nullable = false)
     @Builder.Default
     private Integer aiDailyLimitPerMember = 20;
+
+    /** Short line under the plan name (D47). */
+    @Column(name = "description", length = 200)
+    private String description;
+
+    /** What the plan includes, one line each, at most 12 (D47). */
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "benefits", columnDefinition = "jsonb", nullable = false)
+    @Builder.Default
+    private List<String> benefits = new ArrayList<>();
 
     @Column(name = "is_active", nullable = false)
     @Builder.Default

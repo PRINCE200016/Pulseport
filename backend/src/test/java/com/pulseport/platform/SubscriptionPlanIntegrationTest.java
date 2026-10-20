@@ -20,10 +20,12 @@ import org.springframework.test.web.servlet.ResultActions;
 import java.time.LocalDate;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.everyItem;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.not;
+import static org.hamcrest.Matchers.startsWith;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -169,6 +171,41 @@ class SubscriptionPlanIntegrationTest extends IntegrationTestSupport {
 
         assertThat(auditLogRepository.findByTargetTypeAndTargetIdOrderByIdAsc("SUBSCRIPTION_PLAN", id))
                 .extracting(AuditLog::getAction).contains("PLAN_STATUS_CHANGED");
+    }
+
+    @Test
+    @DisplayName("benefits (D47): cleaned on save, shown on the public pricing and on the owner's subscription")
+    void benefits() throws Exception {
+        String name = unique("Growth");
+        String json = """
+                {"name": "%s", "billingCycle": "MONTHLY", "price": 1999, "maxBranches": 2, "maxMembers": 400,
+                 "aiBuddyEnabled": true, "aiDailyLimitPerMember": 20, "description": " For growing gyms ",
+                 "benefits": ["Priority support", " ", "Custom gym page", "priority SUPPORT"]}""".formatted(name);
+        long id = idOf(mockMvc.perform(post(PLANS).header("Authorization", adminToken).contentType(MediaType.APPLICATION_JSON).content(json))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.data.description").value("For growing gyms"))
+                .andExpect(jsonPath("$.data.benefits", contains("Priority support", "Custom gym page"))));
+
+        mockMvc.perform(get("/api/v1/public/subscription-plans"))
+                .andExpect(jsonPath("$.data[?(@.name == '%s')].benefits[1]".formatted(name), hasItem("Custom gym page")))
+                .andExpect(jsonPath("$.data[?(@.name == '%s')].description".formatted(name), hasItem("For growing gyms")));
+
+        String email = unique("owner") + "@example.com";
+        registerGym(unique("Gym"), email).andExpect(status().isCreated());
+        var owner = userRepository.findByEmailIgnoreCase(email).orElseThrow();
+        mockMvc.perform(patch("/api/v1/platform/gyms/{id}/approve", owner.getGymId()).header("Authorization", adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"planId\": %d, \"startDate\": \"%s\"}".formatted(id, LocalDate.now())))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/api/v1/owner/subscription").header("Authorization", bearer(accessTokenFor(owner))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.plan.description").value("For growing gyms"))
+                .andExpect(jsonPath("$.data.plan.benefits", contains("Priority support", "Custom gym page")));
+
+        mockMvc.perform(put(PLANS + "/{id}", id).header("Authorization", adminToken).contentType(MediaType.APPLICATION_JSON)
+                        .content(json.replace("\"Custom gym page\"", "\"" + "x".repeat(81) + "\"")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[0].field", startsWith("benefits")));
     }
 
     @Test

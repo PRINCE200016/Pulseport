@@ -8,6 +8,7 @@ import com.pulseport.branding.dto.PublicGymPageDto;
 import com.pulseport.common.ApiResponse;
 import com.pulseport.common.BusinessException;
 import com.pulseport.common.ErrorCode;
+import com.pulseport.common.PlanBenefits;
 import com.pulseport.datarights.GymPurgeService;
 import com.pulseport.gym.Branch;
 import com.pulseport.gym.Gym;
@@ -196,7 +197,7 @@ public class GymPageService {
                 .map(p -> new PublicGymPageDto.Photo(p.getUrl(), p.getCaption())).toList();
         List<PublicGymPageDto.Plan> plans = planRepository.findPublicPlans(gym.getId(), branch.getId()).stream()
                 .map(p -> new PublicGymPageDto.Plan(p.getName(), p.getDurationDays(), page.isShowPrices() ? p.getPrice() : null,
-                        p.getAccessType().name()))
+                        p.getAccessType().name(), p.getDescription(), PlanBenefits.orEmpty(p.getBenefits())))
                 .toList();
         String address = String.join(", ", java.util.stream.Stream.of(branch.getAddress(), branch.getCity())
                 .filter(s -> s != null && !s.isBlank()).toList());

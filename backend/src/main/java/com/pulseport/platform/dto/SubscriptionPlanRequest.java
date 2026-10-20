@@ -10,6 +10,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 /** Body of POST and PUT /platform/subscription-plans (spec 3.1, 7.3). */
 public record SubscriptionPlanRequest(
@@ -23,5 +24,8 @@ public record SubscriptionPlanRequest(
         /** Null means unlimited members. */
         @Min(1) @Max(1_000_000) Integer maxMembers,
         @NotNull(message = "AI Buddy flag is required") Boolean aiBuddyEnabled,
-        @NotNull(message = "AI daily limit is required") @Min(0) @Max(1000) Integer aiDailyLimitPerMember
+        @NotNull(message = "AI daily limit is required") @Min(0) @Max(1000) Integer aiDailyLimitPerMember,
+        @Size(max = 200, message = "Description can be at most 200 characters") String description,
+        @Size(max = 12, message = "Add at most 12 benefits")
+        List<@Size(max = 80, message = "Each benefit can be at most 80 characters") String> benefits
 ) {}

@@ -3,6 +3,7 @@ package com.pulseport.member;
 import com.pulseport.auth.User;
 import com.pulseport.auth.UserRepository;
 import com.pulseport.buddy.BuddyMessageService;
+import com.pulseport.common.PlanBenefits;
 import com.pulseport.gym.Branch;
 import com.pulseport.gym.BranchRepository;
 import com.pulseport.gym.Gym;
@@ -21,6 +22,7 @@ import com.pulseport.member.dto.UpdateMyProfileRequest;
 import com.pulseport.membership.MemberCoverage;
 import com.pulseport.membership.MemberMembership;
 import com.pulseport.membership.MemberMembershipRepository;
+import com.pulseport.membership.MembershipPlan;
 import com.pulseport.membership.MembershipService;
 import com.pulseport.membership.MembershipState;
 import com.pulseport.membership.MembershipStatus;
@@ -134,12 +136,15 @@ public class MeService {
         MemberMembership upcoming = all.stream()
                 .filter(m -> m.getStatus() == MembershipStatus.ACTIVE && m.getStartDate().isAfter(today))
                 .min(Comparator.comparing(MemberMembership::getStartDate)).orElse(null);
+        MembershipPlan currentPlan = coverage.current() == null ? null : membershipService.plan(coverage.current().getPlanId());
         MembershipDto current = coverage.current() == null ? null
                 : membershipService.toDto(coverage.current(), plans.get(coverage.current().getPlanId()), today);
         return new MyMembershipDto(coverage.state(), coverage.paidUntil(),
                 coverage.current() == null ? null : ChronoUnit.DAYS.between(today, coverage.paidUntil()), current,
                 upcoming == null ? null : membershipService.toDto(upcoming, plans.get(upcoming.getPlanId()), today),
-                all.stream().map(m -> membershipService.toDto(m, plans.get(m.getPlanId()), today)).toList());
+                all.stream().map(m -> membershipService.toDto(m, plans.get(m.getPlanId()), today)).toList(),
+                currentPlan == null ? null : currentPlan.getDescription(),
+                currentPlan == null ? List.of() : PlanBenefits.orEmpty(currentPlan.getBenefits()));
     }
 
     @Transactional(readOnly = true)

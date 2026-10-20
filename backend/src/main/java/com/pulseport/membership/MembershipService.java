@@ -195,6 +195,12 @@ public class MembershipService {
                 .collect(Collectors.toMap(MembershipPlan::getId, MembershipPlan::getName));
     }
 
+    /** The plan behind a membership, for its description and benefits (D47); null if it is gone. */
+    @Transactional(readOnly = true)
+    public MembershipPlan plan(Long planId) {
+        return planId == null ? null : membershipPlanRepository.findById(planId).orElse(null);
+    }
+
     private static String blankToNull(String value) {
         return value == null || value.isBlank() ? null : value.trim();
     }
