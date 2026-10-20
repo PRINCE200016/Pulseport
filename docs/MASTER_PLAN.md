@@ -137,6 +137,10 @@ STOPPED – waiting for approval.
 | D44 | **Branded emails and PDF welcome kits** (add-on W3, user decision 2026-10-14: PDFs in English). Emails gain an HTML version (600 px table layout, inline styles, every value escaped, http(s) links only) next to the plain text, and attachments (Brevo base64, SMTP multipart). New: "registration received" for members (gym-branded) and gym owners. Member approval sends a "welcome to {gym}" email with a PDF welcome kit (member card with a QR of the member code for the desk, plan and dates, branch details, hours, facilities, the gym's welcome message, three steps with an app QR). Gym approval sends "Welcome to PulsePort" with an onboarding kit (gym facts, first-week checklist, support contacts, the referral invitation, and the first branch's join QR page). New Branch Admins get a quick-start PDF (never the password). Every kit page ends with "Powered by PulsePort" and the referral link. Kit data is read in the approval's transaction just before commit (no second pooled connection) and the email is sent after commit; a kit failure never fails an approval, and a PDF failure still sends the email without it. Logos for PDFs are fetched only from res.cloudinary.com over HTTPS, as PNG, at most 2 MB in 5 s. PulsePort's website and support contacts come from PULSEPORT_WEBSITE_URL, PULSEPORT_SUPPORT_EMAIL, PULSEPORT_SUPPORT_PHONE. |
 | D46 | **Visual refresh R1** (user request 2026-10-17: "the More drawer does not scroll or close, the logo and colours look like a hospital app"; the whole redesign approved, push and report afterwards). Look only, no behaviour or API change. Palette: Indigo primary `#4338CA` and Ember accent `#EA580C` replace Harbour and Pulse pink (all text pairs WCAG AA, axe scans green in both modes); fonts Poppins + Inter (Mukta for Devanagari); new logo (gradient tile, white "P", Ember chevron) and favicon/PWA icons; free-licence Unsplash gym photos (lazy, srcset, gradient fallback, dark overlay) on sign-in pages, the landing hero and dashboard greetings; soft card shadows, 12-20 px radii; page-enter, staggered-list and hover motion (transform/opacity, reduced motion honoured). The More sheet becomes a custom bottom sheet (max 80dvh, drag handle, grouped 4-column tile grid, search above 8 items, iOS-safe body scroll lock, closes on drag/scrim/close/Esc/selection/route change). Design.md 1.6 records the values and the rules it supersedes. Photos load from images.unsplash.com, so viewers' browsers contact Unsplash (no referrer sent) |
 | D47 | **Plan descriptions and benefits** (user request 2026-10-20: "make adding a subscription more custom so admins can set the utilities and benefits of each plan"; user chose both plan kinds). `subscription_plans` and `membership_plans` gain `description VARCHAR(200)` and `benefits JSONB` (array of at most 12 strings, CHECK in V19); requests accept both (Bean Validation: 12 items, 80 characters each, 200 for the description), the service trims, drops blanks and removes repeats ignoring case (`PlanBenefits`). Exposed in `SubscriptionPlanDto`, `PublicPlanDto`, `OwnerSubscriptionDto.Plan`, `MembershipPlanDto`, `PublicGymPlan` and `MyMembershipDto` (`planDescription`, `planBenefits` of the current plan). Free text, not feature flags: limits stay in their columns. Migration **V19** because V18 is taken by the unmerged M6.4 branch: M6.4 must renumber its V18 to V20 (or merge with `outOfOrder`) before it reaches master |
+| D48 | **Plan feature flags** (Phase 7, 2026-10-20). Subscription plans carry boolean feature flags for the Phase 7 features; existing plans get every flag on so no gym loses anything; gated endpoints answer 403 `FEATURE_NOT_IN_PLAN`; the UI shows an upgrade card rather than hiding the item. Limits (branches, members, AI) stay as they are |
+| D49 | **Automatic health tracking through an Android app** (user decision 2026-10-20). A Capacitor Android wrapper of the member app reads Health Connect (steps, sleep, resting heart rate, active calories, exercise, weight) after the one system permission screen that Android requires, then syncs in the background. Phone values fill gaps and never overwrite what the member typed. iPhone/HealthKit later (needs a Mac and an Apple developer account). A web-only motion-sensor counter was rejected as unreliable |
+| D50 | **WhatsApp one-tap links, no Meta API** (user decision 2026-10-20). Staff lists with a WhatsApp button opening `wa.me` with a gym-editable, pre-filled message; sends are recorded. No per-message cost and no Meta approval |
+| D51 | **Phase 7 run mode** (user decision 2026-10-20): milestones back to back, each tested and committed, one combined report at the end, push after the user's OK. Online fee collection is out of scope (user decision) |
 
 ---
 
@@ -151,6 +155,7 @@ GATE F0            Design intake and approval  ◄── STOP, user provides des
 FRONTEND MVP       F1 → F2 → F3 → F4 → F5           (MVP complete → pilot with 2–3 gyms)
 PHASE 5            M5.1 → M5.2 → M5.3 → M5.4 → M5.5 → mini gate → F6
 PHASE 6            M6.1 → M6.2 → M6.3 → mini gate → F7 → M6.4
+PHASE 7 (growth)   M7.1 → M7.2 → … → M7.11 → M7.12   (full stack each; fee collection skipped)
 ```
 The user may change this order at any STOP. Always follow the latest instruction.
 
@@ -490,6 +495,106 @@ Reports pages, data rights screens, deletion flows, branding settings.
 ### M6.4 – Hardening
 Security review checklist (spec 12.2), dependency scan, storage review (Neon size), slow query
 review with realistic seed data (10 gyms × 3000 members × 90 days), load smoke test, final docs.
+
+## 9a. PHASE 7 – Growth features (added at the user's request, 2026-10-20)
+
+Goal: make PulsePort worth paying for. The user asked for the growth features from the
+2026-10-20 suggestion list **except online fee collection** (skipped by the user), plus automatic
+step and health tracking from the phone. Decisions: D48 (plan feature flags), D49 (Android app
+with Health Connect), D50 (WhatsApp one-tap links), D51 (run mode).
+
+**Rules for every M7 milestone**
+- Full stack: backend (migration, API, tests) and frontend (screens in the existing R1/R2 style,
+  English and Hindi, phone first at 360 px, light and dark) in one milestone. No separate
+  mini design gate: the user asked for these features in the existing style.
+- Migrations start at **V21**. **V20 is reserved** for M6.4 (its unmerged V18 must become V20).
+- Every new tenant table: `gym_id` (+ `branch_id` where relevant), central tenant filter,
+  TenantGuard on find-by-id, `TenantTables` registry entry (hard delete and export), role matrix
+  and tenant isolation tests, `@Audited` staff actions.
+- Feature-gated milestones check the gym's plan flag (M7.1) on the server and show an
+  "Included in higher plans" state in the UI instead of hiding the menu item.
+- Run mode (D51): all M7 milestones back to back; each is tested and committed; one combined
+  report at the end; push only after the user's OK.
+
+### M7.1 – Plan tiers and feature gating (V21, D48)
+Subscription plans gain feature flags: `enquiries`, `selfCheckIn`, `freeze`, `personalTraining`,
+`classes`, `workoutPlans`, `referrals`, `staffAttendance`, `moneyDashboard`, `whatsappTools`,
+`healthSync`. Existing plans get every flag on (no gym loses anything). Platform plan form gets
+toggles; the pricing page lists included features; `/auth/me` and the owner subscription return
+the gym's features; a `PlanFeatures` guard returns 403 `FEATURE_NOT_IN_PLAN` (new error code) for
+gated endpoints; the UI shows an upgrade card. Tests: guard per flag, defaults on existing plans.
+
+### M7.2 – Enquiries and trial passes (V22)
+Walk-in and phone enquiries per branch: name, phone, source (walk-in, phone, Instagram, referral,
+other), interest, next follow-up date, status NEW → FOLLOW_UP → TRIAL → JOINED / LOST (with
+reason), notes timeline. Trial pass: 1-7 days, printable/shareable code. "Convert to member"
+opens Add member prefilled and marks the enquiry JOINED. Lists: due today, overdue, by status;
+dashboard tile "follow-ups due". Staff (owner, branch admin) only; feature `enquiries`.
+
+### M7.3 – Member self check-in and at-risk list (V23)
+Turns on the existing attendance (the branch switch said "later release"). Each branch gets a
+fixed check-in QR (separate from the join QR); a signed-in member scans it (or taps "Check in"
+in the app when the branch allows it) to record a visit, once per day per branch, only with an
+active membership. Staff desk stays. "At risk" list: members whose visits dropped (no visit in
+N days but logged before), feeding inactive members. Feature `selfCheckIn`.
+
+### M7.4 – Membership freeze (V24)
+Staff freeze a member's current membership for 7-90 days (reason required); the end date moves
+by the frozen days; while frozen the member is shown as Frozen, gets no expiry reminders and
+cannot check in; unfreeze early recomputes the days. Max freezes per membership set per gym.
+Audited. Feature `freeze`.
+
+### M7.5 – Trainers and personal training packages (V25)
+Trainers per branch (name, phone, speciality, commission %, active) – no login. PT packages
+(name, sessions, validity days, price). Sell a package to a member (amount recorded like a
+membership), log each session (trainer, date), sessions left, expiry. Trainer summary per month:
+sessions taken and commission amount. Member app shows "PT sessions left". Feature
+`personalTraining`.
+
+### M7.6 – Classes and slot booking (V26)
+Weekly class schedule per branch (name, trainer, day, start, duration, capacity). Members book
+from the app (only with an active membership), cancel up to a cut-off, waitlist promoted on
+cancel with a notification. Staff see the roster and mark attendance. Feature `classes`.
+
+### M7.7 – Workout and diet plans (V27)
+Staff build plan templates (workout: days with exercises, sets, reps, rest; diet: meals with
+items and notes) and assign one of each to a member with start date. Member app gets a "My plan"
+screen with today's workout and meals. Feature `workoutPlans`.
+
+### M7.8 – Member referral rewards (V28)
+Each member gets a referral code/link to the branch join page (`?ref=`). When a referred member
+is approved and gets a first membership, the referrer earns the gym's reward (N bonus days added
+to the current or next membership), shown in both apps; the owner sets the reward (or turns it
+off). Feature `referrals`.
+
+### M7.9 – Staff attendance and payroll summary (V29)
+Staff records per branch (branch admins and trainers plus other staff by name), monthly salary,
+check-in/out by the owner or branch admin, leave days; monthly summary: days present, hours,
+salary due (pro-rata), exportable to Excel. Feature `staffAttendance`.
+
+### M7.10 – Owner money dashboard
+Collected per day/month and per branch (memberships and PT amounts), dues coming up (renewals in
+the next 30 days with plan prices), best-selling plans, average revenue per member, comparison with
+last month; Excel export. No new tables. Feature `moneyDashboard`.
+
+### M7.11 – WhatsApp one-tap reminders (V30, D50)
+Lists for staff: renewals due, expired in the last 30 days, birthdays today, inactive members,
+enquiry follow-ups. Each row has a WhatsApp button that opens `wa.me` with a pre-filled message
+from a gym-editable template (English and Hindi, placeholders such as {name}, {plan}, {date},
+{gym}); "sent" is recorded to avoid double messages. No Meta API, no cost. Feature
+`whatsappTools`.
+
+### M7.12 – Android app with automatic health sync (V31, D49)
+Capacitor Android app wrapping the member PWA (same code, `/app`), package `com.pulseport.app`.
+Reads from **Health Connect** after one system permission screen: steps, sleep sessions,
+heart rate (resting), active calories, exercise sessions, weight. A background WorkManager job
+syncs every ~1 hour and on app open. Backend `POST /me/health-sync` accepts daily batches
+(source `HEALTH_CONNECT`), idempotent per day and metric; values from the phone fill in where the
+member has not typed a value, and the member can still edit. Member Settings: "Sync from phone"
+on/off, last sync time. Consent: the existing health-data consent covers it; the app explains
+the permission before asking. Build a debug APK and a release AAB guide (Play Console upload is
+the user's step). iPhone (HealthKit) is out of scope until the user has a Mac and an Apple
+developer account. Feature `healthSync`.
 
 ---
 
