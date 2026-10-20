@@ -146,3 +146,27 @@ h1, h2, h3 { letter-spacing: -0.01em; }
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--pp-primary) 18%, transparent) !important;
 }
 .ant-card { box-shadow: var(--pp-shadow-sm); }
+
+/* Mobile safety (R2): a horizontal strip scrolls inside itself; the page itself never scrolls sideways */
+.pp-scroll-x { max-width: 100%; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
+.pp-scroll-x::-webkit-scrollbar { display: none; }
+.pp-shell, .pp-public { overflow-x: clip; }
+img, video, canvas, svg { max-width: 100%; }
+img, video { height: auto; }
+/* Switches keep their own size inside stretched form fields */
+.pp-field > .ant-switch, .pp-field .ant-switch { align-self: flex-start; flex: none; }
+/* A counted textarea keeps room for its count, so the hint under it never overlaps (R2) */
+.ant-input-textarea-show-count { margin-bottom: 22px; }
+/* Long button labels wrap inside the button instead of spilling out (e.g. "Send test email to …") */
+.ant-btn:not(.ant-btn-icon-only):not(.ant-btn-circle) { height: auto; min-height: 40px; white-space: normal; text-align: center; padding-block: 4px; }
+.ant-btn.ant-btn-sm:not(.ant-btn-icon-only):not(.ant-btn-circle) { min-height: 24px; padding-block: 0; }
+.ant-btn.ant-btn-lg:not(.ant-btn-icon-only):not(.ant-btn-circle) { min-height: 48px; }
+@media (pointer: coarse) {
+  .ant-btn:not(.ant-btn-sm):not(.ant-btn-lg):not(.ant-btn-icon-only):not(.ant-btn-circle) { min-height: var(--pp-touch); }
+}
+.ant-btn > span { overflow-wrap: anywhere; }
+.ant-btn-icon-only, .ant-btn-circle { white-space: nowrap; }
+/* Chart tooltips: the series colour stays on the marker only; text keeps AA contrast in both themes */
+.recharts-default-tooltip { background: var(--pp-surface-raised) !important; border: 1px solid var(--pp-border) !important; border-radius: var(--pp-radius-sm); box-shadow: var(--pp-shadow-md); }
+.recharts-default-tooltip .recharts-tooltip-label { color: var(--pp-text-secondary) !important; }
+.recharts-tooltip-item, .recharts-tooltip-item-name, .recharts-tooltip-item-separator, .recharts-tooltip-item-value { color: var(--pp-text) !important; }

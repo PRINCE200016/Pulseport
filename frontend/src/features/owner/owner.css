@@ -163,13 +163,20 @@
   width: 92px;
   font-weight: 600;
 }
+/* Phone: the two times take their own full-width line so 12-hour values are never cut (R2) */
 .pp-hours-editor__times {
-  display: inline-flex;
+  flex: 1 1 100%;
+  display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
+  min-width: 0;
 }
-.pp-hours-editor__times input {
-  width: 112px;
+.pp-hours-editor__times > * { flex: 1 1 0; min-width: 0; }
+.pp-hours-editor__times > span[aria-hidden], .pp-hours-editor__times > .pp-hours-editor__dash { flex: none; }
+.pp-hours-editor__times input { width: 100%; min-width: 0; }
+@media (min-width: 576px) {
+  .pp-hours-editor__times { flex: 0 1 auto; }
+  .pp-hours-editor__times > * { flex: 0 0 140px; }
 }
 .pp-hours-editor__error {
   flex-basis: 100%;

@@ -44,16 +44,16 @@ export const BadgeTile = ({ code, earnedAt, fresh }: BadgeTileProps) => {
   const earned = !!earnedAt;
   return (
     <m.li
-      className={`pp-badge${earned ? ' pp-badge--earned' : ''}`}
+      className={`pp-badge-tile${earned ? ' pp-badge-tile--earned' : ''}`}
       initial={fresh ? { opacity: 0, scale: 0.96 } : false}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.3, ease: [0.23, 1, 0.32, 1] }}
     >
-      <span className="pp-badge__icon" aria-hidden="true">
+      <span className="pp-badge-tile__icon" aria-hidden="true">
         {earned ? ICONS[code] : <LockOutlined />}
       </span>
-      <span className="pp-badge__name">{t(`member.badges.codes.${code}.title`)}</span>
-      <span className="pp-badge__detail">
+      <span className="pp-badge-tile__name">{t(`member.badges.codes.${code}.title`)}</span>
+      <span className="pp-badge-tile__detail">
         {earned ? t('member.badges.earnedOn', { date: formatDay(earnedAt) }) : t(`member.badges.codes.${code}.how`)}
       </span>
     </m.li>

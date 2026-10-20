@@ -267,16 +267,19 @@
 }
 
 .pp-welcome__gallery {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
-  margin: 0 -16px;
-  padding: 0 16px 4px;
+  margin: 0;
+  padding: 0;
   list-style: none;
 }
-.pp-welcome__gallery li {
-  flex: none;
-  width: 72%;
-  max-width: 320px;
+/* The first gallery photo spans the row; the rest pair up. Never wider than the screen (R2) */
+.pp-welcome__gallery li { min-width: 0; }
+.pp-welcome__gallery li:first-child:nth-last-child(odd) { grid-column: 1 / -1; }
+@media (min-width: 576px) {
+  .pp-welcome__gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pp-welcome__gallery li:first-child:nth-last-child(odd) { grid-column: auto; }
 }
 .pp-welcome__gallery figure {
   margin: 0;
@@ -314,3 +317,8 @@
   font-size: 13px;
   font-weight: 600;
 }
+
+/* Plan description and benefits under each plan (D47) */
+.pp-welcome__plan { grid-template-areas: 'name price' 'days price' 'text text'; }
+.pp-welcome__plan-text { grid-column: 1 / -1; margin-top: 8px; }
+.pp-welcome__plan-text + .pp-welcome__plan-text { margin-top: 6px; }

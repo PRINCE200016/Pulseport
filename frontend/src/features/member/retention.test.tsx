@@ -67,7 +67,7 @@ describe('badges', () => {
     const earnedList = within(earned.closest('section')!).getByRole('list');
     expect(within(earnedList).getByText('First log')).toBeInTheDocument();
     expect(within(earnedList).getByText(/Earned .*1 Oct/)).toBeInTheDocument();
-    expect(earnedList.querySelector('.pp-badge--earned')).not.toBeNull();
+    expect(earnedList.querySelector('.pp-badge-tile--earned')).not.toBeNull();
 
     const locked = within(screen.getByRole('heading', { name: 'Still to earn' }).closest('section')!);
     expect(locked.getByText('7-day streak')).toBeInTheDocument();

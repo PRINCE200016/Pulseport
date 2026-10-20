@@ -453,7 +453,7 @@
 .pp-proposal__input { width: 112px; }
 .pp-proposal__actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .pp-proposal__saved { margin: 12px 0 0; color: var(--pp-success); font-weight: 600; }
-.pp-badge {
+.pp-badge-tile {
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -463,11 +463,11 @@
   border: 1px dashed var(--pp-border-strong);
   color: var(--pp-text-secondary);
 }
-.pp-badge--earned { border: 1px solid transparent; background: var(--pp-turmeric-soft); color: var(--pp-text); }
-.pp-badge__icon { font-size: 24px; color: var(--pp-text-tertiary); }
-.pp-badge--earned .pp-badge__icon { color: var(--pp-turmeric); }
-.pp-badge__name { font-weight: 600; overflow-wrap: anywhere; }
-.pp-badge__detail { font-size: 13px; line-height: 18px; color: var(--pp-text-secondary); overflow-wrap: anywhere; }
+.pp-badge-tile--earned { border: 1px solid transparent; background: var(--pp-turmeric-soft); color: var(--pp-text); }
+.pp-badge-tile__icon { font-size: 24px; color: var(--pp-text-tertiary); }
+.pp-badge-tile--earned .pp-badge-tile__icon { color: var(--pp-turmeric); }
+.pp-badge-tile__name { font-weight: 600; overflow-wrap: anywhere; }
+.pp-badge-tile__detail { font-size: 13px; line-height: 18px; color: var(--pp-text-secondary); overflow-wrap: anywhere; }
 
 /* Weekly recap on Progress */
 .pp-weekly__head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
@@ -496,3 +496,7 @@
 .pp-data-format {
   margin: 0 0 12px;
 }
+
+/* What the current plan includes (D47) */
+.pp-membership-benefits { display: flex; flex-direction: column; gap: 8px; padding: 12px 16px; border-radius: var(--pp-radius-md); background: var(--pp-success-soft); }
+.pp-membership-benefits__title { margin: 0; font-family: var(--pp-font-body); font-size: 14px; font-weight: 600; }

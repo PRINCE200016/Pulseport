@@ -8,8 +8,6 @@
 .pp-code { font-variant-numeric: tabular-nums; font-weight: 600; }
 
 /* Horizontal strip for segmented controls that may exceed 360 px: scrolls, never the page */
-.pp-scroll-x { max-width: 100%; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
-.pp-scroll-x::-webkit-scrollbar { display: none; }
 .pp-filter-select { width: 100%; min-width: 0; }
 @media (min-width: 992px) {
   .pp-filter-select { width: 200px; }
