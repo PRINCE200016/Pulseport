@@ -1227,6 +1227,17 @@ Designed at the user's mini gate (2026-10-14: "design in the existing style"; lo
 
 `/register-gym/:token` first shows PulsePort's own page (`?step=form` opens the form): PulseTrace hero "Run your gym on PulsePort" with a one-paragraph lead and, when a referral code is known, a success pill "Recommended by gym GYM0007"; "What your gym gets" (eight icon cards: QR joining, own welcome page, renewals that remind themselves, member app, Pulsy, branches and staff, reports, English and Hindi); "How joining works" (three numbered steps); the landing page's live plans; an FAQ accordion (what happens after registering, members don't pay, phones, health data privacy, languages); sticky **Register your gym**. The form gains an optional group "Referred by a gym?" with **Gym code** (prefilled from `?ref=` or the code the landing page remembered; `GYM0007` format). The Platform Admin's Add gym sheet has the same field. Every statement on the page describes a feature that exists.
 
+### 8.11 Plan descriptions and benefits (R2, D47)
+
+Both plan kinds can say what they include. **Subscription plans** (Platform Admin, `/platform/plans`) and **membership plans** (Gym Owner, `/owner/plans`) gain an optional short description (at most 200 characters) and up to 12 benefit lines (at most 80 characters each), e.g. "Locker", "Steam and sauna", "Priority support". The limits (branches, members, Pulse Buddy) stay structured fields; benefits are free text in the admin's language.
+
+- **Editor** (`BenefitsField`, both plan sheets): one input per benefit with a 44 px remove button, **Add benefit** (disabled at 12, the label then says so), and **Quick add** chips with common items per kind (membership: locker, steam and sauna, personal trainer sessions, diet plan, group classes, towel service, parking, body composition check, free guest pass; subscription: priority support, gym welcome page, PDF welcome kits, renewal reminders, reports, bulk import, onboarding call, data export). A chip disappears once its text is in the list. On save, text is trimmed, blank lines are dropped and repeats are removed ignoring case (the backend does the same). The plan lists show "N benefits".
+- **Shown**: landing pricing cards (and registration, which reuses them) and the owner's My subscription ("Includes") for subscription plans; under each plan on the gym welcome page and on the member's Membership page ("Includes", current plan only) for membership plans. Nothing renders for a plan without benefits.
+
+### 8.12 Mobile pass (R2, 20 October 2026)
+
+Every route of every role was checked at 360 px in Chromium and at 375 px in WebKit (iPhone) with a script that fails on any element wider than the screen. Fixed: the gym welcome page gallery (a flex row without its scroll container pushed the page to about 1,400 px with six photos; it is now a 2-column grid, first photo full width, 3 columns from sm); `.pp-scroll-x` moved from the platform stylesheet to the global one (it was missing outside the platform area); the shells clip horizontal overflow (`overflow-x: clip`, so sticky bars still work); member badge tiles no longer share the nav count-badge class (they collapsed into tiny bubbles over the title); opening-hours times get their own full-width line on phones; switches keep their size in stretched fields; long button labels wrap inside the button; counted textareas keep room for the count; the Platform top bar hides "PulsePort admin" below 576 px so the page title is readable; Inter loads as fixed weights (iOS Safari drew the variable range very thin).
+
 ## 9. System states and error mapping
 
 | Backend signal | UI behaviour |
@@ -2517,6 +2528,8 @@ Audit action codes that can currently appear in the audit log (useful for the `a
 | `maxMembers` | optional, integer 1–1000000; `null` = unlimited |
 | `aiBuddyEnabled` | required ("AI Buddy flag is required"), boolean |
 | `aiDailyLimitPerMember` | required ("AI daily limit is required"), integer 0–1000 |
+| `description` | optional, at most 200 characters ("Description can be at most 200 characters"); blank is stored as null (D47) |
+| `benefits` | optional array, at most 12 items ("Add at most 12 benefits"), each at most 80 characters ("Each benefit can be at most 80 characters"); trimmed, blanks dropped, repeats removed ignoring case; absent = empty list (D47) |
 
 - Response `data`: `SubscriptionPlanDto` (HTTP **201**, message `"Plan created"`). New plans are active.
 - Side effects: audit `PLAN_CREATED`.
@@ -2953,6 +2966,8 @@ A membership plan is what the gym sells to its members (fees are collected offli
 | `branchId` | required for `SINGLE_BRANCH` (an **active** branch of the caller's gym); must be null or absent for `ALL_BRANCHES` |
 | `durationDays` | required, 1 to 3660 |
 | `price` | required, at least 0, at most 8 digits and 2 decimals |
+| `description` | optional, at most 200 characters ("Description can be at most 200 characters"); blank is stored as null (D47) |
+| `benefits` | optional array, at most 12 items ("Add at most 12 benefits"), each at most 80 characters ("Each benefit can be at most 80 characters"); trimmed, blanks dropped, repeats removed ignoring case; absent = empty list (D47) |
 
 - Side effects: audit `MEMBERSHIP_PLAN_CREATED`. New plans are active.
 - Errors:
@@ -2963,7 +2978,7 @@ A membership plan is what the gym sells to its members (fees are collected offli
 ##### PUT /api/v1/owner/membership-plans/{id}
 
 - Roles: `GYM_OWNER`. Message `"Membership plan updated"`.
-- Body: `{ "name": "3 Month Gold Plus", "durationDays": 92, "price": 4800.00 }` (same rules as create). **Access type and branch cannot be changed**, because existing memberships were sold under them; create a new plan instead. Existing memberships keep their dates.
+- Body: `{ "name": "3 Month Gold Plus", "durationDays": 92, "price": 4800.00, "description": "...", "benefits": ["Locker"] }` (same rules as create; `benefits` replaces the whole list). **Access type and branch cannot be changed**, because existing memberships were sold under them; create a new plan instead. Existing memberships keep their dates.
 - Side effects: audit `MEMBERSHIP_PLAN_UPDATED`.
 - Errors: 400 `VALIDATION_ERROR`; 404 `NOT_FOUND` (another gym's plan); 409 `DUPLICATE`.
 
