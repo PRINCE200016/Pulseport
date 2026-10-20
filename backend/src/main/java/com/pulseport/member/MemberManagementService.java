@@ -16,6 +16,7 @@ import com.pulseport.member.dto.MemberDetailDto;
 import com.pulseport.member.dto.MemberListItemDto;
 import com.pulseport.member.dto.MemberStatusRequest;
 import com.pulseport.member.dto.UpdateMemberRequest;
+import com.pulseport.membership.FreezeService;
 import com.pulseport.membership.MemberCoverage;
 import com.pulseport.membership.MemberMembership;
 import com.pulseport.membership.MembershipService;
@@ -68,6 +69,7 @@ public class MemberManagementService {
     private final ScopedMembers scopedMembers;
     private final RefreshTokenService refreshTokenService;
     private final AccountStateCache accountStateCache;
+    private final FreezeService freezeService;
     private final Clock clock;
 
     /**
@@ -184,7 +186,8 @@ public class MemberManagementService {
         return new MemberDetailDto(member.getId(), member.getUserCode(), member.getFullName(), member.getEmail(), member.getPhone(),
                 member.getGymId(), member.getBranchId(), branchName, member.getStatus(), member.getApprovedAt(), member.getCreatedAt(),
                 member.getLastLoginAt(), profile, coverage.state(), coverage.paidUntil(),
-                current == null ? null : membershipService.toDto(current, planName, today));
+                current == null ? null : membershipService.toDto(current, planName, today),
+                freezeService.currentOrNextDto(member.getId(), today).orElse(null));
     }
 
     /** Coverage today as a predicate (matches {@link MemberCoverage}). */

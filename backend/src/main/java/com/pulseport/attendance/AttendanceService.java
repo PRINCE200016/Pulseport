@@ -20,6 +20,7 @@ import com.pulseport.gym.GymRepository;
 import com.pulseport.gym.PlanFeatureGuard;
 import com.pulseport.member.CurrentMember;
 import com.pulseport.membership.AccessType;
+import com.pulseport.membership.FreezeService;
 import com.pulseport.membership.MemberCoverage;
 import com.pulseport.membership.MemberMembership;
 import com.pulseport.membership.MemberMembershipRepository;
@@ -65,6 +66,7 @@ public class AttendanceService {
     private final MemberMembershipRepository memberMembershipRepository;
     private final MembershipPlanRepository membershipPlanRepository;
     private final PlanFeatureGuard planFeatureGuard;
+    private final FreezeService freezeService;
     private final CurrentMember currentMember;
     private final TenantGuard tenantGuard;
     private final Clock clock;
@@ -90,6 +92,7 @@ public class AttendanceService {
             throw new BusinessException(ErrorCode.INVALID_STATUS_TRANSITION, "This member is not active");
         }
         ZoneId zone = zone(branch.getGymId());
+        refuseIfFrozen(member.getId(), LocalDate.now(clock.withZone(zone)));
         if (attendanceRepository.existsByMemberIdAndCheckOutAtIsNullAndCheckInAtGreaterThanEqual(member.getId(),
                 LocalDate.now(clock.withZone(zone)).atStartOfDay(zone).toInstant())) {
             throw new BusinessException(ErrorCode.DUPLICATE, "This member is already checked in");
@@ -167,6 +170,7 @@ public class AttendanceService {
         if (current == null) {
             throw new BusinessException(ErrorCode.FORBIDDEN, "Your membership is not active. Renew at the front desk to check in.");
         }
+        refuseIfFrozen(member.getId(), today);
         boolean allBranches = membershipPlanRepository.findById(current.getPlanId())
                 .map(p -> p.getAccessType() == AccessType.ALL_BRANCHES).orElse(false);
         if (!branch.getId().equals(member.getBranchId()) && !allBranches) {
@@ -209,6 +213,14 @@ public class AttendanceService {
             return new SelfCheckInDtos.AtRiskMember(((Number) r[0]).longValue(), (String) r[1], (String) r[2], (String) r[3], branch,
                     branches.get(branch), last, since, ((Number) r[6]).longValue());
         }).toList();
+    }
+
+    /** A frozen membership (M7.4) cannot be used to visit. */
+    private void refuseIfFrozen(Long memberId, LocalDate today) {
+        freezeService.frozenOn(memberId, today).ifPresent(f -> {
+            throw new BusinessException(ErrorCode.INVALID_STATUS_TRANSITION,
+                    "The membership is frozen until %s".formatted(f.getEndDate()));
+        });
     }
 
     private Branch enabledBranch(Long branchId) {

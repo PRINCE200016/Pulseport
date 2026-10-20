@@ -902,6 +902,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/manage/members/{memberId}/unfreeze": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * End the freeze now
+         * @description Ends the running freeze today (or cancels a planned one); the unused days come off the membership. 422 INVALID_STATUS_TRANSITION without a running or planned freeze. Needs FREEZE on the gym's plan (else 403 FEATURE_NOT_IN_PLAN). 404 outside the caller's scope.
+         */
+        post: operations["unfreeze"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/manage/members/{memberId}/freeze": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Freeze the membership
+         * @description 7-90 days from startDate (today by default, at most 30 days ahead), reason required. The covering membership and later ones move by the frozen days. At most 2 freezes and 90 frozen days per membership (422 INVALID_STATUS_TRANSITION / 400); 409 DUPLICATE when it overlaps another freeze. Needs FREEZE on the gym's plan (else 403 FEATURE_NOT_IN_PLAN). 404 outside the caller's scope.
+         */
+        post: operations["freeze"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/manage/members/{id}/memberships": {
         parameters: {
             query?: never;
@@ -2350,6 +2390,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/manage/members/{memberId}/freezes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Freeze history
+         * @description Newest first. Needs FREEZE on the gym's plan (else 403 FEATURE_NOT_IN_PLAN). 404 outside the caller's scope.
+         */
+        get: operations["history_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/manage/members/{id}/health": {
         parameters: {
             query?: never;
@@ -3217,6 +3277,33 @@ export interface components {
             fieldErrors?: components["schemas"]["FieldErrorItem"][];
             requestId?: string;
         };
+        FreezeDto: {
+            /** Format: int64 */
+            id?: number;
+            /** Format: int64 */
+            gymId?: number;
+            /** Format: int64 */
+            memberId?: number;
+            /** Format: int64 */
+            membershipId?: number;
+            /** Format: date */
+            startDate?: string;
+            /** Format: date */
+            endDate?: string;
+            /** Format: int32 */
+            days?: number;
+            /** Format: int32 */
+            daysReturned?: number;
+            reason?: string;
+            /** Format: date */
+            endedEarlyOn?: string;
+            state?: string;
+            /** Format: date */
+            membershipEnd?: string;
+            createdByName?: string;
+            /** Format: date-time */
+            createdAt?: string;
+        };
         MemberDetailDto: {
             /** Format: int64 */
             id?: number;
@@ -3242,6 +3329,7 @@ export interface components {
             /** Format: date */
             paidUntil?: string;
             currentMembership?: components["schemas"]["MembershipDto"];
+            freeze?: components["schemas"]["FreezeDto"];
         };
         MembershipDto: {
             /** Format: int64 */
@@ -3803,6 +3891,21 @@ export interface components {
             /** Format: int64 */
             branchId?: number;
             membership?: components["schemas"]["AssignMembershipRequest"];
+        };
+        ApiResponseFreezeDto: {
+            success?: boolean;
+            data?: components["schemas"]["FreezeDto"];
+            message?: string;
+            errorCode?: string;
+            fieldErrors?: components["schemas"]["FieldErrorItem"][];
+            requestId?: string;
+        };
+        FreezeRequest: {
+            /** Format: date */
+            startDate?: string;
+            /** Format: int32 */
+            days: number;
+            reason: string;
         };
         ApiResponseMembershipDto: {
             success?: boolean;
@@ -5025,6 +5128,10 @@ export interface components {
             history?: components["schemas"]["MembershipDto"][];
             planDescription?: string;
             planBenefits?: string[];
+            /** Format: date */
+            frozenFrom?: string;
+            /** Format: date */
+            frozenUntil?: string;
         };
         ApiResponseHomeDto: {
             success?: boolean;
@@ -5273,6 +5380,14 @@ export interface components {
             totalItems?: number;
             /** Format: int32 */
             totalPages?: number;
+        };
+        ApiResponseListFreezeDto: {
+            success?: boolean;
+            data?: components["schemas"]["FreezeDto"][];
+            message?: string;
+            errorCode?: string;
+            fieldErrors?: components["schemas"]["FieldErrorItem"][];
+            requestId?: string;
         };
         ApiResponseListMembershipDto: {
             success?: boolean;
@@ -8869,6 +8984,108 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseMemberDetailDto"];
+                };
+            };
+            /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    unfreeze: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                memberId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseFreezeDto"];
+                };
+            };
+            /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    freeze: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                memberId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FreezeRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseFreezeDto"];
                 };
             };
             /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
@@ -12763,6 +12980,55 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponsePageResponseMembershipPlanDto"];
+                };
+            };
+            /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    history_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                memberId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListFreezeDto"];
                 };
             };
             /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */

@@ -12,4 +12,4 @@ import java.util.List;
  */
 public record MyMembershipDto(MembershipState state, LocalDate paidUntil, Long daysLeft, MembershipDto current,
                               MembershipDto upcoming, List<MembershipDto> history, String planDescription,
-                              List<String> planBenefits) {}
+                              List<String> planBenefits, LocalDate frozenFrom, LocalDate frozenUntil) {}

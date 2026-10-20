@@ -16,6 +16,8 @@ import { formatCurrency, formatDate, formatDateTime, formatDay } from '../../uti
 import { invalidateStaff, paidDaysLeft, staffKeys, useMember, useStaff, type MemberDetail, type Membership } from './api';
 import { DaysLeftTag, MembershipTag, PhoneLink, usePlanLimitModal } from './components';
 import { MemberHealthPanel } from './MemberHealthPanel';
+import { FreezeBanner, FreezeHistory } from './FreezeSheet';
+import { usePlanFeatures } from '../../components/plans/features';
 import './staff.css';
 
 const TABS = ['overview', 'membership', 'activity'] as const;
@@ -64,6 +66,7 @@ export const MemberDetailPage = () => {
     <div className="pp-page">
       <PageHeader title={m.fullName ?? ''} back={back} />
       <MemberHeader member={m} />
+      {m.freeze && <FreezeBanner memberId={m.id!} freeze={m.freeze} />}
       <div className="pp-staff-tabs">
         <Segmented
           value={tab}
@@ -93,6 +96,8 @@ const MemberHeader = ({ member: m }: { member: MemberDetail }) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { isOwner } = useStaff();
+  const features = usePlanFeatures();
+  const canFreeze = features.has('FREEZE') && m.status === 'ACTIVE' && !!m.currentMembership && !m.freeze;
   return (
     <header className="pp-member-header">
       <span className="pp-member-header__avatar" aria-hidden="true">
@@ -118,6 +123,7 @@ const MemberHeader = ({ member: m }: { member: MemberDetail }) => {
         menu={{
           items: [
             { key: 'edit', label: t('common.edit'), onClick: () => navigate('edit') },
+            ...(canFreeze ? [{ key: 'freeze', label: t('staff.freeze.action'), onClick: () => navigate('freeze') }] : []),
             ...(isOwner && m.status === 'ACTIVE'
               ? [{ key: 'transfer', label: t('staff.transfer.action'), onClick: () => navigate('transfer') }]
               : []),
@@ -205,6 +211,7 @@ const Overview = ({ member: m }: { member: MemberDetail }) => {
 
 const MembershipTab = ({ member: m }: { member: MemberDetail }) => {
   const { t } = useTranslation();
+  const features = usePlanFeatures();
   const { message } = App.useApp();
   const client = useQueryClient();
   const [cancelling, setCancelling] = useState<Membership | null>(null);
@@ -251,6 +258,7 @@ const MembershipTab = ({ member: m }: { member: MemberDetail }) => {
           )}
         </div>
       </Section>
+      {features.has('FREEZE') && <FreezeHistory memberId={m.id!} />}
       <Section title={t('staff.membership.history')} id="pp-membership-history">
         {history.isLoading ? (
           <PageSkeleton variant="list" />

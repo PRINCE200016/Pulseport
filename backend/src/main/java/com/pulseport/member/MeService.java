@@ -19,6 +19,7 @@ import com.pulseport.member.dto.MeProfileDto;
 import com.pulseport.member.dto.MyMembershipDto;
 import com.pulseport.member.dto.MySettingsRequest;
 import com.pulseport.member.dto.UpdateMyProfileRequest;
+import com.pulseport.membership.FreezeService;
 import com.pulseport.membership.MemberCoverage;
 import com.pulseport.membership.MemberMembership;
 import com.pulseport.membership.MemberMembershipRepository;
@@ -26,6 +27,7 @@ import com.pulseport.membership.MembershipPlan;
 import com.pulseport.membership.MembershipService;
 import com.pulseport.membership.MembershipState;
 import com.pulseport.membership.MembershipStatus;
+import com.pulseport.membership.dto.FreezeDtos.FreezeDto;
 import com.pulseport.membership.dto.MembershipDto;
 import com.pulseport.notification.NotificationService;
 import com.pulseport.security.AccountStateCache;
@@ -53,6 +55,7 @@ public class MeService {
     private final BranchRepository branchRepository;
     private final MemberMembershipRepository memberMembershipRepository;
     private final MembershipService membershipService;
+    private final FreezeService freezeService;
     private final DailyHealthLogRepository dailyRepository;
     private final WorkoutLogRepository workoutRepository;
     private final AccountStateCache accountStateCache;
@@ -136,6 +139,7 @@ public class MeService {
         MemberMembership upcoming = all.stream()
                 .filter(m -> m.getStatus() == MembershipStatus.ACTIVE && m.getStartDate().isAfter(today))
                 .min(Comparator.comparing(MemberMembership::getStartDate)).orElse(null);
+        FreezeDto freeze = freezeService.currentOrNextDto(member.getId(), today).orElse(null);
         MembershipPlan currentPlan = coverage.current() == null ? null : membershipService.plan(coverage.current().getPlanId());
         MembershipDto current = coverage.current() == null ? null
                 : membershipService.toDto(coverage.current(), plans.get(coverage.current().getPlanId()), today);
@@ -144,7 +148,8 @@ public class MeService {
                 upcoming == null ? null : membershipService.toDto(upcoming, plans.get(upcoming.getPlanId()), today),
                 all.stream().map(m -> membershipService.toDto(m, plans.get(m.getPlanId()), today)).toList(),
                 currentPlan == null ? null : currentPlan.getDescription(),
-                currentPlan == null ? List.of() : PlanBenefits.orEmpty(currentPlan.getBenefits()));
+                currentPlan == null ? List.of() : PlanBenefits.orEmpty(currentPlan.getBenefits()),
+                freeze == null ? null : freeze.startDate(), freeze == null ? null : freeze.endDate());
     }
 
     @Transactional(readOnly = true)

@@ -185,7 +185,10 @@
     "FOLLOW_UP": "फ़ॉलो-अप",
     "TRIAL": "ट्रायल पर",
     "JOINED": "जुड़ गए",
-    "LOST": "छूट गई"
+    "LOST": "छूट गई",
+    "FREEZE_RUNNING": "फ़्रीज़",
+    "FREEZE_PLANNED": "तय",
+    "FREEZE_ENDED": "ख़त्म"
   },
   "list": {
     "showing": "{{total}} में से {{shown}} दिखाए जा रहे हैं",

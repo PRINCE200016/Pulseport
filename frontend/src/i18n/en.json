@@ -185,7 +185,10 @@
     "FOLLOW_UP": "Follow-up",
     "TRIAL": "On trial",
     "JOINED": "Joined",
-    "LOST": "Lost"
+    "LOST": "Lost",
+    "FREEZE_RUNNING": "Frozen",
+    "FREEZE_PLANNED": "Planned",
+    "FREEZE_ENDED": "Ended"
   },
   "list": {
     "showing": "Showing {{shown}} of {{total}}",

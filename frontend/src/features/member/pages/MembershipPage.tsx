@@ -44,6 +44,12 @@ export const MembershipPage = () => {
             {data.paidUntil && <p className="pp-muted">{t('member.me.paidUntil', { date: formatDay(data.paidUntil) })}</p>}
           </section>
 
+          {data.frozenUntil && (
+            <p className="pp-freeze-note" role="status">
+              {t('member.membership.frozen', { from: formatDay(data.frozenFrom), to: formatDay(data.frozenUntil) })}
+            </p>
+          )}
+
           {data.current && (
             <Section title={t('member.membership.current')}>
               <dl className="pp-kv">

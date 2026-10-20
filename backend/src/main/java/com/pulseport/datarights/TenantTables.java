@@ -41,6 +41,7 @@ public final class TenantTables {
             new TenantTable("weight_logs", "id"),
             new TenantTable("member_branch_transfers", "id"),
             new TenantTable("account_deletion_requests", "id"),
+            new TenantTable("membership_freezes", "id"),
             new TenantTable("member_memberships", "id"),
             new TenantTable("membership_plans", "id"),
             new TenantTable("member_profiles", "user_id"),

@@ -481,6 +481,33 @@
       "addNote": "Add note",
       "noteAdded": "Note added",
       "followUpsDue": "Follow-ups due"
+    },
+    "freeze": {
+      "action": "Freeze membership",
+      "title": "Freeze {{name}}",
+      "intro": "Pause the membership for travel, illness or injury. The end date moves by the frozen days and the member cannot check in meanwhile.",
+      "days": "How long",
+      "daysOption_one": "{{count}} day",
+      "daysOption_other": "{{count}} days",
+      "start": "From",
+      "reason": "Reason",
+      "reasonHint": "E.g. travelling, surgery, exams",
+      "reasonRequired": "Say why the membership is frozen.",
+      "newEnd": "New end date: {{date}}",
+      "rules": "Up to 2 freezes and 90 frozen days per membership. End the freeze early to give unused days back.",
+      "submit": "Freeze",
+      "done": "Membership frozen. It now ends on {{date}}.",
+      "runningUntil": "Frozen until {{date}}",
+      "planned": "Freeze planned from {{from}} to {{to}}",
+      "endNow": "End freeze",
+      "cancel": "Cancel freeze",
+      "ended_one": "Freeze ended. {{count}} day was given back.",
+      "ended_other": "Freeze ended. {{count}} days were given back.",
+      "history": "Freezes",
+      "none": "No freezes yet.",
+      "range": "{{from}} to {{to}}",
+      "returned_one": "{{count}} day returned",
+      "returned_other": "{{count}} days returned"
     }
   }
 }

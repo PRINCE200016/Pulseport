@@ -26,6 +26,7 @@ const TransferSheet = page(() => import('./TransferSheet'), 'TransferSheet');
 const DeletionRequestsPage = page(() => import('./DeletionRequestsPage'), 'DeletionRequestsPage');
 const StaffPulsyPage = page(() => import('../staffBuddy/StaffPulsyPage'), 'StaffPulsyPage');
 const EnquiriesPage = page(() => import('./EnquiriesPage'), 'EnquiriesPage');
+const FreezeSheet = page(() => import('./FreezeSheet'), 'FreezeSheet');
 const EnquirySheet = page(() => import('./EnquiriesPage'), 'EnquirySheet');
 const EnquiryDetailSheet = page(() => import('./EnquiriesPage'), 'EnquiryDetailSheet');
 
@@ -52,6 +53,7 @@ export const staffRoutes = (role: Exclude<StaffRole, 'PLATFORM_ADMIN'>): RouteOb
         children: [
           { path: 'renew', element: <RenewRoute /> },
           { path: 'edit', element: <EditMemberSheet /> },
+          { path: 'freeze', element: <FreezeSheet /> },
           ...(role === 'GYM_OWNER' ? [{ path: 'transfer', element: <TransferSheet /> }] : []),
         ],
       },

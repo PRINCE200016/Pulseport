@@ -244,7 +244,8 @@
       "dates": "Dates",
       "period": "{{start}} to {{end}}",
       "reason": "Reason: {{reason}}",
-      "note": "Renew at reception. Payment is collected by your gym."
+      "note": "Renew at reception. Payment is collected by your gym.",
+      "frozen": "Your membership is frozen from {{from}} to {{to}}. Your end date has moved by the frozen days."
     },
     "settings": {
       "title": "Settings",

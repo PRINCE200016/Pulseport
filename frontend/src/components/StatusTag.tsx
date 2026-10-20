@@ -24,6 +24,10 @@ const TONES: Record<string, { tone: Tone; outlined?: boolean }> = {
   TRIAL: { tone: 'info', outlined: true },
   JOINED: { tone: 'success' },
   LOST: { tone: 'muted' },
+  // Membership freeze (M7.4)
+  FREEZE_RUNNING: { tone: 'info' },
+  FREEZE_PLANNED: { tone: 'info', outlined: true },
+  FREEZE_ENDED: { tone: 'muted' },
 };
 
 /** Sentence-case label with a status dot; never colour alone (Design.md 7.1, 10). */
