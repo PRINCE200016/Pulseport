@@ -327,3 +327,7 @@ fieldset.pp-form-group > legend + * { clear: both; }
   .pp-hero--photo { margin: 0; padding: 48px 40px; border-radius: 28px; box-shadow: var(--pp-shadow-md); }
 }
 .pp-how__step { border-left-color: transparent; border-image: var(--pp-gradient-brand) 1; }
+
+/* Plan benefits on the pricing cards (D47) */
+.pp-plan__benefits { padding-top: 12px; border-top: 1px solid var(--pp-border); }
+.pp-plan .pp-plan-description { margin-top: -4px; }

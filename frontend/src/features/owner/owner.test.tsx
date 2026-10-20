@@ -128,8 +128,41 @@ describe('membership plan form', () => {
     fireEvent.click(within(form).getByRole('button', { name: 'Add plan' }));
     expect(await within(form).findByText('A plan with this name already exists here')).toBeInTheDocument();
     const post = adapter.mock.calls.find(([c]) => c.method === 'post')![0];
-    expect(JSON.parse(post.data as string)).toEqual({ name: '3 Month Gold', accessType: 'ALL_BRANCHES', durationDays: 90, price: 1500 });
+    expect(JSON.parse(post.data as string)).toEqual({ name: '3 Month Gold', accessType: 'ALL_BRANCHES', durationDays: 90, price: 1500, benefits: [] });
   }, 40000); // antd forms render slowly in jsdom
+
+  it('sends the description and cleaned benefits from suggestions and typed lines (D47)', async () => {
+    const adapter = useServer((config) => {
+      if (is(config, 'get', '/owner/membership-plans')) return page([]);
+      if (is(config, 'get', '/owner/branches')) return page([branch]);
+      if (is(config, 'post', '/owner/membership-plans')) return { status: 201, data: { success: true, data: { id: 9, name: 'Gold' } } };
+    });
+    renderOwner('/owner/plans/new');
+    const form = await sheet();
+    type('Plan name', 'Gold', form);
+    fireEvent.click(within(form).getByLabelText('All branches'));
+    type('Duration in days', '180', form);
+    type('Price', '7500', form);
+    type('Short description (optional)', '  Most popular  ', form);
+
+    fireEvent.click(within(form).getByRole('button', { name: 'Locker' }));
+    // A used suggestion leaves the quick-add list
+    expect(within(form).queryByRole('button', { name: 'Locker' })).not.toBeInTheDocument();
+    fireEvent.click(within(form).getByRole('button', { name: /Add benefit/ }));
+    fireEvent.change(within(form).getByRole('textbox', { name: 'Benefit 2' }), { target: { value: '  2 trainer sessions ' } });
+    fireEvent.click(within(form).getByRole('button', { name: /Add benefit/ }));
+    fireEvent.click(within(form).getByRole('button', { name: /Add benefit/ }));
+    fireEvent.change(within(form).getByRole('textbox', { name: 'Benefit 4' }), { target: { value: 'locker' } });
+    fireEvent.click(within(form).getByRole('button', { name: 'Remove 2 trainer sessions' }));
+    fireEvent.click(within(form).getByRole('button', { name: /Add benefit/ }));
+    fireEvent.change(within(form).getByRole('textbox', { name: 'Benefit 4' }), { target: { value: 'Diet plan' } });
+
+    fireEvent.click(within(form).getByRole('button', { name: 'Add plan' }));
+    await waitFor(() => expect(adapter.mock.calls.some(([c]) => c.method === 'post')).toBe(true));
+    const post = adapter.mock.calls.find(([c]) => c.method === 'post')![0];
+    // Blank line dropped, "locker" repeat removed, text trimmed
+    expect(JSON.parse(post.data as string)).toMatchObject({ description: 'Most popular', benefits: ['Locker', 'Diet plan'] });
+  }, 40000);
 });
 
 describe('branch admin create', () => {

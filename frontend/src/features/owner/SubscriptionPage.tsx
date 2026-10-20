@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { EmptyState, PageHeader, PageSkeleton, Section } from '../../components/ui/Page';
 import { QueryError } from '../../components/ui/data';
 import { StatusTag } from '../../components/StatusTag';
+import { BenefitList } from '../../components/plans/PlanBenefits';
 import { Stagger } from '../../components/motion/motion';
 import { formatCurrency, formatDate, formatNumber } from '../../utils/format';
 import { ownerApi, ownerKeys, type Period } from './api';
@@ -48,6 +49,7 @@ export const SubscriptionPage = () => {
               {t(`owner.subscription.cycle.${plan.billingCycle}`, { price: formatCurrency(plan.price) })}
             </p>
           )}
+          {plan?.description && <p className="pp-plan-description">{plan.description}</p>}
           {inGrace ? (
             <p className="pp-warning-note">
               {t('owner.subscription.grace', { end: formatDate(current.endDate), graceEnd: formatDate(current.graceEndDate) })}
@@ -89,6 +91,12 @@ export const SubscriptionPage = () => {
         <PlanLimitMeter used={usage?.membersUsed} max={usage?.membersMax} labelKey="owner.meter.members" />
         {plan && <p className="pp-muted">{plan.aiBuddyEnabled ? t('owner.subscription.buddyIncluded') : t('owner.subscription.buddyNotIncluded')}</p>}
       </Section>
+
+      {!!plan?.benefits?.length && (
+        <Section title={t('plans.includes')} id="pp-sub-benefits">
+          <BenefitList benefits={plan.benefits} />
+        </Section>
+      )}
 
       {subscriptions.length > 0 && <History items={subscriptions} />}
       {note}

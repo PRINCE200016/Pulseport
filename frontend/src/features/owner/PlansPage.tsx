@@ -11,7 +11,15 @@ import type { TFunction } from 'i18next';
 import { PageHeader, ListCard, PageSkeleton } from '../../components/ui/Page';
 import { DataTable, QueryError, usePagedQuery, useIsCompact } from '../../components/ui/data';
 import { FilterBar, ResponsiveSheet, StickyActionBar } from '../../components/ui/controls';
-import { applyServerErrors, FieldShell, NumberField, SelectField, TextField } from '../../components/form/form';
+import { applyServerErrors, FieldShell, NumberField, SelectField, TextAreaField, TextField } from '../../components/form/form';
+import {
+  BenefitsField,
+  benefitsSchema,
+  cleanBenefits,
+  cleanDescription,
+  DESCRIPTION_LENGTH,
+  descriptionSchema,
+} from '../../components/plans/PlanBenefits';
 import { StatusTag } from '../../components/StatusTag';
 import { useUrlState } from '../../hooks/useUrlState';
 import { formatCurrency, formatNumber } from '../../utils/format';
@@ -101,6 +109,7 @@ export const PlansList = () => {
           { title: t('owner.plans.access'), key: 'access', render: (_: unknown, row) => accessLabel(row, t) },
           { title: t('owner.plans.duration'), dataIndex: 'durationDays', align: 'right', render: (d: number) => durationLabel(d, t) },
           { title: t('owner.plans.price'), dataIndex: 'price', align: 'right', render: (p: number) => formatCurrency(p) },
+          { title: t('plans.benefits'), key: 'benefits', render: (_: unknown, row) => (row.benefits?.length ? t('plans.benefitsCount', { count: row.benefits.length }) : '-') },
           { title: t('owner.common.status'), key: 'status', render: (_: unknown, row) => <StatusTag status={planStatus(row)} /> },
         ]}
         mobileRender={(row) => (
@@ -109,7 +118,9 @@ export const PlansList = () => {
             title={row.name}
             status={<StatusTag status={planStatus(row)} />}
             meta={accessLabel(row, t)}
-            keyValue={`${durationLabel(row.durationDays, t)} · ${formatCurrency(row.price)}`}
+            keyValue={[durationLabel(row.durationDays, t), formatCurrency(row.price), row.benefits?.length ? t('plans.benefitsCount', { count: row.benefits.length }) : null]
+              .filter(Boolean)
+              .join(' · ')}
           />
         )}
       />
@@ -137,12 +148,22 @@ const usePlanRules = () => {
         .number({ required_error: t('form.required'), invalid_type_error: t('form.required') })
         .min(0, t('owner.plans.priceRule'))
         .refine((v) => PRICE.test(String(v)), t('owner.plans.priceRule')),
+      description: descriptionSchema(t),
+      benefits: benefitsSchema(t),
     }),
     [t],
   );
 };
 
-type CreateValues = { name: string; accessType: 'SINGLE_BRANCH' | 'ALL_BRANCHES'; branchId?: number | null; durationDays?: number; price?: number };
+type CreateValues = {
+  name: string;
+  accessType: 'SINGLE_BRANCH' | 'ALL_BRANCHES';
+  branchId?: number | null;
+  durationDays?: number;
+  price?: number;
+  description?: string;
+  benefits: string[];
+};
 
 export const PlanCreateSheet = () => {
   const { t } = useTranslation();
@@ -154,11 +175,19 @@ export const PlanCreateSheet = () => {
   const schema = useMemo(
     () =>
       z
-        .object({ name: rules.name, accessType: z.enum(['SINGLE_BRANCH', 'ALL_BRANCHES']), branchId: z.number().nullish(), durationDays: rules.durationDays, price: rules.price })
+        .object({
+          name: rules.name,
+          accessType: z.enum(['SINGLE_BRANCH', 'ALL_BRANCHES']),
+          branchId: z.number().nullish(),
+          durationDays: rules.durationDays,
+          price: rules.price,
+          description: rules.description,
+          benefits: rules.benefits,
+        })
         .refine((v) => v.accessType === 'ALL_BRANCHES' || v.branchId != null, { path: ['branchId'], message: t('owner.plans.branchRequired') }),
     [rules, t],
   );
-  const form = useForm<CreateValues>({ resolver: zodResolver(schema), defaultValues: { name: '', accessType: 'SINGLE_BRANCH', branchId: null } });
+  const form = useForm<CreateValues>({ resolver: zodResolver(schema), defaultValues: { name: '', accessType: 'SINGLE_BRANCH', branchId: null, description: '', benefits: [] } });
   const accessType = useWatch({ control: form.control, name: 'accessType' });
   const create = useMutation({
     mutationFn: (v: CreateValues) =>
@@ -168,6 +197,8 @@ export const PlanCreateSheet = () => {
         branchId: v.accessType === 'SINGLE_BRANCH' ? (v.branchId ?? undefined) : undefined,
         durationDays: v.durationDays!,
         price: v.price!,
+        description: cleanDescription(v.description) ?? undefined,
+        benefits: cleanBenefits(v.benefits),
       }),
     onSuccess: (plan) => {
       void queryClient.invalidateQueries({ queryKey: ownerKeys.plans });
@@ -222,13 +253,22 @@ export const PlanCreateSheet = () => {
         )}
         <NumberField control={form.control} name="durationDays" label={t('owner.plans.durationDays')} min={1} max={3660} step={1} hint={t('owner.plans.durationRange')} />
         <NumberField control={form.control} name="price" label={t('owner.plans.price')} min={0} step={0.01} decimal prefix="₹" hint={t('owner.plans.priceHint')} />
+        <TextAreaField
+          control={form.control}
+          name="description"
+          label={t('plans.description')}
+          hint={t('plans.descriptionHint')}
+          required={false}
+          maxLength={DESCRIPTION_LENGTH}
+        />
+        <BenefitsField control={form.control} name="benefits" kind="membership" />
         <button type="submit" hidden />
       </form>
     </ResponsiveSheet>
   );
 };
 
-type EditValues = { name: string; durationDays?: number; price?: number };
+type EditValues = { name: string; durationDays?: number; price?: number; description?: string; benefits: string[] };
 
 export const PlanEditSheet = () => {
   const { id = '' } = useParams();
@@ -239,11 +279,21 @@ export const PlanEditSheet = () => {
   const query = useQuery({ queryKey: [...ownerKeys.plans, 'detail', id], queryFn: () => ownerApi.plan(id) });
   const { handle } = useOwnerErrors(() => void query.refetch());
   const rules = usePlanRules();
-  const schema = useMemo(() => z.object({ name: rules.name, durationDays: rules.durationDays, price: rules.price }), [rules]);
-  const form = useForm<EditValues>({ resolver: zodResolver(schema), defaultValues: { name: '' } });
+  const schema = useMemo(
+    () => z.object({ name: rules.name, durationDays: rules.durationDays, price: rules.price, description: rules.description, benefits: rules.benefits }),
+    [rules],
+  );
+  const form = useForm<EditValues>({ resolver: zodResolver(schema), defaultValues: { name: '', description: '', benefits: [] } });
   const { reset } = form;
   useEffect(() => {
-    if (query.data) reset({ name: query.data.name ?? '', durationDays: query.data.durationDays, price: query.data.price });
+    if (query.data)
+      reset({
+        name: query.data.name ?? '',
+        durationDays: query.data.durationDays,
+        price: query.data.price,
+        description: query.data.description ?? '',
+        benefits: query.data.benefits ?? [],
+      });
   }, [query.data, reset]);
 
   const onSaved = (plan: MembershipPlan) => {
@@ -251,7 +301,14 @@ export const PlanEditSheet = () => {
     void queryClient.invalidateQueries({ queryKey: [...ownerKeys.plans, 'list'] });
   };
   const save = useMutation({
-    mutationFn: (v: EditValues) => ownerApi.updatePlan(id, { name: v.name.trim(), durationDays: v.durationDays!, price: v.price! }),
+    mutationFn: (v: EditValues) =>
+      ownerApi.updatePlan(id, {
+        name: v.name.trim(),
+        durationDays: v.durationDays!,
+        price: v.price!,
+        description: cleanDescription(v.description) ?? undefined,
+        benefits: cleanBenefits(v.benefits),
+      }),
     onSuccess: (plan) => {
       onSaved(plan);
       void message.success(t('owner.plans.saved'));
@@ -307,6 +364,15 @@ export const PlanEditSheet = () => {
             <TextField control={form.control} name="name" label={t('owner.plans.name')} maxLength={80} autoComplete="off" />
             <NumberField control={form.control} name="durationDays" label={t('owner.plans.durationDays')} min={1} max={3660} step={1} hint={t('owner.plans.durationRange')} />
             <NumberField control={form.control} name="price" label={t('owner.plans.price')} min={0} step={0.01} decimal prefix="₹" hint={t('owner.plans.priceHint')} />
+            <TextAreaField
+              control={form.control}
+              name="description"
+              label={t('plans.description')}
+              hint={t('plans.descriptionHint')}
+              required={false}
+              maxLength={DESCRIPTION_LENGTH}
+            />
+            <BenefitsField control={form.control} name="benefits" kind="membership" />
             <p className="pp-field__hint">{t('owner.plans.editNote')}</p>
             <button type="submit" hidden />
           </form>

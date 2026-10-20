@@ -9,6 +9,7 @@ import { formatCurrency, formatNumber } from '../../utils/format';
 import { ListCard, StatCard } from '../../components/ui/Page';
 import { StatusTag } from '../../components/StatusTag';
 import { PulseTrace } from '../../components/brand/PulseTrace';
+import { BenefitList } from '../../components/plans/PlanBenefits';
 import { HeroPhotoLayer } from '../../components/brand/HeroBanner';
 import { FadeIn, Stagger } from '../../components/motion/motion';
 import { useDocumentTitle } from './shared';
@@ -236,6 +237,7 @@ const PlanCard = ({ plan }: { plan: Plan }) => {
         <span className="pp-stat">{formatCurrency(plan.price)}</span>
         <span className="pp-plan__per"> {plan.billingCycle === 'YEARLY' ? t('public.landing.perYear') : t('public.landing.perMonth')}</span>
       </p>
+      {plan.description && <p className="pp-plan-description">{plan.description}</p>}
       <ul className="pp-plan__facts">
         <li>{t('public.landing.branches', { count: plan.maxBranches ?? 1, n: formatNumber(plan.maxBranches) })}</li>
         <li>
@@ -248,6 +250,7 @@ const PlanCard = ({ plan }: { plan: Plan }) => {
           {plan.aiBuddyEnabled ? t('public.landing.buddyIncluded') : t('public.landing.buddyNotIncluded')}
         </li>
       </ul>
+      <BenefitList benefits={plan.benefits} className="pp-plan__benefits" />
     </article>
   );
 };

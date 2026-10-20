@@ -335,5 +335,48 @@
       "PARKING": "Parking",
       "WOMEN_FRIENDLY": "Women-friendly"
     }
+  },
+  "plans": {
+    "description": "Short description",
+    "descriptionHint": "One line under the plan name, up to 200 characters.",
+    "descriptionTooLong": "Use at most {{count}} characters",
+    "benefits": "Benefits and facilities",
+    "benefitsHint": {
+      "membership": "What members get with this plan, one per line, up to {{count}}. Shown on your welcome page and to members.",
+      "subscription": "What a gym gets with this plan, one per line, up to {{count}}. Shown on the pricing page and to gym owners."
+    },
+    "benefitN": "Benefit {{n}}",
+    "addBenefit": "Add benefit",
+    "removeBenefit": "Remove {{text}}",
+    "benefitsFull": "{{count}} benefits added (the most a plan can have)",
+    "benefitsMax": "Add at most {{count}} benefits",
+    "benefitTooLong": "Keep each benefit to {{count}} characters",
+    "suggestions": "Quick add",
+    "includes": "Includes",
+    "benefitsCount_one": "{{count}} benefit",
+    "benefitsCount_other": "{{count}} benefits",
+    "suggest": {
+      "membership": {
+        "locker": "Locker",
+        "steam": "Steam and sauna",
+        "trainer": "Personal trainer sessions",
+        "diet": "Diet plan",
+        "classes": "Group classes",
+        "towel": "Towel service",
+        "parking": "Parking",
+        "bodyCheck": "Body composition check",
+        "guestPass": "Free guest pass"
+      },
+      "subscription": {
+        "support": "Priority support",
+        "welcomePage": "Gym welcome page with photos",
+        "welcomeKits": "PDF welcome kits for members",
+        "reminders": "Renewal reminders",
+        "reports": "Excel and PDF reports",
+        "import": "Bulk member import",
+        "onboarding": "Onboarding call",
+        "export": "Full data export"
+      }
+    }
   }
 }

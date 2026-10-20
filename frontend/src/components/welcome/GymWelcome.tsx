@@ -25,6 +25,7 @@ import {
 import type { Schemas } from '../../api/http';
 import { formatCurrency, formatDay } from '../../utils/format';
 import { Logo } from '../brand/PulseTrace';
+import { BenefitList } from '../plans/PlanBenefits';
 import './welcome.css';
 
 export type PublicGymPage = Schemas['PublicGymPageDto'];
@@ -186,6 +187,8 @@ export const GymWelcome = ({ gymName, branchName, page, joinAction, preview = fa
                 <span className="pp-welcome__plan-name">{p.name}</span>
                 <span className="pp-welcome__plan-days">{t('welcome.days', { count: p.durationDays })}</span>
                 <span className="pp-welcome__plan-price">{p.price != null ? formatCurrency(p.price) : t('welcome.askPrice')}</span>
+                {p.description && <p className="pp-welcome__plan-text pp-plan-description">{p.description}</p>}
+                {!!p.benefits?.length && <BenefitList benefits={p.benefits} className="pp-welcome__plan-text" />}
               </li>
             ))}
           </ul>
@@ -216,7 +219,7 @@ export const GymWelcome = ({ gymName, branchName, page, joinAction, preview = fa
       {gallery.length > 0 && (
         <section className="pp-welcome__section">
           <h2 className="pp-welcome__h2">{t('welcome.gallery')}</h2>
-          <ul className="pp-welcome__gallery pp-scroll-x">
+          <ul className="pp-welcome__gallery">
             {gallery.map((p, i) => (
               <li key={p.url}>
                 <figure>

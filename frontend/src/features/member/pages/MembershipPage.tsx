@@ -4,6 +4,7 @@ import { http } from '../../../api/http';
 import { EmptyState, PageHeader, PageSkeleton, Section } from '../../../components/ui/Page';
 import { QueryError } from '../../../components/ui/state';
 import { StatusTag } from '../../../components/StatusTag';
+import { BenefitList } from '../../../components/plans/PlanBenefits';
 import { formatDay, formatNumber } from '../../../utils/format';
 import { meKeys, type MembershipDto, type MyMembershipDto } from '../api';
 import { MembershipStateTag } from '../components/MembershipAlert';
@@ -57,6 +58,13 @@ export const MembershipPage = () => {
                   </dd>
                 </div>
               </dl>
+              {data.planDescription && <p className="pp-plan-description">{data.planDescription}</p>}
+              {!!data.planBenefits?.length && (
+                <div className="pp-membership-benefits">
+                  <h3 className="pp-membership-benefits__title">{t('plans.includes')}</h3>
+                  <BenefitList benefits={data.planBenefits} />
+                </div>
+              )}
             </Section>
           )}
 

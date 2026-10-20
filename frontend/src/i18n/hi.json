@@ -335,5 +335,48 @@
       "PARKING": "पार्किंग",
       "WOMEN_FRIENDLY": "महिलाओं के लिए सुविधाजनक"
     }
+  },
+  "plans": {
+    "description": "छोटा विवरण",
+    "descriptionHint": "प्लान के नाम के नीचे एक लाइन, 200 अक्षरों तक।",
+    "descriptionTooLong": "ज़्यादा से ज़्यादा {{count}} अक्षर लिखें",
+    "benefits": "फ़ायदे और सुविधाएँ",
+    "benefitsHint": {
+      "membership": "इस प्लान में सदस्यों को क्या मिलता है, हर लाइन में एक, {{count}} तक। आपके वेलकम पेज पर और सदस्यों को दिखता है।",
+      "subscription": "इस प्लान में जिम को क्या मिलता है, हर लाइन में एक, {{count}} तक। प्राइसिंग पेज पर और जिम मालिकों को दिखता है।"
+    },
+    "benefitN": "फ़ायदा {{n}}",
+    "addBenefit": "फ़ायदा जोड़ें",
+    "removeBenefit": "{{text}} हटाएँ",
+    "benefitsFull": "{{count}} फ़ायदे जोड़े गए (एक प्लान में इतने ही हो सकते हैं)",
+    "benefitsMax": "ज़्यादा से ज़्यादा {{count}} फ़ायदे जोड़ें",
+    "benefitTooLong": "हर फ़ायदा {{count}} अक्षरों तक रखें",
+    "suggestions": "जल्दी जोड़ें",
+    "includes": "इसमें शामिल",
+    "benefitsCount_one": "{{count}} फ़ायदा",
+    "benefitsCount_other": "{{count}} फ़ायदे",
+    "suggest": {
+      "membership": {
+        "locker": "लॉकर",
+        "steam": "स्टीम और सॉना",
+        "trainer": "पर्सनल ट्रेनर सेशन",
+        "diet": "डाइट प्लान",
+        "classes": "ग्रुप क्लास",
+        "towel": "तौलिया सेवा",
+        "parking": "पार्किंग",
+        "bodyCheck": "बॉडी कंपोज़िशन जाँच",
+        "guestPass": "मुफ़्त गेस्ट पास"
+      },
+      "subscription": {
+        "support": "प्राथमिकता सपोर्ट",
+        "welcomePage": "फ़ोटो के साथ जिम वेलकम पेज",
+        "welcomeKits": "सदस्यों के लिए PDF वेलकम किट",
+        "reminders": "रिन्यूअल रिमाइंडर",
+        "reports": "Excel और PDF रिपोर्ट",
+        "import": "सदस्यों का बल्क इंपोर्ट",
+        "onboarding": "ऑनबोर्डिंग कॉल",
+        "export": "पूरा डेटा एक्सपोर्ट"
+      }
+    }
   }
 }

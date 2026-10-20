@@ -40,7 +40,7 @@ const page = {
     { url: 'https://res.cloudinary.com/x/2.jpg', caption: 'Steam room' },
   ],
   plans: [
-    { name: 'Monthly', durationDays: 30, price: 1500, accessType: 'ALL_BRANCHES' },
+    { name: 'Monthly', durationDays: 30, price: 1500, accessType: 'ALL_BRANCHES', description: 'Train any time', benefits: ['Locker', 'Diet plan'] },
     { name: 'Yearly', durationDays: 365, accessType: 'ALL_BRANCHES' },
   ],
 };
@@ -96,6 +96,9 @@ describe('branch QR welcome page', () => {
     expect(within(welcome).getByText('Diwali offer')).toBeInTheDocument();
     expect(within(welcome).getByText('Steam & sauna')).toBeInTheDocument();
     expect(within(welcome).getByText('Ask at the desk')).toBeInTheDocument();
+    // Plan description and benefits (D47)
+    expect(within(welcome).getByText('Train any time')).toBeInTheDocument();
+    expect(within(welcome).getByText('Diet plan')).toBeInTheDocument();
     expect(within(welcome).getByRole('link', { name: /WhatsApp/ })).toHaveAttribute('href', expect.stringContaining('https://wa.me/919876543210'));
     expect(within(welcome).getByRole('link', { name: /Call/ })).toHaveAttribute('href', 'tel:+919876500001');
     expect(within(welcome).getByRole('link', { name: /Website/ })).toHaveAttribute('rel', 'noopener noreferrer nofollow');

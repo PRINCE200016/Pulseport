@@ -1,0 +1,42 @@
+/* Plan benefits (D47): editor and ticked list. Phone first. */
+fieldset.pp-benefits-field { margin: 0; padding: 0; border: 0; min-width: 0; }
+.pp-benefits-field > legend { padding: 0; margin-bottom: 4px; float: left; width: 100%; }
+.pp-benefits-field > legend + * { clear: both; }
+.pp-benefits-field__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.pp-benefits-field__row { display: flex; align-items: center; gap: 8px; min-width: 0; animation: pp-rise var(--pp-dur-enter) var(--pp-ease-out) both; }
+.pp-benefits-field__row > .ant-input { flex: 1 1 auto; min-width: 0; }
+.pp-benefits-field__row > .ant-btn { flex: none; width: var(--pp-touch); }
+.pp-benefits-field__tick { flex: none; color: var(--pp-success); font-size: 16px; }
+.pp-benefits-field__add { align-self: flex-start; }
+.pp-benefits-field__suggest { display: flex; flex-direction: column; gap: 8px; }
+.pp-benefits-field__suggest-label { font-size: 13px; color: var(--pp-text-secondary); }
+.pp-benefits-field__chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.pp-chip-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  max-width: 100%;
+  padding: 4px 12px;
+  border: 1px dashed var(--pp-border-strong);
+  border-radius: var(--pp-radius-pill);
+  background: var(--pp-surface);
+  color: var(--pp-text);
+  font: inherit;
+  font-size: 14px;
+  text-align: start;
+  cursor: pointer;
+  transition: border-color var(--pp-dur-fast) var(--pp-ease-out), background-color var(--pp-dur-fast) var(--pp-ease-out);
+}
+.pp-chip-button > .anticon { color: var(--pp-primary); font-size: 12px; }
+@media (pointer: coarse) {
+  .pp-chip-button { min-height: var(--pp-touch); }
+}
+@media (hover: hover) and (pointer: fine) {
+  .pp-chip-button:hover { border-color: var(--pp-primary); background: var(--pp-primary-soft); }
+}
+
+.pp-benefits { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.pp-benefits > li { display: flex; align-items: flex-start; gap: 8px; min-width: 0; font-size: 14px; line-height: 20px; overflow-wrap: anywhere; }
+.pp-benefits > li > .anticon { flex: none; margin-top: 3px; color: var(--pp-success); }
+.pp-plan-description { margin: 0; color: var(--pp-text-secondary); font-size: 14px; line-height: 20px; overflow-wrap: anywhere; }

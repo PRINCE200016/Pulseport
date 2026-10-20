@@ -14,7 +14,15 @@ import { StatusTag } from '../../components/StatusTag';
 import { EmptyState, ListCard, PageHeader, PageSkeleton } from '../../components/ui/Page';
 import { QueryError, useIsCompact } from '../../components/ui/data';
 import { ConfirmDangerModal, ResponsiveSheet, StickyActionBar } from '../../components/ui/controls';
-import { applyServerErrors, NumberField, SegmentedField, TextField } from '../../components/form/form';
+import { applyServerErrors, NumberField, SegmentedField, TextAreaField, TextField } from '../../components/form/form';
+import {
+  BenefitsField,
+  benefitsSchema,
+  cleanBenefits,
+  cleanDescription,
+  DESCRIPTION_LENGTH,
+  descriptionSchema,
+} from '../../components/plans/PlanBenefits';
 import { Stagger } from '../../components/motion/motion';
 import { useUrlState } from '../../hooks/useUrlState';
 import { formatCurrency } from '../../utils/format';
@@ -61,7 +69,9 @@ const PlansPage = () => {
           title={<span title={p.name}>{p.name}</span>}
           status={<StatusTag status={p.active ? 'ACTIVE' : 'INACTIVE'} />}
           meta={`${t(`platform.plans.cycle.${p.billingCycle}`)} · ${lines.price(p)}`}
-          keyValue={`${lines.limits(p)} · ${lines.buddy(p)}`}
+          keyValue={[lines.limits(p), lines.buddy(p), p.benefits?.length ? t('plans.benefitsCount', { count: p.benefits.length }) : null]
+            .filter(Boolean)
+            .join(' · ')}
         />
       ))}
     </Stagger>
@@ -78,6 +88,7 @@ const PlansPage = () => {
         { title: t('platform.plans.price'), dataIndex: 'price', align: 'right', render: (v: number) => <span className="pp-tabular">{formatCurrency(v)}</span> },
         { title: t('platform.plans.limits'), key: 'limits', render: (_, p) => lines.limits(p) },
         { title: t('platform.plans.buddy'), key: 'buddy', render: (_, p) => lines.buddy(p) },
+        { title: t('plans.benefits'), key: 'benefits', render: (_, p) => (p.benefits?.length ? t('plans.benefitsCount', { count: p.benefits.length }) : '-') },
         { title: t('platform.gyms.col.status'), dataIndex: 'active', render: (v: boolean) => <StatusTag status={v ? 'ACTIVE' : 'INACTIVE'} /> },
       ]}
     />
@@ -128,6 +139,8 @@ const schema = (t: TFunction) => {
       maxMembers: z.number().int().min(1, range(1, 1000000)).max(1000000, range(1, 1000000)).nullable().optional(),
       aiBuddyEnabled: z.boolean(),
       aiDailyLimitPerMember: z.number().int().min(0, range(0, 1000)).max(1000, range(0, 1000)).nullable().optional(),
+      description: descriptionSchema(t),
+      benefits: benefitsSchema(t),
     });
 };
 type Values = z.infer<ReturnType<typeof schema>>;
@@ -146,16 +159,22 @@ export const PlanSheet = () => {
 
   const form = useForm<Values>({
     resolver: zodResolver(schema(t)),
-    defaultValues: { name: '', billingCycle: 'MONTHLY', aiBuddyEnabled: false, aiDailyLimitPerMember: 0, maxMembers: null },
+    defaultValues: { name: '', billingCycle: 'MONTHLY', aiBuddyEnabled: false, aiDailyLimitPerMember: 0, maxMembers: null, description: '', benefits: [] },
   });
   useEffect(() => {
-    if (plan) form.reset({ ...plan, maxMembers: plan.maxMembers ?? null } as Values);
+    if (plan) form.reset({ ...plan, maxMembers: plan.maxMembers ?? null, description: plan.description ?? '', benefits: plan.benefits ?? [] } as Values);
   }, [plan]);
   const buddy = form.watch('aiBuddyEnabled');
 
   const save = useMutation({
     mutationFn: (v: Values) => {
-      const body = { ...v, maxMembers: v.maxMembers ?? null, aiDailyLimitPerMember: v.aiBuddyEnabled ? v.aiDailyLimitPerMember ?? 0 : 0 };
+      const body = {
+        ...v,
+        maxMembers: v.maxMembers ?? null,
+        aiDailyLimitPerMember: v.aiBuddyEnabled ? v.aiDailyLimitPerMember ?? 0 : 0,
+        description: cleanDescription(v.description),
+        benefits: cleanBenefits(v.benefits),
+      };
       return isNew ? http.post<Plan>('/platform/subscription-plans', body) : http.put<Plan>(`/platform/subscription-plans/${id}`, body);
     },
     onSuccess: () => {
@@ -210,6 +229,14 @@ export const PlanSheet = () => {
       ) : (
         <form className="pp-form-stack" onSubmit={submit} noValidate>
           <TextField control={form.control} name="name" label={t('platform.plans.name')} maxLength={80} />
+          <TextAreaField
+            control={form.control}
+            name="description"
+            label={t('plans.description')}
+            hint={t('plans.descriptionHint')}
+            required={false}
+            maxLength={DESCRIPTION_LENGTH}
+          />
           <SegmentedField
             control={form.control}
             name="billingCycle"
@@ -240,6 +267,7 @@ export const PlanSheet = () => {
             min={0}
             max={1000}
           />
+          <BenefitsField control={form.control} name="benefits" kind="subscription" />
           {plan && (
             <div className="pp-switch-row">
               <div className="pp-danger__text">
