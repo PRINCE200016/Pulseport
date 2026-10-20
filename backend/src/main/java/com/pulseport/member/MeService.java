@@ -4,6 +4,7 @@ import com.pulseport.auth.User;
 import com.pulseport.auth.UserRepository;
 import com.pulseport.buddy.BuddyMessageService;
 import com.pulseport.common.PlanBenefits;
+import com.pulseport.gym.BranchAddresses;
 import com.pulseport.gym.Branch;
 import com.pulseport.gym.BranchRepository;
 import com.pulseport.gym.Gym;
@@ -188,9 +189,8 @@ public class MeService {
     }
 
     private static MeProfileDto.BranchLocation branchLocation(Branch branch) {
-        String address = String.join(", ", java.util.stream.Stream.of(branch.getAddress(), branch.getCity())
-                .filter(s -> s != null && !s.isBlank()).toList());
-        return new MeProfileDto.BranchLocation(address.isEmpty() ? null : address, branch.getLatitude(), branch.getLongitude(),
+        String address = BranchAddresses.full(branch);
+        return new MeProfileDto.BranchLocation(address, branch.getLatitude(), branch.getLongitude(),
                 branch.getMapUrl());
     }
 

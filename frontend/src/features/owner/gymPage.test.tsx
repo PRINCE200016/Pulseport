@@ -11,6 +11,7 @@ import { apiClient } from '../../api/axios';
 import { signIn } from '../../test/render';
 import { ownerRoutes } from './routes';
 import { toRequest } from './GymPagePage';
+import { branchAddress } from './BranchLocationSection';
 
 configure({ asyncUtilTimeout: 10000 });
 vi.setConfig({ testTimeout: 45_000 });
@@ -212,5 +213,14 @@ describe('branch location for directions (D52)', () => {
     await user.click(within(sheet).getByRole('button', { name: 'Save location' }));
     await waitFor(() => expect(putLocation(adapter)).toBeTruthy());
     expect(JSON.parse(putLocation(adapter)![0].data as string)).toEqual({ latitude: null, longitude: null, mapUrl: 'https://maps.app.goo.gl/Ab12' });
+  });
+});
+
+describe('branchAddress', () => {
+  it('joins address and city without repeating the city', () => {
+    expect(branchAddress({ address: '12 MG Road', city: 'Pune' })).toBe('12 MG Road, Pune');
+    expect(branchAddress({ address: 'Main Road, Pune', city: 'Pune' })).toBe('Main Road, Pune');
+    expect(branchAddress({ address: ' ', city: 'Pune' })).toBe('Pune');
+    expect(branchAddress({})).toBe('');
   });
 });

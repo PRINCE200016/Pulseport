@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Alert, App, Button, Popconfirm, Tag } from 'antd';
+import { Alert, App, Button, Popconfirm } from 'antd';
 import { AimOutlined, EnvironmentOutlined } from '@ant-design/icons';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
@@ -13,6 +13,7 @@ import { ResponsiveSheet } from '../../components/ui/controls';
 import { applyServerErrors, TextField } from '../../components/form/form';
 import { directionsUrl } from '../../components/welcome/GymWelcome';
 import { ownerApi, type Branch } from './api';
+import '../../components/statusTag.css';
 
 /** Google Maps links only, as the backend accepts (MapLinks.GOOGLE_MAPS_REGEX, D52). */
 export const GOOGLE_MAPS_LINK = /^https:\/\/(maps\.app\.goo\.gl\/|goo\.gl\/maps\/|(www\.)?google\.(com|co\.in)\/maps|maps\.google\.(com|co\.in)\/)[^ <>"]*$/;
@@ -27,9 +28,17 @@ type LocationState = 'exact' | 'link' | 'address' | 'none';
 export const locationState = (b: Branch): LocationState =>
   b.latitude != null && b.longitude != null ? 'exact' : b.mapUrl ? 'link' : b.address ? 'address' : 'none';
 
-const STATE_COLOR: Record<LocationState, string> = { exact: 'success', link: 'success', address: 'warning', none: 'error' };
+// The shared status tag tones (Design.md 4.4): a dot and a label, never colour alone
+const STATE_TONE: Record<LocationState, string> = { exact: 'success', link: 'success', address: 'warning', none: 'danger' };
 
-const branchAddress = (b: Branch) => [b.address, b.city].filter(Boolean).join(', ');
+/** "address, city" without repeating the city, as the server builds it (BranchAddresses). */
+export const branchAddress = (b: Pick<Branch, 'address' | 'city'>) => {
+  const address = b.address?.trim();
+  const city = b.city?.trim();
+  if (!address) return city ?? '';
+  if (!city || address.toLowerCase().replace(/[\s,.]+$/, '').endsWith(city.toLowerCase())) return address;
+  return `${address}, ${city}`;
+};
 
 /**
  * Owner › Gym page › Location and directions (D52). Each branch is its own place: the owner sets
@@ -57,9 +66,10 @@ export const BranchLocationSection = ({ gymName }: { gymName: string }) => {
                 <div className="pp-location-list__text">
                   <strong>{b.name}</strong>
                   <span className="pp-muted">{branchAddress(b) || t('owner.location.noAddress')}</span>
-                  <Tag color={STATE_COLOR[state]} className="pp-location-list__tag">
+                  <span className={`pp-status-tag pp-status-tag--${STATE_TONE[state]} pp-location-list__tag`}>
+                    <span className="pp-status-tag__dot" aria-hidden="true" />
                     {t(`owner.location.state.${state}`)}
-                  </Tag>
+                  </span>
                 </div>
                 <div className="pp-location-list__actions">
                   {url && (
