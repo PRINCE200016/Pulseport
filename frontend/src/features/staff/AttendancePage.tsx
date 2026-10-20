@@ -1,8 +1,8 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import dayjs from 'dayjs';
-import { App, Button, DatePicker, Input, Select, type InputRef } from 'antd';
-import { LoginOutlined } from '@ant-design/icons';
+import { App, Button, DatePicker, Input, Segmented, Select, type InputRef } from 'antd';
+import { LoginOutlined, PhoneOutlined, WhatsAppOutlined } from '@ant-design/icons';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { http, type Page } from '../../api/http';
@@ -12,7 +12,9 @@ import { QueryError } from '../../components/ui/data';
 import { useUrlState } from '../../hooks/useUrlState';
 import { formatDay, isoToday, toDate } from '../../utils/format';
 import i18n from '../../i18n/i18n';
-import { staffKeys, useOwnerBranches, useStaff, type Visit } from './api';
+import { usePlanFeatures } from '../../components/plans/features';
+import { whatsappLink } from '../../utils/whatsapp';
+import { staffKeys, useOwnerBranches, useStaff, type AtRiskMember, type Visit } from './api';
 import './staff.css';
 
 const time = (iso?: string) =>
@@ -33,6 +35,7 @@ export const AttendancePage = () => {
   const branchId = isOwner ? (enabled.some((b) => String(b.id) === values.branchId) ? values.branchId : String(enabled[0]?.id ?? '')) : '';
   const branchSelectId = useId();
   const ready = !isOwner || !!branchId;
+  const features = usePlanFeatures();
 
   const visits = useQuery({
     queryKey: staffKeys.attendance(date, branchId),
@@ -118,6 +121,8 @@ export const AttendancePage = () => {
           </ul>
         )}
       </Section>
+
+      {!features.loading && features.has('SELF_CHECK_IN') && <AtRiskSection branchId={branchId} />}
     </div>
   );
 };
@@ -235,7 +240,9 @@ const VisitRow = ({ visit: v, canCheckOut }: { visit: Visit; canCheckOut: boolea
           {v.checkOutAt ? t('staff.attendance.range', { from: time(v.checkInAt), to: time(v.checkOutAt) }) : t('staff.attendance.in', { time: time(v.checkInAt) })}
         </span>
       </div>
-      <p className="pp-staff-card__meta">{v.memberCode}</p>
+      <p className="pp-staff-card__meta">
+        {[v.memberCode, v.method === 'SELF' ? t('staff.attendance.selfCheckIn') : null].filter(Boolean).join(' · ')}
+      </p>
       {canCheckOut && !v.checkOutAt && (
         <div className="pp-staff-card__actions">
           <Button loading={checkOut.isPending} onClick={() => checkOut.mutate()} aria-label={t('staff.attendance.checkOutFor', { name: v.memberName })}>
@@ -244,5 +251,76 @@ const VisitRow = ({ visit: v, canCheckOut }: { visit: Visit; canCheckOut: boolea
         </div>
       )}
     </li>
+  );
+};
+
+const AT_RISK_DAYS = ['14', '21', '30'] as const;
+
+/** Members who stopped coming (M7.3): visited before, quiet for the chosen days; call or WhatsApp them. */
+const AtRiskSection = ({ branchId }: { branchId: string }) => {
+  const { t } = useTranslation();
+  const { base } = useStaff();
+  const [days, setDays] = useState<string>('14');
+  const query = useQuery({
+    queryKey: staffKeys.atRisk(days, branchId),
+    queryFn: () => http.get<AtRiskMember[]>('/manage/attendance/at-risk', { days, branchId }),
+  });
+  const rows = query.data ?? [];
+  return (
+    <Section
+      title={t('staff.attendance.atRisk')}
+      id="pp-at-risk"
+      action={
+        <Segmented
+          size="small"
+          value={days}
+          onChange={(v) => setDays(String(v))}
+          aria-label={t('staff.attendance.quietFor')}
+          options={AT_RISK_DAYS.map((d) => ({ value: d, label: t('staff.attendance.days', { count: Number(d) }) }))}
+        />
+      }
+    >
+      <p className="pp-staff-caption">{t('staff.attendance.atRiskHint', { count: Number(days) })}</p>
+      {query.isLoading ? (
+        <PageSkeleton variant="list" />
+      ) : query.error ? (
+        <QueryError error={query.error} onRetry={() => void query.refetch()} />
+      ) : !rows.length ? (
+        <p className="pp-muted">{t('staff.attendance.atRiskEmpty')}</p>
+      ) : (
+        <ul className="pp-staff-list pp-card-list__items" aria-labelledby="pp-at-risk">
+          {rows.map((m) => (
+            <li key={m.memberId} className="pp-surface pp-staff-card" aria-label={m.fullName}>
+              <div className="pp-staff-card__top">
+                <Link className="pp-staff-card__title" to={`${base}/members/${m.memberId}`} title={m.fullName}>
+                  {m.fullName}
+                </Link>
+                <span className="pp-status-tag pp-status-tag--warning">
+                  <span className="pp-status-tag__dot" aria-hidden="true" />
+                  {t('staff.attendance.daysAway', { count: m.daysSinceLastVisit ?? 0 })}
+                </span>
+              </div>
+              <p className="pp-staff-card__meta">
+                {[m.memberCode, m.branchName, t('staff.attendance.lastVisit', { date: formatDay(m.lastVisit) })].filter(Boolean).join(' · ')}
+              </p>
+              <div className="pp-staff-card__actions">
+                <a className="pp-icon-btn pp-pressable" href={`tel:${m.phone}`} aria-label={t('staff.call', { name: m.fullName })}>
+                  <PhoneOutlined aria-hidden="true" />
+                </a>
+                <a
+                  className="pp-icon-btn pp-pressable pp-whatsapp"
+                  href={whatsappLink(m.phone, t('staff.attendance.missYou', { name: m.fullName?.split(' ')[0] ?? '' }))}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={t('staff.enquiries.whatsapp', { name: m.fullName })}
+                >
+                  <WhatsAppOutlined aria-hidden="true" />
+                </a>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Section>
   );
 };

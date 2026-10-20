@@ -500,3 +500,11 @@
 /* What the current plan includes (D47) */
 .pp-membership-benefits { display: flex; flex-direction: column; gap: 8px; padding: 12px 16px; border-radius: var(--pp-radius-md); background: var(--pp-success-soft); }
 .pp-membership-benefits__title { margin: 0; font-family: var(--pp-font-body); font-size: 14px; font-weight: 600; }
+
+/* Self check-in result (M7.3) */
+.pp-checkin { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 48px 16px; text-align: center; animation: pp-rise var(--pp-dur-enter) var(--pp-ease-out) both; }
+.pp-checkin__icon { font-size: 72px; color: var(--pp-success); }
+.pp-checkin--failed .pp-checkin__icon { color: var(--pp-danger); }
+.pp-checkin__title { margin: 0; font-size: 26px; line-height: 32px; }
+.pp-checkin__text { margin: 0; color: var(--pp-text-secondary); max-width: 40ch; }
+.pp-checkin__time { margin: 0; font-size: 40px; line-height: 44px; }

@@ -218,3 +218,4 @@ a.pp-staff-card__title { text-decoration: none; }
 .pp-enquiry-notes__text { margin: 0; overflow-wrap: anywhere; }
 .pp-enquiry-notes__date { display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: var(--pp-text-secondary); }
 .pp-enquiry-notes__date input { min-height: var(--pp-touch); }
+.pp-checkin-qr { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--pp-border); }

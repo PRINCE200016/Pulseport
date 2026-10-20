@@ -19,6 +19,7 @@ export type Visit = Schemas['AttendanceDto'];
 export type TransferResult = Schemas['MemberTransferResultDto'];
 export type DeletionRequest = Schemas['DeletionRequestDto'];
 export type Enquiry = Schemas['EnquiryDto'];
+export type AtRiskMember = Schemas['AtRiskMemberDto'];
 export type EnquiryDetail = Schemas['EnquiryDetailDto'];
 export type EnquiryNote = Schemas['EnquiryNoteDto'];
 export type EnquirySummary = Schemas['EnquirySummaryDto'];
@@ -67,6 +68,7 @@ export const staffKeys = {
   enquiries: (view: string, branchId: string, q: string) => ['staff', 'enquiries', 'list', view, branchId, q] as const,
   enquirySummary: (branchId: string) => ['staff', 'enquiries', 'summary', branchId] as const,
   enquiry: (id: string) => ['staff', 'enquiries', 'detail', id] as const,
+  atRisk: (days: string, branchId: string) => ['staff', 'at-risk', days, branchId] as const,
 };
 
 export const useDashboard = (branchId: string) =>

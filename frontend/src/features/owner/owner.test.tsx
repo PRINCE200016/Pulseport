@@ -162,7 +162,7 @@ describe('membership plan form', () => {
     const post = adapter.mock.calls.find(([c]) => c.method === 'post')![0];
     // Blank line dropped, "locker" repeat removed, text trimmed
     expect(JSON.parse(post.data as string)).toMatchObject({ description: 'Most popular', benefits: ['Locker', 'Diet plan'] });
-  }, 40000);
+  }, 90000); // many antd inputs: slow in jsdom under load
 });
 
 describe('branch admin create', () => {

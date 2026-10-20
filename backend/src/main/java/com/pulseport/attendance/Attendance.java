@@ -42,4 +42,9 @@ public class Attendance {
 
     @Column(name = "recorded_by")
     private Long recordedBy;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "method", nullable = false, length = 10)
+    @Builder.Default
+    private AttendanceMethod method = AttendanceMethod.STAFF;
 }

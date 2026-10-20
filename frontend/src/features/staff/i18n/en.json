@@ -264,7 +264,11 @@
       "downloadQr": "Download QR (PNG)",
       "tipPrint": "Print on A4 and place it at reception at eye level.",
       "tipFixed": "This QR never changes.",
-      "notFound": "This branch's QR isn't available."
+      "notFound": "This branch's QR isn't available.",
+      "checkInTitle": "Check-in QR",
+      "checkInHint": "Put this at the entrance. Members scan it with their phone to check themselves in. It is different from the join QR.",
+      "checkInPoster": "Download check-in poster (PDF)",
+      "checkInQr": "Download check-in QR (PNG)"
     },
     "add": {
       "action": "Add member",
@@ -342,7 +346,19 @@
       "range": "{{from}} - {{to}}",
       "off": "Attendance is off",
       "offOwner": "Turn on attendance in a branch's settings to check members in here.",
-      "offBranch": "Your branch doesn't record attendance. Ask the gym owner to turn it on."
+      "offBranch": "Your branch doesn't record attendance. Ask the gym owner to turn it on.",
+      "atRisk": "At risk of leaving",
+      "quietFor": "Quiet for",
+      "days_one": "{{count}} day",
+      "days_other": "{{count}} days",
+      "atRiskHint_one": "Members with a current membership who came before but not in the last {{count}} day.",
+      "atRiskHint_other": "Members with a current membership who came before but not in the last {{count}} days.",
+      "atRiskEmpty": "Nobody has stopped coming. Great.",
+      "daysAway_one": "{{count}} day away",
+      "daysAway_other": "{{count}} days away",
+      "lastVisit": "Last visit {{date}}",
+      "missYou": "Hi {{name}}, we miss you at the gym! Is everything okay? Come in this week, we will help you get back on track.",
+      "selfCheckIn": "Self check-in"
     },
     "transfer": {
       "action": "Transfer to another branch",

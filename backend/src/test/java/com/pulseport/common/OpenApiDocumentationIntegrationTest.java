@@ -82,6 +82,8 @@ class OpenApiDocumentationIntegrationTest extends IntegrationTestSupport {
             "POST /api/v1/owner/branch-admins/{id}/reset-password",
             "GET /api/v1/manage/branches/{id}/qr",
             "GET /api/v1/manage/branches/{id}/qr-poster",
+            "GET /api/v1/manage/branches/{id}/checkin-qr",
+            "GET /api/v1/manage/branches/{id}/checkin-poster",
             // M2.2
             "POST /api/v1/auth/set-password",
             "GET /api/v1/owner/membership-plans",
@@ -165,6 +167,8 @@ class OpenApiDocumentationIntegrationTest extends IntegrationTestSupport {
             "PATCH /api/v1/manage/attendance/{id}/check-out",
             "GET /api/v1/manage/attendance",
             "GET /api/v1/me/attendance",
+            "POST /api/v1/me/check-in",
+            "GET /api/v1/manage/attendance/at-risk",
             // M5.3
             "POST /api/v1/me/buddy/chat",
             "GET /api/v1/me/buddy/messages",

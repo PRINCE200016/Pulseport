@@ -26,6 +26,11 @@ public class PublicUrls {
         return base + "/join/" + memberQrToken;
     }
 
+    /** Member self check-in at one branch (M7.3): opened by scanning the branch check-in QR. */
+    public String checkIn(String checkinToken) {
+        return base + "/app/check-in/" + checkinToken;
+    }
+
     /** Page that sets a password from a single-use link (imported members, staff). */
     public String setPassword(String token) {
         return base + "/set-password?token=" + token;

@@ -409,6 +409,14 @@
       "pending": "Deletion requested on {{date}}. Your gym will review it.",
       "rejected": "Your gym did not approve your request of {{date}}.",
       "rejectedReason": "Reason: {{reason}}"
+    },
+    "checkIn": {
+      "done": "You are checked in",
+      "already": "Already checked in today",
+      "enjoy": "Have a great workout!",
+      "log": "Log today",
+      "failed": "Could not check you in",
+      "home": "Go to home"
     }
   }
 }

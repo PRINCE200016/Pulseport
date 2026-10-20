@@ -19,6 +19,8 @@ public interface BranchRepository extends JpaRepository<Branch, Long> {
 
     Optional<Branch> findByMemberQrToken(String memberQrToken);
 
+    Optional<Branch> findByCheckinToken(String checkinToken);
+
     Optional<Branch> findByBranchCode(String branchCode);
 
     /** Tenant-filtered by the Hibernate gym filter; never add a gym condition by hand. */

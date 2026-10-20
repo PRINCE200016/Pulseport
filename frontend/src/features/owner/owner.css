@@ -230,3 +230,4 @@
   padding: 0 16px 16px;
   overflow: hidden;
 }
+.pp-checkin-qr { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--pp-border); }

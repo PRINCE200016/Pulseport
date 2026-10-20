@@ -50,7 +50,7 @@
       "printTip": "Print the poster on A4 and put it near the reception. Members scan it to register. The code never changes.",
       "settings": "Settings",
       "attendance": "Attendance",
-      "attendanceHint": "Attendance check-in arrives in a later release.",
+      "attendanceHint": "Record member visits at the front desk, or let members check in by scanning the check-in QR.",
       "settingsSaved": "Branch settings saved",
       "deactivate": "Deactivate branch",
       "deactivateTitle": "Deactivate {{name}}?",
@@ -59,7 +59,11 @@
       "deactivated": "{{name}} was deactivated",
       "activate": "Activate branch",
       "activateHelp": "Activating counts against your plan's branch limit.",
-      "activated": "{{name}} was activated"
+      "activated": "{{name}} was activated",
+      "checkInTitle": "Check-in QR",
+      "checkInHint": "For the entrance: members scan it to check themselves in. Attendance must be on for this branch.",
+      "checkInQr": "Check-in QR (PNG)",
+      "checkInPoster": "Check-in poster (PDF)"
     },
     "admins": {
       "add": "Add branch admin",

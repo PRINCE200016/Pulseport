@@ -7,12 +7,14 @@ import { toApiError } from '../../api/errors';
 import { PageHeader } from '../../components/ui/Page';
 import { QueryError } from '../../components/ui/data';
 import { DownloadButton } from '../../components/ui/controls';
+import { usePlanFeatures } from '../../components/plans/features';
 import { useAuthStore } from '../../store/authStore';
 import { useDashboard } from './api';
 import './staff.css';
 
 /** /branch/qr: preview of the branch's join QR plus the PNG and poster downloads (Design.md 8.4). */
 export const QrPage = () => {
+  const features = usePlanFeatures();
   const { t } = useTranslation();
   const branchId = useAuthStore((s) => s.user?.branchId);
   const branchName = useDashboard('').data?.branchName;
@@ -50,6 +52,14 @@ export const QrPage = () => {
           <DownloadButton url={`/manage/branches/${branchId}/qr`} fileName={`${name}-qr.png`} label={t('staff.qr.downloadQr')} block />
           <p className="pp-muted">{t('staff.qr.tipPrint')}</p>
           <p className="pp-muted">{t('staff.qr.tipFixed')}</p>
+          {features.has('SELF_CHECK_IN') && (
+            <div className="pp-checkin-qr">
+              <h2 className="pp-section__title">{t('staff.qr.checkInTitle')}</h2>
+              <p className="pp-muted">{t('staff.qr.checkInHint')}</p>
+              <DownloadButton url={`/manage/branches/${branchId}/checkin-poster`} fileName={`${name}-check-in-poster.pdf`} label={t('staff.qr.checkInPoster')} block />
+              <DownloadButton url={`/manage/branches/${branchId}/checkin-qr`} fileName={`${name}-check-in-qr.png`} label={t('staff.qr.checkInQr')} block />
+            </div>
+          )}
         </div>
       </div>
     </div>

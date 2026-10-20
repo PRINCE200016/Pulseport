@@ -838,6 +838,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/check-in": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check myself in with the branch check-in QR
+         * @description Member scans the branch check-in QR (M7.3). 404 for a code of another gym; 403 FORBIDDEN when the branch does not record visits, the membership is not current, or it is for another branch; 403 FEATURE_NOT_IN_PLAN without SELF_CHECK_IN. Once a day per branch: a repeat scan returns alreadyCheckedIn.
+         */
+        post: operations["selfCheckIn"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/buddy/chat": {
         parameters: {
             query?: never;
@@ -2510,6 +2530,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/manage/branches/{id}/checkin-qr": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Branch check-in QR code (PNG)
+         * @description Members scan it to check themselves in (M7.3); separate from the join QR. Needs SELF_CHECK_IN on the plan (else 403 FEATURE_NOT_IN_PLAN). A Branch Admin can only get their own branch.
+         */
+        get: operations["checkInQr"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/manage/branches/{id}/checkin-poster": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Printable check-in QR poster (PDF)
+         * @description A4 poster for the entrance: members scan it to check in (M7.3, bilingual). Needs SELF_CHECK_IN.
+         */
+        get: operations["checkInPoster"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/manage/attendance": {
         parameters: {
             query?: never;
@@ -2522,6 +2582,26 @@ export interface paths {
          * @description Visits checked in on the date (default today, gym timezone), newest first. Branch Admin: own branch. Gym Owner: branchId, or every branch when omitted. 403 FORBIDDEN for a branch with attendance off.
          */
         get: operations["forDate"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/manage/attendance/at-risk": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Members at risk of leaving
+         * @description Active members with a current membership who visited before but not in the last `days` (7-60, default 14), quietest first, at most 200. Branch Admin: own branch. Needs SELF_CHECK_IN (else 403 FEATURE_NOT_IN_PLAN).
+         */
+        get: operations["atRisk"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3648,6 +3728,24 @@ export interface components {
             processedAt?: string;
             rejectionReason?: string;
         };
+        SelfCheckInRequest: {
+            token: string;
+        };
+        ApiResponseSelfCheckInDto: {
+            success?: boolean;
+            data?: components["schemas"]["SelfCheckInDto"];
+            message?: string;
+            errorCode?: string;
+            fieldErrors?: components["schemas"]["FieldErrorItem"][];
+            requestId?: string;
+        };
+        SelfCheckInDto: {
+            alreadyCheckedIn?: boolean;
+            gymName?: string;
+            branchName?: string;
+            /** Format: date-time */
+            checkInAt?: string;
+        };
         BuddyChatRequest: {
             message: string;
         };
@@ -3812,6 +3910,8 @@ export interface components {
             checkInAt?: string;
             /** Format: date-time */
             checkOutAt?: string;
+            /** @enum {string} */
+            method?: "STAFF" | "SELF";
         };
         CreateAnnouncementRequest: {
             title: string;
@@ -5399,6 +5499,30 @@ export interface components {
             errorCode?: string;
             fieldErrors?: components["schemas"]["FieldErrorItem"][];
             requestId?: string;
+        };
+        ApiResponseListAtRiskMemberDto: {
+            success?: boolean;
+            data?: components["schemas"]["AtRiskMemberDto"][];
+            message?: string;
+            errorCode?: string;
+            fieldErrors?: components["schemas"]["FieldErrorItem"][];
+            requestId?: string;
+        };
+        AtRiskMemberDto: {
+            /** Format: int64 */
+            memberId?: number;
+            memberCode?: string;
+            fullName?: string;
+            phone?: string;
+            /** Format: int64 */
+            branchId?: number;
+            branchName?: string;
+            /** Format: date-time */
+            lastVisit?: string;
+            /** Format: int64 */
+            daysSinceLastVisit?: number;
+            /** Format: int64 */
+            recentVisits?: number;
         };
         ApiResponsePageResponsePendingMemberDto: {
             success?: boolean;
@@ -8539,6 +8663,57 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseMyDeletionRequestDto"];
+                };
+            };
+            /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    selfCheckIn: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SelfCheckInRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSelfCheckInDto"];
                 };
             };
             /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
@@ -13065,6 +13240,104 @@ export interface operations {
             };
         };
     };
+    checkInQr: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": string;
+                };
+            };
+            /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    checkInPoster: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": string;
+                };
+            };
+            /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     forDate: {
         parameters: {
             query: {
@@ -13085,6 +13358,56 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponsePageResponseAttendanceDto"];
+                };
+            };
+            /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    atRisk: {
+        parameters: {
+            query?: {
+                days?: number;
+                branchId?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListAtRiskMemberDto"];
                 };
             };
             /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */

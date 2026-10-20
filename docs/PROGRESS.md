@@ -52,7 +52,7 @@ See `docs/MASTER_PLAN.md` for milestone scope. Statuses: TODO, IN_PROGRESS, WAIT
 | R2 (plans + mobile) | DONE | 2026-10-20 | see report | Plan descriptions and up to 12 benefits for subscription and membership plans, with quick-add suggestions, shown on pricing, My subscription, the gym welcome page and the member Membership page (V19, D47). Mobile pass of every route at 360 px (Chromium) and 375 px (WebKit): gallery overflow, badge tiles, hours editor, switches, wrapping buttons, iOS font weight (Design.md 8.11, 8.12) |
 | M7.1 | DONE | 2026-10-20 | see Phase 7 report | Plan tiers and feature gating (V22, D48): 11 feature flags on subscription plans (existing plans keep all), PlanFeatureGuard + 403 FEATURE_NOT_IN_PLAN, features in /auth/me, owner subscription and pricing; feature picker in the plan form, upgrade card, FeatureGate |
 | M7.2 | DONE | 2026-10-20 | see Phase 7 report | Enquiries and trial passes (V23): pipeline NEW → FOLLOW_UP → TRIAL → JOINED / LOST, notes, due and overdue follow-ups, 1-7 day trial pass with shareable code, convert to member, call and WhatsApp buttons, dashboard tile; feature ENQUIRIES |
-| M7.3 | TODO | | | Member self check-in by QR and at-risk list (V24) |
+| M7.3 | DONE | 2026-10-20 | see Phase 7 report | Member self check-in (V24): a second fixed check-in QR per branch (PNG + bilingual poster), /app/check-in/:token once a day per branch for covered members, visits marked SELF; at-risk list (quiet 14/21/30 days) with call and WhatsApp; branch hint updated; feature SELF_CHECK_IN |
 | M7.4 | TODO | | | Membership freeze (V25) |
 | M7.5 | TODO | | | Trainers and personal training packages (V26) |
 | M7.6 | TODO | | | Classes and slot booking (V27) |

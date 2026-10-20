@@ -3,6 +3,7 @@ package com.pulseport.attendance;
 import com.pulseport.attendance.dto.AttendanceDto;
 import com.pulseport.attendance.dto.CheckInRequest;
 import com.pulseport.attendance.dto.MyAttendanceDto;
+import com.pulseport.attendance.dto.SelfCheckInDtos;
 import com.pulseport.common.ApiResponse;
 import com.pulseport.common.PageResponse;
 import io.swagger.v3.oas.annotations.Operation;
@@ -25,6 +26,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.time.LocalDate;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1")
@@ -52,6 +54,27 @@ public class AttendanceController {
                     + "when already checked out.")
     public ApiResponse<AttendanceDto> checkOut(@PathVariable Long id) {
         return ApiResponse.success(attendanceService.checkOut(id).attendance(), "Checked out");
+    }
+
+    @PostMapping("/me/check-in")
+    @PreAuthorize("hasRole('MEMBER')")
+    @Operation(summary = "Check myself in with the branch check-in QR",
+            description = "Member scans the branch check-in QR (M7.3). 404 for a code of another gym; 403 FORBIDDEN when the branch "
+                    + "does not record visits, the membership is not current, or it is for another branch; 403 "
+                    + "FEATURE_NOT_IN_PLAN without SELF_CHECK_IN. Once a day per branch: a repeat scan returns alreadyCheckedIn.")
+    public ApiResponse<SelfCheckInDtos.Result> selfCheckIn(@Valid @RequestBody SelfCheckInDtos.Request request) {
+        SelfCheckInDtos.Result result = attendanceService.selfCheckIn(request.token());
+        return ApiResponse.success(result, result.alreadyCheckedIn() ? "Already checked in today" : "Checked in");
+    }
+
+    @GetMapping("/manage/attendance/at-risk")
+    @PreAuthorize("hasAnyRole('GYM_OWNER', 'BRANCH_ADMIN')")
+    @Operation(summary = "Members at risk of leaving",
+            description = "Active members with a current membership who visited before but not in the last `days` (7-60, default "
+                    + "14), quietest first, at most 200. Branch Admin: own branch. Needs SELF_CHECK_IN (else 403 FEATURE_NOT_IN_PLAN).")
+    public ApiResponse<List<SelfCheckInDtos.AtRiskMember>> atRisk(@RequestParam(required = false) Integer days,
+                                                                  @RequestParam(required = false) Long branchId) {
+        return ApiResponse.success(attendanceService.atRisk(days, branchId));
     }
 
     @GetMapping("/manage/attendance")

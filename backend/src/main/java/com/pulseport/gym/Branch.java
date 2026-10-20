@@ -47,6 +47,11 @@ public class Branch {
     @Column(name = "member_qr_token", nullable = false, unique = true, length = 64)
     private String memberQrToken;
 
+    /** Fixed token of the check-in QR members scan to record a visit (M7.3); separate from the join QR. */
+    @Column(name = "checkin_token", nullable = false, unique = true, length = 64)
+    @Builder.Default
+    private String checkinToken = MemberQrTokens.newToken();
+
     @Column(name = "attendance_enabled", nullable = false)
     @Builder.Default
     private Boolean attendanceEnabled = false;

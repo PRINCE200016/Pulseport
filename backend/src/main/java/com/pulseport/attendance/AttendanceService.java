@@ -3,6 +3,7 @@ package com.pulseport.attendance;
 import com.pulseport.attendance.dto.AttendanceDto;
 import com.pulseport.attendance.dto.CheckInRequest;
 import com.pulseport.attendance.dto.MyAttendanceDto;
+import com.pulseport.attendance.dto.SelfCheckInDtos;
 import com.pulseport.audit.Audited;
 import com.pulseport.auth.User;
 import com.pulseport.auth.UserRepository;
@@ -13,9 +14,17 @@ import com.pulseport.common.PageResponse;
 import com.pulseport.gym.Branch;
 import com.pulseport.gym.BranchRepository;
 import com.pulseport.gym.BranchService;
+import com.pulseport.gym.BranchStatus;
 import com.pulseport.gym.Gym;
 import com.pulseport.gym.GymRepository;
+import com.pulseport.gym.PlanFeatureGuard;
 import com.pulseport.member.CurrentMember;
+import com.pulseport.membership.AccessType;
+import com.pulseport.membership.MemberCoverage;
+import com.pulseport.membership.MemberMembership;
+import com.pulseport.membership.MemberMembershipRepository;
+import com.pulseport.membership.MembershipPlanRepository;
+import com.pulseport.platform.PlanFeature;
 import com.pulseport.security.Role;
 import com.pulseport.security.TenantContext;
 import com.pulseport.security.TenantGuard;
@@ -27,10 +36,12 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.sql.Timestamp;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -51,6 +62,9 @@ public class AttendanceService {
     private final BranchRepository branchRepository;
     private final BranchService branchService;
     private final GymRepository gymRepository;
+    private final MemberMembershipRepository memberMembershipRepository;
+    private final MembershipPlanRepository membershipPlanRepository;
+    private final PlanFeatureGuard planFeatureGuard;
     private final CurrentMember currentMember;
     private final TenantGuard tenantGuard;
     private final Clock clock;
@@ -130,6 +144,73 @@ public class AttendanceService {
         return new MyAttendanceDto(enabled, toPage(attendanceRepository.findByMemberId(member.getId(), newestFirst(pageable))));
     }
 
+    /**
+     * A member checks in by scanning their branch's check-in QR (M7.3, feature SELF_CHECK_IN). The
+     * branch must be of the member's gym, record attendance, and be covered by the member's current
+     * membership (their own branch, or any branch with an all-branches plan). Once a day per branch:
+     * a second scan returns the first visit.
+     */
+    @Transactional
+    public SelfCheckInDtos.Result selfCheckIn(String token) {
+        User member = currentMember.user();
+        planFeatureGuard.require(member.getGymId(), PlanFeature.SELF_CHECK_IN);
+        Branch branch = branchRepository.findByCheckinToken(token.trim())
+                .filter(b -> b.getGymId().equals(member.getGymId()))
+                .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND, "This check-in code is not for your gym"));
+        if (branch.getStatus() != BranchStatus.ACTIVE || !Boolean.TRUE.equals(branch.getAttendanceEnabled())) {
+            throw new BusinessException(ErrorCode.FORBIDDEN, "This branch does not record visits right now");
+        }
+        ZoneId zone = zone(member.getGymId());
+        LocalDate today = LocalDate.now(clock.withZone(zone));
+        MemberMembership current = MemberCoverage.of(memberMembershipRepository.findByMemberIdOrderByStartDateDescIdDesc(member.getId()),
+                today).current();
+        if (current == null) {
+            throw new BusinessException(ErrorCode.FORBIDDEN, "Your membership is not active. Renew at the front desk to check in.");
+        }
+        boolean allBranches = membershipPlanRepository.findById(current.getPlanId())
+                .map(p -> p.getAccessType() == AccessType.ALL_BRANCHES).orElse(false);
+        if (!branch.getId().equals(member.getBranchId()) && !allBranches) {
+            throw new BusinessException(ErrorCode.FORBIDDEN, "Your membership is for another branch");
+        }
+        String gymName = gymRepository.findById(member.getGymId()).map(Gym::getName).orElse(null);
+        Attendance earlier = attendanceRepository.findFirstByMemberIdAndBranchIdAndCheckInAtGreaterThanEqualOrderByCheckInAtDesc(
+                member.getId(), branch.getId(), today.atStartOfDay(zone).toInstant()).orElse(null);
+        if (earlier != null) {
+            return new SelfCheckInDtos.Result(true, gymName, branch.getName(), earlier.getCheckInAt());
+        }
+        Attendance saved = attendanceRepository.save(Attendance.builder().gymId(branch.getGymId()).branchId(branch.getId())
+                .memberId(member.getId()).checkInAt(Instant.now(clock)).recordedBy(member.getId()).method(AttendanceMethod.SELF).build());
+        return new SelfCheckInDtos.Result(false, gymName, branch.getName(), saved.getCheckInAt());
+    }
+
+    /**
+     * Members who used to come but stopped (M7.3): active members with a current membership, a visit in
+     * the last {@code days} + 60 days, and none in the last {@code days} (7-60, default 14). Quietest
+     * first, at most 200. A Branch Admin gets their own branch.
+     */
+    @Transactional(readOnly = true)
+    public List<SelfCheckInDtos.AtRiskMember> atRisk(Integer days, Long branchId) {
+        Long gymId = TenantContext.getGymId();
+        planFeatureGuard.require(gymId, PlanFeature.SELF_CHECK_IN);
+        int quiet = days == null ? 14 : Math.max(7, Math.min(60, days));
+        Long scoped = TenantContext.getRole() == Role.BRANCH_ADMIN ? TenantContext.getBranchId() : branchId;
+        if (scoped != null) branchService.scopedBranch(scoped);
+        ZoneId zone = zone(gymId);
+        LocalDate today = LocalDate.now(clock.withZone(zone));
+        Instant cutoff = today.minusDays(quiet - 1L).atStartOfDay(zone).toInstant();
+        Instant windowStart = today.minusDays(quiet + 60L).atStartOfDay(zone).toInstant();
+        List<Object[]> rows = attendanceRepository.findAtRisk(gymId, scoped, today, cutoff, windowStart);
+        Map<Long, String> branches = branchRepository.findAllById(rows.stream().map(r -> ((Number) r[4]).longValue()).distinct().toList())
+                .stream().collect(Collectors.toMap(Branch::getId, Branch::getName));
+        return rows.stream().map(r -> {
+            Instant last = r[5] instanceof Timestamp ts ? ts.toInstant() : (Instant) r[5];
+            long since = ChronoUnit.DAYS.between(last.atZone(zone).toLocalDate(), today);
+            long branch = ((Number) r[4]).longValue();
+            return new SelfCheckInDtos.AtRiskMember(((Number) r[0]).longValue(), (String) r[1], (String) r[2], (String) r[3], branch,
+                    branches.get(branch), last, since, ((Number) r[6]).longValue());
+        }).toList();
+    }
+
     private Branch enabledBranch(Long branchId) {
         if (branchId == null) {
             throw new BusinessException(ErrorCode.VALIDATION_ERROR, "branchId is required",
@@ -166,6 +247,6 @@ public class AttendanceService {
     private static AttendanceDto dto(Attendance a, User member, Branch branch) {
         return new AttendanceDto(a.getId(), a.getMemberId(), member == null ? null : member.getUserCode(),
                 member == null ? null : member.getFullName(), a.getBranchId(), branch == null ? null : branch.getName(),
-                a.getCheckInAt(), a.getCheckOutAt());
+                a.getCheckInAt(), a.getCheckOutAt(), a.getMethod());
     }
 }

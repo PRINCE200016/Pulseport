@@ -12,6 +12,7 @@ import { toApiError } from '../../api/errors';
 import { PageHeader, ListCard, PageSkeleton, Section } from '../../components/ui/Page';
 import { DataTable, QueryError, usePagedQuery, useIsCompact } from '../../components/ui/data';
 import { ConfirmDangerModal, DownloadButton, FilterBar, ResponsiveSheet, StickyActionBar } from '../../components/ui/controls';
+import { usePlanFeatures } from '../../components/plans/features';
 import { applyServerErrors, TextField } from '../../components/form/form';
 import { StatusTag } from '../../components/StatusTag';
 import { useUrlState } from '../../hooks/useUrlState';
@@ -207,6 +208,7 @@ export const BranchDetail = () => {
       handle(error);
     },
   });
+  const features = usePlanFeatures();
   const settings = useMutation({
     mutationFn: (attendanceEnabled: boolean) => ownerApi.branchSettings(id, { attendanceEnabled }),
     onSuccess: (branch) => {
@@ -262,6 +264,16 @@ export const BranchDetail = () => {
               />
             </div>
             <p className="pp-field__hint">{t('owner.branches.printTip')}</p>
+            {features.has('SELF_CHECK_IN') && (
+              <div className="pp-checkin-qr">
+                <h3 className="pp-section__title">{t('owner.branches.checkInTitle')}</h3>
+                <p className="pp-field__hint">{t('owner.branches.checkInHint')}</p>
+                <div className="pp-button-row">
+                  <DownloadButton url={`/manage/branches/${id}/checkin-qr`} fileName={`pulseport-${fileCode(branch)}-check-in-qr.png`} label={t('owner.branches.checkInQr')} />
+                  <DownloadButton url={`/manage/branches/${id}/checkin-poster`} fileName={`pulseport-${fileCode(branch)}-check-in-poster.pdf`} label={t('owner.branches.checkInPoster')} />
+                </div>
+              </div>
+            )}
           </Section>
         </div>
         <div className="pp-detail__side">
