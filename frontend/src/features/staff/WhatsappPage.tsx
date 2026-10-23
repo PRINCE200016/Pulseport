@@ -168,7 +168,7 @@ const ReminderCard = ({ row, showBranch, queryKey }: { row: Row; showBranch: boo
   const titleId = `pp-wa-${row.kind}-${row.targetId}`;
 
   return (
-    <li className="pp-list-card pp-wa-card" aria-labelledby={titleId}>
+    <article className="pp-list-card pp-wa-card" aria-labelledby={titleId}>
       <div className="pp-list-card__body">
         <span className="pp-list-card__top">
           <span className="pp-list-card__title" id={titleId}>
@@ -206,13 +206,17 @@ const ReminderCard = ({ row, showBranch, queryKey }: { row: Row; showBranch: boo
           <span className="pp-muted">{t('staff.whatsapp.noPhone')}</span>
         )}
       </div>
-    </li>
+    </article>
   );
 };
 
 // ---- Templates -------------------------------------------------------------------------------
 
 const SAMPLE = { name: 'Rahul', plan: 'Monthly', days: '7', branch: 'Kothrud' };
+
+/** A date as the server writes it in messages: "23 Oct 2026", or "23 अक्तूबर 2026" in Hindi. */
+export const messageDate = (date: Date, hindi: boolean) =>
+  date.toLocaleDateString(hindi ? 'hi-IN' : 'en-GB', { day: 'numeric', month: hindi ? 'long' : 'short', year: 'numeric' });
 
 /** The template with sample values, as a member would read it. */
 export const previewMessage = (body: string, values: Record<string, string>) =>
@@ -294,8 +298,8 @@ const TemplateEditor = ({
   const unknown = useMemo(() => unknownPlaceholders(body, placeholders), [body, placeholders]);
   const tooLong = body.length > 600;
   const sample = useMemo(
-    () => ({ ...SAMPLE, gym: t('staff.whatsapp.sampleGym'), date: formatDay(new Date()) }),
-    [t],
+    () => ({ ...SAMPLE, gym: t('staff.whatsapp.sampleGym'), date: messageDate(new Date(), template.language === 'HINDI') }),
+    [t, template.language],
   );
 
   const save = useMutation({
@@ -374,7 +378,7 @@ const TemplateEditor = ({
       )}
       <section className="pp-wa-preview" aria-label={t('staff.whatsapp.preview')}>
         <h4 className="pp-wa-preview__title">{t('staff.whatsapp.preview')}</h4>
-        <p className="pp-wa-message pp-wa-message--full" lang={template.language === 'HINDI' ? 'hi' : 'en'}>
+        <p className="pp-wa-message" lang={template.language === 'HINDI' ? 'hi' : 'en'}>
           {previewMessage(body, sample)}
         </p>
       </section>

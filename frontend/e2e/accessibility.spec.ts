@@ -19,12 +19,12 @@ const AREAS: Area[] = [
   {
     name: 'owner',
     signIn: (page) => signIn(page, 'owner@irontemple.demo'),
-    paths: ['/owner', '/owner/members', '/owner/branches', '/owner/reports', '/owner/transfers', '/owner/announcements', '/owner/pulsy', '/owner/delete-requests', '/owner/gym', '/owner/gym-page'],
+    paths: ['/owner', '/owner/members', '/owner/branches', '/owner/reports', '/owner/transfers', '/owner/announcements', '/owner/pulsy', '/owner/delete-requests', '/owner/gym', '/owner/gym-page', '/owner/whatsapp', '/owner/whatsapp/templates'],
   },
   {
     name: 'branch',
     signIn: (page) => signIn(page, 'kothrud@irontemple.demo'),
-    paths: ['/branch', '/branch/approvals', '/branch/renewals', '/branch/attendance', '/branch/inactive-members', '/branch/pulsy', '/branch/delete-requests'],
+    paths: ['/branch', '/branch/approvals', '/branch/renewals', '/branch/attendance', '/branch/inactive-members', '/branch/pulsy', '/branch/delete-requests', '/branch/whatsapp'],
   },
   {
     name: 'member',

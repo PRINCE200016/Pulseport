@@ -257,12 +257,7 @@ a.pp-staff-card__title { text-decoration: none; }
   color: var(--pp-text);
   white-space: pre-line;
   overflow-wrap: anywhere;
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
 }
-.pp-wa-message--full { display: block; -webkit-line-clamp: unset; }
 .pp-wa-card__actions { display: flex; justify-content: flex-end; }
 /* WhatsApp's dark teal keeps white text above 4.5:1 in both themes */
 .pp-wa-button {

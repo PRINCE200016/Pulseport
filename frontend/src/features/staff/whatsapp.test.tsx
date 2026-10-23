@@ -87,7 +87,7 @@ describe('WhatsApp reminders (M7.11)', () => {
     });
     renderAt('BRANCH_ADMIN', '/whatsapp');
 
-    const card = (await screen.findByText('Rahul Sharma')).closest('li')!;
+    const card = (await screen.findByText('Rahul Sharma')).closest('article')!;
     expect(within(card).getByText(/Ends .* \(in 3 days\)/)).toBeInTheDocument();
     expect(within(card).getByText(rahul.message)).toBeInTheDocument();
     const button = within(card).getByRole('link', { name: 'Send a WhatsApp message to Rahul Sharma' });
@@ -97,7 +97,7 @@ describe('WhatsApp reminders (M7.11)', () => {
     expect(screen.queryByText(/Enquiry follow-ups/)).not.toBeInTheDocument();
     expect(screen.getByText('Renewals due · 2')).toBeInTheDocument();
     // A member without a phone number cannot be messaged
-    expect(within(screen.getByText('Neha Joshi').closest('li')!).getByText('No phone number')).toBeInTheDocument();
+    expect(within(screen.getByText('Neha Joshi').closest('article')!).getByText('No phone number')).toBeInTheDocument();
 
     fireEvent.click(button);
     await waitFor(() => expect(posted).toEqual({ kind: 'RENEWAL_DUE', targetId: 21, refKey: rahul.refKey }));
