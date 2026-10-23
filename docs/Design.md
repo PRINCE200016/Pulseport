@@ -1240,6 +1240,23 @@ Both plan kinds can say what they include. **Subscription plans** (Platform Admi
 
 Every route of every role was checked at 360 px in Chromium and at 375 px in WebKit (iPhone) with a script that fails on any element wider than the screen. Fixed: the gym welcome page gallery (a flex row without its scroll container pushed the page to about 1,400 px with six photos; it is now a 2-column grid, first photo full width, 3 columns from sm); `.pp-scroll-x` moved from the platform stylesheet to the global one (it was missing outside the platform area); the shells clip horizontal overflow (`overflow-x: clip`, so sticky bars still work); member badge tiles no longer share the nav count-badge class (they collapsed into tiny bubbles over the title); opening-hours times get their own full-width line on phones; switches keep their size in stretched fields; long button labels wrap inside the button; counted textareas keep room for the count; the Platform top bar hides "PulsePort admin" below 576 px so the page title is readable; Inter loads as fixed weights (iOS Safari drew the variable range very thin).
 
+### 8.13 Phase 7: growth features (M7.1–M7.12, D48–D55)
+
+Every Phase 7 screen follows the R1/R2 style (cards on phones, sheets for forms, sticky action bar, 360 px, English and Hindi, light and dark) and sits behind a plan feature (D48, `FeatureGate`, section 9). Staff screens are shared by the Owner and Branch shells; Branch Admins see their own branch.
+
+- **Plan features (M7.1)**: the Platform plan sheet has a feature picker; pricing cards and My subscription list the included features.
+- **Enquiries (M7.2)** `/…/enquiries`: pipeline tabs (Due, Open, Trial, Joined, Lost, All), follow-up date, notes, trial, one-tap call and WhatsApp; **Convert** opens Add member prefilled. Dashboard tile "Follow-ups today".
+- **Self check-in (M7.3)**: member scans the branch check-in QR (`/app/check-in/:token`); staff download the QR poster per branch; Attendance shows "At risk" members.
+- **Freeze (M7.4)** on member detail: freeze sheet (7–90 days, reason), banner while frozen, history; the member sees "Frozen until".
+- **Personal training (M7.5)** `/…/training`: trainers and PT packages (owner prices); on member detail sell a package and log sessions with a progress bar; the member sees sessions left.
+- **Classes (M7.6)** `/…/classes`: this week (counts, waitlist) and the weekly schedule; roster sheet marks attended or no-show. Member `/app/classes`: book, waitlist, cancel until 2 hours before.
+- **Workout and diet plans (M7.7)** `/…/fit-plans`: Workouts and Diets tabs; template editor with days of exercises (sets, reps, rest, note) or meals (time, one item per line). Member detail › Workout and diet plans: **Give plan** (template, start date, preview) and **End plan**. Member `/app/plan`: today's workout day opens first and is marked Today (days rotate from the start date); Workout and Diet switch when both exist.
+- **Referrals (M7.8)** `/…/referrals`: totals (referred, approved, waiting, free days given), the owner's reward (0–60 free days per approved friend, 0 = off, the default) and the latest referrals with status tags. Member `/app/me/invite`: big invite code, **Send on WhatsApp**, Share, Copy link, friends shown as first name and initial with status; the join page keeps `?ref=` through the form.
+- **Staff attendance and payroll (M7.9, D53)** `/…/staff-attendance`: staff list, check-in/out, leave days; owner payroll month with export.
+- **Money (M7.10, D54)** `/owner/money`: collected per day and month, per branch, best-selling plans, dues coming up, comparison with last month, export.
+- **WhatsApp reminders (M7.11, D50)**: one-tap `wa.me` messages from gym-editable templates; sends recorded.
+- **Sync from phone (M7.12, D49, D55)** in member Settings: inside the Android app a switch; turning it on first explains what is read (steps, sleep, resting heart rate, active calories, exercise, weight) and that typed values are never replaced, then Android's Health Connect permission screen; shows the phone and "Last synced …", **Sync now**. In the browser it explains the Android app and offers **Stop syncing** for a registered phone. The day log marks phone values "From your phone" and shows resting heart rate and active calories.
+
 ## 9. System states and error mapping
 
 | Backend signal | UI behaviour |
@@ -1262,6 +1279,7 @@ Every route of every role was checked at 360 px in Chromium and at 375 px in Web
 | `VALIDATION_ERROR` | Field errors from `fieldErrors[]` mapped to form fields (nested paths such as `owner.email`); focus and scroll to the first error; messages translated by field and constraint in Hindi mode. Without `fieldErrors`: toast with the API message |
 | `DUPLICATE` (409) | Field-level error on the duplicated field |
 | `PLAN_LIMIT_REACHED` (422) | Modal (bottom sheet on phone) with the API `message` (e.g. "Your plan allows 3 active branches. Upgrade your plan to add more.") + "Contact PulsePort to upgrade." (Branch Admin: "Contact the gym owner."). When it carries `fieldErrors` on a form field (platform plan and renewal forms), show it under that field instead |
+| `FEATURE_NOT_IN_PLAN` (403) | Phase 7 feature not in the gym's subscription plan (D48). Staff screens are wrapped in `FeatureGate`, which shows the `UpgradeCard` ("Included in higher plans", Owner: "Contact PulsePort to upgrade", Branch Admin: "Ask the gym owner") instead of the screen; menu items stay visible. Member entries (Classes, My plan, Invite friends, Sync from phone) are hidden when `/auth/me` `planFeatures` lacks the feature |
 | `CONSENT_REQUIRED` (422) | Member: open the consent sheet, retry the save after consent. Join page: highlight the consent checkbox |
 | `AI_DISABLED` / `AI_LIMIT_REACHED` | Returned by `POST /me/buddy/chat` since M5.3 (13.2.17); handled by the Buddy chat states built in F6 (plan info card; limit state with quick log). `AI_LIMIT_REACHED` is a 429 without `Retry-After`: never treat it as `RATE_LIMITED` |
 | `STORAGE_UNAVAILABLE` | 503 from the owner logo upload (13.2.20) when image storage is not configured or not answering: message under the logo control "Logo uploads are not available right now. Please try again later."; the old logo stays. Not a global error page |
@@ -1556,6 +1574,7 @@ Overload protection (D24):
 | `PHONE_LOGIN_AMBIGUOUS` | 400 | Login by phone number when more than one account has that phone. Ask for the email instead. |
 | `INVALID_STATUS_TRANSITION` | 422 | Gym status action not allowed from the current status; branch or Branch Admin already in the requested status; resetting the password of a disabled Branch Admin; recording a subscription for a gym that is not `ACTIVE`/`GRACE`/`ON_HOLD`/`BLOCKED`; activating a gym without coverage. |
 | `GYM_REJECTED` | 403 | Login, or a request with a stale token, when the gym is `REJECTED`. (A rejected owner normally gets `ACCOUNT_REJECTED` first.) |
+| `FEATURE_NOT_IN_PLAN` | 403 | Phase 7 endpoints when the gym's current subscription plan does not include the feature (`ENQUIRIES`, `SELF_CHECK_IN`, `FREEZE`, `PERSONAL_TRAINING`, `CLASSES`, `WORKOUT_PLANS`, `REFERRALS`, `STAFF_ATTENDANCE`, `MONEY_DASHBOARD`, `WHATSAPP_TOOLS`, `HEALTH_SYNC`; D48). |
 | `INTERNAL_ERROR` | 500 | Unexpected server error. |
 
 The frontend redirects `ACCOUNT_PENDING`, `GYM_BLOCKED`, `GYM_ON_HOLD`, `GYM_PENDING_DELETION` to public pages (project rules). `ACCOUNT_REJECTED`, `GYM_REJECTED`, `ACCOUNT_INACTIVE` and `BRANCH_INACTIVE` go to `/rejected` and `/inactive` (sections 8.1 and 9).
@@ -3731,6 +3750,7 @@ All endpoints: roles `PLATFORM_ADMIN`, `GYM_OWNER`, `BRANCH_ADMIN` (members 403)
 
 | Milestone | What the frontend gets |
 |---|---|
+| Phase 7 | Plan features and `FEATURE_NOT_IN_PLAN`; enquiries, self check-in, freezes, personal training, classes, workout and diet plans (`/manage/plan-templates`, `/manage/members/{memberId}/plans`, `/me/plans`), referrals (`/me/referrals`, `/manage/referrals`, `/owner/referral-settings`; join takes `ref`), staff attendance and payroll, money dashboard, WhatsApp reminders, health sync (`/me/health-sync`, `/me/health-sync/device`, `/device/health-sync`; day log `stepsFromPhone`, `sleepFromPhone`, `restingHeartRate`, `activeCalories`). Full contract in docs/openapi.json |
 | M5.3 | Pulse Buddy AI chat (`/me/buddy/chat`) with checked log proposals that the app saves through the log endpoints, chat history (30 days) and clearing, daily usage, lazy weekly recap (`/me/weekly-recap`); plan flag, AI consent, per-member limit and platform cap with template fallback; `AI_DISABLED` and `AI_LIMIT_REACHED` now returned; daily job step `OLD_BUDDY_MESSAGES_DELETED` |
 | M5.2 | Buddy template messages: `buddyMessage` on Home, `buddyReaction` on daily log, workout and weight saves; Platform Admin template CRUD (`/platform/buddy-templates`); default buddy name Pulsy; comeback nudges use `COMEBACK` templates |
 | M5.5 | Owner branch transfers with history; `newPlanRequired` flag for single-branch plans |
