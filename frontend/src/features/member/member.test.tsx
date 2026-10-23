@@ -139,6 +139,26 @@ describe('Log', () => {
     expect(put.url).toBe(`/me/logs/daily/${date}`);
     expect(JSON.parse(put.data as string)).toEqual({ steps: 8000, sleepStart: null, sleepEnd: null, waterGlasses: 3 });
   });
+
+  it('marks phone values and shows heart rate and active calories; the mark goes once the value is changed (M7.12)', async () => {
+    const user = userEvent.setup();
+    const date = editableDays()[5]!;
+    const day = { date, steps: 8421, sleepStart: null, sleepEnd: null, waterGlasses: null, totalCaloriesBurned: 300, workouts: [], editable: true,
+      stepsFromPhone: true, sleepFromPhone: false, restingHeartRate: 61, activeCalories: 420 };
+    useServer((config) => {
+      if (config.url === '/me/logs/daily') return ok(day);
+      if (config.url === '/me/goals') return ok({ stepGoal: 8000, sleepGoalMinutes: 450, waterGoal: 8 });
+      if (config.url === '/me/weights') return ok([]);
+      return ok({});
+    });
+    renderRoutes(`/app/log?date=${date}`, [{ path: '/app/log', element: <LogPage /> }]);
+    expect(await screen.findByText('From your phone')).toBeInTheDocument();
+    expect(screen.getByText(/Resting heart rate 61 bpm · Active 420 kcal/)).toBeInTheDocument();
+    const steps = screen.getByRole('textbox', { name: 'Steps' });
+    await user.clear(steps);
+    await user.type(steps, '9000');
+    expect(screen.queryByText('From your phone')).not.toBeInTheDocument();
+  });
 });
 
 describe('Join', () => {
