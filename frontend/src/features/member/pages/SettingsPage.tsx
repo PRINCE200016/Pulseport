@@ -11,6 +11,7 @@ import { ThemeSwitch } from '../../../components/PreferenceSwitches';
 import { AnimatePresence, m, motionTokens } from '../../../components/motion/motion';
 import { useProfile, useSaveSettings, type MeProfileDto, type MySettingsRequest } from '../api';
 import { MemberLanguageSwitch } from '../components/MemberLanguageSwitch';
+import { PhoneSyncSection } from '../components/PhoneSync';
 import '../member.css';
 
 const Saved = ({ show }: { show: boolean }) => {
@@ -96,6 +97,8 @@ const SettingsForm = ({ profile }: { profile: MeProfileDto }) => {
           />
         </SettingRow>
       </Section>
+
+      <PhoneSyncSection consent={!!profile.healthDataConsent} />
 
       <Section title={t('member.settings.buddyGroup')} id="pp-buddy-settings">
         <SettingRow label={t('member.settings.buddyName')} saved={savedKey === 'buddyName'} htmlFor="pp-buddy-name">

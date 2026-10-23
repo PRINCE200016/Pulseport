@@ -83,7 +83,10 @@
       "save": "Save log",
       "saved": "Saved",
       "fromChat": "From your chat, add these below: {{values}}.",
-      "fromChatSleep": "{{value}} sleep"
+      "fromChatSleep": "{{value}} sleep",
+      "fromPhone": "From your phone",
+      "restingHeartRate": "Resting heart rate {{value}} bpm",
+      "activeCalories": "Active {{value}} kcal"
     },
     "workouts": {
       "none": "No workouts on this day yet.",
@@ -470,6 +473,36 @@
       "daysAdded_other": "+{{count}} days",
       "empty": "No friends yet",
       "emptyHint": "Share your link. Your friend shows here once they sign up."
+    },
+    "phoneSync": {
+      "title": "Sync from phone",
+      "label": "Count steps and sleep automatically",
+      "hint": "Reads Health Connect on this phone about every hour and when you open the app. Values you type always stay.",
+      "webHint": "Install the PulsePort Android app to fill steps, sleep, heart rate and workouts from your phone automatically.",
+      "needsConsent": "Turn on health tracking above first.",
+      "deviceName": "Android phone",
+      "last": "Last synced {{when}}",
+      "never": "Not synced yet",
+      "now": "Sync now",
+      "stop": "Stop syncing",
+      "on": "Sync from phone is on",
+      "off": "Sync from phone is off",
+      "denied": "No permission was given, so nothing can be read. You can allow it in Health Connect.",
+      "missingTitle": "Health Connect is needed",
+      "missingBody": "Health Connect keeps your phone’s health data. Install or update it, then try again.",
+      "openHealthConnect": "Open Health Connect",
+      "explainTitle": "Read your health data?",
+      "explainBody": "Next, Android asks which data PulsePort may read from Health Connect. We read only:",
+      "reads": {
+        "steps": "Steps",
+        "sleep": "Sleep",
+        "heartRate": "Resting heart rate",
+        "calories": "Active calories",
+        "exercise": "Exercise sessions (saved as workouts)",
+        "weight": "Weight"
+      },
+      "explainTyped": "Only the last 7 days are sent. A value you typed is never replaced, and you can still edit any day.",
+      "continue": "Continue"
     }
   }
 }

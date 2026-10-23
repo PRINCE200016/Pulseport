@@ -537,3 +537,11 @@
 .pp-invite-friend__name { font-weight: 600; overflow-wrap: anywhere; }
 .pp-invite-friend__meta { grid-row: 2; font-size: 13px; }
 .pp-invite-friend .pp-status-tag { grid-row: 1 / span 2; grid-column: 2; }
+
+/* Sync from phone (M7.12) */
+.pp-phone-sync__status { margin: 4px 0 0; font-size: 13px; }
+.pp-phone-sync__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.pp-phone-sync__actions:empty { display: none; }
+.pp-phone-sync__reads { margin: 8px 0; padding-inline-start: 20px; }
+.pp-from-phone { display: flex; align-items: center; gap: 4px; }
+.pp-log__phone { margin: 0; font-size: 13px; }

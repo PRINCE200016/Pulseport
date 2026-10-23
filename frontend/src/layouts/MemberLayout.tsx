@@ -9,6 +9,7 @@ import { OfflineBar } from '../components/StatusBanner';
 import { GymBrandSlot } from '../components/brand/GymBrandSlot';
 import { initials } from '../components/AccountSheet';
 import { useRouteEnter } from '../components/motion/useRouteEnter';
+import { useHealthSyncOnOpen } from '../native/healthSync';
 import './shell.css';
 import '../i18n/strings/member';
 
@@ -31,6 +32,8 @@ export const MemberLayout = () => {
   const user = useAuthStore((s) => s.user);
   const active = (to: string) => (to === '/app' ? pathname === '/app' : pathname === to || pathname.startsWith(`${to}/`));
   const current = TABS.find((tab) => active(tab.to));
+  // Android app with Sync from phone on: send the phone's data when the app opens (M7.12)
+  useHealthSyncOnOpen();
 
   useEffect(() => {
     document.title = `${current ? t(current.labelKey) : t('app.name')} · PulsePort`;

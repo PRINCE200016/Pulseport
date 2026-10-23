@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Button } from 'antd';
+import { MobileOutlined } from '@ant-design/icons';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { http } from '../../../api/http';
@@ -19,6 +20,16 @@ import { ConsentSheet } from '../components/Consent';
 import { SaveButton, useSavedFlash } from '../components/SaveButton';
 import { useLeaveGuard, useOnline } from '../hooks';
 import '../member.css';
+
+/** The value came from the Android app (M7.12); typing a new one makes it the member's. */
+const FromPhone = () => {
+  const { t } = useTranslation();
+  return (
+    <p className="pp-field__hint pp-from-phone">
+      <MobileOutlined aria-hidden="true" /> {t('member.log.fromPhone')}
+    </p>
+  );
+};
 
 interface Draft {
   steps: number | null;
@@ -174,11 +185,23 @@ export const LogPage = () => {
             {date === today ? t('member.log.kcalToday') : t('member.log.kcalOn', { date: formatDay(date) })}{' '}
             <span className="pp-stat pp-log__kcal">{formatNumber(day.data.totalCaloriesBurned ?? 0)}</span>
           </p>
+          {(day.data.restingHeartRate != null || day.data.activeCalories != null) && (
+            <p className="pp-muted pp-log__phone">
+              <MobileOutlined aria-hidden="true" />{' '}
+              {[
+                day.data.restingHeartRate != null && t('member.log.restingHeartRate', { value: day.data.restingHeartRate }),
+                day.data.activeCalories != null && t('member.log.activeCalories', { value: formatNumber(day.data.activeCalories) }),
+              ]
+                .filter(Boolean)
+                .join(' · ')}
+            </p>
+          )}
           {!editable && <p className="pp-member-note">{t('member.log.readOnly')}</p>}
           {editable && chatExtras.length > 0 && <p className="pp-member-note">{t('member.log.fromChat', { values: chatExtras.join(', ') })}</p>}
 
           <LogSection id="steps" title={t('member.log.steps')}>
             <QuickStepper value={draft.steps} disabled={!editable} onChange={(steps) => setDraft({ ...draft, steps })} />
+            {day.data.stepsFromPhone && draft.steps === day.data.steps && <FromPhone />}
           </LogSection>
 
           <LogSection id="sleep" title={t('member.log.sleep')}>
@@ -189,6 +212,7 @@ export const LogPage = () => {
               onChange={(next) => setDraft({ ...draft, ...next })}
             />
             {halfSleep && editable && <p className="pp-field__hint">{t('member.log.sleepBoth')}</p>}
+            {day.data.sleepFromPhone && draft.sleptAt === toClock(day.data.sleepStart) && draft.wokeAt === toClock(day.data.sleepEnd) && <FromPhone />}
           </LogSection>
 
           <LogSection id="water" title={t('member.log.water')}>
