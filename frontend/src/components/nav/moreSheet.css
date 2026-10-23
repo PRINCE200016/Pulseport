@@ -1,5 +1,5 @@
 /* More sheet (D46): bottom sheet, max 80% of the dynamic viewport, grouped tile grid */
-.pp-more { position: fixed; inset: 0; z-index: var(--pp-z-sheet); display: flex; align-items: flex-end; justify-content: center; }
+.pp-more { position: fixed; inset: 0; z-index: var(--pp-z-sheet); display: flex; align-items: flex-end; justify-content: center; padding-top: var(--pp-safe-top); }
 .pp-more__scrim { position: absolute; inset: 0; background: rgba(15, 14, 29, 0.5); }
 .pp-more__panel {
   position: relative;

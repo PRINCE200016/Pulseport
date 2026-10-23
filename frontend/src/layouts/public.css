@@ -1,6 +1,6 @@
 .pp-public { min-height: 100dvh; display: flex; flex-direction: column; background: var(--pp-bg); }
-.pp-public__bar { background: var(--pp-bg); border-bottom: 0; padding-right: 16px; }
-.pp-public__main { flex: 1; width: 100%; padding: 16px 16px calc(24px + var(--pp-safe-bottom)); }
+.pp-public__bar { background: var(--pp-bg); border-bottom: 0; padding-right: calc(16px + var(--pp-safe-right)); }
+.pp-public__main { flex: 1; width: 100%; padding: 16px calc(16px + var(--pp-safe-right)) calc(24px + var(--pp-safe-bottom)) calc(16px + var(--pp-safe-left)); }
 .pp-public__main:focus { outline: none; }
 
 @media (min-width: 768px) {

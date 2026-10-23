@@ -175,6 +175,10 @@
 }
 .pp-sheet--bottom .ant-drawer-content { border-radius: var(--pp-radius-lg) var(--pp-radius-lg) 0 0; }
 .pp-responsive-sheet .ant-drawer-footer { padding-bottom: calc(12px + var(--pp-safe-bottom)); }
+/* Full-height sheets and side drawers: the header starts below the status bar (edge-to-edge app) */
+.pp-responsive-sheet .ant-drawer-header { padding-top: calc(16px + var(--pp-safe-top)); }
+/* Toasts appear below the status bar */
+.ant-message { top: calc(8px + var(--pp-safe-top)) !important; }
 .pp-consequences { margin: 0 0 16px; padding-left: 20px; color: var(--pp-text-secondary); }
 
 /* Forms: label above, 8 px to the field, 16 px between fields (3.3) */
