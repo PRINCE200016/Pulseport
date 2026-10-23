@@ -56,7 +56,7 @@ this data with warm caches: **14–110 ms** each. The query plans use the existi
 index was needed. A covering index for the member trend chart was tried and rejected: it saved time
 only on a cold cache, and cost 47 MB of the 0.5 GB Neon limit.
 
-V18 drops `idx_weight_logs_member_date`, an exact duplicate of the index behind
+V20 drops `idx_weight_logs_member_date`, an exact duplicate of the index behind
 `uq_weight_logs_member_date` (7 MB on this data). Every other index on the large tables is in use.
 
 ### 3.3 Owner reports
@@ -98,7 +98,7 @@ On the perf data set the database is **630 MB**, already over the free limit:
 | daily_health_logs | 1.57 M | 257 MB |
 | workout_logs | 0.86 M | 141 MB |
 | attendance | 0.36 M | 113 MB |
-| weight_logs | 0.23 M | 37 MB (30 MB after V18) |
+| weight_logs | 0.23 M | 37 MB (30 MB after V20) |
 | notifications | 0.12 M | 32 MB |
 | ai_usage_daily | 0.11 M | 15 MB |
 | everything else | | under 40 MB |
