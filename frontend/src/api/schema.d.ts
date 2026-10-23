@@ -954,6 +954,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/health-sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Sync from phone: status
+         * @description Whether the plan includes it, whether a phone is set up, and the last sync.
+         */
+        get: operations["status"];
+        put?: never;
+        /**
+         * Sync days from the phone (app open)
+         * @description 422 when sync is off. Phone values fill only what the member has not typed; days outside the last 7 are skipped; re-sending a day gives the same result. Needs HEALTH_SYNC on the gym's plan (else 403 FEATURE_NOT_IN_PLAN) and health-data consent.
+         */
+        post: operations["sync"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/health-sync/device": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Turn sync on for this phone
+         * @description Replaces any earlier phone. The token is returned once; the app stores it for the background job.
+         */
+        post: operations["enable"];
+        /**
+         * Turn sync off
+         * @description The phone's token stops working. Synced values stay.
+         */
+        delete: operations["disable"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/delete-request": {
         parameters: {
             query?: never;
@@ -1428,6 +1476,26 @@ export interface paths {
          * @description Triggered daily via external cron service with secret X-Cron-Key header
          */
         post: operations["triggerDailyJob"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/device/health-sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sync days from the phone (background)
+         * @description Authenticated by the X-Device-Token header from POST /me/health-sync/device; 401 TOKEN_INVALID when sync was turned off. Phone values fill only what the member has not typed; days outside the last 7 are skipped; re-sending a day gives the same result. Needs HEALTH_SYNC on the gym's plan (else 403 FEATURE_NOT_IN_PLAN) and health-data consent.
+         */
+        post: operations["deviceSync"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3878,6 +3946,12 @@ export interface components {
             workouts?: components["schemas"]["WorkoutDto"][];
             editable?: boolean;
             buddyReaction?: string;
+            stepsFromPhone?: boolean;
+            sleepFromPhone?: boolean;
+            /** Format: int32 */
+            restingHeartRate?: number;
+            /** Format: int32 */
+            activeCalories?: number;
         };
         ApiResponseGoalsDto: {
             success?: boolean;
@@ -4546,6 +4620,83 @@ export interface components {
             date?: string;
             weightKg?: number;
             buddyReaction?: string;
+        };
+        HealthSyncDay: {
+            /** Format: date */
+            date: string;
+            /** Format: int32 */
+            steps?: number;
+            /** Format: date-time */
+            sleepStart?: string;
+            /** Format: date-time */
+            sleepEnd?: string;
+            /** Format: int32 */
+            sleepMinutes?: number;
+            /** Format: int32 */
+            restingHeartRate?: number;
+            /** Format: int32 */
+            activeCalories?: number;
+            weightKg?: number;
+            exercises?: components["schemas"]["HealthSyncExercise"][];
+        };
+        HealthSyncExercise: {
+            id: string;
+            type?: string;
+            /** Format: date-time */
+            start: string;
+            /** Format: date-time */
+            end: string;
+        };
+        HealthSyncRequest: {
+            /** @enum {string} */
+            source: "HEALTH_CONNECT";
+            days: components["schemas"]["HealthSyncDay"][];
+        };
+        ApiResponseHealthSyncResultDto: {
+            success?: boolean;
+            data?: components["schemas"]["HealthSyncResultDto"];
+            message?: string;
+            errorCode?: string;
+            fieldErrors?: components["schemas"]["FieldErrorItem"][];
+            requestId?: string;
+        };
+        HealthSyncResultDto: {
+            /** Format: int32 */
+            daysApplied?: number;
+            /** Format: int32 */
+            daysSkipped?: number;
+            /** Format: int32 */
+            stepsUpdated?: number;
+            /** Format: int32 */
+            sleepUpdated?: number;
+            /** Format: int32 */
+            weightsUpdated?: number;
+            /** Format: int32 */
+            workoutsAdded?: number;
+            /** Format: date-time */
+            lastSyncAt?: string;
+        };
+        HealthSyncDeviceRequest: {
+            deviceName?: string;
+        };
+        ApiResponseHealthSyncDeviceDto: {
+            success?: boolean;
+            data?: components["schemas"]["HealthSyncDeviceDto"];
+            message?: string;
+            errorCode?: string;
+            fieldErrors?: components["schemas"]["FieldErrorItem"][];
+            requestId?: string;
+        };
+        HealthSyncDeviceDto: {
+            token?: string;
+            status?: components["schemas"]["HealthSyncStatusDto"];
+        };
+        HealthSyncStatusDto: {
+            available?: boolean;
+            enabled?: boolean;
+            deviceName?: string;
+            /** Format: date-time */
+            lastSyncAt?: string;
         };
         DeleteRequestBody: {
             reason?: string;
@@ -6100,6 +6251,14 @@ export interface components {
             caloriesBurned?: number;
             /** Format: int32 */
             workoutMinutes?: number;
+        };
+        ApiResponseHealthSyncStatusDto: {
+            success?: boolean;
+            data?: components["schemas"]["HealthSyncStatusDto"];
+            message?: string;
+            errorCode?: string;
+            fieldErrors?: components["schemas"]["FieldErrorItem"][];
+            requestId?: string;
         };
         ApiResponseListClassOccurrenceDto: {
             success?: boolean;
@@ -10141,6 +10300,202 @@ export interface operations {
             };
         };
     };
+    status: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseHealthSyncStatusDto"];
+                };
+            };
+            /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    sync: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HealthSyncRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseHealthSyncResultDto"];
+                };
+            };
+            /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    enable: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["HealthSyncDeviceRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseHealthSyncDeviceDto"];
+                };
+            };
+            /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    disable: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseHealthSyncStatusDto"];
+                };
+            };
+            /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     myDeleteRequest: {
         parameters: {
             query?: never;
@@ -11745,6 +12100,59 @@ export interface operations {
             };
             /** @description INVALID_CREDENTIALS: missing or wrong X-Cron-Key. */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    deviceSync: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Device-Token"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HealthSyncRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseHealthSyncResultDto"];
+                };
+            };
+            /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION). */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

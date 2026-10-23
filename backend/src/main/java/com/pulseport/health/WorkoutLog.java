@@ -48,6 +48,10 @@ public class WorkoutLog {
     @Builder.Default
     private LogSource source = LogSource.MANUAL;
 
+    /** Health Connect record id of a synced exercise session (M7.12). */
+    @Column(name = "external_id", length = 100)
+    private String externalId;
+
     @Column(name = "created_at", nullable = false)
     @Builder.Default
     private Instant createdAt = Instant.now();

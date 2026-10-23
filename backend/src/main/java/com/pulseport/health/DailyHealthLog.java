@@ -49,6 +49,22 @@ public class DailyHealthLog {
     @Column(name = "sleep_minutes")
     private Integer sleepMinutes;
 
+    /** Who set the steps (M7.12): MANUAL or MOBILE_APP; phone values never replace MANUAL ones. */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "steps_source", length = 12)
+    private LogSource stepsSource;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "sleep_source", length = 12)
+    private LogSource sleepSource;
+
+    /** From the phone (M7.12); shown only, not used for calories. */
+    @Column(name = "resting_heart_rate")
+    private Short restingHeartRate;
+
+    @Column(name = "active_calories")
+    private Integer activeCalories;
+
     @Column(name = "water_glasses")
     private Short waterGlasses;
 

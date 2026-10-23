@@ -23,6 +23,8 @@ public interface WorkoutLogRepository extends JpaRepository<WorkoutLog, Long> {
 
     List<WorkoutLog> findByMemberIdAndLogDateOrderByIdAsc(Long memberId, LocalDate logDate);
 
+    boolean existsByMemberIdAndExternalId(Long memberId, String externalId);
+
     List<WorkoutLog> findByMemberIdAndLogDateBetweenOrderByLogDateAscIdAsc(Long memberId, LocalDate from, LocalDate to);
 
     List<WorkoutLog> findByMemberIdAndLogDateBetweenOrderByLogDateDescIdDesc(Long memberId, LocalDate from, LocalDate to,

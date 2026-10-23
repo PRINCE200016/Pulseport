@@ -83,8 +83,15 @@ public class MemberHealthService {
         BuddyMessageService.Before before = buddyMessages.before(member.getId(), date);
         DailyHealthLog log = dailyRepository.findByMemberIdAndLogDate(member.getId(), date)
                 .orElseGet(() -> newLog(member, date));
+        boolean stepsKeptFromPhone = log.getStepsSource() == LogSource.MOBILE_APP && Objects.equals(log.getSteps(), request.steps());
+        Integer sleepBefore = log.getSleepMinutes();
+        LogSource sleepSourceBefore = log.getSleepSource();
         log.setSteps(request.steps());
+        log.setStepsSource(request.steps() == null ? null : stepsKeptFromPhone ? LogSource.MOBILE_APP : LogSource.MANUAL);
         applySleep(log, request);
+        // Saving the form with the phone's value unchanged keeps it from the phone (M7.12)
+        log.setSleepSource(log.getSleepMinutes() == null ? null
+                : sleepSourceBefore == LogSource.MOBILE_APP && Objects.equals(sleepBefore, log.getSleepMinutes()) ? LogSource.MOBILE_APP : LogSource.MANUAL);
         log.setWaterGlasses(request.waterGlasses() == null ? null : request.waterGlasses().shortValue());
         log.setSource(LogSource.MANUAL);
         log.setUpdatedAt(Instant.now(clock));
@@ -162,6 +169,7 @@ public class MemberHealthService {
                 .orElseGet(() -> WeightLog.builder().gymId(member.getGymId()).branchId(member.getBranchId())
                         .memberId(member.getId()).logDate(request.date()).createdAt(Instant.now(clock)).build());
         weight.setWeightKg(request.weightKg());
+        weight.setSource(LogSource.MANUAL);
         weight.setUpdatedAt(Instant.now(clock));
         weightRepository.save(weight);
         weightRepository.flush();
@@ -192,7 +200,7 @@ public class MemberHealthService {
     }
 
     /** Recalculates and stores the day's total; creates the day row when workouts exist without one. */
-    private void recalculate(User member, LocalDate date) {
+    void recalculate(User member, LocalDate date) {
         List<WorkoutLog> workouts = workoutRepository.findByMemberIdAndLogDateOrderByIdAsc(member.getId(), date);
         DailyHealthLog log = dailyRepository.findByMemberIdAndLogDate(member.getId(), date).orElse(null);
         if (log == null && workouts.isEmpty()) {
@@ -217,7 +225,10 @@ public class MemberHealthService {
                 log == null ? null : log.getSleepEnd(), log == null ? null : log.getSleepMinutes(),
                 log == null || log.getWaterGlasses() == null ? null : log.getWaterGlasses().intValue(),
                 stepCalories, workoutCalories, log == null ? workoutCalories : log.getTotalCaloriesBurned(), weight,
-                workouts.stream().map(w -> workoutDto(w, types.get(w.getWorkoutTypeId()))).toList(), editable, null);
+                workouts.stream().map(w -> workoutDto(w, types.get(w.getWorkoutTypeId()))).toList(), editable, null,
+                log != null && log.getStepsSource() == LogSource.MOBILE_APP, log != null && log.getSleepSource() == LogSource.MOBILE_APP,
+                log == null || log.getRestingHeartRate() == null ? null : log.getRestingHeartRate().intValue(),
+                log == null ? null : log.getActiveCalories());
     }
 
     /** Sleep from start and end (minutes calculated), or minutes alone; both null clears it. */

@@ -109,6 +109,8 @@ public class SecurityConfig {
                                 "/api/v1/public/**",
                                 "/api/v1/auth/**",
                                 "/api/v1/internal/**",
+                                // Background health sync authenticates with its own device token (M7.12)
+                                "/api/v1/device/health-sync",
                                 "/swagger-ui/**",
                                 "/swagger-ui.html",
                                 "/v3/api-docs/**",

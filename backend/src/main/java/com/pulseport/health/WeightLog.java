@@ -38,6 +38,11 @@ public class WeightLog {
     @Column(name = "weight_kg", nullable = false, precision = 5, scale = 1)
     private BigDecimal weightKg;
 
+    @Builder.Default
+    @Enumerated(EnumType.STRING)
+    @Column(name = "source", nullable = false, length = 12)
+    private LogSource source = LogSource.MANUAL;
+
     @Column(name = "created_at", nullable = false)
     @Builder.Default
     private Instant createdAt = Instant.now();
