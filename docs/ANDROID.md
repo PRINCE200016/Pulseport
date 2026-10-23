@@ -48,25 +48,96 @@ To test against another deployment (for example a laptop on the same Wi-Fi), bui
 `CAP_SERVER_URL=http://192.168.1.20:5173 npx cap sync android` before `assembleDebug`. Plain
 `http://` is allowed only for such builds.
 
-## Release build (AAB for Google Play)
+## Direct APK distribution (no Play Store)
 
-The release is signed with an upload key that **never goes into the repository** (`*.jks`,
-`*.keystore` and `keystore.properties` are gitignored). Create the key once and keep it and its
-passwords somewhere safe (a password manager); losing it means asking Google for an upload key reset.
+The app is shared as a signed release APK (download link or WhatsApp), not through Google Play.
+Never share the debug APK: it is signed with a throwaway debug key, so it cannot be updated by a
+release and anyone could build a look-alike.
+
+### The release key
+
+- Keystore: `E:\PulsePort-keys\pulseport-release.jks` (PKCS12, RSA 4096, alias `pulseport`, valid
+  until 2056), created once with:
+
+  ```bash
+  keytool -genkeypair -keystore pulseport-release.jks -storetype PKCS12 -alias pulseport \
+    -keyalg RSA -keysize 4096 -validity 10957 -dname "CN=PulsePort, O=PulsePort, C=IN"
+  ```
+- Passwords: `E:\PulsePort-keys\keystore.properties` (`storeFile`, `storePassword`, `keyAlias`,
+  `keyPassword`). Both files stay **outside the repository**; `*.jks`, `*.keystore` and
+  `keystore.properties` are gitignored in the repo root and in `frontend/android`.
+- Certificate SHA-256: `69:51:E5:B8:EF:1B:9E:5E:5B:F2:31:E9:30:04:12:9D:B5:7A:82:21:2F:AA:B1:A2:A5:4D:44:9C:D7:EC:CD:F5`.
+  Every PulsePort APK must show this fingerprint (`apksigner verify --print-certs`).
+
+`app/build.gradle` reads the key from the `PULSEPORT_KEYSTORE_*` environment variables, else from
+the properties file named by `PULSEPORT_SIGNING_PROPERTIES`, else from a gitignored
+`frontend/android/keystore.properties`. Without a key, `assembleRelease` and `bundleRelease` stop
+with "No release key" instead of producing an unsigned or debug-signed APK. Signing uses APK
+Signature Scheme v2 and v3 (minimum Android 8.0 needs no v1).
+
+### Back up the key (do this now)
+
+Copy **both** `pulseport-release.jks` and `keystore.properties` (or the jks plus its password in a
+password manager) to at least two places that are not this PC, for example an encrypted USB drive
+and a private cloud folder. Check a backup by running `keytool -list -keystore <copy>` with the
+password.
+
+**If the key is lost**, no update can ever be installed over the existing app: Android accepts an
+update only when it is signed with the same key. Every member would have to uninstall PulsePort and
+install a new app signed with a new key (their gym data is on the server and is safe, but phone
+sync has to be turned on again). If the key is leaked, someone could sign a fake "update"; make a
+new key and tell members to reinstall.
+
+### Build a release APK
 
 ```bash
-keytool -genkeypair -v -keystore pulseport-upload.jks -alias pulseport -keyalg RSA -keysize 2048 -validity 10000
+cd frontend
+npm ci && npm run build
+npx cap sync android
+cd android
+PULSEPORT_SIGNING_PROPERTIES=E:/PulsePort-keys/keystore.properties ./gradlew assembleRelease
 ```
 
-Build with the signing details in environment variables (read by `app/build.gradle`):
+The APK is `frontend/android/app/build/outputs/apk/release/app-release.apk` (about 5 MB). Verify it
+and copy it with the version in its name before sharing:
 
 ```bash
-export PULSEPORT_KEYSTORE_PATH=/secure/place/pulseport-upload.jks
-export PULSEPORT_KEYSTORE_PASSWORD=...
-export PULSEPORT_KEY_ALIAS=pulseport
-export PULSEPORT_KEY_PASSWORD=...
+apksigner verify --print-certs app/build/outputs/apk/release/app-release.apk   # build-tools/36.0.0
+cp app/build/outputs/apk/release/app-release.apk E:/PulsePort-release/PulsePort-1.0-v1.apk
+```
+
+### Versions
+
+`versionCode` (a whole number Android compares; now 1) and `versionName` (what people see; now
+"1.0") are in `frontend/android/app/build.gradle`. For each new release raise `versionCode` by one
+and set `versionName` (e.g. 2 and "1.1"), then build with the **same keystore**: Android refuses an
+update with a lower or equal versionCode or a different key.
+
+Most changes need no new APK at all: the app opens the live site, so web releases reach every phone
+at once. A new APK is needed only for native changes (Health Connect, permissions, the app icon).
+
+### Install guide for members
+
+1. Open the link (or the APK file in WhatsApp) on the phone and tap **Download**, then open the file.
+2. If Android asks, allow **Install unknown apps** for the browser or WhatsApp (Settings opens; turn
+   on "Allow from this source", then go back).
+3. If **Play Protect** warns that the app is unknown, tap **More details › Install anyway**. This is
+   expected for apps shared outside Play.
+4. Open PulsePort and sign in with the same account as on the website.
+5. To sync steps and sleep: on **Android 14 and newer** Health Connect is built in. On **Android 13
+   and below**, install **Health Connect** from the Play Store first (the app offers a button), then
+   turn on "Sync from phone" in Settings and allow the permissions.
+6. Updates: install the new APK over the old one the same way; nothing is lost.
+
+## Release build (AAB for Google Play, later)
+
+Not used for now (direct APK distribution above). If the app goes to Play later, upload the **same**
+`pulseport-release.jks` as the app signing key when enrolling in Play App Signing, so members who
+installed the APK can update from Play. Build the bundle with the same signing setup:
+
+```bash
 cd frontend && npm run build && npx cap sync android && cd android
-./gradlew bundleRelease
+PULSEPORT_SIGNING_PROPERTIES=E:/PulsePort-keys/keystore.properties ./gradlew bundleRelease
 ```
 
 The bundle is `frontend/android/app/build/outputs/bundle/release/app-release.aab`. Raise
