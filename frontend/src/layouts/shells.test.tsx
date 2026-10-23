@@ -72,11 +72,11 @@ describe('shells', () => {
     });
 
     it('has no search box when the menu is short', () => {
-      signIn('BRANCH_ADMIN');
-      renderAt('/branch', <Route path="/branch/*" element={<AdminLayout role="BRANCH_ADMIN" />} />);
+      signIn('PLATFORM_ADMIN');
+      renderAt('/platform', <Route path="/platform/*" element={<AdminLayout role="PLATFORM_ADMIN" />} />);
       openMore();
       expect(within(sheet()).queryByRole('searchbox')).not.toBeInTheDocument();
-      expect(within(sheet()).getByRole('link', { name: 'QR poster' })).toBeInTheDocument();
+      expect(within(sheet()).getByRole('link', { name: 'Audit log' })).toBeInTheDocument();
     });
 
     it('closes on the close button, Esc, the scrim and a chosen tile, and opens again each time', async () => {

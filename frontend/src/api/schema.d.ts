@@ -442,6 +442,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/manage/plan-templates/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Edit a plan template
+         * @description Members keep the copy they were given. Needs WORKOUT_PLANS on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).
+         */
+        put: operations["update_9"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/manage/members/{id}": {
         parameters: {
             query?: never;
@@ -458,7 +478,7 @@ export interface paths {
          * Update basic member details
          * @description Full name, phone, gender, date of birth and emergency contact. The sign-in email cannot change.
          */
-        put: operations["update_9"];
+        put: operations["update_10"];
         post?: never;
         delete?: never;
         options?: never;
@@ -482,7 +502,7 @@ export interface paths {
          * Edit an enquiry
          * @description Contact details, source, interest and next follow-up. Needs the ENQUIRIES feature on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).
          */
-        put: operations["update_10"];
+        put: operations["update_11"];
         post?: never;
         delete?: never;
         options?: never;
@@ -502,7 +522,7 @@ export interface paths {
          * Edit a class
          * @description Existing bookings stay. 404 outside scope. Needs CLASSES on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).
          */
-        put: operations["update_11"];
+        put: operations["update_12"];
         post?: never;
         delete?: never;
         options?: never;
@@ -1042,6 +1062,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/manage/plan-templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List plan templates
+         * @description kind WORKOUT or DIET, or both. Needs WORKOUT_PLANS on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).
+         */
+        get: operations["templates"];
+        put?: never;
+        /**
+         * Add a plan template
+         * @description Workout: 1-14 days of 1-20 exercises (sets 1-20, reps text, rest 0-600 s). Diet: 1-10 meals of 1-15 items. Needs WORKOUT_PLANS on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).
+         */
+        post: operations["create_7"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/manage/members": {
         parameters: {
             query?: never;
@@ -1059,7 +1103,7 @@ export interface paths {
          * Add a member
          * @description Creates an ACTIVE member with a member code in an active branch (Gym Owner: branchId required; Branch Admin: own branch, another branch is 404) and emails a set-password link. Optional first membership follows the assign rules. 409 DUPLICATE on email (any account) or phone (a member of this gym); 422 PLAN_LIMIT_REACHED when the gym's member limit is reached.
          */
-        post: operations["create_7"];
+        post: operations["create_8"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1110,6 +1154,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/manage/members/{memberId}/plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A member's active plans
+         * @description At most one workout and one diet plan. Needs WORKOUT_PLANS on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).
+         */
+        get: operations["memberPlans"];
+        put?: never;
+        /**
+         * Assign a plan
+         * @description Copies the template; replaces the member's active plan of the same kind. Needs WORKOUT_PLANS on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).
+         */
+        post: operations["assign"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/manage/members/{memberId}/freeze": {
         parameters: {
             query?: never;
@@ -1147,7 +1215,7 @@ export interface paths {
          * Assign or renew a membership
          * @description By default starts the day after the member's paid-up coverage ends (renewal), or today if none. An explicit startDate must not overlap an active membership.
          */
-        post: operations["assign"];
+        post: operations["assign_1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1211,7 +1279,7 @@ export interface paths {
          * Add an enquiry
          * @description Gym Owner: branchId is required. Branch Admin: own branch. With nextFollowUp the status starts as FOLLOW_UP. Needs the ENQUIRIES feature on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).
          */
-        post: operations["create_8"];
+        post: operations["create_9"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1275,7 +1343,7 @@ export interface paths {
          * Add a class
          * @description Day 1-7 (Monday first), start time, 15-240 minutes, capacity 1-200, optional trainer. Needs CLASSES on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).
          */
-        post: operations["create_9"];
+        post: operations["create_10"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1319,7 +1387,7 @@ export interface paths {
          * Post an announcement
          * @description Gym Owner: branchId, or none for every branch. Branch Admin: always their own branch (another branchId is 404). expiresAt defaults to 30 days, at most 90 days ahead. Active members addressed get an in-app ANNOUNCEMENT notification.
          */
-        post: operations["create_10"];
+        post: operations["create_11"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2438,6 +2506,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My workout and diet plans
+         * @description Active plans with today's workout day; empty without the feature.
+         */
+        get: operations["mine_2"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/membership": {
         parameters: {
             query?: never;
@@ -2529,7 +2617,7 @@ export interface paths {
          * Classes I can book
          * @description The next 7 days at branches my membership covers, with my booking status. Needs CLASSES on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).
          */
-        get: operations["mine_2"];
+        get: operations["mine_3"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2613,7 +2701,7 @@ export interface paths {
          * My attendance
          * @description Own visits, newest first, and attendanceEnabled for the member's branch (the UI hides attendance when it is off and there are no visits).
          */
-        get: operations["mine_3"];
+        get: operations["mine_4"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2633,7 +2721,7 @@ export interface paths {
          * My announcements
          * @description Active announcements for the member's gym and current branch, newest first.
          */
-        get: operations["mine_4"];
+        get: operations["mine_5"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3094,6 +3182,26 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/manage/members/{memberId}/plans/{kind}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * End a member's plan
+         * @description Ends the active WORKOUT or DIET plan. Needs WORKOUT_PLANS on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).
+         */
+        delete: operations["end"];
         options?: never;
         head?: never;
         patch?: never;
@@ -3702,6 +3810,59 @@ export interface components {
             phone?: string;
             speciality?: string;
             commissionPercent?: number;
+            active?: boolean;
+        };
+        DietContent: {
+            meals: components["schemas"]["DietMeal"][];
+        };
+        DietMeal: {
+            name: string;
+            time?: string;
+            items: string[];
+            note?: string;
+        };
+        PlanTemplateRequest: {
+            /** @enum {string} */
+            kind: "WORKOUT" | "DIET";
+            name: string;
+            description?: string;
+            workout?: components["schemas"]["WorkoutContent"];
+            diet?: components["schemas"]["DietContent"];
+            active?: boolean;
+        };
+        WorkoutContent: {
+            days: components["schemas"]["WorkoutDay"][];
+        };
+        WorkoutDay: {
+            name: string;
+            exercises: components["schemas"]["WorkoutExercise"][];
+        };
+        WorkoutExercise: {
+            name: string;
+            /** Format: int32 */
+            sets: number;
+            reps: string;
+            /** Format: int32 */
+            restSeconds?: number;
+            note?: string;
+        };
+        ApiResponsePlanTemplateDto: {
+            success?: boolean;
+            data?: components["schemas"]["PlanTemplateDto"];
+            message?: string;
+            errorCode?: string;
+            fieldErrors?: components["schemas"]["FieldErrorItem"][];
+            requestId?: string;
+        };
+        PlanTemplateDto: {
+            /** Format: int64 */
+            id?: number;
+            /** @enum {string} */
+            kind?: "WORKOUT" | "DIET";
+            name?: string;
+            description?: string;
+            workout?: components["schemas"]["WorkoutContent"];
+            diet?: components["schemas"]["DietContent"];
             active?: boolean;
         };
         UpdateMemberRequest: {
@@ -4463,6 +4624,39 @@ export interface components {
             expired?: boolean;
             /** Format: date */
             lastSession?: string;
+        };
+        AssignPlanRequest: {
+            /** Format: int64 */
+            templateId: number;
+            /** Format: date */
+            startDate?: string;
+        };
+        ApiResponseMemberPlanDto: {
+            success?: boolean;
+            data?: components["schemas"]["MemberPlanDto"];
+            message?: string;
+            errorCode?: string;
+            fieldErrors?: components["schemas"]["FieldErrorItem"][];
+            requestId?: string;
+        };
+        MemberPlanDto: {
+            /** Format: int64 */
+            id?: number;
+            /** Format: int64 */
+            gymId?: number;
+            /** Format: int64 */
+            memberId?: number;
+            /** @enum {string} */
+            kind?: "WORKOUT" | "DIET";
+            name?: string;
+            description?: string;
+            workout?: components["schemas"]["WorkoutContent"];
+            diet?: components["schemas"]["DietContent"];
+            /** Format: date */
+            startDate?: string;
+            /** Format: int32 */
+            todayDay?: number;
+            assignedByName?: string;
         };
         FreezeRequest: {
             /** Format: date */
@@ -5693,6 +5887,14 @@ export interface components {
             goalDays?: components["schemas"]["GoalDays"];
             weights?: components["schemas"]["WeightDto"][];
         };
+        ApiResponseListMemberPlanDto: {
+            success?: boolean;
+            data?: components["schemas"]["MemberPlanDto"][];
+            message?: string;
+            errorCode?: string;
+            fieldErrors?: components["schemas"]["FieldErrorItem"][];
+            requestId?: string;
+        };
         ApiResponseMyMembershipDto: {
             success?: boolean;
             data?: components["schemas"]["MyMembershipDto"];
@@ -5997,6 +6199,14 @@ export interface components {
         ApiResponseListPtPackageDto: {
             success?: boolean;
             data?: components["schemas"]["PtPackageDto"][];
+            message?: string;
+            errorCode?: string;
+            fieldErrors?: components["schemas"]["FieldErrorItem"][];
+            requestId?: string;
+        };
+        ApiResponseListPlanTemplateDto: {
+            success?: boolean;
+            data?: components["schemas"]["PlanTemplateDto"][];
             message?: string;
             errorCode?: string;
             fieldErrors?: components["schemas"]["FieldErrorItem"][];
@@ -7994,6 +8204,59 @@ export interface operations {
             };
         };
     };
+    update_9: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanTemplateRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePlanTemplateDto"];
+                };
+            };
+            /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     get_6: {
         parameters: {
             query?: never;
@@ -8043,7 +8306,7 @@ export interface operations {
             };
         };
     };
-    update_9: {
+    update_10: {
         parameters: {
             query?: never;
             header?: never;
@@ -8145,7 +8408,7 @@ export interface operations {
             };
         };
     };
-    update_10: {
+    update_11: {
         parameters: {
             query?: never;
             header?: never;
@@ -8198,7 +8461,7 @@ export interface operations {
             };
         };
     };
-    update_11: {
+    update_12: {
         parameters: {
             query?: never;
             header?: never;
@@ -10059,6 +10322,106 @@ export interface operations {
             };
         };
     };
+    templates: {
+        parameters: {
+            query?: {
+                kind?: "WORKOUT" | "DIET";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListPlanTemplateDto"];
+                };
+            };
+            /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    create_7: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanTemplateRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePlanTemplateDto"];
+                };
+            };
+            /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     list_7: {
         parameters: {
             query: {
@@ -10112,7 +10475,7 @@ export interface operations {
             };
         };
     };
-    create_7: {
+    create_8: {
         parameters: {
             query?: never;
             header?: never;
@@ -10314,6 +10677,108 @@ export interface operations {
             };
         };
     };
+    memberPlans: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                memberId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListMemberPlanDto"];
+                };
+            };
+            /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    assign: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                memberId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssignPlanRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMemberPlanDto"];
+                };
+            };
+            /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     freeze: {
         parameters: {
             query?: never;
@@ -10416,7 +10881,7 @@ export interface operations {
             };
         };
     };
-    assign: {
+    assign_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -10630,7 +11095,7 @@ export interface operations {
             };
         };
     };
-    create_8: {
+    create_9: {
         parameters: {
             query?: never;
             header?: never;
@@ -10836,7 +11301,7 @@ export interface operations {
             };
         };
     };
-    create_9: {
+    create_10: {
         parameters: {
             query?: never;
             header?: never;
@@ -10988,7 +11453,7 @@ export interface operations {
             };
         };
     };
-    create_10: {
+    create_11: {
         parameters: {
             query?: never;
             header?: never;
@@ -13930,6 +14395,53 @@ export interface operations {
             };
         };
     };
+    mine_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListMemberPlanDto"];
+                };
+            };
+            /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     membership: {
         parameters: {
             query?: never;
@@ -14124,7 +14636,7 @@ export interface operations {
             };
         };
     };
-    mine_2: {
+    mine_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -14361,7 +14873,7 @@ export interface operations {
             };
         };
     };
-    mine_3: {
+    mine_4: {
         parameters: {
             query: {
                 pageable: components["schemas"]["Pageable"];
@@ -14410,7 +14922,7 @@ export interface operations {
             };
         };
     };
-    mine_4: {
+    mine_5: {
         parameters: {
             query: {
                 pageable: components["schemas"]["Pageable"];
@@ -15550,6 +16062,56 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseUserSummaryDto"];
+                };
+            };
+            /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    end: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                memberId: number;
+                kind: "WORKOUT" | "DIET";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
                 };
             };
             /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */

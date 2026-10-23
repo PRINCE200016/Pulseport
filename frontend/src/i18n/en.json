@@ -74,7 +74,8 @@
     },
     "enquiries": "Enquiries",
     "training": "Personal training",
-    "classes": "Classes"
+    "classes": "Classes",
+    "fitPlans": "Workout & diet plans"
   },
   "roles": {
     "PLATFORM_ADMIN": "Platform admin",
@@ -450,5 +451,12 @@
         "desc": "The Android app reads steps, sleep and more from the phone, no typing needed."
       }
     }
+  },
+  "fitplan": {
+    "dayN": "Day {{n}}",
+    "today": "Today",
+    "setsReps": "{{sets}} × {{reps}}",
+    "rest_one": "{{count}} s rest",
+    "rest_other": "{{count}} s rest"
   }
 }

@@ -1,0 +1,45 @@
+/* Workout and diet plan views (M7.7) */
+.pp-fitplan { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.pp-fitplan__day { padding: 12px; min-width: 0; }
+.pp-fitplan__summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  cursor: pointer;
+  font-weight: 600;
+}
+section.pp-fitplan__day .pp-fitplan__summary { cursor: default; }
+.pp-fitplan__day-name { min-width: 0; overflow-wrap: anywhere; }
+.pp-fitplan__today {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: var(--pp-radius-pill);
+  background: var(--pp-primary-soft);
+  color: var(--pp-primary);
+  font-size: 12px;
+}
+.pp-fitplan__list { margin: 8px 0 0; padding-inline-start: 20px; display: flex; flex-direction: column; gap: 8px; }
+.pp-fitplan__list--plain { list-style: disc; }
+.pp-fitplan__item { min-width: 0; }
+.pp-fitplan__item > span { display: block; }
+.pp-fitplan__name { overflow-wrap: anywhere; }
+.pp-fitplan__meta { color: var(--pp-text-secondary); font-size: 13px; }
+.pp-fitplan__note { margin: 4px 0 0; color: var(--pp-text-secondary); font-size: 13px; font-style: italic; overflow-wrap: anywhere; }
+
+/* Editor */
+.pp-fitplan-editor__block { display: flex; flex-direction: column; gap: 12px; padding: 12px; min-width: 0; }
+.pp-fitplan-editor__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-weight: 600; }
+.pp-fitplan-editor__exercise {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--pp-border);
+}
+.pp-fitplan-editor__exercise > .pp-fitplan-editor__wide { grid-column: 1 / -1; }
+.pp-fitplan-editor__exercise .pp-field { margin: 0; }
+@media (max-width: 420px) {
+  .pp-fitplan-editor__exercise { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

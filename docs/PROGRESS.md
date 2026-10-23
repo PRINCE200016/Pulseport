@@ -57,7 +57,7 @@ See `docs/MASTER_PLAN.md` for milestone scope. Statuses: TODO, IN_PROGRESS, WAIT
 | M7.4 | DONE | 2026-10-20 | see Phase 7 report | Membership freeze (V25): 7-90 days from today or up to 30 days ahead with a reason; end date and later memberships move; max 2 freezes and 90 days per membership; end early returns unused days; frozen members cannot check in; banner, history and member note; feature FREEZE |
 | M7.5 | DONE | 2026-10-23 | see Phase 7 report | Trainers and personal training (V26): trainers per branch with commission, gym PT packages (owner), sell to a member (amount defaults to price), log sessions until complete, monthly trainer summary with sessions, sales and commission, member sees sessions left; feature PERSONAL_TRAINING |
 | M7.6 | DONE | 2026-10-23 | see Phase 7 report | Classes and slot booking (V27): weekly schedule per branch with trainer and capacity, member booking up to 7 days ahead for covered and unfrozen members, waitlist promoted on cancel with an in-app notification (CLASS_SPOT_CONFIRMED), cancel until 2 hours before, roster with attended/no-show; feature CLASSES |
-| M7.7 | TODO | | | Workout and diet plans (V28) |
+| M7.7 | DONE | 2026-10-23 | see Phase 7 report | Workout and diet plans (V28): gym-wide templates (workout days with exercises, sets, reps, rest; diet meals with time and items), assigning copies the template and replaces the member's plan of that kind, rotating day of the workout shown as Today on the member's My plan page; feature WORKOUT_PLANS |
 | M7.8 | TODO | | | Member referral rewards (V29) |
 | M7.9 | TODO | | | Staff attendance and payroll summary (V30) |
 | M7.10 | TODO | | | Owner money dashboard |

@@ -440,6 +440,16 @@
       "waitlisted": "You are #{{n}} on the waitlist. We will tell you if a place opens up.",
       "cancelled": "Booking cancelled",
       "rule": "You can cancel a booking until 2 hours before the class. If a class is full, join the waitlist; you get the place automatically when someone cancels."
+    },
+    "plan": {
+      "title": "My plan",
+      "subtitle": "Your workout and diet from the gym",
+      "workout": "Workout",
+      "diet": "Diet",
+      "empty": "No plan yet",
+      "emptyHint": "Ask your trainer for a workout or diet plan.",
+      "since": "Since {{date}}",
+      "by": "by {{name}}"
     }
   }
 }

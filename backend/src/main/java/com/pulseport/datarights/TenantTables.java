@@ -41,6 +41,9 @@ public final class TenantTables {
             new TenantTable("weight_logs", "id"),
             new TenantTable("member_branch_transfers", "id"),
             new TenantTable("account_deletion_requests", "id"),
+            // Workout and diet plans (M7.7)
+            new TenantTable("member_plans", "id"),
+            new TenantTable("plan_templates", "id"),
             // Classes (M7.6): bookings first; classes reference trainers
             new TenantTable("class_bookings", "id"),
             new TenantTable("gym_classes", "id"),

@@ -74,7 +74,8 @@
     },
     "enquiries": "पूछताछ",
     "training": "पर्सनल ट्रेनिंग",
-    "classes": "क्लास"
+    "classes": "क्लास",
+    "fitPlans": "वर्कआउट और डाइट प्लान"
   },
   "roles": {
     "PLATFORM_ADMIN": "प्लेटफ़ॉर्म एडमिन",
@@ -450,5 +451,12 @@
         "desc": "Android ऐप फ़ोन से कदम, नींद और बहुत कुछ पढ़ता है, कुछ लिखना नहीं पड़ता।"
       }
     }
+  },
+  "fitplan": {
+    "dayN": "दिन {{n}}",
+    "today": "आज",
+    "setsReps": "{{sets}} × {{reps}}",
+    "rest_one": "{{count}} सेकंड आराम",
+    "rest_other": "{{count}} सेकंड आराम"
   }
 }

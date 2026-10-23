@@ -18,6 +18,7 @@ import { DaysLeftTag, MembershipTag, PhoneLink, usePlanLimitModal } from './comp
 import { MemberHealthPanel } from './MemberHealthPanel';
 import { FreezeBanner, FreezeHistory } from './FreezeSheet';
 import { MemberTraining } from './MemberTraining';
+import { MemberPlans } from './FitPlansPage';
 import { usePlanFeatures } from '../../components/plans/features';
 import './staff.css';
 
@@ -260,6 +261,7 @@ const MembershipTab = ({ member: m }: { member: MemberDetail }) => {
         </div>
       </Section>
       {features.has('PERSONAL_TRAINING') && <MemberTraining memberId={m.id!} />}
+      {features.has('WORKOUT_PLANS') && <MemberPlans memberId={m.id!} />}
       {features.has('FREEZE') && <FreezeHistory memberId={m.id!} />}
       <Section title={t('staff.membership.history')} id="pp-membership-history">
         {history.isLoading ? (

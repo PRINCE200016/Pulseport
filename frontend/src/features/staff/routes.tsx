@@ -34,6 +34,9 @@ const SellPtSheet = page(() => import('./MemberTraining'), 'SellPtSheet');
 const ClassesPage = page(() => import('./ClassesPage'), 'ClassesPage');
 const ClassSheet = page(() => import('./ClassesPage'), 'ClassSheet');
 const RosterSheet = page(() => import('./ClassesPage'), 'RosterSheet');
+const FitPlansPage = page(() => import('./FitPlansPage'), 'FitPlansPage');
+const PlanTemplateSheet = page(() => import('./FitPlansPage'), 'PlanTemplateSheet');
+const AssignPlanSheet = page(() => import('./FitPlansPage'), 'AssignPlanSheet');
 const EnquirySheet = page(() => import('./EnquiriesPage'), 'EnquirySheet');
 const EnquiryDetailSheet = page(() => import('./EnquiriesPage'), 'EnquiryDetailSheet');
 
@@ -62,6 +65,7 @@ export const staffRoutes = (role: Exclude<StaffRole, 'PLATFORM_ADMIN'>): RouteOb
           { path: 'edit', element: <EditMemberSheet /> },
           { path: 'freeze', element: <FreezeSheet /> },
           { path: 'pt', element: <SellPtSheet /> },
+          { path: 'plan', element: <AssignPlanSheet /> },
           ...(role === 'GYM_OWNER' ? [{ path: 'transfer', element: <TransferSheet /> }] : []),
         ],
       },
@@ -72,6 +76,14 @@ export const staffRoutes = (role: Exclude<StaffRole, 'PLATFORM_ADMIN'>): RouteOb
       { path: 'attendance', element: <AttendancePage /> },
       { path: 'delete-requests', element: <DeletionRequestsPage /> },
       { path: 'pulsy', element: <StaffPulsyPage /> },
+      {
+        path: 'fit-plans',
+        element: <FitPlansPage />,
+        children: [
+          { path: 'new', element: <PlanTemplateSheet /> },
+          { path: 'edit/:id', element: <PlanTemplateSheet /> },
+        ],
+      },
       {
         path: 'classes',
         element: <ClassesPage />,
