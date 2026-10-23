@@ -29,6 +29,7 @@ import {
   TeamOutlined,
   ThunderboltOutlined,
   UserAddOutlined,
+  WhatsAppOutlined,
   UserDeleteOutlined,
   UploadOutlined,
 } from '@ant-design/icons';
@@ -77,6 +78,7 @@ export const ROLE_NAV: Record<StaffRole, NavItem[]> = {
     { to: '/owner/members', labelKey: 'nav.members', icon: <TeamOutlined />, primary: true },
     { to: '/owner/renewals', labelKey: 'nav.renewals', icon: <ReloadOutlined />, primary: true },
     { to: '/owner/enquiries', labelKey: 'nav.enquiries', icon: <UserAddOutlined />, group: 'operations' },
+    { to: '/owner/whatsapp', labelKey: 'nav.whatsapp', icon: <WhatsAppOutlined />, group: 'operations' },
     { to: '/owner/training', labelKey: 'nav.training', icon: <ThunderboltOutlined />, group: 'members' },
     { to: '/owner/referrals', labelKey: 'nav.referrals', icon: <GiftOutlined />, group: 'members' },
     { to: '/owner/fit-plans', labelKey: 'nav.fitPlans', icon: <ProfileOutlined />, group: 'members' },
@@ -104,6 +106,7 @@ export const ROLE_NAV: Record<StaffRole, NavItem[]> = {
     { to: '/branch/members', labelKey: 'nav.members', icon: <TeamOutlined />, primary: true },
     { to: '/branch/renewals', labelKey: 'nav.renewals', icon: <ReloadOutlined />, primary: true },
     { to: '/branch/enquiries', labelKey: 'nav.enquiries', icon: <UserAddOutlined />, group: 'operations' },
+    { to: '/branch/whatsapp', labelKey: 'nav.whatsapp', icon: <WhatsAppOutlined />, group: 'operations' },
     { to: '/branch/training', labelKey: 'nav.training', icon: <ThunderboltOutlined />, group: 'members' },
     { to: '/branch/referrals', labelKey: 'nav.referrals', icon: <GiftOutlined />, group: 'members' },
     { to: '/branch/fit-plans', labelKey: 'nav.fitPlans', icon: <ProfileOutlined />, group: 'members' },

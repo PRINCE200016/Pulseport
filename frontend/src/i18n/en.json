@@ -78,7 +78,8 @@
     "fitPlans": "Workout & diet plans",
     "referrals": "Referrals",
     "staffAttendance": "Staff attendance",
-    "money": "Money"
+    "money": "Money",
+    "whatsapp": "WhatsApp reminders"
   },
   "roles": {
     "PLATFORM_ADMIN": "Platform admin",

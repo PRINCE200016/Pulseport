@@ -44,6 +44,8 @@ const StaffDaysSheet = page(() => import('./StaffAttendancePage'), 'StaffDaysShe
 const MoneyPage = page(() => import('./MoneyPage'), 'MoneyPage');
 const EnquirySheet = page(() => import('./EnquiriesPage'), 'EnquirySheet');
 const EnquiryDetailSheet = page(() => import('./EnquiriesPage'), 'EnquiryDetailSheet');
+const WhatsappPage = page(() => import('./WhatsappPage'), 'WhatsappPage');
+const WhatsappTemplatesSheet = page(() => import('./WhatsappPage'), 'WhatsappTemplatesSheet');
 
 /**
  * Screens shared by the Owner and Branch shells (Design.md 8.4): one design, mounted under each
@@ -136,6 +138,11 @@ export const staffRoutes = (role: Exclude<StaffRole, 'PLATFORM_ADMIN'>): RouteOb
         ],
       },
       ...(role === 'GYM_OWNER' ? [{ path: 'money', element: <MoneyPage /> }] : []),
+      {
+        path: 'whatsapp',
+        element: <WhatsappPage />,
+        children: [{ path: 'templates', element: <WhatsappTemplatesSheet /> }],
+      },
       ...(role === 'BRANCH_ADMIN' ? [{ path: 'qr', element: <QrPage /> }] : []),
     ],
   },
