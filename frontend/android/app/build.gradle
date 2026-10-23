@@ -20,23 +20,44 @@ android {
     kotlinOptions {
         jvmTarget = '21'
     }
-    // Release signing from environment variables only (docs/ANDROID.md); the keystore is never committed
-    def keystorePath = System.getenv('PULSEPORT_KEYSTORE_PATH')
+    // Release signing (docs/ANDROID.md): environment variables, else a keystore.properties file named by
+    // PULSEPORT_SIGNING_PROPERTIES or kept (gitignored) next to this project. Neither is ever committed.
+    def signingProps = new Properties()
+    def signingFile = file(System.getenv('PULSEPORT_SIGNING_PROPERTIES') ?: rootProject.file('keystore.properties').path)
+    if (signingFile.exists()) signingFile.withInputStream { signingProps.load(it) }
+    def signingValue = { String env, String key -> System.getenv(env) ?: signingProps.getProperty(key) }
+    def keystorePath = signingValue('PULSEPORT_KEYSTORE_PATH', 'storeFile')
     signingConfigs {
         if (keystorePath) {
             release {
                 storeFile file(keystorePath)
-                storePassword System.getenv('PULSEPORT_KEYSTORE_PASSWORD')
-                keyAlias System.getenv('PULSEPORT_KEY_ALIAS')
-                keyPassword System.getenv('PULSEPORT_KEY_PASSWORD')
+                storePassword signingValue('PULSEPORT_KEYSTORE_PASSWORD', 'storePassword')
+                keyAlias signingValue('PULSEPORT_KEY_ALIAS', 'keyAlias')
+                keyPassword signingValue('PULSEPORT_KEY_PASSWORD', 'keyPassword')
+                // minSdk 26: APK Signature Scheme v2 and v3 (v3 allows a future key rotation)
+                enableV1Signing false
+                enableV2Signing true
+                enableV3Signing true
             }
         }
     }
     buildTypes {
         release {
             if (keystorePath) signingConfig signingConfigs.release
+            // Kept off on purpose: Capacitor finds plugin methods and WorkManager finds workers by
+            // reflection, and the app shell is small; shrinking would need keep rules and device tests.
             minifyEnabled false
+            shrinkResources false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+        }
+    }
+}
+
+// A release must never go out unsigned (or with the debug key): stop the build without a release key
+tasks.matching { it.name in ['assembleRelease', 'bundleRelease', 'packageRelease'] }.configureEach {
+    doFirst {
+        if (!android.signingConfigs.findByName('release')) {
+            throw new GradleException('No release key: set PULSEPORT_SIGNING_PROPERTIES (or PULSEPORT_KEYSTORE_* variables); see docs/ANDROID.md')
         }
     }
 }
