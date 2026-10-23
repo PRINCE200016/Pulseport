@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { Route } from 'react-router-dom';
+import { App as AntdApp } from 'antd';
 import { type InternalAxiosRequestConfig } from 'axios';
 import { apiClient } from '../../api/axios';
 import { renderAt, signIn } from '../../test/render';
@@ -30,7 +31,7 @@ describe('member classes (M7.6)', () => {
       if (c.url?.endsWith('/book')) return { id: 9, status: c.url.includes('/2/') ? 'WAITLISTED' : 'BOOKED', waitlistPosition: 3 };
       if (c.url?.endsWith('/cancel')) return { id: 77, status: 'CANCELLED' };
     });
-    renderAt('/app/classes', <Route path="/app/classes" element={<ClassesPage />} />);
+    renderAt('/app/classes', <Route path="/app/classes" element={<AntdApp><ClassesPage /></AntdApp>} />);
     const zumbaCard = (await screen.findByText('Zumba')).closest('li')!;
     expect(within(zumbaCard).getByText('8 places left')).toBeInTheDocument();
     fireEvent.click(within(zumbaCard).getByRole('button', { name: 'Book' }));

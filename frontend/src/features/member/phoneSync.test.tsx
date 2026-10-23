@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { Route } from 'react-router-dom';
+import { App as AntdApp } from 'antd';
 import { type InternalAxiosRequestConfig } from 'axios';
 import { apiClient } from '../../api/axios';
 import { renderAt, signIn } from '../../test/render';
@@ -39,7 +40,7 @@ const serve = (status: Record<string, unknown>) => {
 };
 
 const renderSection = (consent = true) =>
-  renderAt('/app/me/settings', <Route path="/app/me/settings" element={<PhoneSyncSection consent={consent} />} />);
+  renderAt('/app/me/settings', <Route path="/app/me/settings" element={<AntdApp><PhoneSyncSection consent={consent} /></AntdApp>} />);
 
 describe('Sync from phone (M7.12)', () => {
   beforeEach(() => {
