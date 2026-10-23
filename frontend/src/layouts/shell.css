@@ -5,20 +5,21 @@
 .pp-shell__main {
   flex: 1;
   width: 100%;
-  padding: 16px 16px calc(var(--pp-tabbar-h) + var(--pp-safe-bottom) + 16px);
+  padding: 16px calc(16px + var(--pp-safe-right)) calc(var(--pp-tabbar-h) + var(--pp-safe-bottom) + 16px) calc(16px + var(--pp-safe-left));
 }
 .pp-shell__main:focus { outline: none; }
 
-/* Top bar (56 px) */
+/* Top bar (56 px) below the status bar: in the edge-to-edge Android app the bar extends under it */
 .pp-topbar {
   position: sticky;
   top: 0;
   z-index: var(--pp-z-sticky);
-  height: var(--pp-topbar-h);
+  height: var(--pp-topbar-offset);
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 0 8px 0 16px;
+  padding: var(--pp-safe-top) calc(8px + var(--pp-safe-right)) 0 calc(16px + var(--pp-safe-left));
   background: var(--pp-surface);
   border-bottom: 1px solid var(--pp-border);
 }
@@ -69,7 +70,7 @@
   z-index: var(--pp-z-nav);
   display: flex;
   height: calc(var(--pp-tabbar-h) + var(--pp-safe-bottom));
-  padding-bottom: var(--pp-safe-bottom);
+  padding: 0 var(--pp-safe-right) var(--pp-safe-bottom) var(--pp-safe-left);
   background: var(--pp-surface);
   border-top: 1px solid var(--pp-border);
 }
@@ -288,3 +289,6 @@
 @media (max-width: 575px) {
   .pp-topbar__context { display: none; }
 }
+
+/* Rail and sider start below the status bar (edge-to-edge app in landscape or on tablets) */
+.pp-rail, .pp-shell--admin .pp-sider { padding-top: var(--pp-safe-top); }

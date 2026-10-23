@@ -39,7 +39,7 @@ h2.pp-announcement__title { white-space: normal; overflow-wrap: anywhere; }
 /* Segmented filters and tabs scroll sideways on phone instead of wrapping */
 .pp-staff-segmented, .pp-staff-tabs { overflow-x: auto; margin-inline: -16px; padding-inline: 16px; scrollbar-width: none; }
 .pp-staff-segmented::-webkit-scrollbar, .pp-staff-tabs::-webkit-scrollbar { display: none; }
-.pp-staff-tabs { position: sticky; top: var(--pp-topbar-h); z-index: var(--pp-z-sticky); padding-block: 8px; background: var(--pp-bg); }
+.pp-staff-tabs { position: sticky; top: var(--pp-topbar-offset); z-index: var(--pp-z-sticky); padding-block: 8px; background: var(--pp-bg); }
 .pp-staff-segmented .ant-segmented-item, .pp-staff-tabs .ant-segmented-item { min-height: 40px; display: flex; align-items: center; }
 @media (min-width: 992px) {
   .pp-staff-segmented, .pp-staff-tabs { margin-inline: 0; padding-inline: 0; }
