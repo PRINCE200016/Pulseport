@@ -10,6 +10,7 @@ import com.pulseport.common.BusinessException;
 import com.pulseport.common.ErrorCode;
 import com.pulseport.common.PlanBenefits;
 import com.pulseport.datarights.GymPurgeService;
+import com.pulseport.gym.BranchAddresses;
 import com.pulseport.gym.Branch;
 import com.pulseport.gym.Gym;
 import com.pulseport.membership.MembershipPlanRepository;
@@ -199,10 +200,10 @@ public class GymPageService {
                 .map(p -> new PublicGymPageDto.Plan(p.getName(), p.getDurationDays(), page.isShowPrices() ? p.getPrice() : null,
                         p.getAccessType().name(), p.getDescription(), PlanBenefits.orEmpty(p.getBenefits())))
                 .toList();
-        String address = String.join(", ", java.util.stream.Stream.of(branch.getAddress(), branch.getCity())
-                .filter(s -> s != null && !s.isBlank()).toList());
+        String address = BranchAddresses.full(branch);
         return new PublicGymPageDto(gym.getGymCode(), gym.getLogoUrl(), page.getTagline(), page.getAbout(), page.getWelcomeMessage(),
-                List.copyOf(page.getFacilities()), List.copyOf(page.getOpeningHours()), address.isEmpty() ? null : address,
+                List.copyOf(page.getFacilities()), List.copyOf(page.getOpeningHours()), address,
+                branch.getLatitude(), branch.getLongitude(), branch.getMapUrl(),
                 branch.getPhone(), page.getWhatsapp(), page.getInstagram(), page.getWebsite(), offer, photos, plans);
     }
 

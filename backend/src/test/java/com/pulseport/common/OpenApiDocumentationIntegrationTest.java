@@ -72,6 +72,7 @@ class OpenApiDocumentationIntegrationTest extends IntegrationTestSupport {
             "POST /api/v1/owner/branches",
             "GET /api/v1/owner/branches/{id}",
             "PUT /api/v1/owner/branches/{id}",
+            "PUT /api/v1/owner/branches/{id}/location",
             "PATCH /api/v1/owner/branches/{id}/status",
             "PATCH /api/v1/owner/branches/{id}/settings",
             "GET /api/v1/owner/branch-admins",

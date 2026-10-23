@@ -269,6 +269,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/owner/branches/{id}/location": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set the branch location for directions
+         * @description D52. latitude and longitude together (e.g. from the owner's phone at the gym) and/or a Google Maps link; without coordinates, those written in the link are used. All empty clears the location. The gym welcome page's Directions button navigates to it.
+         */
+        put: operations["updateLocation"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/owner/branch-admins/{id}": {
         parameters: {
             query?: never;
@@ -3449,6 +3469,14 @@ export interface components {
             attendanceEnabled?: boolean;
             /** Format: date-time */
             createdAt?: string;
+            latitude?: number;
+            longitude?: number;
+            mapUrl?: string;
+        };
+        BranchLocationRequest: {
+            latitude?: number;
+            longitude?: number;
+            mapUrl?: string;
         };
         UpdateBranchAdminRequest: {
             fullName: string;
@@ -3531,6 +3559,12 @@ export interface components {
             fieldErrors?: components["schemas"]["FieldErrorItem"][];
             requestId?: string;
         };
+        BranchLocation: {
+            address?: string;
+            latitude?: number;
+            longitude?: number;
+            mapUrl?: string;
+        };
         GoalsDto: {
             /** Format: int32 */
             stepGoal: number;
@@ -3575,6 +3609,7 @@ export interface components {
             buddyName?: string;
             /** @enum {string} */
             buddyLanguage?: "HINGLISH" | "HINDI" | "ENGLISH";
+            branchLocation?: components["schemas"]["BranchLocation"];
         };
         UpdateMyProfileRequest: {
             fullName: string;
@@ -5032,6 +5067,9 @@ export interface components {
             facilities?: string[];
             openingHours?: components["schemas"]["OpeningDay"][];
             branchAddress?: string;
+            branchLatitude?: number;
+            branchLongitude?: number;
+            branchMapUrl?: string;
             branchPhone?: string;
             whatsapp?: string;
             instagram?: string;
@@ -7305,6 +7343,59 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["BranchRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseBranchDto"];
+                };
+            };
+            /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    updateLocation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BranchLocationRequest"];
             };
         };
         responses: {

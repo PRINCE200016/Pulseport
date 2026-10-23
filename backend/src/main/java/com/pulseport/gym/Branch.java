@@ -3,6 +3,7 @@ package com.pulseport.gym;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 
 import org.hibernate.annotations.Filter;
@@ -38,6 +39,17 @@ public class Branch {
 
     @Column(name = "phone", length = 20)
     private String phone;
+
+    /** Exact location for directions (D52); both set or both null. */
+    @Column(name = "latitude", precision = 9, scale = 6)
+    private BigDecimal latitude;
+
+    @Column(name = "longitude", precision = 9, scale = 6)
+    private BigDecimal longitude;
+
+    /** A Google Maps link the owner pasted (D52). */
+    @Column(name = "map_url", length = 500)
+    private String mapUrl;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 10)

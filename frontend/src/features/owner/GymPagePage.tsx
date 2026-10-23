@@ -14,6 +14,7 @@ import { ResponsiveSheet, StickyActionBar } from '../../components/ui/controls';
 import { applyServerErrors, DateField, FieldShell, TextAreaField, TextField } from '../../components/form/form';
 import { FACILITY_ICONS, GymWelcome, type PublicGymPage } from '../../components/welcome/GymWelcome';
 import { ownerApi, ownerKeys, type GymProfile } from './api';
+import { BranchLocationSection } from './BranchLocationSection';
 import { LOGO_TYPES, logoIssue } from './GymLogoSection';
 import { MOBILE, PhoneField, useUnsavedGuard } from './shared';
 import './owner.css';
@@ -184,6 +185,7 @@ const Editor = ({ page, gym }: { page: GymPageDto; gym?: GymProfile }) => {
         }
       />
       <PhotosSection photos={page.photos ?? []} max={page.maxPhotos ?? 6} />
+      <BranchLocationSection gymName={gym?.name ?? ''} />
 
       <form onSubmit={form.handleSubmit((v) => save.mutate(v))} noValidate className="pp-form-stack">
         <Section title={t('owner.page.introTitle')}>

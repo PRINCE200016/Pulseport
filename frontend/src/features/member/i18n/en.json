@@ -177,6 +177,7 @@
       "title": "Profile",
       "copyCode": "Copy member code {{code}}",
       "codeCopied": "Member code copied",
+      "directions": "Directions to {{branch}}",
       "codeNotCopied": "Couldn't copy. Select the code and copy it.",
       "membership": "Membership",
       "paidUntil": "Paid until {{date}}",

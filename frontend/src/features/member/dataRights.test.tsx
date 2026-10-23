@@ -172,5 +172,29 @@ describe('Profile hub', () => {
     renderAt(<MeHubPage />, '/app/me');
 
     expect(await screen.findByRole('link', { name: /Your data.*Deletion requested/ })).toHaveAttribute('href', '/app/me/data');
+    // No branch location in this profile: no Directions row
+    expect(screen.queryByRole('link', { name: /Directions to/ })).not.toBeInTheDocument();
+  });
+
+  it('gives directions to the member’s branch when it has a location (D52)', async () => {
+    useServer((c) => {
+      if (c.url === '/me/profile')
+        return {
+          data: {
+            fullName: 'Rahul Sharma',
+            gymName: 'Iron Temple',
+            branchName: 'Kothrud',
+            goals: null,
+            branchLocation: { address: '12 MG Road, Pune', latitude: 18.52043, longitude: 73.856744 },
+          },
+        };
+      if (c.url === '/me/home') return { data: { streak: 0 } };
+      return undefined;
+    });
+    renderAt(<MeHubPage />, '/app/me');
+
+    const link = await screen.findByRole('link', { name: /Directions to Kothrud.*12 MG Road, Pune/ });
+    expect(link).toHaveAttribute('href', 'https://www.google.com/maps/dir/?api=1&destination=18.52043,73.856744');
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
   });
 });

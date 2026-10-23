@@ -1,7 +1,7 @@
 # Weekly database backup (spec 12.2 "Weekly pg_dump; tested restore", M6.4, D42).
 # 1. pg_dump of the Neon database (custom format), 2. restore into a throwaway Postgres in the same run
 # and check it (the tested restore), 3. encrypt with a passphrase, 4. keep it as a private artifact for
-# 90 days. Restore steps: docs/HARDENING.md, "Database backups".
+# 90 days. Restore steps: docs/DEPLOYMENT.md, section 9.2.
 #
 # Repository secrets (Settings > Secrets and variables > Actions):
 #   NEON_BACKUP_DATABASE_URL  postgresql://user:password@host/db?sslmode=require, preferably Neon's

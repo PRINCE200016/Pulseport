@@ -181,6 +181,24 @@
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
+/* D52: a tappable route under the address (44px tall for touch) */
+.pp-welcome__directions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin-top: 8px;
+  padding: 0 16px;
+  border-radius: var(--pp-radius-pill);
+  background: var(--pp-primary-soft);
+  color: var(--pp-primary);
+  font-weight: 600;
+  text-decoration: none;
+}
+.pp-welcome__directions:hover,
+.pp-welcome__directions:focus-visible {
+  text-decoration: underline;
+}
 
 .pp-welcome__chips {
   display: flex;

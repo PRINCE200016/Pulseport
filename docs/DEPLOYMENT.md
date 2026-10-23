@@ -327,6 +327,10 @@ docker run --rm -i -e BASE_URL=https://<service>.onrender.com -e ADMIN_EMAIL=<ad
 The test fails if more than 1% of requests end in a server error or no response, or if p95
 latency of served requests exceeds 2 s. `rejected_busy` counts safe "try again" answers.
 
+`-e MIX=owner` switches to gym owner screens (dashboard, members, renewals, inactive members) and
+takes a gym owner's email and password instead. With the large data set of `scripts/perf-seed.sql`
+it measures the database side; the M6.4 results are in HARDENING.md.
+
 ---
 
 ## 7. Vercel (frontend)

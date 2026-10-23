@@ -5,7 +5,9 @@
 // Run (Docker, no install needed):
 //   docker run --rm -i -e BASE_URL=https://<service>.onrender.com -e ADMIN_EMAIL=<email> \
 //     -e ADMIN_PASSWORD=<password> grafana/k6 run - < scripts/load-test.js
-// Options: -e MAX_VUS=100 (peak virtual users), -e STAGE_SECONDS=60 (length of each step).
+// Options: -e MAX_VUS=100 (peak virtual users), -e STAGE_SECONDS=60 (length of each step),
+// -e MIX=owner (gym owner screens; ADMIN_EMAIL is then a gym owner, such as perf.owner1@perf.test on
+// the scripts/perf-seed.sql data set). The default MIX=platform uses Platform Admin screens.
 //
 // Every virtual user shares one admin token, so the per-user rate limit (120/min) would throttle
 // the test itself. To measure raw capacity, raise API_RATE_LIMIT_PER_USER and API_RATE_LIMIT_PER_IP
@@ -68,12 +70,28 @@ export function setup() {
 }
 
 // A realistic mix: dashboards and lists hit the database, plans are a light public read
-const REQUESTS = [
-  { weight: 4, path: '/api/v1/platform/dashboard', auth: true },
-  { weight: 3, path: '/api/v1/platform/gyms?page=0&size=20', auth: true },
-  { weight: 2, path: '/api/v1/auth/me', auth: true },
-  { weight: 1, path: '/api/v1/public/subscription-plans', auth: false },
-];
+const MIXES = {
+  platform: [
+    { weight: 4, path: '/api/v1/platform/dashboard', auth: true },
+    { weight: 3, path: '/api/v1/platform/gyms?page=0&size=20', auth: true },
+    { weight: 2, path: '/api/v1/auth/me', auth: true },
+    { weight: 1, path: '/api/v1/public/subscription-plans', auth: false },
+  ],
+  // A gym owner's day: dashboard, member list and search, renewals, inactive members, attendance
+  owner: [
+    { weight: 4, path: '/api/v1/manage/dashboard', auth: true },
+    { weight: 3, path: '/api/v1/manage/members?page=0&size=20', auth: true },
+    { weight: 2, path: '/api/v1/manage/members?page=0&size=20&search=M12', auth: true },
+    { weight: 2, path: '/api/v1/manage/renewals-due?days=7', auth: true },
+    { weight: 1, path: '/api/v1/manage/inactive-members?days=7&page=0&size=20', auth: true },
+    { weight: 1, path: '/api/v1/notifications/unread-count', auth: true },
+    { weight: 1, path: '/api/v1/auth/me', auth: true },
+  ],
+};
+const REQUESTS = MIXES[__ENV.MIX || 'platform'];
+if (!REQUESTS) {
+  throw new Error(`Unknown MIX ${__ENV.MIX}; use one of ${Object.keys(MIXES).join(', ')}`);
+}
 const TOTAL_WEIGHT = REQUESTS.reduce((sum, r) => sum + r.weight, 0);
 
 function pick() {

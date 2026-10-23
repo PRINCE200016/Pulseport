@@ -7,6 +7,8 @@ import {
   CalendarOutlined,
   NotificationOutlined,
   CopyOutlined,
+  EnvironmentOutlined,
+  ExportOutlined,
   IdcardOutlined,
   KeyOutlined,
   LogoutOutlined,
@@ -31,6 +33,7 @@ import { MembershipStateTag } from '../components/MembershipAlert';
 import { MemberLanguageSwitch } from '../components/MemberLanguageSwitch';
 import { InstallApp } from '../components/InstallApp';
 import { usePlanFeatures } from '../../../components/plans/features';
+import { directionsUrl } from '../../../components/welcome/GymWelcome';
 import '../member.css';
 
 const Row = ({ to, icon, label, detail }: { to: string; icon: ReactNode; label: string; detail?: ReactNode }) => (
@@ -45,6 +48,22 @@ const Row = ({ to, icon, label, detail }: { to: string; icon: ReactNode; label: 
       </span>
       <RightOutlined className="pp-hub-row__chevron" aria-hidden="true" />
     </Link>
+  </li>
+);
+
+/** A hub row that leaves the app, e.g. Google Maps directions to the member's branch (D52). */
+const ExternalRow = ({ href, icon, label, detail }: { href: string; icon: ReactNode; label: string; detail?: ReactNode }) => (
+  <li>
+    <a href={href} target="_blank" rel="noopener noreferrer" className="pp-hub-row pp-pressable">
+      <span className="pp-hub-row__icon" aria-hidden="true">
+        {icon}
+      </span>
+      <span className="pp-hub-row__text">
+        <span className="pp-hub-row__label">{label}</span>
+        {detail && <span className="pp-hub-row__detail">{detail}</span>}
+      </span>
+      <ExportOutlined className="pp-hub-row__chevron" aria-hidden="true" />
+    </a>
   </li>
 );
 
@@ -64,6 +83,10 @@ export const MeHubPage = () => {
   const goals = p.goals;
   const membership = home.data?.membership;
   const unread = home.data?.unreadNotifications ?? 0;
+  const place = p.branchLocation;
+  const directions = place
+    ? directionsUrl({ gymName: p.gymName ?? '', address: place.address, latitude: place.latitude, longitude: place.longitude, mapUrl: place.mapUrl })
+    : undefined;
 
   const copyCode = async () => {
     try {
@@ -111,6 +134,14 @@ export const MeHubPage = () => {
             )
           }
         />
+        {directions && (
+          <ExternalRow
+            href={directions}
+            icon={<EnvironmentOutlined />}
+            label={t('member.me.directions', { branch: p.branchName ?? p.gymName ?? '' })}
+            detail={place?.address ?? undefined}
+          />
+        )}
         <Row
           to="/app/me/goals"
           icon={<AimOutlined />}

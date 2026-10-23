@@ -11,6 +11,7 @@ import { apiClient } from '../../api/axios';
 import { signIn } from '../../test/render';
 import { ownerRoutes } from './routes';
 import { toRequest } from './GymPagePage';
+import { branchAddress } from './BranchLocationSection';
 
 configure({ asyncUtilTimeout: 10000 });
 vi.setConfig({ testTimeout: 45_000 });
@@ -52,8 +53,16 @@ const serverFor = (page: object, extra?: Handler) =>
     if (c.url === '/owner/gym-page' && c.method === 'get') return { data: page };
     if (c.url === '/owner/gym') return { data: gym };
     if (c.url === '/owner/membership-plans') return { data: { items: [], page: 0, size: 100, totalItems: 0, totalPages: 0 } };
-    return extra?.(c);
+    const own = extra?.(c);
+    if (own) return own;
+    if (c.url === '/owner/branches' && c.method === 'get') return { data: { items: branches, page: 0, size: 100, totalItems: 2, totalPages: 1 } };
+    return undefined;
   });
+
+const branches = [
+  { id: 11, gymId: 7, name: 'Kothrud', address: '12 MG Road', city: 'Pune', status: 'ACTIVE' },
+  { id: 12, gymId: 7, name: 'Baner', city: 'Pune', status: 'ACTIVE', latitude: 18.559, longitude: 73.7868 },
+];
 
 beforeAll(async () => {
   await import('./GymPagePage');
@@ -152,5 +161,66 @@ describe('gym page editor', () => {
     const sheet = await screen.findByRole('dialog');
     expect(within(sheet).getByRole('article', { name: 'Welcome to Iron Temple' })).toBeInTheDocument();
     expect(within(sheet).getByText('Unsaved tagline')).toBeInTheDocument();
+  });
+});
+
+describe('branch location for directions (D52)', () => {
+  const putLocation = (adapter: ReturnType<typeof useServer>) => adapter.mock.calls.find(([c]) => c.method === 'put' && c.url === '/owner/branches/11/location');
+
+  it('lists each branch with its location state and saves the phone’s current location', async () => {
+    const user = userEvent.setup();
+    const getCurrentPosition = vi.fn((ok: PositionCallback) =>
+      ok({ coords: { latitude: 18.5204303, longitude: 73.8567437, accuracy: 12 } } as GeolocationPosition),
+    );
+    Object.defineProperty(navigator, 'geolocation', { value: { getCurrentPosition }, configurable: true });
+    const adapter = serverFor(empty, (c) =>
+      c.method === 'put' && c.url === '/owner/branches/11/location' ? { data: { ...branches[0], latitude: 18.52043, longitude: 73.856744 } } : undefined,
+    );
+    renderEditor();
+
+    const list = (await screen.findByText('Kothrud')).closest('ul')! as HTMLElement;
+    expect(within(list).getByText('Address search only')).toBeInTheDocument();
+    expect(within(list).getByText('Exact location set')).toBeInTheDocument();
+    expect(within(list).getAllByRole('link', { name: 'Test directions' })).toHaveLength(2);
+
+    await user.click(within(list).getByRole('button', { name: /Set location/ }));
+    const sheet = await screen.findByRole('dialog');
+    await user.click(within(sheet).getByRole('button', { name: /Use my current location/ }));
+    expect(await within(sheet).findByText('Location found (accurate to about 12 m)')).toBeInTheDocument();
+    expect(within(sheet).getByText('18.52043, 73.856744')).toBeInTheDocument();
+    await user.click(within(sheet).getByRole('button', { name: 'Save location' }));
+
+    await waitFor(() => expect(putLocation(adapter)).toBeTruthy());
+    expect(JSON.parse(putLocation(adapter)![0].data as string)).toEqual({ latitude: 18.52043, longitude: 73.856744, mapUrl: '' });
+  });
+
+  it('takes a Google Maps link and refuses other sites', async () => {
+    const user = userEvent.setup();
+    const adapter = serverFor(empty, (c) =>
+      c.method === 'put' && c.url === '/owner/branches/11/location' ? { data: { ...branches[0], mapUrl: 'https://maps.app.goo.gl/Ab12' } } : undefined,
+    );
+    renderEditor();
+
+    await user.click(await screen.findByRole('button', { name: /Set location/ }));
+    const sheet = await screen.findByRole('dialog');
+    const link = within(sheet).getByLabelText(/Google Maps link/);
+    fireEvent.change(link, { target: { value: 'https://evil.example/maps' } });
+    await user.click(within(sheet).getByRole('button', { name: 'Save location' }));
+    expect(await within(sheet).findByText(/Paste a Google Maps link/)).toBeInTheDocument();
+    expect(putLocation(adapter)).toBeUndefined();
+
+    fireEvent.change(link, { target: { value: 'https://maps.app.goo.gl/Ab12' } });
+    await user.click(within(sheet).getByRole('button', { name: 'Save location' }));
+    await waitFor(() => expect(putLocation(adapter)).toBeTruthy());
+    expect(JSON.parse(putLocation(adapter)![0].data as string)).toEqual({ latitude: null, longitude: null, mapUrl: 'https://maps.app.goo.gl/Ab12' });
+  });
+});
+
+describe('branchAddress', () => {
+  it('joins address and city without repeating the city', () => {
+    expect(branchAddress({ address: '12 MG Road', city: 'Pune' })).toBe('12 MG Road, Pune');
+    expect(branchAddress({ address: 'Main Road, Pune', city: 'Pune' })).toBe('Main Road, Pune');
+    expect(branchAddress({ address: ' ', city: 'Pune' })).toBe('Pune');
+    expect(branchAddress({})).toBe('');
   });
 });

@@ -177,6 +177,7 @@
       "title": "प्रोफ़ाइल",
       "copyCode": "मेंबर कोड {{code}} कॉपी करें",
       "codeCopied": "मेंबर कोड कॉपी हो गया",
+      "directions": "{{branch}} तक का रास्ता",
       "codeNotCopied": "कॉपी नहीं हो सका। कोड चुनकर कॉपी करें।",
       "membership": "मेंबरशिप",
       "paidUntil": "{{date}} तक भुगतान",

@@ -1478,6 +1478,84 @@
         ]
       }
     },
+    "/api/v1/owner/branches/{id}/location": {
+      "put": {
+        "tags": [
+          "Owner - branches"
+        ],
+        "summary": "Set the branch location for directions",
+        "description": "D52. latitude and longitude together (e.g. from the owner's phone at the gym) and/or a Google Maps link; without coordinates, those written in the link are used. All empty clears the location. The gym welcome page's Directions button navigates to it.",
+        "operationId": "updateLocation",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BranchLocationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseBranchDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/api/v1/owner/branch-admins/{id}": {
       "get": {
         "tags": [
@@ -14261,6 +14339,36 @@
           "createdAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "latitude": {
+            "type": "number"
+          },
+          "longitude": {
+            "type": "number"
+          },
+          "mapUrl": {
+            "type": "string"
+          }
+        }
+      },
+      "BranchLocationRequest": {
+        "type": "object",
+        "properties": {
+          "latitude": {
+            "type": "number",
+            "maximum": 90,
+            "minimum": -90
+          },
+          "longitude": {
+            "type": "number",
+            "maximum": 180,
+            "minimum": -180
+          },
+          "mapUrl": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 0,
+            "pattern": "^$|https://(maps\\.app\\.goo\\.gl/|goo\\.gl/maps/|(www\\.)?google\\.(com|co\\.in)/maps|maps\\.google\\.(com|co\\.in)/)[^ <>\"]*"
           }
         }
       },
@@ -14501,6 +14609,23 @@
           }
         }
       },
+      "BranchLocation": {
+        "type": "object",
+        "properties": {
+          "address": {
+            "type": "string"
+          },
+          "latitude": {
+            "type": "number"
+          },
+          "longitude": {
+            "type": "number"
+          },
+          "mapUrl": {
+            "type": "string"
+          }
+        }
+      },
       "GoalsDto": {
         "type": "object",
         "properties": {
@@ -14626,6 +14751,9 @@
               "HINDI",
               "ENGLISH"
             ]
+          },
+          "branchLocation": {
+            "$ref": "#/components/schemas/BranchLocation"
           }
         }
       },
@@ -19036,6 +19164,15 @@
             }
           },
           "branchAddress": {
+            "type": "string"
+          },
+          "branchLatitude": {
+            "type": "number"
+          },
+          "branchLongitude": {
+            "type": "number"
+          },
+          "branchMapUrl": {
             "type": "string"
           },
           "branchPhone": {

@@ -231,3 +231,67 @@
   overflow: hidden;
 }
 .pp-checkin-qr { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--pp-border); }
+
+/* Gym page › Location and directions (D52) */
+.pp-location-list {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.pp-location-list__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border: 1px solid var(--pp-border);
+  border-radius: var(--pp-radius-md);
+  background: var(--pp-surface);
+}
+.pp-location-list__text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.pp-location-list__tag {
+  align-self: flex-start;
+  margin: 0;
+  white-space: normal;
+}
+.pp-location-list__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.pp-location-list__test {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+.pp-location-gps {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
+.pp-location-gps__title {
+  margin: 0;
+  font-size: 1rem;
+}
+.pp-location-gps__fix {
+  display: grid;
+  gap: 4px;
+}
+.pp-location-gps__fix code {
+  font-size: 0.9rem;
+}
+.pp-location-or {
+  margin: 0;
+  text-align: center;
+  color: var(--pp-text-secondary);
+}
