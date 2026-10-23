@@ -238,3 +238,8 @@ a.pp-staff-card__title { text-decoration: none; }
 .pp-pt-progress .ant-progress { margin: 0; }
 .pp-training-commission { font-size: 18px; color: var(--pp-primary); }
 .pp-month-field { max-width: 240px; }
+
+/* Classes (M7.6) */
+.pp-class-time { font-size: 15px; color: var(--pp-primary); margin-right: 4px; }
+.pp-class-count { flex: none; font-size: 13px; font-weight: 600; color: var(--pp-text-secondary); font-variant-numeric: tabular-nums; }
+.pp-class-count--full { color: var(--pp-warning); }

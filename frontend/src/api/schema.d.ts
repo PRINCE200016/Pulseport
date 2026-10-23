@@ -470,6 +470,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/manage/classes/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Edit a class
+         * @description Existing bookings stay. 404 outside scope. Needs CLASSES on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).
+         */
+        put: operations["update_11"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/staff-buddy/chat": {
         parameters: {
             query?: never;
@@ -898,6 +918,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/classes/{id}/book": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Book a class
+         * @description A date the class runs on, not started, up to 7 days ahead, covered and not frozen. Full classes put the booking on the waitlist (status WAITLISTED). 409 DUPLICATE when already booked. Needs CLASSES on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).
+         */
+        post: operations["book"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/class-bookings/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel my booking
+         * @description Until 2 hours before the class (a waitlist place any time); the first on the waitlist gets the spot and an in-app notification.
+         */
+        post: operations["cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/check-in": {
         parameters: {
             query?: never;
@@ -1178,6 +1238,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/manage/classes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List classes
+         * @description Weekly schedule by day and time. Gym Owner: all or one branch; Branch Admin: own branch. Needs CLASSES on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).
+         */
+        get: operations["classes"];
+        put?: never;
+        /**
+         * Add a class
+         * @description Day 1-7 (Monday first), start time, 15-240 minutes, capacity 1-200, optional trainer. Needs CLASSES on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).
+         */
+        post: operations["create_9"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/manage/attendance/check-in": {
         parameters: {
             query?: never;
@@ -1215,7 +1299,7 @@ export interface paths {
          * Post an announcement
          * @description Gym Owner: branchId, or none for every branch. Branch Admin: always their own branch (another branchId is 404). expiresAt defaults to 30 days, at most 90 days ahead. Active members addressed get an in-app ANNOUNCEMENT notification.
          */
-        post: operations["create_9"];
+        post: operations["create_10"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1685,7 +1769,7 @@ export interface paths {
          * Cancel a membership
          * @description Only ACTIVE memberships; the reason is required and kept.
          */
-        patch: operations["cancel"];
+        patch: operations["cancel_1"];
         trace?: never;
     };
     "/api/v1/manage/members/{id}/status": {
@@ -1766,6 +1850,26 @@ export interface paths {
          * @description Deletes the member's logs, workouts, weights, badges, visits, Buddy chats, recaps, usage, notifications, sessions and password links; resets the profile; replaces name, email and phone; the account becomes INACTIVE and cannot sign in or be reactivated. Memberships (payment records) and transfer history stay with the anonymised account. Emails the member's old address. Cannot be undone. 422 INVALID_STATUS_TRANSITION if already processed. Audited.
          */
         patch: operations["approve_1"];
+        trace?: never;
+    };
+    "/api/v1/manage/class-bookings/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Mark class attendance
+         * @description ATTENDED or NO_SHOW once the class has started; BOOKED undoes. Needs CLASSES on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).
+         */
+        patch: operations["mark"];
         trace?: never;
     };
     "/api/v1/manage/attendance/{id}/check-out": {
@@ -2394,6 +2498,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/classes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Classes I can book
+         * @description The next 7 days at branches my membership covers, with my booking status. Needs CLASSES on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).
+         */
+        get: operations["mine_2"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/buddy/usage": {
         parameters: {
             query?: never;
@@ -2469,7 +2593,7 @@ export interface paths {
          * My attendance
          * @description Own visits, newest first, and attendanceEnabled for the member's branch (the UI hides attendance when it is off and there are no visits).
          */
-        get: operations["mine_2"];
+        get: operations["mine_3"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2489,7 +2613,7 @@ export interface paths {
          * My announcements
          * @description Active announcements for the member's gym and current branch, newest first.
          */
-        get: operations["mine_3"];
+        get: operations["mine_4"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2730,6 +2854,46 @@ export interface paths {
          * @description Active members, pending approvals, renewals due today and this week, lapsed this month, new this month, members who logged today and a 14-day activity trend. Gym Owner: whole gym with per-branch rows, or one branchId; Branch Admin: always their own branch.
          */
         get: operations["dashboard_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/manage/classes/{id}/roster": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Class roster for a date
+         * @description Booked places then the waitlist in order. Needs CLASSES on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).
+         */
+        get: operations["roster"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/manage/classes/week": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Class occurrences for 7 days
+         * @description From `from` (default today) with booked and waitlist counts. Needs CLASSES on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).
+         */
+        get: operations["week"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3684,6 +3848,50 @@ export interface components {
             /** Format: date-time */
             updatedAt?: string;
         };
+        GymClassRequest: {
+            /** Format: int64 */
+            branchId?: number;
+            name: string;
+            /** Format: int64 */
+            trainerId?: number;
+            /** Format: int32 */
+            dayOfWeek: number;
+            /** @example 18:30 */
+            startTime: string;
+            /** Format: int32 */
+            durationMinutes: number;
+            /** Format: int32 */
+            capacity: number;
+            active?: boolean;
+        };
+        ApiResponseGymClassDto: {
+            success?: boolean;
+            data?: components["schemas"]["GymClassDto"];
+            message?: string;
+            errorCode?: string;
+            fieldErrors?: components["schemas"]["FieldErrorItem"][];
+            requestId?: string;
+        };
+        GymClassDto: {
+            /** Format: int64 */
+            id?: number;
+            /** Format: int64 */
+            branchId?: number;
+            branchName?: string;
+            name?: string;
+            /** Format: int64 */
+            trainerId?: number;
+            trainerName?: string;
+            /** Format: int32 */
+            dayOfWeek?: number;
+            /** @example 18:30 */
+            startTime?: string;
+            /** Format: int32 */
+            durationMinutes?: number;
+            /** Format: int32 */
+            capacity?: number;
+            active?: boolean;
+        };
         StaffBuddyChatRequest: {
             message?: string;
             /** @enum {string} */
@@ -4060,6 +4268,36 @@ export interface components {
             /** Format: date-time */
             processedAt?: string;
             rejectionReason?: string;
+        };
+        BookClassRequest: {
+            /** Format: date */
+            date: string;
+        };
+        ApiResponseClassBookingDto: {
+            success?: boolean;
+            data?: components["schemas"]["ClassBookingDto"];
+            message?: string;
+            errorCode?: string;
+            fieldErrors?: components["schemas"]["FieldErrorItem"][];
+            requestId?: string;
+        };
+        ClassBookingDto: {
+            /** Format: int64 */
+            id?: number;
+            /** Format: int64 */
+            gymId?: number;
+            /** Format: int64 */
+            classId?: number;
+            className?: string;
+            /** Format: int64 */
+            memberId?: number;
+            memberName?: string;
+            memberCode?: string;
+            /** Format: date */
+            date?: string;
+            status?: string;
+            /** Format: int32 */
+            waitlistPosition?: number;
         };
         SelfCheckInRequest: {
             token: string;
@@ -4589,7 +4827,7 @@ export interface components {
             /** Format: int64 */
             id?: number;
             /** @enum {string} */
-            type?: "GYM_APPROVED" | "GYM_REJECTED" | "GYM_SUBSCRIPTION_EXPIRY" | "GYM_STATUS_CHANGED" | "NEW_REGISTRATION" | "MEMBER_APPROVED" | "MEMBER_REJECTED" | "MEMBERSHIP_EXPIRY" | "MEMBERSHIP_EXPIRED" | "INACTIVITY_NUDGE" | "LOG_REMINDER" | "ANNOUNCEMENT" | "BADGE_EARNED" | "WEEKLY_RECAP_READY" | "ACCOUNT_DELETION_REQUESTED" | "ACCOUNT_DELETION_REJECTED";
+            type?: "GYM_APPROVED" | "GYM_REJECTED" | "GYM_SUBSCRIPTION_EXPIRY" | "GYM_STATUS_CHANGED" | "NEW_REGISTRATION" | "MEMBER_APPROVED" | "MEMBER_REJECTED" | "MEMBERSHIP_EXPIRY" | "MEMBERSHIP_EXPIRED" | "INACTIVITY_NUDGE" | "LOG_REMINDER" | "ANNOUNCEMENT" | "BADGE_EARNED" | "WEEKLY_RECAP_READY" | "ACCOUNT_DELETION_REQUESTED" | "ACCOUNT_DELETION_REJECTED" | "CLASS_SPOT_CONFIRMED";
             title?: string;
             message?: string;
             read?: boolean;
@@ -4645,6 +4883,9 @@ export interface components {
             memberCode?: string;
             /** @enum {string} */
             status?: "PENDING" | "DONE" | "REJECTED";
+        };
+        ClassAttendanceRequest: {
+            status: string;
         };
         RejectMemberRequest: {
             reason: string;
@@ -5489,6 +5730,39 @@ export interface components {
             /** Format: int32 */
             workoutMinutes?: number;
         };
+        ApiResponseListClassOccurrenceDto: {
+            success?: boolean;
+            data?: components["schemas"]["ClassOccurrenceDto"][];
+            message?: string;
+            errorCode?: string;
+            fieldErrors?: components["schemas"]["FieldErrorItem"][];
+            requestId?: string;
+        };
+        ClassOccurrenceDto: {
+            /** Format: int64 */
+            classId?: number;
+            name?: string;
+            /** Format: int64 */
+            branchId?: number;
+            branchName?: string;
+            trainerName?: string;
+            /** Format: date */
+            date?: string;
+            /** @example 18:30 */
+            startTime?: string;
+            /** Format: int32 */
+            durationMinutes?: number;
+            /** Format: int32 */
+            capacity?: number;
+            /** Format: int32 */
+            booked?: number;
+            /** Format: int32 */
+            waitlisted?: number;
+            /** Format: int64 */
+            myBookingId?: number;
+            myStatus?: string;
+            canCancel?: boolean;
+        };
         ApiResponseBuddyUsageDto: {
             success?: boolean;
             data?: components["schemas"]["BuddyUsageDto"];
@@ -5957,6 +6231,26 @@ export interface components {
             date?: string;
             /** Format: int64 */
             membersLogged?: number;
+        };
+        ApiResponseListGymClassDto: {
+            success?: boolean;
+            data?: components["schemas"]["GymClassDto"][];
+            message?: string;
+            errorCode?: string;
+            fieldErrors?: components["schemas"]["FieldErrorItem"][];
+            requestId?: string;
+        };
+        ApiResponseClassRosterDto: {
+            success?: boolean;
+            data?: components["schemas"]["ClassRosterDto"];
+            message?: string;
+            errorCode?: string;
+            fieldErrors?: components["schemas"]["FieldErrorItem"][];
+            requestId?: string;
+        };
+        ClassRosterDto: {
+            occurrence?: components["schemas"]["ClassOccurrenceDto"];
+            bookings?: components["schemas"]["ClassBookingDto"][];
         };
         ApiResponsePageResponseAttendanceDto: {
             success?: boolean;
@@ -7813,6 +8107,59 @@ export interface operations {
             };
         };
     };
+    update_11: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GymClassRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseGymClassDto"];
+                };
+            };
+            /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     chat: {
         parameters: {
             query?: never;
@@ -9317,6 +9664,108 @@ export interface operations {
             };
         };
     };
+    book: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BookClassRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseClassBookingDto"];
+                };
+            };
+            /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    cancel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseClassBookingDto"];
+                };
+            };
+            /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     selfCheckIn: {
         parameters: {
             query?: never;
@@ -10247,6 +10696,106 @@ export interface operations {
             };
         };
     };
+    classes: {
+        parameters: {
+            query?: {
+                branchId?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListGymClassDto"];
+                };
+            };
+            /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    create_9: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GymClassRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseGymClassDto"];
+                };
+            };
+            /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     checkIn: {
         parameters: {
             query?: never;
@@ -10348,7 +10897,7 @@ export interface operations {
             };
         };
     };
-    create_9: {
+    create_10: {
         parameters: {
             query?: never;
             header?: never;
@@ -11512,7 +12061,7 @@ export interface operations {
             };
         };
     };
-    cancel: {
+    cancel_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -11742,6 +12291,59 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseProcessedRequest"];
+                };
+            };
+            /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    mark: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClassAttendanceRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseClassBookingDto"];
                 };
             };
             /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
@@ -13431,6 +14033,53 @@ export interface operations {
             };
         };
     };
+    mine_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListClassOccurrenceDto"];
+                };
+            };
+            /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     usage_1: {
         parameters: {
             query?: never;
@@ -13621,7 +14270,7 @@ export interface operations {
             };
         };
     };
-    mine_2: {
+    mine_3: {
         parameters: {
             query: {
                 pageable: components["schemas"]["Pageable"];
@@ -13670,7 +14319,7 @@ export interface operations {
             };
         };
     };
-    mine_3: {
+    mine_4: {
         parameters: {
             query: {
                 pageable: components["schemas"]["Pageable"];
@@ -14284,6 +14933,107 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseManageDashboardDto"];
+                };
+            };
+            /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    roster: {
+        parameters: {
+            query: {
+                date: string;
+            };
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseClassRosterDto"];
+                };
+            };
+            /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    week: {
+        parameters: {
+            query?: {
+                from?: string;
+                branchId?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListClassOccurrenceDto"];
                 };
             };
             /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */

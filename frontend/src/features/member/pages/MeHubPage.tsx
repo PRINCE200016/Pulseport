@@ -13,6 +13,7 @@ import {
   MobileOutlined,
   RightOutlined,
   SafetyOutlined,
+  ScheduleOutlined,
   SettingOutlined,
   TrophyOutlined,
   UserOutlined,
@@ -29,6 +30,7 @@ import { showsAttendance, useMyAttendance, useMyDeleteRequest, useHome, useProfi
 import { MembershipStateTag } from '../components/MembershipAlert';
 import { MemberLanguageSwitch } from '../components/MemberLanguageSwitch';
 import { InstallApp } from '../components/InstallApp';
+import { usePlanFeatures } from '../../../components/plans/features';
 import '../member.css';
 
 const Row = ({ to, icon, label, detail }: { to: string; icon: ReactNode; label: string; detail?: ReactNode }) => (
@@ -49,6 +51,7 @@ const Row = ({ to, icon, label, detail }: { to: string; icon: ReactNode; label: 
 /** Profile hub (Design.md 8.5): who you are, then grouped rows to every member setting. */
 export const MeHubPage = () => {
   const { t } = useTranslation();
+  const features = usePlanFeatures();
   const profile = useProfile();
   const home = useHome();
   const attendance = useMyAttendance();
@@ -127,6 +130,7 @@ export const MeHubPage = () => {
           label={t('member.badges.title')}
           detail={home.data?.streak ? t('member.streak.days', { count: home.data.streak, value: formatNumber(home.data.streak) }) : undefined}
         />
+        {features.has('CLASSES') && <Row to="/app/classes" icon={<ScheduleOutlined />} label={t('member.classes.title')} />}
         <Row to="/app/me/announcements" icon={<NotificationOutlined />} label={t('member.announcements.title')} />
         {showsAttendance(attendance.data) && (
           <Row to="/app/me/attendance" icon={<CalendarOutlined />} label={t('member.attendance.title')} />

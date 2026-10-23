@@ -40,6 +40,7 @@ const ICONS: Partial<Record<NotificationType, ReactNode>> = {
   MEMBERSHIP_EXPIRED: <ClockCircleOutlined />,
   ACCOUNT_DELETION_REQUESTED: <DeleteOutlined />,
   ACCOUNT_DELETION_REJECTED: <CloseCircleOutlined />,
+  CLASS_SPOT_CONFIRMED: <CalendarOutlined />,
 };
 
 /** The screen a notification opens, per role (Design.md 8.6). Null: the row only expands. */
@@ -61,6 +62,8 @@ export const destinationFor = (type: Notification['type'], role: UserRole): stri
       return staff ? `${home}/delete-requests` : null;
     case 'ACCOUNT_DELETION_REJECTED':
       return role === 'MEMBER' ? '/app/me/data' : null;
+    case 'CLASS_SPOT_CONFIRMED':
+      return role === 'MEMBER' ? '/app/classes' : null;
     default:
       return null;
   }

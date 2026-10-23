@@ -422,6 +422,23 @@
       "log": "Log today",
       "failed": "Could not check you in",
       "home": "Go to home"
+    },
+    "classes": {
+      "title": "Classes",
+      "subtitle": "Book a place for the next 7 days.",
+      "empty": "No classes in the next 7 days.",
+      "minutes_one": "{{count}} min",
+      "minutes_other": "{{count}} min",
+      "full": "Full",
+      "spots_one": "{{count}} place left",
+      "spots_other": "{{count}} places left",
+      "book": "Book",
+      "joinWaitlist": "Join waitlist",
+      "cancel": "Cancel",
+      "booked": "Booked. See you there!",
+      "waitlisted": "You are #{{n}} on the waitlist. We will tell you if a place opens up.",
+      "cancelled": "Booking cancelled",
+      "rule": "You can cancel a booking until 2 hours before the class. If a class is full, join the waitlist; you get the place automatically when someone cancels."
     }
   }
 }

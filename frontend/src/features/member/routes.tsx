@@ -20,6 +20,7 @@ const pages = {
   attendance: lazy(() => import('./pages/AttendancePage')),
   data: lazy(() => import('./pages/DataPage')),
   checkIn: lazy(() => import('./pages/CheckInPage')),
+  classes: lazy(() => import('./pages/ClassesPage')),
 };
 
 const page = (Page: LazyExoticComponent<ComponentType>, skeleton: 'memberHome' | 'form' | 'detail' = 'form') => (
@@ -45,5 +46,6 @@ export const memberRoutes: RouteObject[] = [
   { path: 'me/attendance', element: page(pages.attendance, 'detail') },
   { path: 'me/data', element: page(pages.data) },
   { path: 'check-in/:token', element: page(pages.checkIn, 'detail') },
+  { path: 'classes', element: page(pages.classes, 'detail') },
 ];
 export const joinRoutes: RouteObject[] = [{ path: '/join/:branchQrToken', element: page(pages.join) }];

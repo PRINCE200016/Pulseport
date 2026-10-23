@@ -28,6 +28,11 @@ const TONES: Record<string, { tone: Tone; outlined?: boolean }> = {
   FREEZE_RUNNING: { tone: 'info' },
   FREEZE_PLANNED: { tone: 'info', outlined: true },
   FREEZE_ENDED: { tone: 'muted' },
+  // Class bookings (M7.6)
+  CLASS_BOOKED: { tone: 'success' },
+  CLASS_WAITLISTED: { tone: 'warning' },
+  CLASS_ATTENDED: { tone: 'success', outlined: true },
+  CLASS_NO_SHOW: { tone: 'muted' },
 };
 
 /** Sentence-case label with a status dot; never colour alone (Design.md 7.1, 10). */

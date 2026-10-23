@@ -73,7 +73,8 @@
       "settings": "Settings"
     },
     "enquiries": "Enquiries",
-    "training": "Personal training"
+    "training": "Personal training",
+    "classes": "Classes"
   },
   "roles": {
     "PLATFORM_ADMIN": "Platform admin",
@@ -189,7 +190,11 @@
     "LOST": "Lost",
     "FREEZE_RUNNING": "Frozen",
     "FREEZE_PLANNED": "Planned",
-    "FREEZE_ENDED": "Ended"
+    "FREEZE_ENDED": "Ended",
+    "CLASS_BOOKED": "Booked",
+    "CLASS_WAITLISTED": "Waitlisted",
+    "CLASS_ATTENDED": "Attended",
+    "CLASS_NO_SHOW": "No-show"
   },
   "list": {
     "showing": "Showing {{shown}} of {{total}}",

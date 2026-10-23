@@ -73,7 +73,8 @@
       "settings": "सेटिंग्स"
     },
     "enquiries": "पूछताछ",
-    "training": "पर्सनल ट्रेनिंग"
+    "training": "पर्सनल ट्रेनिंग",
+    "classes": "क्लास"
   },
   "roles": {
     "PLATFORM_ADMIN": "प्लेटफ़ॉर्म एडमिन",
@@ -189,7 +190,11 @@
     "LOST": "छूट गई",
     "FREEZE_RUNNING": "फ़्रीज़",
     "FREEZE_PLANNED": "तय",
-    "FREEZE_ENDED": "ख़त्म"
+    "FREEZE_ENDED": "ख़त्म",
+    "CLASS_BOOKED": "बुक",
+    "CLASS_WAITLISTED": "वेटलिस्ट में",
+    "CLASS_ATTENDED": "आए",
+    "CLASS_NO_SHOW": "नहीं आए"
   },
   "list": {
     "showing": "{{total}} में से {{shown}} दिखाए जा रहे हैं",

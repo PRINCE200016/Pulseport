@@ -17,5 +17,7 @@ public enum NotificationType {
     BADGE_EARNED,
     WEEKLY_RECAP_READY,
     ACCOUNT_DELETION_REQUESTED,
-    ACCOUNT_DELETION_REJECTED
+    ACCOUNT_DELETION_REJECTED,
+    /** A waitlisted member got a class spot (M7.6). */
+    CLASS_SPOT_CONFIRMED
 }

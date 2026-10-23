@@ -568,6 +568,46 @@
       "amount": "Amount",
       "amountHint": "Collected at the gym. Change it for a discount.",
       "until": "Valid until {{date}}"
+    },
+    "classes": {
+      "title": "Classes",
+      "subtitle": "Weekly classes, bookings and the waitlist.",
+      "add": "Add class",
+      "edit": "Edit class",
+      "save": "Save",
+      "saved": "Saved",
+      "thisWeek": "This week",
+      "schedule": "Schedule",
+      "empty": "No classes yet.",
+      "emptyHint": "Add Zumba, yoga or HIIT with a time and capacity; members book from the app.",
+      "count": "{{booked}}/{{capacity}} booked",
+      "minutes_one": "{{count}} min",
+      "minutes_other": "{{count}} min",
+      "waiting_one": "{{count}} waiting",
+      "waiting_other": "{{count}} waiting",
+      "capacity_one": "{{count}} place",
+      "capacity_other": "{{count}} places",
+      "noBookings": "No bookings yet.",
+      "position": "Waitlist #{{n}}",
+      "attended": "Attended",
+      "noShow": "No-show",
+      "name": "Class name",
+      "nameHint": "E.g. Zumba, Morning yoga, HIIT",
+      "dayLabel": "Day",
+      "start": "Start time",
+      "duration": "Length (minutes)",
+      "capacityLabel": "Places",
+      "trainer": "Trainer",
+      "active": "Bookable",
+      "day": {
+        "1": "Monday",
+        "2": "Tuesday",
+        "3": "Wednesday",
+        "4": "Thursday",
+        "5": "Friday",
+        "6": "Saturday",
+        "7": "Sunday"
+      }
     }
   }
 }

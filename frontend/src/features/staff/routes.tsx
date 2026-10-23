@@ -31,6 +31,9 @@ const TrainingPage = page(() => import('./TrainingPage'), 'TrainingPage');
 const TrainerSheet = page(() => import('./TrainingPage'), 'TrainerSheet');
 const PtPackageSheet = page(() => import('./TrainingPage'), 'PtPackageSheet');
 const SellPtSheet = page(() => import('./MemberTraining'), 'SellPtSheet');
+const ClassesPage = page(() => import('./ClassesPage'), 'ClassesPage');
+const ClassSheet = page(() => import('./ClassesPage'), 'ClassSheet');
+const RosterSheet = page(() => import('./ClassesPage'), 'RosterSheet');
 const EnquirySheet = page(() => import('./EnquiriesPage'), 'EnquirySheet');
 const EnquiryDetailSheet = page(() => import('./EnquiriesPage'), 'EnquiryDetailSheet');
 
@@ -69,6 +72,15 @@ export const staffRoutes = (role: Exclude<StaffRole, 'PLATFORM_ADMIN'>): RouteOb
       { path: 'attendance', element: <AttendancePage /> },
       { path: 'delete-requests', element: <DeletionRequestsPage /> },
       { path: 'pulsy', element: <StaffPulsyPage /> },
+      {
+        path: 'classes',
+        element: <ClassesPage />,
+        children: [
+          { path: 'new', element: <ClassSheet /> },
+          { path: 'edit/:id', element: <ClassSheet /> },
+          { path: 'roster/:id/:date', element: <RosterSheet /> },
+        ],
+      },
       {
         path: 'training',
         element: <TrainingPage />,

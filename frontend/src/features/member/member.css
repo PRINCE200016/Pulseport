@@ -510,3 +510,17 @@
 .pp-checkin__time { margin: 0; font-size: 40px; line-height: 44px; }
 .pp-freeze-note { margin: 0; padding: 12px 16px; border-radius: var(--pp-radius-md); background: var(--pp-info-soft); border-left: 4px solid var(--pp-info); font-size: 14px; }
 .pp-member-pt__left { flex: none; font-size: 15px; color: var(--pp-primary); }
+
+/* Classes (M7.6) */
+.pp-class-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.pp-class-card { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 12px 16px; }
+.pp-class-card__time { font-size: 18px; color: var(--pp-primary); min-width: 48px; }
+.pp-class-card__text { min-width: 0; }
+.pp-class-card__name { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.pp-class-card__meta, .pp-class-card__spots { margin: 2px 0 0; font-size: 13px; }
+.pp-class-note { font-size: 13px; }
+@media (max-width: 374px) {
+  .pp-class-card { grid-template-columns: auto minmax(0, 1fr); }
+  .pp-class-card__action { grid-column: 1 / -1; }
+  .pp-class-card__action .ant-btn { width: 100%; }
+}
