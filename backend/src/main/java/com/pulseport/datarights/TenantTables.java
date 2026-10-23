@@ -44,6 +44,9 @@ public final class TenantTables {
             // Classes (M7.6): bookings first; classes reference trainers
             new TenantTable("class_bookings", "id"),
             new TenantTable("gym_classes", "id"),
+            // Staff attendance (M7.9): days first; staff_members reference trainers and users
+            new TenantTable("staff_attendance", "id"),
+            new TenantTable("staff_members", "id"),
             // Personal training (M7.5): sessions, then sold packages, before memberships, users and branches
             new TenantTable("pt_sessions", "id"),
             new TenantTable("member_pt_packages", "id"),
