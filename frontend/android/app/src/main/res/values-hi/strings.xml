@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="health_rationale_title">PulsePort में हेल्थ डेटा</string>
+    <string name="health_rationale_body">PulsePort आपके जिम के रोज़ के लॉग को भरने के लिए Health Connect से आपके कदम, नींद, आराम की धड़कन, सक्रिय कैलोरी, व्यायाम सेशन और वज़न पढ़ता है। यह सिर्फ़ पढ़ता है, Health Connect में कभी कुछ नहीं लिखता। डेटा आपके जिम के PulsePort अकाउंट में जाता है, उस हेल्थ-डेटा सहमति के तहत जो आपने ऐप में दी है। आपके ख़ुद लिखे मान कभी नहीं बदले जाते। आप ऐप की सेटिंग में सिंक बंद कर सकते हैं या कभी भी Health Connect में अनुमतियाँ हटा सकते हैं।</string>
+    <string name="health_rationale_close">बंद करें</string>
+</resources>
