@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { http } from '../../../api/http';
+import { http, type Schemas } from '../../../api/http';
 import { EmptyState, PageHeader, PageSkeleton, Section } from '../../../components/ui/Page';
 import { QueryError } from '../../../components/ui/state';
 import { StatusTag } from '../../../components/StatusTag';
@@ -49,6 +49,8 @@ export const MembershipPage = () => {
               {t('member.membership.frozen', { from: formatDay(data.frozenFrom), to: formatDay(data.frozenUntil) })}
             </p>
           )}
+
+          <MyTraining />
 
           {data.current && (
             <Section title={t('member.membership.current')}>
@@ -120,3 +122,26 @@ export const MembershipPage = () => {
 };
 
 export default MembershipPage;
+
+/** Personal training packages with sessions left (M7.5); hidden when there are none. */
+const MyTraining = () => {
+  const { t } = useTranslation();
+  const query = useQuery({ queryKey: ['me', 'pt-packages'], queryFn: () => http.get<Schemas['MemberPtPackageDto'][]>('/me/pt-packages') });
+  const active = (query.data ?? []).filter((p) => p.status === 'ACTIVE' && !p.expired);
+  if (!active.length) return null;
+  return (
+    <Section title={t('member.membership.training')}>
+      <ul className="pp-history">
+        {active.map((p) => (
+          <li key={p.id} className="pp-history__row pp-member-pt">
+            <span className="pp-history__text">
+              <span className="pp-history__plan">{p.packageName}</span>
+              <span className="pp-muted">{[p.trainerName, t('member.membership.trainingUntil', { date: formatDay(p.endDate) })].filter(Boolean).join(' · ')}</span>
+            </span>
+            <span className="pp-stat pp-member-pt__left">{t('member.membership.sessionsLeft', { count: p.sessionsLeft ?? 0 })}</span>
+          </li>
+        ))}
+      </ul>
+    </Section>
+  );
+};

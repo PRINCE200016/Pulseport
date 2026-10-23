@@ -245,7 +245,11 @@
       "period": "{{start}} to {{end}}",
       "reason": "Reason: {{reason}}",
       "note": "Renew at reception. Payment is collected by your gym.",
-      "frozen": "Your membership is frozen from {{from}} to {{to}}. Your end date has moved by the frozen days."
+      "frozen": "Your membership is frozen from {{from}} to {{to}}. Your end date has moved by the frozen days.",
+      "training": "Personal training",
+      "trainingUntil": "until {{date}}",
+      "sessionsLeft_one": "{{count}} session left",
+      "sessionsLeft_other": "{{count}} sessions left"
     },
     "settings": {
       "title": "Settings",

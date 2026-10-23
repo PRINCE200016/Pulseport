@@ -27,6 +27,10 @@ const DeletionRequestsPage = page(() => import('./DeletionRequestsPage'), 'Delet
 const StaffPulsyPage = page(() => import('../staffBuddy/StaffPulsyPage'), 'StaffPulsyPage');
 const EnquiriesPage = page(() => import('./EnquiriesPage'), 'EnquiriesPage');
 const FreezeSheet = page(() => import('./FreezeSheet'), 'FreezeSheet');
+const TrainingPage = page(() => import('./TrainingPage'), 'TrainingPage');
+const TrainerSheet = page(() => import('./TrainingPage'), 'TrainerSheet');
+const PtPackageSheet = page(() => import('./TrainingPage'), 'PtPackageSheet');
+const SellPtSheet = page(() => import('./MemberTraining'), 'SellPtSheet');
 const EnquirySheet = page(() => import('./EnquiriesPage'), 'EnquirySheet');
 const EnquiryDetailSheet = page(() => import('./EnquiriesPage'), 'EnquiryDetailSheet');
 
@@ -54,6 +58,7 @@ export const staffRoutes = (role: Exclude<StaffRole, 'PLATFORM_ADMIN'>): RouteOb
           { path: 'renew', element: <RenewRoute /> },
           { path: 'edit', element: <EditMemberSheet /> },
           { path: 'freeze', element: <FreezeSheet /> },
+          { path: 'pt', element: <SellPtSheet /> },
           ...(role === 'GYM_OWNER' ? [{ path: 'transfer', element: <TransferSheet /> }] : []),
         ],
       },
@@ -64,6 +69,20 @@ export const staffRoutes = (role: Exclude<StaffRole, 'PLATFORM_ADMIN'>): RouteOb
       { path: 'attendance', element: <AttendancePage /> },
       { path: 'delete-requests', element: <DeletionRequestsPage /> },
       { path: 'pulsy', element: <StaffPulsyPage /> },
+      {
+        path: 'training',
+        element: <TrainingPage />,
+        children: [
+          { path: 'trainers/new', element: <TrainerSheet /> },
+          { path: 'trainers/:id', element: <TrainerSheet /> },
+          ...(role === 'GYM_OWNER'
+            ? [
+                { path: 'packages/new', element: <PtPackageSheet /> },
+                { path: 'packages/:id', element: <PtPackageSheet /> },
+              ]
+            : []),
+        ],
+      },
       {
         path: 'enquiries',
         element: <EnquiriesPage />,

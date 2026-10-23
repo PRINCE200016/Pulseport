@@ -41,6 +41,11 @@ public final class TenantTables {
             new TenantTable("weight_logs", "id"),
             new TenantTable("member_branch_transfers", "id"),
             new TenantTable("account_deletion_requests", "id"),
+            // Personal training (M7.5): sessions, then sold packages, before memberships, users and branches
+            new TenantTable("pt_sessions", "id"),
+            new TenantTable("member_pt_packages", "id"),
+            new TenantTable("pt_packages", "id"),
+            new TenantTable("trainers", "id"),
             new TenantTable("membership_freezes", "id"),
             new TenantTable("member_memberships", "id"),
             new TenantTable("membership_plans", "id"),

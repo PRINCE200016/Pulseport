@@ -72,7 +72,8 @@
       "setup": "Gym setup",
       "settings": "Settings"
     },
-    "enquiries": "Enquiries"
+    "enquiries": "Enquiries",
+    "training": "Personal training"
   },
   "roles": {
     "PLATFORM_ADMIN": "Platform admin",

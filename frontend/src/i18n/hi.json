@@ -72,7 +72,8 @@
       "setup": "जिम सेटअप",
       "settings": "सेटिंग्स"
     },
-    "enquiries": "पूछताछ"
+    "enquiries": "पूछताछ",
+    "training": "पर्सनल ट्रेनिंग"
   },
   "roles": {
     "PLATFORM_ADMIN": "प्लेटफ़ॉर्म एडमिन",

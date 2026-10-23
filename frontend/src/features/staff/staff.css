@@ -230,3 +230,11 @@ a.pp-staff-card__title { text-decoration: none; }
   .pp-freeze-banner { flex-wrap: wrap; }
   .pp-freeze-banner > .ant-btn { width: 100%; }
 }
+
+/* Personal training (M7.5) */
+.pp-plain-button { width: 100%; border: 0; background: transparent; font: inherit; text-align: start; cursor: pointer; }
+.pp-plain-button:disabled { cursor: default; }
+.pp-pt-progress { display: flex; flex-direction: column; gap: 2px; font-size: 13px; color: var(--pp-text-secondary); }
+.pp-pt-progress .ant-progress { margin: 0; }
+.pp-training-commission { font-size: 18px; color: var(--pp-primary); }
+.pp-month-field { max-width: 240px; }
