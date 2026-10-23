@@ -76,7 +76,9 @@
     "training": "पर्सनल ट्रेनिंग",
     "classes": "क्लास",
     "fitPlans": "वर्कआउट और डाइट प्लान",
-    "referrals": "रेफ़रल"
+    "referrals": "रेफ़रल",
+    "staffAttendance": "स्टाफ हाज़िरी",
+    "money": "कमाई"
   },
   "roles": {
     "PLATFORM_ADMIN": "प्लेटफ़ॉर्म एडमिन",
@@ -200,7 +202,11 @@
     "REFERRAL_PENDING": "मंज़ूरी बाकी",
     "REFERRAL_EARNED": "अगली मेंबरशिप पर इनाम",
     "REFERRAL_REWARDED": "इनाम दिया गया",
-    "REFERRAL_NO_REWARD": "जुड़ गए"
+    "REFERRAL_NO_REWARD": "जुड़ गए",
+    "STAFF_PRESENT": "हाज़िर",
+    "STAFF_HALF_DAY": "आधा दिन",
+    "STAFF_PAID_LEAVE": "सवेतन छुट्टी",
+    "STAFF_UNPAID_LEAVE": "बिना वेतन छुट्टी"
   },
   "list": {
     "showing": "{{total}} में से {{shown}} दिखाए जा रहे हैं",

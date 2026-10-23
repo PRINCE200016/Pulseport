@@ -38,6 +38,10 @@ const FitPlansPage = page(() => import('./FitPlansPage'), 'FitPlansPage');
 const PlanTemplateSheet = page(() => import('./FitPlansPage'), 'PlanTemplateSheet');
 const AssignPlanSheet = page(() => import('./FitPlansPage'), 'AssignPlanSheet');
 const ReferralsPage = page(() => import('./ReferralsPage'), 'ReferralsPage');
+const StaffAttendancePage = page(() => import('./StaffAttendancePage'), 'StaffAttendancePage');
+const StaffMemberSheet = page(() => import('./StaffAttendancePage'), 'StaffMemberSheet');
+const StaffDaysSheet = page(() => import('./StaffAttendancePage'), 'StaffDaysSheet');
+const MoneyPage = page(() => import('./MoneyPage'), 'MoneyPage');
 const EnquirySheet = page(() => import('./EnquiriesPage'), 'EnquirySheet');
 const EnquiryDetailSheet = page(() => import('./EnquiriesPage'), 'EnquiryDetailSheet');
 
@@ -118,6 +122,20 @@ export const staffRoutes = (role: Exclude<StaffRole, 'PLATFORM_ADMIN'>): RouteOb
           { path: ':id/edit', element: <EnquirySheet /> },
         ],
       },
+      {
+        path: 'staff-attendance',
+        element: <StaffAttendancePage />,
+        children: [
+          { path: ':id', element: <StaffDaysSheet /> },
+          ...(role === 'GYM_OWNER'
+            ? [
+                { path: 'new', element: <StaffMemberSheet /> },
+                { path: ':id/edit', element: <StaffMemberSheet /> },
+              ]
+            : []),
+        ],
+      },
+      ...(role === 'GYM_OWNER' ? [{ path: 'money', element: <MoneyPage /> }] : []),
       ...(role === 'BRANCH_ADMIN' ? [{ path: 'qr', element: <QrPage /> }] : []),
     ],
   },

@@ -76,7 +76,9 @@
     "training": "Personal training",
     "classes": "Classes",
     "fitPlans": "Workout & diet plans",
-    "referrals": "Referrals"
+    "referrals": "Referrals",
+    "staffAttendance": "Staff attendance",
+    "money": "Money"
   },
   "roles": {
     "PLATFORM_ADMIN": "Platform admin",
@@ -200,7 +202,11 @@
     "REFERRAL_PENDING": "Waiting for approval",
     "REFERRAL_EARNED": "Reward on next membership",
     "REFERRAL_REWARDED": "Reward given",
-    "REFERRAL_NO_REWARD": "Joined"
+    "REFERRAL_NO_REWARD": "Joined",
+    "STAFF_PRESENT": "Present",
+    "STAFF_HALF_DAY": "Half day",
+    "STAFF_PAID_LEAVE": "Paid leave",
+    "STAFF_UNPAID_LEAVE": "Unpaid leave"
   },
   "list": {
     "showing": "Showing {{shown}} of {{total}}",
