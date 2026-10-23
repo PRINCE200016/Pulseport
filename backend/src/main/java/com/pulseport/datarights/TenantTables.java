@@ -33,6 +33,9 @@ public final class TenantTables {
             new TenantTable("notifications", "id"),
             new TenantTable("attendance", "id"),
             new TenantTable("announcements", "id"),
+            // WhatsApp reminders (M7.11): reference users and branches
+            new TenantTable("whatsapp_sends", "id"),
+            new TenantTable("whatsapp_templates", "id"),
             // Enquiries (M7.2): notes first; enquiries.member_id references users
             new TenantTable("enquiry_notes", "id"),
             new TenantTable("enquiries", "id"),
