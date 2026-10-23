@@ -76,7 +76,8 @@
     "training": "Personal training",
     "classes": "Classes",
     "fitPlans": "Workout & diet plans",
-    "referrals": "Referrals"
+    "referrals": "Referrals",
+    "whatsapp": "WhatsApp reminders"
   },
   "roles": {
     "PLATFORM_ADMIN": "Platform admin",

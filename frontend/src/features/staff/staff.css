@@ -243,3 +243,51 @@ a.pp-staff-card__title { text-decoration: none; }
 .pp-class-time { font-size: 15px; color: var(--pp-primary); margin-right: 4px; }
 .pp-class-count { flex: none; font-size: 13px; font-weight: 600; color: var(--pp-text-secondary); font-variant-numeric: tabular-nums; }
 .pp-class-count--full { color: var(--pp-warning); }
+
+/* WhatsApp reminders (M7.11) */
+.pp-wa-language { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--pp-text-secondary); }
+.pp-wa-list { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.pp-wa-card { display: flex; flex-direction: column; gap: 12px; padding: 16px; }
+.pp-wa-card .pp-list-card__body { display: grid; gap: 6px; min-width: 0; }
+.pp-wa-message {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--pp-radius-md);
+  background: var(--pp-bg);
+  color: var(--pp-text);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.pp-wa-message--full { display: block; -webkit-line-clamp: unset; }
+.pp-wa-card__actions { display: flex; justify-content: flex-end; }
+/* WhatsApp's dark teal keeps white text above 4.5:1 in both themes */
+.pp-wa-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: var(--pp-radius-pill);
+  background: #075e54;
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+}
+.pp-wa-button:hover,
+.pp-wa-button:focus-visible { background: #054c44; color: #fff; }
+.pp-wa-button--again { background: transparent; color: var(--pp-text); border: 1px solid var(--pp-border); }
+.pp-wa-button--again:hover,
+.pp-wa-button--again:focus-visible { background: var(--pp-surface); color: var(--pp-text); }
+.pp-wa-sent { margin: 0; background: var(--pp-success-soft); color: var(--pp-text); border-color: transparent; }
+.pp-wa-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.pp-wa-preview { display: grid; gap: 8px; }
+.pp-wa-preview__title { margin: 0; font-size: 0.95rem; }
+.pp-wa-template-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; }
+@media (max-width: 480px) {
+  .pp-wa-card__actions .pp-wa-button { width: 100%; }
+}

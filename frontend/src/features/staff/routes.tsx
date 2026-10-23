@@ -40,6 +40,8 @@ const AssignPlanSheet = page(() => import('./FitPlansPage'), 'AssignPlanSheet');
 const ReferralsPage = page(() => import('./ReferralsPage'), 'ReferralsPage');
 const EnquirySheet = page(() => import('./EnquiriesPage'), 'EnquirySheet');
 const EnquiryDetailSheet = page(() => import('./EnquiriesPage'), 'EnquiryDetailSheet');
+const WhatsappPage = page(() => import('./WhatsappPage'), 'WhatsappPage');
+const WhatsappTemplatesSheet = page(() => import('./WhatsappPage'), 'WhatsappTemplatesSheet');
 
 /**
  * Screens shared by the Owner and Branch shells (Design.md 8.4): one design, mounted under each
@@ -117,6 +119,11 @@ export const staffRoutes = (role: Exclude<StaffRole, 'PLATFORM_ADMIN'>): RouteOb
           { path: ':id', element: <EnquiryDetailSheet /> },
           { path: ':id/edit', element: <EnquirySheet /> },
         ],
+      },
+      {
+        path: 'whatsapp',
+        element: <WhatsappPage />,
+        children: [{ path: 'templates', element: <WhatsappTemplatesSheet /> }],
       },
       ...(role === 'BRANCH_ADMIN' ? [{ path: 'qr', element: <QrPage /> }] : []),
     ],

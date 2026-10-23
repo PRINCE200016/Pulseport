@@ -442,6 +442,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/manage/whatsapp/templates/{kind}/{language}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Edit a reminder template
+         * @description Gym Owner only. Up to 600 characters; an unknown placeholder is a field error on body. A blank body (or the built-in text) goes back to the built-in wording. Needs the WHATSAPP_TOOLS feature on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).
+         */
+        put: operations["updateTemplate"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/manage/trainers/{id}": {
         parameters: {
             query?: never;
@@ -1052,6 +1072,26 @@ export interface paths {
          * @description Message of at most 1000 characters. Needs ai_buddy_enabled on the gym's plan (else AI_DISABLED) and the member's AI consent (else CONSENT_REQUIRED); each AI reply uses one message of the daily limit (else AI_LIMIT_REACHED). type TEXT, or LOG_PROPOSAL with a checked proposal that is NOT saved: the app saves it through PUT /me/logs/daily/{date} and POST /me/workouts after the member confirms. When the AI is unavailable the reply is a template with fallback=true and no message is used.
          */
         post: operations["chat_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/manage/whatsapp/sends": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record a reminder sent
+         * @description Call when WhatsApp is opened for a row (kind, targetId and refKey from the list). Repeating it keeps the first record. 404 when the member or enquiry is outside the caller's scope. Needs the WHATSAPP_TOOLS feature on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).
+         */
+        post: operations["send"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2770,6 +2810,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/manage/whatsapp/templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Reminder templates
+         * @description Every list in English and Hindi: the gym's wording where set (custom), else the built-in one, plus the placeholders: {name} {plan} {date} {days} {gym} {branch}. Needs the WHATSAPP_TOOLS feature on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).
+         */
+        get: operations["templates_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/manage/whatsapp/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Reminder list counts
+         * @description Rows per list with the default windows (renewals 7 days, expired 30, inactive 7). FOLLOW_UP is 0 and followUpsAvailable false without the ENQUIRIES feature. Gym Owner: optional branchId; Branch Admin: own branch. Needs the WHATSAPP_TOOLS feature on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).
+         */
+        get: operations["summary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/manage/whatsapp/lists/{kind}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One reminder list
+         * @description Rows with the message already written from the gym's template, in the member's app language unless language is given (enquiries: English). days (1-90): renewal window, expired look-back or days inactive. sentAt and sentByName show who already opened WhatsApp for this occasion. FOLLOW_UP also needs ENQUIRIES. Needs the WHATSAPP_TOOLS feature on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).
+         */
+        get: operations["list_11"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/manage/trainers/summary": {
         parameters: {
             query?: never;
@@ -2781,7 +2881,7 @@ export interface paths {
          * Trainer summary for a month
          * @description month as YYYY-MM (default this month): sessions taken, packages sold with each trainer, sales and commission. Branch Admin: own branch. Needs PERSONAL_TRAINING on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).
          */
-        get: operations["summary"];
+        get: operations["summary_1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2821,7 +2921,7 @@ export interface paths {
          * Referrals, newest first
          * @description Branch Admins see friends who joined their branch. Needs REFERRALS on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).
          */
-        get: operations["list_11"];
+        get: operations["list_12"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2841,7 +2941,7 @@ export interface paths {
          * Referral totals and the reward
          * @description rewardDays 0 means rewards are off. Needs REFERRALS on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).
          */
-        get: operations["summary_1"];
+        get: operations["summary_2"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2881,7 +2981,7 @@ export interface paths {
          * Membership plans (read-only)
          * @description Gym Owner: every plan of the gym (optionally only those valid at branchId). Branch Admin: the plans of their own branch and the all-branch plans, whatever branchId is passed. Optional active filter.
          */
-        get: operations["list_12"];
+        get: operations["list_13"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2981,7 +3081,7 @@ export interface paths {
          * Inactive members
          * @description ACTIVE members with no daily log and no attendance check-in for the last `days` full days and today (1 to 90, default 7), who joined before that. lastActiveDate falls back to the approval date. Gym Owner: optional branchId; Branch Admin: own branch. Sort: fullName, userCode, approvedAt, id.
          */
-        get: operations["list_13"];
+        get: operations["list_14"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3001,7 +3101,7 @@ export interface paths {
          * Enquiry counts
          * @description Counts by status plus follow-ups due today and overdue, for tabs and the dashboard. Needs the ENQUIRIES feature on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).
          */
-        get: operations["summary_2"];
+        get: operations["summary_3"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3021,7 +3121,7 @@ export interface paths {
          * Account deletion requests
          * @description Newest first; status PENDING, DONE or REJECTED (default all). Scope follows the member's current branch (D5). Gym Owner: every branch, optionally one branchId. Branch Admin: own branch, whatever branchId is passed. Processed requests show the anonymised account (name 'Deleted member').
          */
-        get: operations["list_14"];
+        get: operations["list_15"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3887,6 +3987,28 @@ export interface components {
             fieldErrors?: components["schemas"]["FieldErrorItem"][];
             requestId?: string;
         };
+        WhatsappTemplateRequest: {
+            body?: string;
+        };
+        ApiResponseWhatsappTemplate: {
+            success?: boolean;
+            data?: components["schemas"]["WhatsappTemplate"];
+            message?: string;
+            errorCode?: string;
+            fieldErrors?: components["schemas"]["FieldErrorItem"][];
+            requestId?: string;
+        };
+        WhatsappTemplate: {
+            /** @enum {string} */
+            kind?: "RENEWAL_DUE" | "EXPIRED" | "BIRTHDAY" | "INACTIVE" | "FOLLOW_UP";
+            /** @enum {string} */
+            language?: "ENGLISH" | "HINDI";
+            body?: string;
+            defaultBody?: string;
+            custom?: boolean;
+            /** Format: date-time */
+            updatedAt?: string;
+        };
         TrainerRequest: {
             /** Format: int64 */
             branchId?: number;
@@ -4654,6 +4776,31 @@ export interface components {
             name?: string;
             /** Format: int32 */
             minutes?: number;
+        };
+        WhatsappSendRequest: {
+            /** @enum {string} */
+            kind: "RENEWAL_DUE" | "EXPIRED" | "BIRTHDAY" | "INACTIVE" | "FOLLOW_UP";
+            /** Format: int64 */
+            targetId: number;
+            refKey: string;
+        };
+        ApiResponseWhatsappSend: {
+            success?: boolean;
+            data?: components["schemas"]["WhatsappSend"];
+            message?: string;
+            errorCode?: string;
+            fieldErrors?: components["schemas"]["FieldErrorItem"][];
+            requestId?: string;
+        };
+        WhatsappSend: {
+            /** @enum {string} */
+            kind?: "RENEWAL_DUE" | "EXPIRED" | "BIRTHDAY" | "INACTIVE" | "FOLLOW_UP";
+            /** Format: int64 */
+            targetId?: number;
+            refKey?: string;
+            /** Format: date-time */
+            sentAt?: string;
+            sentByName?: string;
         };
         AssignMembershipRequest: {
             /** Format: int64 */
@@ -6253,6 +6400,74 @@ export interface components {
             totalItems?: number;
             /** Format: int32 */
             totalPages?: number;
+        };
+        ApiResponseWhatsappTemplates: {
+            success?: boolean;
+            data?: components["schemas"]["WhatsappTemplates"];
+            message?: string;
+            errorCode?: string;
+            fieldErrors?: components["schemas"]["FieldErrorItem"][];
+            requestId?: string;
+        };
+        WhatsappTemplates: {
+            templates?: components["schemas"]["WhatsappTemplate"][];
+            placeholders?: string[];
+        };
+        ApiResponseWhatsappSummary: {
+            success?: boolean;
+            data?: components["schemas"]["WhatsappSummary"];
+            message?: string;
+            errorCode?: string;
+            fieldErrors?: components["schemas"]["FieldErrorItem"][];
+            requestId?: string;
+        };
+        WhatsappSummary: {
+            counts?: {
+                [key: string]: number;
+            };
+            followUpsAvailable?: boolean;
+        };
+        ApiResponsePageResponseWhatsappReminderRow: {
+            success?: boolean;
+            data?: components["schemas"]["PageResponseWhatsappReminderRow"];
+            message?: string;
+            errorCode?: string;
+            fieldErrors?: components["schemas"]["FieldErrorItem"][];
+            requestId?: string;
+        };
+        PageResponseWhatsappReminderRow: {
+            items?: components["schemas"]["WhatsappReminderRow"][];
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            size?: number;
+            /** Format: int64 */
+            totalItems?: number;
+            /** Format: int32 */
+            totalPages?: number;
+        };
+        WhatsappReminderRow: {
+            /** @enum {string} */
+            kind?: "RENEWAL_DUE" | "EXPIRED" | "BIRTHDAY" | "INACTIVE" | "FOLLOW_UP";
+            /** Format: int64 */
+            targetId?: number;
+            name?: string;
+            phone?: string;
+            /** Format: int64 */
+            branchId?: number;
+            branchName?: string;
+            planName?: string;
+            /** Format: date */
+            date?: string;
+            /** Format: int64 */
+            days?: number;
+            refKey?: string;
+            /** @enum {string} */
+            language?: "ENGLISH" | "HINDI";
+            message?: string;
+            /** Format: date-time */
+            sentAt?: string;
+            sentByName?: string;
         };
         ApiResponseListTrainerDto: {
             success?: boolean;
@@ -8372,6 +8587,60 @@ export interface operations {
             };
         };
     };
+    updateTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "RENEWAL_DUE" | "EXPIRED" | "BIRTHDAY" | "INACTIVE" | "FOLLOW_UP";
+                language: "ENGLISH" | "HINDI";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WhatsappTemplateRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseWhatsappTemplate"];
+                };
+            };
+            /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     updateTrainer: {
         parameters: {
             query?: never;
@@ -10412,6 +10681,57 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseBuddyChatResponse"];
+                };
+            };
+            /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    send: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WhatsappSendRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseWhatsappSend"];
                 };
             };
             /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
@@ -15239,7 +15559,157 @@ export interface operations {
             };
         };
     };
+    templates_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseWhatsappTemplates"];
+                };
+            };
+            /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     summary: {
+        parameters: {
+            query?: {
+                branchId?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseWhatsappSummary"];
+                };
+            };
+            /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_11: {
+        parameters: {
+            query: {
+                branchId?: number;
+                days?: number;
+                language?: "ENGLISH" | "HINDI";
+                pageable: components["schemas"]["Pageable"];
+            };
+            header?: never;
+            path: {
+                kind: "RENEWAL_DUE" | "EXPIRED" | "BIRTHDAY" | "INACTIVE" | "FOLLOW_UP";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePageResponseWhatsappReminderRow"];
+                };
+            };
+            /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    summary_1: {
         parameters: {
             query?: {
                 month?: string;
@@ -15340,7 +15810,7 @@ export interface operations {
             };
         };
     };
-    list_11: {
+    list_12: {
         parameters: {
             query: {
                 pageable: components["schemas"]["Pageable"];
@@ -15389,7 +15859,7 @@ export interface operations {
             };
         };
     };
-    summary_1: {
+    summary_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -15483,7 +15953,7 @@ export interface operations {
             };
         };
     };
-    list_12: {
+    list_13: {
         parameters: {
             query: {
                 branchId?: number;
@@ -15731,7 +16201,7 @@ export interface operations {
             };
         };
     };
-    list_13: {
+    list_14: {
         parameters: {
             query: {
                 days?: number;
@@ -15782,7 +16252,7 @@ export interface operations {
             };
         };
     };
-    summary_2: {
+    summary_3: {
         parameters: {
             query?: {
                 branchId?: number;
@@ -15831,7 +16301,7 @@ export interface operations {
             };
         };
     };
-    list_14: {
+    list_15: {
         parameters: {
             query: {
                 status?: "PENDING" | "DONE" | "REJECTED";
