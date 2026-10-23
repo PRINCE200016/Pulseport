@@ -74,7 +74,9 @@
     },
     "enquiries": "Enquiries",
     "training": "Personal training",
-    "classes": "Classes"
+    "classes": "Classes",
+    "staffAttendance": "Staff attendance",
+    "money": "Money"
   },
   "roles": {
     "PLATFORM_ADMIN": "Platform admin",
@@ -194,7 +196,11 @@
     "CLASS_BOOKED": "Booked",
     "CLASS_WAITLISTED": "Waitlisted",
     "CLASS_ATTENDED": "Attended",
-    "CLASS_NO_SHOW": "No-show"
+    "CLASS_NO_SHOW": "No-show",
+    "STAFF_PRESENT": "Present",
+    "STAFF_HALF_DAY": "Half day",
+    "STAFF_PAID_LEAVE": "Paid leave",
+    "STAFF_UNPAID_LEAVE": "Unpaid leave"
   },
   "list": {
     "showing": "Showing {{shown}} of {{total}}",

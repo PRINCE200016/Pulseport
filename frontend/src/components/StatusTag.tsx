@@ -33,6 +33,11 @@ const TONES: Record<string, { tone: Tone; outlined?: boolean }> = {
   CLASS_WAITLISTED: { tone: 'warning' },
   CLASS_ATTENDED: { tone: 'success', outlined: true },
   CLASS_NO_SHOW: { tone: 'muted' },
+  // Staff attendance days (M7.9)
+  STAFF_PRESENT: { tone: 'success' },
+  STAFF_HALF_DAY: { tone: 'warning' },
+  STAFF_PAID_LEAVE: { tone: 'info' },
+  STAFF_UNPAID_LEAVE: { tone: 'muted' },
 };
 
 /** Sentence-case label with a status dot; never colour alone (Design.md 7.1, 10). */

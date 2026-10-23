@@ -74,7 +74,9 @@
     },
     "enquiries": "पूछताछ",
     "training": "पर्सनल ट्रेनिंग",
-    "classes": "क्लास"
+    "classes": "क्लास",
+    "staffAttendance": "स्टाफ हाज़िरी",
+    "money": "कमाई"
   },
   "roles": {
     "PLATFORM_ADMIN": "प्लेटफ़ॉर्म एडमिन",
@@ -194,7 +196,11 @@
     "CLASS_BOOKED": "बुक",
     "CLASS_WAITLISTED": "वेटलिस्ट में",
     "CLASS_ATTENDED": "आए",
-    "CLASS_NO_SHOW": "नहीं आए"
+    "CLASS_NO_SHOW": "नहीं आए",
+    "STAFF_PRESENT": "हाज़िर",
+    "STAFF_HALF_DAY": "आधा दिन",
+    "STAFF_PAID_LEAVE": "सवेतन छुट्टी",
+    "STAFF_UNPAID_LEAVE": "बिना वेतन छुट्टी"
   },
   "list": {
     "showing": "{{total}} में से {{shown}} दिखाए जा रहे हैं",

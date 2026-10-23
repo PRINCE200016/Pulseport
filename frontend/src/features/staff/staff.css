@@ -243,3 +243,17 @@ a.pp-staff-card__title { text-decoration: none; }
 .pp-class-time { font-size: 15px; color: var(--pp-primary); margin-right: 4px; }
 .pp-class-count { flex: none; font-size: 13px; font-weight: 600; color: var(--pp-text-secondary); font-variant-numeric: tabular-nums; }
 .pp-class-count--full { color: var(--pp-warning); }
+
+/* Staff attendance (M7.9) */
+.pp-staff-day-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.pp-staff-days { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.pp-staff-day { display: flex; flex-direction: column; gap: 4px; padding: 10px 0; border-bottom: 1px solid var(--pp-border); min-width: 0; }
+.pp-staff-day__row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+.pp-staff-day__date { flex: 1 1 auto; min-width: 0; font-weight: 600; color: var(--pp-text); }
+.pp-staff-day__editor { padding: 12px; border-radius: var(--pp-radius-md); background: var(--pp-surface); }
+.pp-staff-day__times { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; }
+@media (max-width: 520px) {
+  .pp-staff-attendance-card { flex-wrap: wrap; }
+  .pp-staff-attendance-card .pp-list-card__body { flex-basis: 100%; }
+  .pp-staff-attendance-card .pp-list-card__actions { padding: 0 12px 12px; }
+}
