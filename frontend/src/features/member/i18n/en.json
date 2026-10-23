@@ -450,6 +450,26 @@
       "emptyHint": "Ask your trainer for a workout or diet plan.",
       "since": "Since {{date}}",
       "by": "by {{name}}"
+    },
+    "invite": {
+      "title": "Invite friends",
+      "reward_one": "Get {{count}} free day for every friend who joins",
+      "reward_other": "Get {{count}} free days for every friend who joins",
+      "noReward": "Bring your friends to your gym",
+      "yourCode": "Your invite code",
+      "whatsapp": "Send on WhatsApp",
+      "share": "Share",
+      "copy": "Copy link",
+      "copied": "Link copied",
+      "shareText": "Join me at my gym! Sign up with my link: {{link}} (code {{code}})",
+      "friends": "Friends you invited",
+      "friend": "A friend",
+      "earned_one": "You earned {{value}} free day",
+      "earned_other": "You earned {{value}} free days",
+      "daysAdded_one": "+{{count}} day",
+      "daysAdded_other": "+{{count}} days",
+      "empty": "No friends yet",
+      "emptyHint": "Share your link. Your friend shows here once they sign up."
     }
   }
 }

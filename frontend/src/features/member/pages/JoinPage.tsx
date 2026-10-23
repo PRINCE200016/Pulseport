@@ -83,6 +83,7 @@ export const JoinPage = () => {
         gender: v.gender || undefined,
         dateOfBirth: v.dateOfBirth || undefined,
         healthDataConsent: v.healthDataConsent,
+        ref: params.get('ref')?.trim() || undefined,
       }),
     onSuccess: (data) =>
       navigate('/pending?from=join', { state: { gym: data?.gymName ?? info.data?.gymName, branch: data?.branchName ?? info.data?.branchName } }),
@@ -143,7 +144,10 @@ export const JoinPage = () => {
               loading={false}
               saved={false}
               onClick={() => {
-                setParams({ step: 'form' });
+                setParams((current) => {
+                  current.set('step', 'form');
+                  return current;
+                });
                 window.scrollTo({ top: 0 });
               }}
             />

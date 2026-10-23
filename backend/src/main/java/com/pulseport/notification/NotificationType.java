@@ -19,5 +19,7 @@ public enum NotificationType {
     ACCOUNT_DELETION_REQUESTED,
     ACCOUNT_DELETION_REJECTED,
     /** A waitlisted member got a class spot (M7.6). */
-    CLASS_SPOT_CONFIRMED
+    CLASS_SPOT_CONFIRMED,
+    /** A referred friend was approved and the referrer earned bonus days (M7.8). */
+    REFERRAL_REWARD
 }

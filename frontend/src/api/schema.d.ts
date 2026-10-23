@@ -113,6 +113,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/owner/referral-settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set the referral reward
+         * @description 0 to 60 bonus days per approved friend; 0 turns rewards off. Applies to friends approved from now on. Needs REFERRALS on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).
+         */
+        put: operations["settings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/owner/pt-packages/{id}": {
         parameters: {
             query?: never;
@@ -2466,6 +2486,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/referrals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My referral code and friends
+         * @description Creates the code on first use. link is the member's branch join page with ?ref=code. Friends show as first name and initial. Needs REFERRALS on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).
+         */
+        get: operations["mine_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/pt-packages": {
         parameters: {
             query?: never;
@@ -2477,7 +2517,7 @@ export interface paths {
          * My PT packages
          * @description Sessions left per package; empty when the gym has no personal training.
          */
-        get: operations["mine_1"];
+        get: operations["mine_2"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2517,7 +2557,7 @@ export interface paths {
          * My workout and diet plans
          * @description Active plans with today's workout day; empty without the feature.
          */
-        get: operations["mine_2"];
+        get: operations["mine_3"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2617,7 +2657,7 @@ export interface paths {
          * Classes I can book
          * @description The next 7 days at branches my membership covers, with my booking status. Needs CLASSES on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).
          */
-        get: operations["mine_3"];
+        get: operations["mine_4"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2701,7 +2741,7 @@ export interface paths {
          * My attendance
          * @description Own visits, newest first, and attendanceEnabled for the member's branch (the UI hides attendance when it is off and there are no visits).
          */
-        get: operations["mine_4"];
+        get: operations["mine_5"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2721,7 +2761,7 @@ export interface paths {
          * My announcements
          * @description Active announcements for the member's gym and current branch, newest first.
          */
-        get: operations["mine_5"];
+        get: operations["mine_6"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2770,6 +2810,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/manage/referrals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Referrals, newest first
+         * @description Branch Admins see friends who joined their branch. Needs REFERRALS on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).
+         */
+        get: operations["list_11"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/manage/referrals/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Referral totals and the reward
+         * @description rewardDays 0 means rewards are off. Needs REFERRALS on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).
+         */
+        get: operations["summary_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/manage/pt-packages": {
         parameters: {
             query?: never;
@@ -2801,7 +2881,7 @@ export interface paths {
          * Membership plans (read-only)
          * @description Gym Owner: every plan of the gym (optionally only those valid at branchId). Branch Admin: the plans of their own branch and the all-branch plans, whatever branchId is passed. Optional active filter.
          */
-        get: operations["list_11"];
+        get: operations["list_12"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2901,7 +2981,7 @@ export interface paths {
          * Inactive members
          * @description ACTIVE members with no daily log and no attendance check-in for the last `days` full days and today (1 to 90, default 7), who joined before that. lastActiveDate falls back to the approval date. Gym Owner: optional branchId; Branch Admin: own branch. Sort: fullName, userCode, approvedAt, id.
          */
-        get: operations["list_12"];
+        get: operations["list_13"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2921,7 +3001,7 @@ export interface paths {
          * Enquiry counts
          * @description Counts by status plus follow-ups due today and overdue, for tabs and the dashboard. Needs the ENQUIRIES feature on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).
          */
-        get: operations["summary_1"];
+        get: operations["summary_2"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2941,7 +3021,7 @@ export interface paths {
          * Account deletion requests
          * @description Newest first; status PENDING, DONE or REJECTED (default all). Scope follows the member's current branch (D5). Gym Owner: every branch, optionally one branchId. Branch Admin: own branch, whatever branchId is passed. Processed requests show the anonymised account (name 'Deleted member').
          */
-        get: operations["list_13"];
+        get: operations["list_14"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3383,6 +3463,30 @@ export interface components {
             createdAt?: string;
             /** Format: date-time */
             updatedAt?: string;
+        };
+        ReferralSettingsRequest: {
+            /** Format: int32 */
+            rewardDays: number;
+        };
+        ApiResponseReferralSummaryDto: {
+            success?: boolean;
+            data?: components["schemas"]["ReferralSummaryDto"];
+            message?: string;
+            errorCode?: string;
+            fieldErrors?: components["schemas"]["FieldErrorItem"][];
+            requestId?: string;
+        };
+        ReferralSummaryDto: {
+            /** Format: int32 */
+            rewardDays?: number;
+            /** Format: int64 */
+            total?: number;
+            /** Format: int64 */
+            pending?: number;
+            /** Format: int64 */
+            joined?: number;
+            /** Format: int64 */
+            daysGiven?: number;
         };
         PtPackageRequest: {
             name: string;
@@ -4141,6 +4245,7 @@ export interface components {
             /** Format: date */
             dateOfBirth?: string;
             healthDataConsent: boolean;
+            ref?: string;
         };
         ApiResponseMemberJoinResponse: {
             success?: boolean;
@@ -5056,7 +5161,7 @@ export interface components {
             /** Format: int64 */
             id?: number;
             /** @enum {string} */
-            type?: "GYM_APPROVED" | "GYM_REJECTED" | "GYM_SUBSCRIPTION_EXPIRY" | "GYM_STATUS_CHANGED" | "NEW_REGISTRATION" | "MEMBER_APPROVED" | "MEMBER_REJECTED" | "MEMBERSHIP_EXPIRY" | "MEMBERSHIP_EXPIRED" | "INACTIVITY_NUDGE" | "LOG_REMINDER" | "ANNOUNCEMENT" | "BADGE_EARNED" | "WEEKLY_RECAP_READY" | "ACCOUNT_DELETION_REQUESTED" | "ACCOUNT_DELETION_REJECTED" | "CLASS_SPOT_CONFIRMED";
+            type?: "GYM_APPROVED" | "GYM_REJECTED" | "GYM_SUBSCRIPTION_EXPIRY" | "GYM_STATUS_CHANGED" | "NEW_REGISTRATION" | "MEMBER_APPROVED" | "MEMBER_REJECTED" | "MEMBERSHIP_EXPIRY" | "MEMBERSHIP_EXPIRED" | "INACTIVITY_NUDGE" | "LOG_REMINDER" | "ANNOUNCEMENT" | "BADGE_EARNED" | "WEEKLY_RECAP_READY" | "ACCOUNT_DELETION_REQUESTED" | "ACCOUNT_DELETION_REJECTED" | "CLASS_SPOT_CONFIRMED" | "REFERRAL_REWARD";
             title?: string;
             message?: string;
             read?: boolean;
@@ -5845,6 +5950,32 @@ export interface components {
             /** Format: date-time */
             generatedAt?: string;
         };
+        ApiResponseMyReferralsDto: {
+            success?: boolean;
+            data?: components["schemas"]["MyReferralsDto"];
+            message?: string;
+            errorCode?: string;
+            fieldErrors?: components["schemas"]["FieldErrorItem"][];
+            requestId?: string;
+        };
+        MyReferralDto: {
+            friendName?: string;
+            /** @enum {string} */
+            status?: "PENDING" | "EARNED" | "REWARDED" | "NO_REWARD";
+            /** Format: int32 */
+            rewardDays?: number;
+            /** Format: date-time */
+            createdAt?: string;
+        };
+        MyReferralsDto: {
+            code?: string;
+            link?: string;
+            /** Format: int32 */
+            rewardDays?: number;
+            /** Format: int64 */
+            daysEarned?: number;
+            referrals?: components["schemas"]["MyReferralDto"][];
+        };
         ApiResponseListMemberPtPackageDto: {
             success?: boolean;
             data?: components["schemas"]["MemberPtPackageDto"][];
@@ -6187,6 +6318,45 @@ export interface components {
         };
         PageResponseMemberRenewalDueDto: {
             items?: components["schemas"]["MemberRenewalDueDto"][];
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            size?: number;
+            /** Format: int64 */
+            totalItems?: number;
+            /** Format: int32 */
+            totalPages?: number;
+        };
+        ApiResponsePageResponseManageReferralDto: {
+            success?: boolean;
+            data?: components["schemas"]["PageResponseManageReferralDto"];
+            message?: string;
+            errorCode?: string;
+            fieldErrors?: components["schemas"]["FieldErrorItem"][];
+            requestId?: string;
+        };
+        ManageReferralDto: {
+            /** Format: int64 */
+            id?: number;
+            /** Format: int64 */
+            referrerId?: number;
+            referrerName?: string;
+            referrerCode?: string;
+            /** Format: int64 */
+            referredId?: number;
+            referredName?: string;
+            referredStatus?: string;
+            /** @enum {string} */
+            status?: "PENDING" | "EARNED" | "REWARDED" | "NO_REWARD";
+            /** Format: int32 */
+            rewardDays?: number;
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: date-time */
+            rewardedAt?: string;
+        };
+        PageResponseManageReferralDto: {
+            items?: components["schemas"]["ManageReferralDto"][];
             /** Format: int32 */
             page?: number;
             /** Format: int32 */
@@ -7007,6 +7177,57 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    settings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReferralSettingsRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseReferralSummaryDto"];
                 };
             };
             /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
@@ -14314,6 +14535,53 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "*/*": components["schemas"]["ApiResponseMyReferralsDto"];
+                };
+            };
+            /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    mine_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
                     "*/*": components["schemas"]["ApiResponseListMemberPtPackageDto"];
                 };
             };
@@ -14395,7 +14663,7 @@ export interface operations {
             };
         };
     };
-    mine_2: {
+    mine_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -14636,7 +14904,7 @@ export interface operations {
             };
         };
     };
-    mine_3: {
+    mine_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -14873,7 +15141,7 @@ export interface operations {
             };
         };
     };
-    mine_4: {
+    mine_5: {
         parameters: {
             query: {
                 pageable: components["schemas"]["Pageable"];
@@ -14922,7 +15190,7 @@ export interface operations {
             };
         };
     };
-    mine_5: {
+    mine_6: {
         parameters: {
             query: {
                 pageable: components["schemas"]["Pageable"];
@@ -15072,6 +15340,102 @@ export interface operations {
             };
         };
     };
+    list_11: {
+        parameters: {
+            query: {
+                pageable: components["schemas"]["Pageable"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePageResponseManageReferralDto"];
+                };
+            };
+            /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    summary_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseReferralSummaryDto"];
+                };
+            };
+            /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     packages: {
         parameters: {
             query?: never;
@@ -15119,7 +15483,7 @@ export interface operations {
             };
         };
     };
-    list_11: {
+    list_12: {
         parameters: {
             query: {
                 branchId?: number;
@@ -15367,7 +15731,7 @@ export interface operations {
             };
         };
     };
-    list_12: {
+    list_13: {
         parameters: {
             query: {
                 days?: number;
@@ -15418,7 +15782,7 @@ export interface operations {
             };
         };
     };
-    summary_1: {
+    summary_2: {
         parameters: {
             query?: {
                 branchId?: number;
@@ -15467,7 +15831,7 @@ export interface operations {
             };
         };
     };
-    list_13: {
+    list_14: {
         parameters: {
             query: {
                 status?: "PENDING" | "DONE" | "REJECTED";

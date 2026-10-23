@@ -24,5 +24,7 @@ public record MemberJoinRequest(
         @Size(min = 8, max = 72, message = "Password must be 8 to 72 characters") String password,
         Gender gender,
         @Past(message = "Date of birth must be in the past") LocalDate dateOfBirth,
-        @NotNull(message = "Health data consent is required") Boolean healthDataConsent
+        @NotNull(message = "Health data consent is required") Boolean healthDataConsent,
+        /** Referral code of the member who shared the link (M7.8); unknown codes are ignored. */
+        @Size(max = 12) String ref
 ) {}

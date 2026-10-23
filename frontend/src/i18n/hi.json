@@ -75,7 +75,8 @@
     "enquiries": "पूछताछ",
     "training": "पर्सनल ट्रेनिंग",
     "classes": "क्लास",
-    "fitPlans": "वर्कआउट और डाइट प्लान"
+    "fitPlans": "वर्कआउट और डाइट प्लान",
+    "referrals": "रेफ़रल"
   },
   "roles": {
     "PLATFORM_ADMIN": "प्लेटफ़ॉर्म एडमिन",
@@ -195,7 +196,11 @@
     "CLASS_BOOKED": "बुक",
     "CLASS_WAITLISTED": "वेटलिस्ट में",
     "CLASS_ATTENDED": "आए",
-    "CLASS_NO_SHOW": "नहीं आए"
+    "CLASS_NO_SHOW": "नहीं आए",
+    "REFERRAL_PENDING": "मंज़ूरी बाकी",
+    "REFERRAL_EARNED": "अगली मेंबरशिप पर इनाम",
+    "REFERRAL_REWARDED": "इनाम दिया गया",
+    "REFERRAL_NO_REWARD": "जुड़ गए"
   },
   "list": {
     "showing": "{{total}} में से {{shown}} दिखाए जा रहे हैं",

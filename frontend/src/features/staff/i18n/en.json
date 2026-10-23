@@ -664,6 +664,28 @@
       "end": "End plan",
       "endConfirm": "End this plan for the member?",
       "ended": "Plan ended"
+    },
+    "referrals": {
+      "title": "Referrals",
+      "subtitle": "Members who brought their friends",
+      "total": "Referred",
+      "joined": "Approved",
+      "waiting": "Waiting",
+      "daysGiven": "Free days given",
+      "rewardTitle": "Reward",
+      "rewardDays": "Free days per approved friend",
+      "rewardHint": "0 to 60. Set 0 to turn rewards off. Days are added to the member’s current or next membership.",
+      "rewardOn_one": "Members get {{count}} free day for each friend you approve.",
+      "rewardOn_other": "Members get {{count}} free days for each friend you approve.",
+      "rewardOff": "Rewards are off. Members can still share their link.",
+      "saveReward": "Save reward",
+      "saved": "Reward saved",
+      "listTitle": "Latest referrals",
+      "empty": "No referrals yet",
+      "emptyHint": "Members find their invite link under Profile › Invite friends.",
+      "by": "by {{name}} {{code}}",
+      "daysAdded_one": "+{{count}} day",
+      "daysAdded_other": "+{{count}} days"
     }
   }
 }

@@ -33,6 +33,11 @@ const TONES: Record<string, { tone: Tone; outlined?: boolean }> = {
   CLASS_WAITLISTED: { tone: 'warning' },
   CLASS_ATTENDED: { tone: 'success', outlined: true },
   CLASS_NO_SHOW: { tone: 'muted' },
+  // Member referrals (M7.8)
+  REFERRAL_PENDING: { tone: 'warning' },
+  REFERRAL_EARNED: { tone: 'info' },
+  REFERRAL_REWARDED: { tone: 'success' },
+  REFERRAL_NO_REWARD: { tone: 'muted' },
 };
 
 /** Sentence-case label with a status dot; never colour alone (Design.md 7.1, 10). */

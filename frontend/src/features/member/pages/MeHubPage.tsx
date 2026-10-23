@@ -15,6 +15,7 @@ import {
   MobileOutlined,
   RightOutlined,
   SafetyOutlined,
+  GiftOutlined,
   ProfileOutlined,
   ScheduleOutlined,
   SettingOutlined,
@@ -162,6 +163,7 @@ export const MeHubPage = () => {
           label={t('member.badges.title')}
           detail={home.data?.streak ? t('member.streak.days', { count: home.data.streak, value: formatNumber(home.data.streak) }) : undefined}
         />
+        {features.has('REFERRALS') && <Row to="/app/me/invite" icon={<GiftOutlined />} label={t('member.invite.title')} />}
         {features.has('WORKOUT_PLANS') && <Row to="/app/plan" icon={<ProfileOutlined />} label={t('member.plan.title')} />}
         {features.has('CLASSES') && <Row to="/app/classes" icon={<ScheduleOutlined />} label={t('member.classes.title')} />}
         <Row to="/app/me/announcements" icon={<NotificationOutlined />} label={t('member.announcements.title')} />

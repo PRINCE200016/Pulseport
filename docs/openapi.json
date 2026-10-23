@@ -173,6 +173,10 @@
       "description": "Pause a member's membership for travel or injury (M7.4, feature FREEZE)"
     },
     {
+      "name": "Referrals",
+      "description": "Member referral codes and bonus-day rewards (M7.8, feature REFERRALS)"
+    },
+    {
       "name": "Owner - transfers",
       "description": "Member transfers between branches of the Gym Owner's gym"
     },
@@ -702,6 +706,73 @@
               "*/*": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/owner/referral-settings": {
+      "put": {
+        "tags": [
+          "Referrals"
+        ],
+        "summary": "Set the referral reward",
+        "description": "0 to 60 bonus days per approved friend; 0 turns rewards off. Applies to friends approved from now on. Needs REFERRALS on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).",
+        "operationId": "settings",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReferralSettingsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseReferralSummaryDto"
                 }
               }
             }
@@ -10983,6 +11054,63 @@
         ]
       }
     },
+    "/api/v1/me/referrals": {
+      "get": {
+        "tags": [
+          "Referrals"
+        ],
+        "summary": "My referral code and friends",
+        "description": "Creates the code on first use. link is the member's branch join page with ?ref=code. Friends show as first name and initial. Needs REFERRALS on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).",
+        "operationId": "mine_1",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseMyReferralsDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/api/v1/me/pt-packages": {
       "get": {
         "tags": [
@@ -10990,7 +11118,7 @@
         ],
         "summary": "My PT packages",
         "description": "Sessions left per package; empty when the gym has no personal training.",
-        "operationId": "mine_1",
+        "operationId": "mine_2",
         "responses": {
           "200": {
             "description": "OK",
@@ -11115,7 +11243,7 @@
         ],
         "summary": "My workout and diet plans",
         "description": "Active plans with today's workout day; empty without the feature.",
-        "operationId": "mine_2",
+        "operationId": "mine_3",
         "responses": {
           "200": {
             "description": "OK",
@@ -11430,7 +11558,7 @@
         ],
         "summary": "Classes I can book",
         "description": "The next 7 days at branches my membership covers, with my booking status. Needs CLASSES on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).",
-        "operationId": "mine_3",
+        "operationId": "mine_4",
         "responses": {
           "200": {
             "description": "OK",
@@ -11723,7 +11851,7 @@
         ],
         "summary": "My attendance",
         "description": "Own visits, newest first, and attendanceEnabled for the member's branch (the UI hides attendance when it is off and there are no visits).",
-        "operationId": "mine_4",
+        "operationId": "mine_5",
         "parameters": [
           {
             "name": "pageable",
@@ -11790,7 +11918,7 @@
         ],
         "summary": "My announcements",
         "description": "Active announcements for the member's gym and current branch, newest first.",
-        "operationId": "mine_5",
+        "operationId": "mine_6",
         "parameters": [
           {
             "name": "pageable",
@@ -12012,6 +12140,130 @@
         ]
       }
     },
+    "/api/v1/manage/referrals": {
+      "get": {
+        "tags": [
+          "Referrals"
+        ],
+        "summary": "Referrals, newest first",
+        "description": "Branch Admins see friends who joined their branch. Needs REFERRALS on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).",
+        "operationId": "list_11",
+        "parameters": [
+          {
+            "name": "pageable",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Pageable"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponsePageResponseManageReferralDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/manage/referrals/summary": {
+      "get": {
+        "tags": [
+          "Referrals"
+        ],
+        "summary": "Referral totals and the reward",
+        "description": "rewardDays 0 means rewards are off. Needs REFERRALS on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).",
+        "operationId": "summary_1",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseReferralSummaryDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/api/v1/manage/pt-packages": {
       "get": {
         "tags": [
@@ -12076,7 +12328,7 @@
         ],
         "summary": "Membership plans (read-only)",
         "description": "Gym Owner: every plan of the gym (optionally only those valid at branchId). Branch Admin: the plans of their own branch and the all-branch plans, whatever branchId is passed. Optional active filter.",
-        "operationId": "list_11",
+        "operationId": "list_12",
         "parameters": [
           {
             "name": "branchId",
@@ -12440,7 +12692,7 @@
         ],
         "summary": "Inactive members",
         "description": "ACTIVE members with no daily log and no attendance check-in for the last `days` full days and today (1 to 90, default 7), who joined before that. lastActiveDate falls back to the approval date. Gym Owner: optional branchId; Branch Admin: own branch. Sort: fullName, userCode, approvedAt, id.",
-        "operationId": "list_12",
+        "operationId": "list_13",
         "parameters": [
           {
             "name": "days",
@@ -12526,7 +12778,7 @@
         ],
         "summary": "Enquiry counts",
         "description": "Counts by status plus follow-ups due today and overdue, for tabs and the dashboard. Needs the ENQUIRIES feature on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).",
-        "operationId": "summary_1",
+        "operationId": "summary_2",
         "parameters": [
           {
             "name": "branchId",
@@ -12594,7 +12846,7 @@
         ],
         "summary": "Account deletion requests",
         "description": "Newest first; status PENDING, DONE or REJECTED (default all). Scope follows the member's current branch (D5). Gym Owner: every branch, optionally one branchId. Branch Admin: own branch, whatever branchId is passed. Processed requests show the anonymised account (name 'Deleted member').",
-        "operationId": "list_13",
+        "operationId": "list_14",
         "parameters": [
           {
             "name": "status",
@@ -14183,6 +14435,71 @@
           "updatedAt": {
             "type": "string",
             "format": "date-time"
+          }
+        }
+      },
+      "ReferralSettingsRequest": {
+        "type": "object",
+        "properties": {
+          "rewardDays": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 60,
+            "minimum": 0
+          }
+        },
+        "required": [
+          "rewardDays"
+        ]
+      },
+      "ApiResponseReferralSummaryDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "#/components/schemas/ReferralSummaryDto"
+          },
+          "message": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "fieldErrors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldErrorItem"
+            }
+          },
+          "requestId": {
+            "type": "string"
+          }
+        }
+      },
+      "ReferralSummaryDto": {
+        "type": "object",
+        "properties": {
+          "rewardDays": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "pending": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "joined": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "daysGiven": {
+            "type": "integer",
+            "format": "int64"
           }
         }
       },
@@ -16525,6 +16842,11 @@
           },
           "healthDataConsent": {
             "type": "boolean"
+          },
+          "ref": {
+            "type": "string",
+            "maxLength": 12,
+            "minLength": 0
           }
         },
         "required": [
@@ -19340,7 +19662,8 @@
               "WEEKLY_RECAP_READY",
               "ACCOUNT_DELETION_REQUESTED",
               "ACCOUNT_DELETION_REJECTED",
-              "CLASS_SPOT_CONFIRMED"
+              "CLASS_SPOT_CONFIRMED",
+              "REFERRAL_REWARD"
             ]
           },
           "title": {
@@ -21587,6 +21910,82 @@
           }
         }
       },
+      "ApiResponseMyReferralsDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "#/components/schemas/MyReferralsDto"
+          },
+          "message": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "fieldErrors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldErrorItem"
+            }
+          },
+          "requestId": {
+            "type": "string"
+          }
+        }
+      },
+      "MyReferralDto": {
+        "type": "object",
+        "properties": {
+          "friendName": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "EARNED",
+              "REWARDED",
+              "NO_REWARD"
+            ]
+          },
+          "rewardDays": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "MyReferralsDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "link": {
+            "type": "string"
+          },
+          "rewardDays": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "daysEarned": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "referrals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MyReferralDto"
+            }
+          }
+        }
+      },
       "ApiResponseListMemberPtPackageDto": {
         "type": "object",
         "properties": {
@@ -22560,6 +22959,109 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/MemberRenewalDueDto"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "size": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalItems": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "ApiResponsePageResponseManageReferralDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "#/components/schemas/PageResponseManageReferralDto"
+          },
+          "message": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "fieldErrors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldErrorItem"
+            }
+          },
+          "requestId": {
+            "type": "string"
+          }
+        }
+      },
+      "ManageReferralDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "referrerId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "referrerName": {
+            "type": "string"
+          },
+          "referrerCode": {
+            "type": "string"
+          },
+          "referredId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "referredName": {
+            "type": "string"
+          },
+          "referredStatus": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "EARNED",
+              "REWARDED",
+              "NO_REWARD"
+            ]
+          },
+          "rewardDays": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "rewardedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "PageResponseManageReferralDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ManageReferralDto"
             }
           },
           "page": {

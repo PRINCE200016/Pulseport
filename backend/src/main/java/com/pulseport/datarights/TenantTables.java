@@ -41,6 +41,8 @@ public final class TenantTables {
             new TenantTable("weight_logs", "id"),
             new TenantTable("member_branch_transfers", "id"),
             new TenantTable("account_deletion_requests", "id"),
+            // Referrals (M7.8): reference members and memberships
+            new TenantTable("member_referrals", "id"),
             // Workout and diet plans (M7.7)
             new TenantTable("member_plans", "id"),
             new TenantTable("plan_templates", "id"),

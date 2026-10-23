@@ -37,6 +37,7 @@ const RosterSheet = page(() => import('./ClassesPage'), 'RosterSheet');
 const FitPlansPage = page(() => import('./FitPlansPage'), 'FitPlansPage');
 const PlanTemplateSheet = page(() => import('./FitPlansPage'), 'PlanTemplateSheet');
 const AssignPlanSheet = page(() => import('./FitPlansPage'), 'AssignPlanSheet');
+const ReferralsPage = page(() => import('./ReferralsPage'), 'ReferralsPage');
 const EnquirySheet = page(() => import('./EnquiriesPage'), 'EnquirySheet');
 const EnquiryDetailSheet = page(() => import('./EnquiriesPage'), 'EnquiryDetailSheet');
 
@@ -76,6 +77,7 @@ export const staffRoutes = (role: Exclude<StaffRole, 'PLATFORM_ADMIN'>): RouteOb
       { path: 'attendance', element: <AttendancePage /> },
       { path: 'delete-requests', element: <DeletionRequestsPage /> },
       { path: 'pulsy', element: <StaffPulsyPage /> },
+      { path: 'referrals', element: <ReferralsPage /> },
       {
         path: 'fit-plans',
         element: <FitPlansPage />,

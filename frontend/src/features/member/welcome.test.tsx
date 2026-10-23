@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { configure, render, screen, within } from '@testing-library/react';
+import { configure, render, screen, within, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -122,6 +122,31 @@ describe('branch QR welcome page', () => {
 
     await router.navigate(-1);
     expect(await screen.findByRole('article', { name: 'Welcome to Iron Temple' })).toBeInTheDocument();
+  });
+
+  it('keeps the referral code from ?ref through the form and sends it with the registration (M7.8)', async () => {
+    const user = userEvent.setup();
+    useServer({ gymName: 'Iron Temple', branchName: 'Kothrud', branchCity: 'Pune', acceptingRegistrations: true, page });
+    const adapter = apiClient.defaults.adapter as ReturnType<typeof vi.fn>;
+    const router = createMemoryRouter(joinRoutes, { initialEntries: ['/join/tok?ref=K7M2QX9P'] });
+    render(
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <AntdApp>
+          <RouterProvider router={router} />
+        </AntdApp>
+      </QueryClientProvider>,
+    );
+    await user.click(await screen.findByRole('button', { name: /Join Iron Temple/ }));
+    expect(new URLSearchParams(router.state.location.search).get('ref')).toBe('K7M2QX9P');
+    await user.type(await screen.findByLabelText(/Full name/), 'Rahul Sharma');
+    await user.type(screen.getByLabelText(/Mobile number/), '9876543210');
+    await user.type(screen.getByLabelText(/^Email/), 'rahul@example.com');
+    await user.type(screen.getByLabelText(/^Password/), 'Secret#123');
+    await user.click(screen.getByRole('checkbox'));
+    await user.click(screen.getAllByRole('button', { name: /Join Iron Temple/ }).at(-1)!);
+    await waitFor(() => expect(adapter.mock.calls.some(([c]) => c.method === 'post')).toBe(true));
+    const posted = adapter.mock.calls.map(([c]) => c).find((c) => c.method === 'post')!;
+    expect(JSON.parse(posted.data as string)).toMatchObject({ fullName: 'Rahul Sharma', ref: 'K7M2QX9P' });
   });
 
   it('Directions go to the branch location the owner set, and are hidden without any location (D52)', async () => {

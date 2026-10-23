@@ -40,6 +40,10 @@ public class User {
     @Column(name = "user_code", unique = true, length = 20)
     private String userCode;
 
+    /** The member's referral code (M7.8), created on first use. */
+    @Column(name = "referral_code", unique = true, length = 12)
+    private String referralCode;
+
     @Column(name = "full_name", nullable = false, length = 120)
     private String fullName;
 

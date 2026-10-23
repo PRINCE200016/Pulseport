@@ -524,3 +524,16 @@
   .pp-class-card__action { grid-column: 1 / -1; }
   .pp-class-card__action .ant-btn { width: 100%; }
 }
+
+/* Invite friends (M7.8) */
+.pp-invite-card { display: flex; flex-direction: column; gap: 8px; padding: 16px; min-width: 0; }
+.pp-invite-card__code { margin: 0; font-family: var(--pp-font-display); font-size: 28px; line-height: 36px; font-weight: 700; letter-spacing: 0.12em; }
+.pp-invite-card__link { margin: 0; font-size: 13px; overflow-wrap: anywhere; }
+.pp-invite-card__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.pp-invite-card__actions .ant-btn { flex: 1 1 140px; }
+.pp-invite-earned { margin: 0 0 8px; font-weight: 600; color: var(--pp-success); }
+.pp-invite-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.pp-invite-friend { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 12px; padding: 12px 16px; }
+.pp-invite-friend__name { font-weight: 600; overflow-wrap: anywhere; }
+.pp-invite-friend__meta { grid-row: 2; font-size: 13px; }
+.pp-invite-friend .pp-status-tag { grid-row: 1 / span 2; grid-column: 2; }

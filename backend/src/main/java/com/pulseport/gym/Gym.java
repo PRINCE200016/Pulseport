@@ -81,4 +81,9 @@ public class Gym {
     /** The gym whose code or link brought this gym to PulsePort (W2); null when none. */
     @Column(name = "referred_by_gym_id")
     private Long referredByGymId;
+
+    /** Bonus days a member earns for each friend they refer who is approved (M7.8); 0 = off. */
+    @Builder.Default
+    @Column(name = "referral_reward_days", nullable = false)
+    private Integer referralRewardDays = 0;
 }

@@ -22,6 +22,8 @@ public interface UserRepository extends JpaRepository<User, Long>, JpaSpecificat
 
     boolean existsByRole(Role role);
 
+    Optional<User> findByReferralCode(String referralCode);
+
     Optional<User> findByGymIdAndRole(Long gymId, Role role);
 
     java.util.List<User> findByGymIdAndBranchIdAndRoleAndStatus(Long gymId, Long branchId, Role role, String status);

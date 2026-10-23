@@ -152,17 +152,8 @@ public class FreezeService {
                 membershipRepository.findById(f.getMembershipId()).map(MemberMembership::getEndDate).orElse(null), null));
     }
 
-    /** Moves the target's end date and every later active membership by {@code days} (negative to move back). */
     private void shift(List<MemberMembership> active, MemberMembership target, int days) {
-        LocalDate targetEnd = target.getEndDate();
-        for (MemberMembership m : active) {
-            if (m.getId().equals(target.getId())) {
-                m.setEndDate(m.getEndDate().plusDays(days));
-            } else if (m.getStartDate().isAfter(targetEnd)) {
-                m.setStartDate(m.getStartDate().plusDays(days));
-                m.setEndDate(m.getEndDate().plusDays(days));
-            }
-        }
+        MembershipShift.shift(active, target, days);
         membershipRepository.saveAll(active);
     }
 

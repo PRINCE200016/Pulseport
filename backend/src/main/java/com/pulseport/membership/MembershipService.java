@@ -15,6 +15,7 @@ import com.pulseport.member.ScopedMembers;
 import com.pulseport.membership.dto.AssignMembershipRequest;
 import com.pulseport.membership.dto.MembershipDto;
 import com.pulseport.membership.dto.RenewalDueDto;
+import com.pulseport.referral.ReferralService;
 import com.pulseport.security.TenantContext;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -55,6 +56,7 @@ public class MembershipService {
     private final GymRepository gymRepository;
     private final BranchRepository branchRepository;
     private final ScopedMembers scopedMembers;
+    private final ReferralService referralService;
     private final Clock clock;
 
     /** Today in the caller's gym timezone. */
@@ -122,6 +124,8 @@ public class MembershipService {
                 .createdBy(TenantContext.getUserId())
                 .createdAt(Instant.now(clock))
                 .build());
+        // Referral days earned while the member had no membership go on this one (M7.8)
+        referralService.applyEarned(memberId);
         return toDto(saved, plan.getName(), today);
     }
 

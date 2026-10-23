@@ -16,6 +16,7 @@ import com.pulseport.member.MemberProfile;
 import com.pulseport.member.MemberProfileRepository;
 import com.pulseport.notification.NotificationService;
 import com.pulseport.notification.NotificationType;
+import com.pulseport.referral.ReferralService;
 import com.pulseport.registration.dto.JoinInfoResponse;
 import com.pulseport.registration.dto.MemberJoinRequest;
 import com.pulseport.registration.dto.MemberJoinResponse;
@@ -51,6 +52,7 @@ public class MemberJoinService {
     private final MemberProfileRepository memberProfileRepository;
     private final PasswordEncoder passwordEncoder;
     private final NotificationService notificationService;
+    private final ReferralService referralService;
     private final org.springframework.context.ApplicationEventPublisher events;
     private final Clock clock;
 
@@ -114,6 +116,7 @@ public class MemberJoinService {
                 .consentAt(now)
                 .createdAt(now)
                 .build());
+        referralService.recordJoin(gym, member, request.ref());
         notificationService.notifyBranchStaff(gym.getId(), branch.getId(), NotificationType.NEW_REGISTRATION, "New registration",
                 member.getFullName() + " registered at " + branch.getName() + " and is waiting for approval.",
                 "NEW_REGISTRATION:" + member.getId());
