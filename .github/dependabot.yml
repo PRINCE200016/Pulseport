@@ -20,7 +20,20 @@ updates:
       day: monday
       timezone: Asia/Kolkata
     open-pull-requests-limit: 5
+    # React and its types move together, or npm install fails on mismatched peers (react 19 with
+    # react-dom 18). Major React versions wait for a planned migration.
+    ignore:
+      - dependency-name: react
+        update-types: ["version-update:semver-major"]
+      - dependency-name: react-dom
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@types/react"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@types/react-dom"
+        update-types: ["version-update:semver-major"]
     groups:
+      react:
+        patterns: [react, react-dom, "@types/react", "@types/react-dom"]
       frontend-minor-and-patch:
         update-types: [minor, patch]
 
