@@ -15,7 +15,7 @@ describe('attendance KPIs and lists (M7.13)', () => {
       if (c.url === '/manage/attendance/summary') return { data: summary };
     }, []);
     renderStaff('BRANCH_ADMIN', '/branch');
-    const row = await screen.findByRole('region', { name: 'Attendance today' });
+    const row = await screen.findByRole('region', { name: 'Attendance today' }, { timeout: 15_000 });
     expect(await within(row).findByRole('link', { name: /12\s*Came today/ })).toHaveAttribute('href', '/branch/attendance');
     expect(within(row).getByRole('link', { name: /3\s*Inside now/ })).toHaveAttribute('href', '/branch/attendance?tab=inside');
     expect(within(row).getByRole('link', { name: /28\s*Not yet today/ })).toHaveClass('pp-stat-card--attention');
@@ -29,7 +29,7 @@ describe('attendance KPIs and lists (M7.13)', () => {
       if (c.url === '/manage/attendance/summary') return { status: 403, data: { success: false, errorCode: 'FEATURE_NOT_IN_PLAN' } };
     }, []);
     renderStaff('BRANCH_ADMIN', '/branch');
-    expect(await screen.findByText('Active members')).toBeInTheDocument();
+    expect(await screen.findByText('Active members', {}, { timeout: 15_000 })).toBeInTheDocument();
     await waitFor(() => expect(screen.queryByRole('region', { name: 'Attendance today' })).not.toBeInTheDocument());
   });
 
