@@ -122,7 +122,7 @@ const ForOwners = () => {
         <p className="pp-landing__lead">{t('public.landing.ownersLead')}</p>
       </div>
       <dl className="pp-points">
-        {[1, 2, 3].map((n) => (
+        {[1, 2, 3, 4].map((n) => (
           <div key={n} className="pp-points__item">
             <dt>{t(`public.landing.ownersPoint${n}Title`)}</dt>
             <dd>{t(`public.landing.ownersPoint${n}Body`)}</dd>
@@ -143,7 +143,7 @@ const ForMembers = () => {
       </h2>
       <p className="pp-landing__lead">{t('public.landing.membersLead')}</p>
       <ul className="pp-members__list">
-        {[1, 2, 3].map((n) => (
+        {[1, 2, 3, 4].map((n) => (
           <li key={n}>
             <CheckOutlined aria-hidden="true" />
             <span>{t(`public.landing.membersPoint${n}`)}</span>
