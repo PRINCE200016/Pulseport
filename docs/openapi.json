@@ -1,7 +1,7 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "PulsePort API",
+    "title": "SYNO API",
     "description": "Multi-tenant gym management API. Every response uses the envelope { success, data, message, errorCode, fieldErrors, requestId }. Access tokens are sent as \"Authorization: Bearer <token>\"; the refresh token is an HttpOnly cookie set by /api/v1/auth/login and /refresh.",
     "version": "v1"
   },
@@ -101,10 +101,6 @@
       "description": "Figures for the Gym Owner and Branch Admin home"
     },
     {
-      "name": "Owner - subscription",
-      "description": "The Gym Owner's PulsePort subscription"
-    },
-    {
       "name": "Manage - memberships",
       "description": "Cancelling memberships and memberships ending soon"
     },
@@ -151,6 +147,10 @@
     {
       "name": "Manage - member import",
       "description": "Bulk import of existing members from a spreadsheet (spec Appendix D)"
+    },
+    {
+      "name": "Owner - subscription",
+      "description": "The Gym Owner's SYNO subscription"
     },
     {
       "name": "Staff attendance",
@@ -1263,7 +1263,7 @@
           "Owner - gym"
         ],
         "summary": "Remove the gym logo",
-        "description": "The app header shows the PulsePort brand again. Idempotent. Audited.",
+        "description": "The app header shows the SYNO brand again. Idempotent. Audited.",
         "operationId": "remove",
         "responses": {
           "200": {
@@ -5787,7 +5787,7 @@
           "Attendance"
         ],
         "summary": "Check myself in with the branch check-in QR",
-        "description": "Member scans the branch check-in QR (M7.3). 404 for a code of another gym; 403 FORBIDDEN when the branch does not record visits, the membership is not current, or it is for another branch; 403 FEATURE_NOT_IN_PLAN without SELF_CHECK_IN. While a visit is open (no check-out, less than 180 minutes, M7.13) a scan returns it with alreadyCheckedIn; after check-out a new visit starts.",
+        "description": "Member scans the branch check-in QR (M7.3). 404 for a code of another gym; 403 FORBIDDEN when the branch does not record visits, the membership is not current, or it is for another branch; 403 FEATURE_NOT_IN_PLAN without SELF_CHECK_IN. One visit a day (D62): while a visit is open, or after today's visit ended, a scan returns that visit with alreadyCheckedIn and records nothing new.",
         "operationId": "selfCheckIn",
         "requestBody": {
           "content": {
@@ -5978,7 +5978,7 @@
           "Attendance"
         ],
         "summary": "Punch in",
-        "description": "M7.13: a visit at the member's current branch with method APP. 403 FEATURE_NOT_IN_PLAN without SELF_CHECK_IN; 403 FORBIDDEN when the branch does not record visits or the membership is not current; 422 INVALID_STATUS_TRANSITION when frozen or while a visit is open. Several visits a day are fine.",
+        "description": "M7.13: a visit at the member's current branch with method APP. 403 FEATURE_NOT_IN_PLAN without SELF_CHECK_IN; 403 FORBIDDEN when the branch does not record visits or the membership is not current; 422 INVALID_STATUS_TRANSITION when frozen, while a visit is open (\"You are already punched in\") or once the member has visited today at any branch (\"You have already visited today\", D62: one visit a day).",
         "operationId": "punchIn",
         "responses": {
           "201": {
@@ -12843,7 +12843,7 @@
           "Member - data rights"
         ],
         "summary": "Download my data (JSON or XLSX)",
-        "description": "Everything PulsePort stores about the member: account, profile and consents, memberships, daily logs (with sleep times), workouts, weights, badges, visits, transfers, Buddy chats, recaps and usage, notifications and deletion requests. JSON (default) or XLSX with one sheet per table. Timestamps are UTC. Never includes the password hash. Audited (MEMBER_DATA_EXPORTED).",
+        "description": "Everything SYNO stores about the member: account, profile and consents, memberships, daily logs (with sleep times), workouts, weights, badges, visits, transfers, Buddy chats, recaps and usage, notifications and deletion requests. JSON (default) or XLSX with one sheet per table. Timestamps are UTC. Never includes the password hash. Audited (MEMBER_DATA_EXPORTED).",
         "operationId": "dataExport",
         "parameters": [
           {
@@ -13279,7 +13279,7 @@
           "Attendance"
         ],
         "summary": "My punch state",
-        "description": "M7.13: the open visit (no check-out, checked in less than autoOutMinutes ago) or null, punchInAllowed, and reason when punching in is not possible: FEATURE_OFF, ATTENDANCE_OFF, NO_MEMBERSHIP or FROZEN (checked in that order).",
+        "description": "M7.13: the open visit (no check-out, checked in less than autoOutMinutes ago) or null; todayVisit, today's finished visit when none is open (D62); punchInAllowed; and reason when punching in is not possible: FEATURE_OFF, ATTENDANCE_OFF, NO_MEMBERSHIP, FROZEN or DONE_TODAY (checked in that order).",
         "operationId": "current",
         "responses": {
           "200": {
@@ -25723,6 +25723,9 @@
           "visit": {
             "$ref": "#/components/schemas/AttendanceDto"
           },
+          "todayVisit": {
+            "$ref": "#/components/schemas/AttendanceDto"
+          },
           "punchInAllowed": {
             "type": "boolean"
           },
@@ -25732,7 +25735,8 @@
               "FEATURE_OFF",
               "ATTENDANCE_OFF",
               "NO_MEMBERSHIP",
-              "FROZEN"
+              "FROZEN",
+              "DONE_TODAY"
             ]
           },
           "autoOutMinutes": {

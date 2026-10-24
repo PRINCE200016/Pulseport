@@ -104,7 +104,7 @@ class StaffAttendanceIntegrationTest extends IntegrationTestSupport {
 
         mockMvc.perform(get("/api/v1/owner/staff-payroll/export").header("Authorization", owner))
                 .andExpect(status().isOk())
-                .andExpect(header().string("Content-Disposition", startsWith("attachment; filename=\"pulseport-")));
+                .andExpect(header().string("Content-Disposition", startsWith("attachment; filename=\"syno-")));
 
         mockMvc.perform(delete("/api/v1/manage/staff-members/{id}/days/{date}", staff, earlier).header("Authorization", admin1))
                 .andExpect(status().isOk());

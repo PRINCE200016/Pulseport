@@ -30,7 +30,7 @@ public class EmailService {
 
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.ENGLISH);
     /** The PulsePort line under every branded email (W3, D44). */
-    static final String FOOTER = "Sent with PulsePort, gym software with Pulsy, an AI workout buddy for every member.";
+    static final String FOOTER = "Sent with SYNO: Healthier Members. Stronger Gyms. Gym software with Pulsy, an AI workout buddy for every member.";
 
     private final EmailSender emailSender;
     private final WelcomePdf welcomePdf;
@@ -38,16 +38,16 @@ public class EmailService {
 
     @Async("mailTaskExecutor")
     public void sendPasswordResetOtp(String toEmail, String otp) {
-        deliver(new EmailMessage(toEmail, "PulsePort - Password Reset Verification Code", """
+        deliver(new EmailMessage(toEmail, "SYNO - Password Reset Verification Code", """
                 Hello,
 
-                You requested a password reset for your PulsePort account.
+                You requested a password reset for your SYNO account.
                 Your 6-digit verification code is: %s
 
                 This code expires in 10 minutes.
                 If you did not request this, please ignore this email.
 
-                - PulsePort Team
+                - SYNO Team
                 """.formatted(otp), true));
     }
 
@@ -57,7 +57,7 @@ public class EmailService {
         String text = """
                 Hello %s,
 
-                Your gym "%s" has been approved on PulsePort. Welcome aboard!
+                Your gym "%s" has been approved on SYNO. Welcome aboard!
 
                 Gym code: %s
                 Plan: %s
@@ -68,21 +68,21 @@ public class EmailService {
 
                 Know another gym owner? Share your gym code %s or %s
 
-                - PulsePort Team
+                - SYNO Team
                 """.formatted(w.ownerName(), w.gymName(), w.gymCode(), w.planName(), DATE.format(w.startDate()),
                 DATE.format(w.endDate()), w.loginUrl(), w.gymCode(), marketing.referralUrl(w.gymCode()));
-        String html = EmailHtml.start(w.gymName() + " is live on PulsePort", "PulsePort", null)
+        String html = EmailHtml.start(w.gymName() + " is live on SYNO", "SYNO", null)
                 .heading("Welcome aboard, " + w.ownerName() + "!")
-                .paragraph(w.gymName() + " has been approved and is live on PulsePort.")
+                .paragraph(w.gymName() + " has been approved and is live on SYNO.")
                 .facts(List.of(new String[] {"Gym code", w.gymCode()}, new String[] {"Plan", w.planName()},
                         new String[] {"Subscription", DATE.format(w.startDate()) + " to " + DATE.format(w.endDate())}))
                 .paragraph("Your onboarding kit is attached: a first-week checklist, your support contacts and the QR poster "
                         + "for your first branch.")
-                .button("Sign in to PulsePort", w.loginUrl())
+                .button("Sign in to SYNO", w.loginUrl())
                 .small("Know another gym owner? Share your gym code " + w.gymCode() + "; when they register with it, we'll know you sent them.")
-                .finish(FOOTER, "Share PulsePort", marketing.referralUrl(w.gymCode()));
-        deliver(new EmailMessage(w.email(), "Welcome to PulsePort - " + w.gymName() + " is approved", text, false, html,
-                pdf("pulseport-onboarding-kit-" + slug(w.gymCode()) + ".pdf", () -> welcomePdf.owner(w))));
+                .finish(FOOTER, "Share SYNO", marketing.referralUrl(w.gymCode()));
+        deliver(new EmailMessage(w.email(), "Welcome to SYNO - " + w.gymName() + " is approved", text, false, html,
+                pdf("syno-onboarding-kit-" + slug(w.gymCode()) + ".pdf", () -> welcomePdf.owner(w))));
     }
 
     /** Gym registration received (W3): tells the owner what happens next. */
@@ -91,34 +91,34 @@ public class EmailService {
         String text = """
                 Hello %s,
 
-                Thank you for registering "%s" on PulsePort. We have received your registration.
+                Thank you for registering "%s" on SYNO. We have received your registration.
 
                 What happens next: we review it, contact you about your plan and start date, and email you when your gym
                 is approved, with your gym code and an onboarding kit.
 
-                - PulsePort Team
+                - SYNO Team
                 """.formatted(ownerName, gymName);
-        String html = EmailHtml.start("We received your registration", "PulsePort", null)
+        String html = EmailHtml.start("We received your registration", "SYNO", null)
                 .heading("Thank you, " + ownerName + "!")
                 .paragraph("We have received the registration of " + gymName + ".")
                 .numbered(List.of("We review your registration.", "We contact you about your plan and start date.",
                         "You get an email with your gym code and onboarding kit, and you can sign in."))
-                .finish(FOOTER, "Visit PulsePort", marketing.website());
-        deliver(new EmailMessage(toEmail, "PulsePort - We received your registration", text, false, html, List.of()));
+                .finish(FOOTER, "Visit SYNO", marketing.website());
+        deliver(new EmailMessage(toEmail, "SYNO - We received your registration", text, false, html, List.of()));
     }
 
     @Async("mailTaskExecutor")
     public void sendGymRejected(String toEmail, String ownerName, String gymName, String reason) {
-        deliver(new EmailMessage(toEmail, "PulsePort - Gym registration update", """
+        deliver(new EmailMessage(toEmail, "SYNO - Gym registration update", """
                 Hello %s,
 
                 Your registration for "%s" was not approved.
 
                 Reason: %s
 
-                If you believe this is a mistake, please contact PulsePort support.
+                If you believe this is a mistake, please contact SYNO support.
 
-                - PulsePort Team
+                - SYNO Team
                 """.formatted(ownerName, gymName, reason), false));
     }
 
@@ -130,8 +130,8 @@ public class EmailService {
     public void sendBranchAdminCredentials(String toEmail, String fullName, String gymName, String branchName,
                                            String loginUrl, String temporaryPassword, boolean reset) {
         String intro = reset
-                ? "Your PulsePort password for %s (%s) has been reset by the gym owner.".formatted(gymName, branchName)
-                : "You have been added as a Branch Admin of %s (%s) on PulsePort.".formatted(gymName, branchName);
+                ? "Your SYNO password for %s (%s) has been reset by the gym owner.".formatted(gymName, branchName)
+                : "You have been added as a Branch Admin of %s (%s) on SYNO.".formatted(gymName, branchName);
         String text = """
                 Hello %s,
 
@@ -144,7 +144,7 @@ public class EmailService {
                 You will be asked to choose a new password when you sign in.
                 If you did not expect this email, please contact your gym owner.
 
-                - PulsePort Team
+                - SYNO Team
                 """.formatted(fullName, intro, loginUrl, toEmail, temporaryPassword);
         String html = EmailHtml.start(intro, gymName, null)
                 .heading("Hello " + fullName + ",")
@@ -152,13 +152,13 @@ public class EmailService {
                 .facts(List.of(new String[] {"Sign in at", loginUrl}, new String[] {"Email", toEmail},
                         new String[] {"Temporary password", temporaryPassword}))
                 .paragraph("You will be asked to choose a new password when you sign in.")
-                .button("Sign in to PulsePort", loginUrl)
+                .button("Sign in to SYNO", loginUrl)
                 .small("If you did not expect this email, please contact your gym owner.")
-                .finish(FOOTER, "Visit PulsePort", marketing.website());
+                .finish(FOOTER, "Visit SYNO", marketing.website());
         // The quick start goes with a new account only; it never contains the password
         List<EmailMessage.EmailAttachment> kit = reset ? List.of()
-                : pdf("pulseport-branch-admin-quick-start.pdf", () -> welcomePdf.branchAdmin(fullName, gymName, branchName, loginUrl, toEmail));
-        deliver(new EmailMessage(toEmail, reset ? "PulsePort - Your password was reset" : "PulsePort - Your Branch Admin account",
+                : pdf("syno-branch-admin-quick-start.pdf", () -> welcomePdf.branchAdmin(fullName, gymName, branchName, loginUrl, toEmail));
+        deliver(new EmailMessage(toEmail, reset ? "SYNO - Your password was reset" : "SYNO - Your Branch Admin account",
                 text, true, html, kit));
     }
 
@@ -192,7 +192,7 @@ public class EmailService {
                         + "three steps to get started.")
                 .button("Open the app", w.loginUrl());
         deliver(new EmailMessage(w.email(), "Welcome to " + w.gymName() + " - your membership is approved", text, false,
-                html.finish(FOOTER, "Own a gym? See PulsePort", marketing.referralUrl(w.gymCode())),
+                html.finish(FOOTER, "Own a gym? See SYNO", marketing.referralUrl(w.gymCode())),
                 pdf("welcome-kit-" + slug(w.memberCode()) + ".pdf", () -> welcomePdf.member(w))));
     }
 
@@ -213,13 +213,13 @@ public class EmailService {
                 .paragraph("We have received your registration at " + gymName + " (" + branchName + ").")
                 .paragraph("The gym will review it. As soon as it is approved you will get an email with your member code and "
                         + "your welcome kit.")
-                .finish(FOOTER, "Own a gym? See PulsePort", marketing.referralUrl(gymCode));
+                .finish(FOOTER, "Own a gym? See SYNO", marketing.referralUrl(gymCode));
         deliver(new EmailMessage(toEmail, gymName + " - registration received", text, false, html, List.of()));
     }
 
     @Async("mailTaskExecutor")
     public void sendMemberRejected(String toEmail, String fullName, String gymName, String reason) {
-        deliver(new EmailMessage(toEmail, "PulsePort - Registration update from " + gymName, """
+        deliver(new EmailMessage(toEmail, "SYNO - Registration update from " + gymName, """
                 Hello %s,
 
                 Your registration at %s was not approved.
@@ -228,7 +228,7 @@ public class EmailService {
 
                 Please contact the gym reception if you have questions.
 
-                - PulsePort Team
+                - SYNO Team
                 """.formatted(fullName, gymName, reason), false));
     }
 
@@ -238,17 +238,17 @@ public class EmailService {
      */
     @Async("mailTaskExecutor")
     public void sendSetPasswordLink(String toEmail, String fullName, String gymName, String memberCode, String link) {
-        deliver(new EmailMessage(toEmail, "PulsePort - Set your password for " + gymName, """
+        deliver(new EmailMessage(toEmail, "SYNO - Set your password for " + gymName, """
                 Hello %s,
 
-                %s has added you to PulsePort. Your member code is %s.
+                %s has added you to SYNO. Your member code is %s.
 
                 Set your password here (the link works once and expires in 72 hours):
                 %s
 
                 Then sign in with this email address and your new password.
 
-                - PulsePort Team
+                - SYNO Team
                 """.formatted(fullName, gymName, memberCode, link), true));
     }
 
@@ -258,27 +258,27 @@ public class EmailService {
      */
     @Async("mailTaskExecutor")
     public void sendOwnerSetPasswordLink(String toEmail, String fullName, String gymName, String link) {
-        deliver(new EmailMessage(toEmail, "PulsePort - Set your password for " + gymName, """
+        deliver(new EmailMessage(toEmail, "SYNO - Set your password for " + gymName, """
                 Hello %s,
 
-                PulsePort has registered %s for you. Set your password here (the link works once and expires in 72 hours):
+                SYNO has registered %s for you. Set your password here (the link works once and expires in 72 hours):
                 %s
 
                 You can sign in with this email address once the gym is approved; we will email you when it is.
 
-                - PulsePort Team
+                - SYNO Team
                 """.formatted(fullName, gymName, link), true));
     }
 
     /** The email side of an in-app notification (status changes, reminders). */
     @Async("mailTaskExecutor")
     public void sendNotification(String toEmail, String title, String message) {
-        deliver(new EmailMessage(toEmail, "PulsePort - " + title, """
+        deliver(new EmailMessage(toEmail, "SYNO - " + title, """
                 %s
 
                 %s
 
-                - PulsePort Team
+                - SYNO Team
                 """.formatted(title, message), false));
     }
 
@@ -293,7 +293,7 @@ public class EmailService {
     }
 
     private static String slug(String code) {
-        return code == null ? "pulseport" : code.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9-]", "");
+        return code == null ? "syno" : code.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9-]", "");
     }
 
     private void deliver(EmailMessage message) {

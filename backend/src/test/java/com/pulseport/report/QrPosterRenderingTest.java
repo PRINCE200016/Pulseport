@@ -80,7 +80,7 @@ class QrPosterRenderingTest {
     void platformPoster() throws Exception {
         byte[] pdf = qrCodeService.poster(new PosterContent(
                 "Scan to register your gym", "अपना जिम रजिस्टर करने के लिए स्कैन करें",
-                "Run your members, branches and renewals on PulsePort", URL,
+                "Run your members, branches and renewals on SYNO", URL,
                 List.of("Scan the QR code with your phone camera.",
                         "Fill in your gym, first branch and owner details.",
                         "Wait for approval. You will receive an email when your gym is active.")));

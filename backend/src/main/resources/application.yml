@@ -129,7 +129,7 @@ pulseport:
   mail:
     provider: ${MAIL_PROVIDER:LOGGING}
     from: ${MAIL_FROM:noreply@pulseport.com}
-    from-name: ${MAIL_FROM_NAME:PulsePort}
+    from-name: ${MAIL_FROM_NAME:SYNO}
     log-sensitive-content: false
     brevo:
       api-key: ${BREVO_API_KEY:}

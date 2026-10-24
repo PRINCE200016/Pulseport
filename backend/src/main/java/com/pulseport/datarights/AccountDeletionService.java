@@ -168,7 +168,7 @@ public class AccountDeletionService {
 
         accountStateCache.evictUser(member.getId());
         afterCommit(() -> emailService.sendNotification(oldEmail, "Your account has been deleted",
-                "Hello " + oldName + ",\n\nYour PulsePort account at " + gymName + " has been deleted as you asked. "
+                "Hello " + oldName + ",\n\nYour SYNO account at " + gymName + " has been deleted as you asked. "
                         + "Your health logs, workouts, Buddy chats and personal details have been removed. "
                         + "The gym keeps only its membership payment records, without your name or contact details."));
         return new ProcessedRequest(request.getId(), member.getGymId(), member.getId(), member.getUserCode(),

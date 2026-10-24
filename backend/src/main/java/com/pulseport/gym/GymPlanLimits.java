@@ -43,7 +43,7 @@ public class GymPlanLimits {
      */
     public void requireRoomForActiveMember(Gym gym) {
         SubscriptionPlan plan = currentPlan(gym).orElseThrow(() -> new BusinessException(ErrorCode.PLAN_LIMIT_REACHED,
-                "Your gym has no active subscription. Contact PulsePort to renew."));
+                "Your gym has no active subscription. Contact SYNO to renew."));
         if (plan.getMaxMembers() == null) {
             return;
         }
@@ -62,7 +62,7 @@ public class GymPlanLimits {
      */
     public java.util.OptionalLong remainingMemberSlots(Gym gym) {
         SubscriptionPlan plan = currentPlan(gym).orElseThrow(() -> new BusinessException(ErrorCode.PLAN_LIMIT_REACHED,
-                "Your gym has no active subscription. Contact PulsePort to renew."));
+                "Your gym has no active subscription. Contact SYNO to renew."));
         if (plan.getMaxMembers() == null) {
             return java.util.OptionalLong.empty();
         }
@@ -76,7 +76,7 @@ public class GymPlanLimits {
      */
     public void requireRoomForActiveBranch(Gym gym) {
         SubscriptionPlan plan = currentPlan(gym).orElseThrow(() -> new BusinessException(ErrorCode.PLAN_LIMIT_REACHED,
-                "Your gym has no active subscription. Contact PulsePort to renew."));
+                "Your gym has no active subscription. Contact SYNO to renew."));
         long active = branchRepository.countByGymIdAndStatus(gym.getId(), BranchStatus.ACTIVE);
         if (active >= plan.getMaxBranches()) {
             throw new BusinessException(ErrorCode.PLAN_LIMIT_REACHED,

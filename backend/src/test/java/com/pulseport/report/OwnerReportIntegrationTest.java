@@ -147,7 +147,7 @@ class OwnerReportIntegrationTest extends IntegrationTestSupport {
             MockHttpServletResponse xlsx = download(type, "xlsx");
             assertThat(xlsx.getContentType()).isEqualTo(XLSX);
             assertThat(xlsx.getHeader("Content-Disposition"))
-                    .startsWith("attachment; filename=\"pulseport-gym-" + fx.gymA().gym().getId() + "-" + type + "-")
+                    .startsWith("attachment; filename=\"syno-gym-" + fx.gymA().gym().getId() + "-" + type + "-")
                     .endsWith(".xlsx\"");
             List<Row> rows = rows(xlsx.getContentAsByteArray());
             assertThat(rows.get(0).getCellText(0)).as(type).isIn("Member code", "Branch code");

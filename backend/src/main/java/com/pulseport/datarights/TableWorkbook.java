@@ -27,7 +27,7 @@ public class TableWorkbook {
     private final Workbook workbook;
 
     public TableWorkbook(OutputStream out) {
-        this.workbook = new Workbook(new NonClosing(out), "PulsePort", "1.0");
+        this.workbook = new Workbook(new NonClosing(out), "SYNO", "1.0");
     }
 
     /** Starts a sheet for one table; feed its rows to the returned writer, then call {@link Sheet#finish()}. */

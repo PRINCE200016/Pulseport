@@ -110,7 +110,7 @@ class PlatformSettingsIntegrationTest extends IntegrationTestSupport {
                 .andExpect(status().isOk())
                 .andExpect(content().contentType(MediaType.IMAGE_PNG))
                 .andExpect(header().string("Content-Disposition",
-                        org.hamcrest.Matchers.containsString("pulseport-gym-registration-qr.png")))
+                        org.hamcrest.Matchers.containsString("syno-gym-registration-qr.png")))
                 .andReturn().getResponse().getContentAsByteArray();
 
         BufferedImage image = ImageIO.read(new ByteArrayInputStream(png));

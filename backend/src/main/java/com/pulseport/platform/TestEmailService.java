@@ -51,12 +51,12 @@ public class TestEmailService {
         User admin = userRepository.findById(userId).orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND, "User not found"));
         String provider = mailProperties.provider().name();
         try {
-            emailSender.send(new EmailMessage(admin.getEmail(), "PulsePort - Test email", """
+            emailSender.send(new EmailMessage(admin.getEmail(), "SYNO - Test email", """
                     Hello %s,
 
-                    This is a test email from PulsePort. If you are reading it, email delivery works.
+                    This is a test email from SYNO. If you are reading it, email delivery works.
 
-                    - PulsePort Team
+                    - SYNO Team
                     """.formatted(admin.getFullName()), false));
             return new TestEmailResultDto(true, provider, BrevoApiEmailSender.mask(admin.getEmail()), null);
         } catch (EmailDeliveryException e) {

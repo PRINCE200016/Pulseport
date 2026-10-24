@@ -233,7 +233,7 @@ public class StaffAttendanceService {
                 .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND, "Gym not found"));
         Branch branch = branchId == null ? null : branchService.scopedBranch(branchId);
         String scope = branch != null ? branch.getBranchCode() : gym.getGymCode() != null ? gym.getGymCode() : "gym-" + gym.getId();
-        String fileName = ("pulseport-" + scope + "-staff-payroll-" + payroll.month() + ".xlsx").toLowerCase(Locale.ROOT);
+        String fileName = ("syno-" + scope + "-staff-payroll-" + payroll.month() + ".xlsx").toLowerCase(Locale.ROOT);
         return new PayrollExport(gym.getId(), gym.getName(), fileName, branch == null ? null : branch.getName(), payroll,
                 payroll.staff().size());
     }

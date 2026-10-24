@@ -36,7 +36,7 @@ public class OwnerGymLogoController {
     @DeleteMapping
     @PreAuthorize("hasRole('GYM_OWNER')")
     @Operation(summary = "Remove the gym logo",
-            description = "The app header shows the PulsePort brand again. Idempotent. Audited.")
+            description = "The app header shows the SYNO brand again. Idempotent. Audited.")
     public ApiResponse<GymProfileDto> remove() {
         return ApiResponse.success(gymLogoService.remove(), "Logo removed");
     }

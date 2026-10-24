@@ -68,10 +68,10 @@ public class QrCodeService {
         try {
             PdfWriter.getInstance(document, out);
             document.addTitle(content.headline());
-            document.addCreator("PulsePort");
+            document.addCreator("SYNO");
             document.open();
 
-            document.add(centered("PulsePort", 16, true, BRAND, 10));
+            document.add(centered("SYNO", 16, true, BRAND, 10));
             document.add(centered(content.headline(), 28, true, Color.BLACK, 2));
             if (hasText(content.headlineHindi())) {
                 document.add(centered(content.headlineHindi(), 22, true, Color.BLACK, 10));

@@ -72,9 +72,9 @@ final class StaffBuddyTemplates {
         long blocked = num(f, "gyms_blocked");
         long inactive = num(f, "inactive_gyms_14_days");
         String summary = l.t(
-                "On PulsePort: gym requests waiting %s · renewals due in 15 days %s · in grace %s · blocked %s · no logins for 14 days %s.",
-                "PulsePort पर: %s जिम अनुरोध बाकी, 15 दिनों में %s रिन्यूअल, %s जिम ग्रेस में, %s ब्लॉक, %s जिम में 14 दिनों से कोई लॉगिन नहीं।",
-                "PulsePort par: %s gym requests pending, 15 din mein %s renewals, %s gyms grace mein, %s blocked, %s gyms mein 14 din se koi login nahi.")
+                "On SYNO: gym requests waiting %s · renewals due in 15 days %s · in grace %s · blocked %s · no logins for 14 days %s.",
+                "SYNO पर: %s जिम अनुरोध बाकी, 15 दिनों में %s रिन्यूअल, %s जिम ग्रेस में, %s ब्लॉक, %s जिम में 14 दिनों से कोई लॉगिन नहीं।",
+                "SYNO par: %s gym requests pending, 15 din mein %s renewals, %s gyms grace mein, %s blocked, %s gyms mein 14 din se koi login nahi.")
                 .formatted(l.n(requests), l.n(renewals), l.n(grace), l.n(blocked), l.n(inactive));
         String next = requests > 0 ? l.t("Start with the gym requests.", "जिम अनुरोधों से शुरू करें।", "Gym requests se shuru karo.")
                 : grace > 0 ? l.t("Follow up with the gyms in grace before they are blocked.", "ब्लॉक होने से पहले ग्रेस वाले जिम से बात करें।",

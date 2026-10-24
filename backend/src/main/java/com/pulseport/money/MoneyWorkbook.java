@@ -27,7 +27,7 @@ final class MoneyWorkbook {
 
     static void write(MoneyService.MoneyExport export, OutputStream out) throws IOException {
         Dashboard d = export.dashboard();
-        Workbook wb = new Workbook(out, "PulsePort", "1.0");
+        Workbook wb = new Workbook(out, "SYNO", "1.0");
 
         Worksheet summary = wb.newWorksheet("Summary");
         summary.value(0, 0, SpreadsheetText.safe(export.gymName()));

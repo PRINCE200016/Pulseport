@@ -20,7 +20,7 @@ public record MailProperties(
 ) {
     public MailProperties {
         if (provider == null) provider = MailProvider.LOGGING;
-        if (fromName == null || fromName.isBlank()) fromName = "PulsePort";
+        if (fromName == null || fromName.isBlank()) fromName = "SYNO";
         if (brevo == null) brevo = new Brevo(null, null, null, null);
     }
 

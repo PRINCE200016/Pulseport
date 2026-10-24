@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/v1/owner/subscription")
 @RequiredArgsConstructor
-@Tag(name = "Owner - subscription", description = "The Gym Owner's PulsePort subscription")
+@Tag(name = "Owner - subscription", description = "The Gym Owner's SYNO subscription")
 public class OwnerSubscriptionController {
 
     private final OwnerSubscriptionService ownerSubscriptionService;

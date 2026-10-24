@@ -48,7 +48,7 @@ public class GymDataExportService {
             throw new BusinessException(ErrorCode.INVALID_STATUS_TRANSITION, "The data of this gym has been deleted");
         }
         String scope = gym.getGymCode() != null ? gym.getGymCode() : "gym-" + gym.getId();
-        String fileName = ("pulseport-" + scope + "-export-" + PlatformTime.today(clock) + ".zip").toLowerCase(Locale.ROOT);
+        String fileName = ("syno-" + scope + "-export-" + PlatformTime.today(clock) + ".zip").toLowerCase(Locale.ROOT);
         return new GymExport(gym.getId(), gym.getGymCode(), gym.getName(), Instant.now(clock), fileName);
     }
 
@@ -64,7 +64,7 @@ public class GymDataExportService {
         }
         zip.putNextEntry(new ZipEntry("README.txt"));
         StringBuilder readme = new StringBuilder()
-                .append("PulsePort data export\n")
+                .append("SYNO data export\n")
                 .append("Gym: ").append(export.gymName()).append(" (").append(export.gymCode()).append(")\n")
                 .append("Exported at (UTC): ").append(export.exportedAt()).append("\n\n")
                 .append("One spreadsheet per table; timestamps are UTC (ISO-8601). Password hashes and QR secrets are not included.\n\n")

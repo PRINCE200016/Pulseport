@@ -207,7 +207,7 @@ public class MemberImportService {
     public byte[] template() {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         try {
-            Workbook workbook = new Workbook(out, "PulsePort", "1.0");
+            Workbook workbook = new Workbook(out, "SYNO", "1.0");
             Worksheet members = workbook.newWorksheet("Members");
             for (int c = 0; c < ImportColumns.ALL.size(); c++) {
                 members.value(0, c, ImportColumns.ALL.get(c));
@@ -370,7 +370,7 @@ public class MemberImportService {
     private byte[] errorFile(Map<String, Integer> columns, List<Rejected> rejected) {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         try {
-            Workbook workbook = new Workbook(out, "PulsePort", "1.0");
+            Workbook workbook = new Workbook(out, "SYNO", "1.0");
             Worksheet sheet = workbook.newWorksheet("Rejected rows");
             List<String> headers = new ArrayList<>(ImportColumns.ALL);
             headers.add("row");

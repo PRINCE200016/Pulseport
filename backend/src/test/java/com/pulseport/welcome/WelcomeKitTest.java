@@ -94,7 +94,7 @@ class WelcomeKitTest {
 
         String text = text(bytes, "owner-kit");
         assertThat(text).contains("GYM0007", "Pro Monthly", "Unlimited", "Included", "Your first week", "hello@pulseport.app",
-                "+91 98765 00000", "Grow with PulsePort", "Scan to join Iron Temple", "https://pulseport.app/join/abc123");
+                "+91 98765 00000", "Grow with SYNO", "Scan to join Iron Temple", "https://pulseport.app/join/abc123");
         try (PDDocument document = Loader.loadPDF(bytes)) {
             assertThat(document.getNumberOfPages()).isEqualTo(2);
         }
@@ -160,7 +160,7 @@ class WelcomeKitTest {
         });
 
         service.sendGymApproved(gym());
-        assertThat(sent.get(1).attachments()).singleElement().satisfies(a -> assertThat(a.fileName()).isEqualTo("pulseport-onboarding-kit-gym0007.pdf"));
+        assertThat(sent.get(1).attachments()).singleElement().satisfies(a -> assertThat(a.fileName()).isEqualTo("syno-onboarding-kit-gym0007.pdf"));
 
         service.sendBranchAdminCredentials("neha@example.com", "Neha", "Iron Temple", "Kothrud", "https://pulseport.app/login", "Tmp-Pass-123", false);
         service.sendBranchAdminCredentials("neha@example.com", "Neha", "Iron Temple", "Kothrud", "https://pulseport.app/login", "Tmp-Pass-456", true);

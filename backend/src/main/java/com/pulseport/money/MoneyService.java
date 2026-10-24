@@ -139,7 +139,7 @@ public class MoneyService {
         Gym gym = gym();
         Branch branch = branchId == null ? null : branchService.scopedBranch(branchId);
         String scope = branch != null ? branch.getBranchCode() : gym.getGymCode() != null ? gym.getGymCode() : "gym-" + gym.getId();
-        String fileName = ("pulseport-" + scope + "-money-" + dashboard.month() + ".xlsx").toLowerCase(Locale.ROOT);
+        String fileName = ("syno-" + scope + "-money-" + dashboard.month() + ".xlsx").toLowerCase(Locale.ROOT);
         return new MoneyExport(gym.getId(), gym.getName(), branch == null ? null : branch.getName(), fileName, dashboard);
     }
 

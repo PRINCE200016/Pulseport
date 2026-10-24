@@ -104,7 +104,7 @@ public class OwnerReportService {
         public String fileName() {
             String scope = branchCode != null ? branchCode : gymCode != null ? gymCode : "gym-" + gymId;
             String dates = from == null ? today.toString() : from + "-to-" + to;
-            return ("pulseport-" + scope + "-" + type.slug() + "-" + dates + "." + format.extension()).toLowerCase(Locale.ROOT);
+            return ("syno-" + scope + "-" + type.slug() + "-" + dates + "." + format.extension()).toLowerCase(Locale.ROOT);
         }
     }
 

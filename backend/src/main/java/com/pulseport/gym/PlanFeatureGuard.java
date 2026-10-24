@@ -34,7 +34,7 @@ public class PlanFeatureGuard {
     public void require(Long gymId, PlanFeature feature) {
         if (!has(gymId, feature)) {
             throw new BusinessException(ErrorCode.FEATURE_NOT_IN_PLAN,
-                    "This feature is not part of your gym's PulsePort plan. Contact PulsePort to upgrade.");
+                    "This feature is not part of your gym's SYNO plan. Contact SYNO to upgrade.");
         }
     }
 }

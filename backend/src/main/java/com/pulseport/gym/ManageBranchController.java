@@ -43,7 +43,7 @@ public class ManageBranchController {
     public ResponseEntity<byte[]> qr(@PathVariable Long id) {
         Branch branch = branchService.scopedBranch(id);
         return file(qrCodeService.png(publicUrls.branchJoin(branch.getMemberQrToken()), QrCodeService.DEFAULT_PNG_SIZE),
-                MediaType.IMAGE_PNG, "pulseport-" + fileCode(branch) + "-qr.png");
+                MediaType.IMAGE_PNG, "syno-" + fileCode(branch) + "-qr.png");
     }
 
     @GetMapping("/{id}/qr-poster")
@@ -61,7 +61,7 @@ public class ManageBranchController {
                 List.of("Open your phone camera / अपने फ़ोन का कैमरा खोलें",
                         "Scan the QR code / QR कोड स्कैन करें",
                         "Fill the form and wait for approval / फ़ॉर्म भरें और मंज़ूरी का इंतज़ार करें")));
-        return file(pdf, MediaType.APPLICATION_PDF, "pulseport-" + fileCode(branch) + "-poster.pdf");
+        return file(pdf, MediaType.APPLICATION_PDF, "syno-" + fileCode(branch) + "-poster.pdf");
     }
 
     @GetMapping("/{id}/checkin-qr")
@@ -73,7 +73,7 @@ public class ManageBranchController {
         Branch branch = branchService.scopedBranch(id);
         planFeatureGuard.require(branch.getGymId(), PlanFeature.SELF_CHECK_IN);
         return file(qrCodeService.png(publicUrls.checkIn(branch.getCheckinToken()), QrCodeService.DEFAULT_PNG_SIZE),
-                MediaType.IMAGE_PNG, "pulseport-" + fileCode(branch) + "-check-in-qr.png");
+                MediaType.IMAGE_PNG, "syno-" + fileCode(branch) + "-check-in-qr.png");
     }
 
     @GetMapping("/{id}/checkin-poster")
@@ -91,8 +91,8 @@ public class ManageBranchController {
                 publicUrls.checkIn(branch.getCheckinToken()),
                 List.of("Open your phone camera / अपने फ़ोन का कैमरा खोलें",
                         "Scan the QR code / QR कोड स्कैन करें",
-                        "Sign in to PulsePort, you are checked in / PulsePort में साइन इन करें, आपका चेक-इन हो गया")));
-        return file(pdf, MediaType.APPLICATION_PDF, "pulseport-" + fileCode(branch) + "-check-in-poster.pdf");
+                        "Sign in to SYNO, you are checked in / SYNO में साइन इन करें, आपका चेक-इन हो गया")));
+        return file(pdf, MediaType.APPLICATION_PDF, "syno-" + fileCode(branch) + "-check-in-poster.pdf");
     }
 
     private static String fileCode(Branch branch) {

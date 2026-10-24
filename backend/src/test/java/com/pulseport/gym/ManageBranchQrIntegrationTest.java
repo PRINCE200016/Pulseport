@@ -67,7 +67,7 @@ class ManageBranchQrIntegrationTest extends IntegrationTestSupport {
 
         assertThat(response.getStatus()).isEqualTo(200);
         assertThat(response.getContentType()).isEqualTo(MediaType.IMAGE_PNG_VALUE);
-        assertThat(response.getHeader("Content-Disposition")).contains("pulseport-" + branch.getBranchCode().toLowerCase() + "-qr.png");
+        assertThat(response.getHeader("Content-Disposition")).contains("syno-" + branch.getBranchCode().toLowerCase() + "-qr.png");
         var image = ImageIO.read(new ByteArrayInputStream(response.getContentAsByteArray()));
         String decoded = new MultiFormatReader().decode(new BinaryBitmap(new HybridBinarizer(
                 new BufferedImageLuminanceSource(image))), com.pulseport.report.QrCodeDecodeTest.HINTS).getText();

@@ -68,8 +68,8 @@ class SubscriptionExpiryReminderStep extends PerItemStep<SubscriptionExpiryRemin
         int threshold = threshold(daysLeft, THRESHOLDS);
         String when = daysLeft == 1 ? "tomorrow" : "in " + daysLeft + " days";
         return notificationService.notifyOwner(gym.getId(), NotificationType.GYM_SUBSCRIPTION_EXPIRY, "Subscription ends " + when,
-                "The PulsePort subscription of " + gym.getName() + " ends on " + due.paidUntil()
-                        + ". Contact PulsePort to renew and avoid interruption.",
+                "The SYNO subscription of " + gym.getName() + " ends on " + due.paidUntil()
+                        + ". Contact SYNO to renew and avoid interruption.",
                 "GYM_SUBSCRIPTION_EXPIRY:" + gym.getId() + ":" + due.paidUntil() + ":" + threshold, true);
     }
 

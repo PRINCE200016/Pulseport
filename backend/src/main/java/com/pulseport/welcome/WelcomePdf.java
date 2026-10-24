@@ -133,10 +133,10 @@ public class WelcomePdf {
     // ---- Owner -----------------------------------------------------------------------------
 
     public byte[] owner(GymWelcome w) {
-        return render("Welcome to PulsePort", w.gymCode(), (doc, writer) -> {
-            doc.add(header("PulsePort", "Onboarding kit for " + w.gymName(), null));
+        return render("Welcome to SYNO", w.gymCode(), (doc, writer) -> {
+            doc.add(header("SYNO", "Onboarding kit for " + w.gymName(), null));
             doc.add(spaced(fonts.paragraph("Welcome aboard, " + firstName(w.ownerName()) + "!", 20, true, Color.BLACK), 14, 4));
-            doc.add(spaced(fonts.paragraph(w.gymName() + " is live on PulsePort. Here is your account at a glance and a plan for "
+            doc.add(spaced(fonts.paragraph(w.gymName() + " is live on SYNO. Here is your account at a glance and a plan for "
                     + "your first week.", 11, false, MUTED), 0, 12));
             doc.add(facts(List.of(
                     new String[] {"Gym code", w.gymCode()},
@@ -164,7 +164,7 @@ public class WelcomePdf {
             support.add(new String[] {"Website", marketing.website()});
             doc.add(facts(support));
 
-            doc.add(highlight("Grow with PulsePort",
+            doc.add(highlight("Grow with SYNO",
                     "Know another gym owner? Share your gym code " + w.gymCode() + " or this link: "
                             + marketing.referralUrl(w.gymCode()) + ". When they register with it, we'll know you sent them."));
 
@@ -191,7 +191,7 @@ public class WelcomePdf {
         return render("Branch admin quick start", null, (doc, writer) -> {
             doc.add(header(gymName, "Branch admin quick start · " + branchName, null));
             doc.add(spaced(fonts.paragraph("Welcome to the team, " + firstName(fullName) + "!", 20, true, Color.BLACK), 14, 4));
-            doc.add(spaced(fonts.paragraph("You run " + branchName + " on PulsePort. This page shows where everything is.",
+            doc.add(spaced(fonts.paragraph("You run " + branchName + " on SYNO. This page shows where everything is.",
                     11, false, MUTED), 0, 12));
             doc.add(facts(List.of(new String[] {"Sign in at", loginUrl}, new String[] {"Your email", email},
                     new String[] {"First sign-in", "Use the temporary password from your email; you will choose your own."})));
@@ -219,7 +219,7 @@ public class WelcomePdf {
         Document document = new Document(PageSize.A4, MARGIN, MARGIN, MARGIN, 64);
         try {
             PdfWriter writer = PdfWriter.getInstance(document, out);
-            String footer = "Powered by PulsePort · gym software with Pulsy, an AI workout buddy · " + marketing.referralUrl(gymCode);
+            String footer = "Powered by SYNO · Healthier Members. Stronger Gyms. · " + marketing.referralUrl(gymCode);
             writer.setPageEvent(new PdfPageEventHelper() {
                 @Override
                 public void onEndPage(PdfWriter w, Document d) {
@@ -230,7 +230,7 @@ public class WelcomePdf {
                 }
             });
             document.addTitle(title);
-            document.addCreator("PulsePort");
+            document.addCreator("SYNO");
             document.open();
             body.write(document, writer);
         } catch (DocumentException | IOException e) {

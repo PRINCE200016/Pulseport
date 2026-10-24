@@ -27,7 +27,7 @@ public class XlsxReportSheet implements ReportSheet {
     private int nextRow = 1;
 
     public XlsxReportSheet(OutputStream out, Heading heading, List<Column> columns) {
-        this.workbook = new Workbook(out, "PulsePort", "1.0");
+        this.workbook = new Workbook(out, "SYNO", "1.0");
         this.sheet = workbook.newWorksheet("Report");
         this.columns = columns;
         this.heading = heading;

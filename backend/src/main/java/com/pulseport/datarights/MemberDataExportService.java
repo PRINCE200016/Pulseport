@@ -71,7 +71,7 @@ public class MemberDataExportService {
                 .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND, "Member not found"));
         String gymName = gymRepository.findById(member.getGymId()).map(Gym::getName).orElse("");
         String code = member.getUserCode() != null ? member.getUserCode() : "member-" + member.getId();
-        String fileName = ("pulseport-" + code + "-my-data-" + PlatformTime.today(clock) + "." + format.extension())
+        String fileName = ("syno-" + code + "-my-data-" + PlatformTime.today(clock) + "." + format.extension())
                 .toLowerCase(Locale.ROOT);
         return new MemberExport(member.getId(), member.getGymId(), member.getUserCode(), gymName, format,
                 Instant.now(clock), fileName);

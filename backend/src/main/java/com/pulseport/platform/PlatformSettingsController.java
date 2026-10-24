@@ -67,15 +67,15 @@ public class PlatformSettingsController {
         String url = platformSettingsService.registrationUrl();
         return switch (format.toLowerCase()) {
             case "png" -> file(qrCodeService.png(url, QrCodeService.DEFAULT_PNG_SIZE),
-                    MediaType.IMAGE_PNG, "pulseport-gym-registration-qr.png");
+                    MediaType.IMAGE_PNG, "syno-gym-registration-qr.png");
             case "pdf" -> file(qrCodeService.poster(new PosterContent(
                             "Scan to register your gym",
                             "अपना जिम रजिस्टर करने के लिए स्कैन करें",
-                            "Run your members, branches and renewals on PulsePort", url,
+                            "Run your members, branches and renewals on SYNO", url,
                             List.of("Scan the QR code with your phone camera.",
                                     "Fill in your gym, first branch and owner details.",
                                     "Wait for approval. You will receive an email when your gym is active."))),
-                    MediaType.APPLICATION_PDF, "pulseport-gym-registration-poster.pdf");
+                    MediaType.APPLICATION_PDF, "syno-gym-registration-poster.pdf");
             default -> throw new BusinessException(ErrorCode.VALIDATION_ERROR, "format must be png or pdf",
                     List.of(new ApiResponse.FieldErrorItem("format", "Must be png or pdf")));
         };

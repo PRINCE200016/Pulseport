@@ -108,7 +108,7 @@ class MoneyIntegrationTest extends IntegrationTestSupport {
 
         mockMvc.perform(get("/api/v1/owner/money/export").header("Authorization", owner))
                 .andExpect(status().isOk())
-                .andExpect(header().string("Content-Disposition", startsWith("attachment; filename=\"pulseport-")));
+                .andExpect(header().string("Content-Disposition", startsWith("attachment; filename=\"syno-")));
     }
 
     @Test

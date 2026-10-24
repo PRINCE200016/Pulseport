@@ -98,7 +98,7 @@ public class GymStatusService {
             case ACTIVE -> {
                 if (from == GymStatus.PENDING) {
                     notificationService.notifyOwner(gym.getId(), NotificationType.GYM_APPROVED, "Your gym is approved",
-                            gym.getName() + " is now live on PulsePort.", "GYM_APPROVED:" + gym.getId(), false);
+                            gym.getName() + " is now live on SYNO.", "GYM_APPROVED:" + gym.getId(), false);
                 } else {
                     notificationService.notifyOwner(gym.getId(), NotificationType.GYM_STATUS_CHANGED, "Service restored",
                             gym.getName() + " is active again.", key, true);
@@ -108,15 +108,15 @@ public class GymStatusService {
                     "Registration not approved", "The registration of " + gym.getName() + " was not approved. Reason: "
                             + gym.getRejectionReason(), "GYM_REJECTED:" + gym.getId(), false);
             case GRACE -> notificationService.notifyOwner(gym.getId(), NotificationType.GYM_STATUS_CHANGED, "Subscription expired",
-                    "The PulsePort subscription of " + gym.getName() + " has expired. Service continues during the grace "
+                    "The SYNO subscription of " + gym.getName() + " has expired. Service continues during the grace "
                             + "period; renew to avoid interruption.", key, true);
             case ON_HOLD -> notificationService.notifyOwner(gym.getId(), NotificationType.GYM_STATUS_CHANGED, "Service on hold",
-                    gym.getName() + " has been put on hold. Contact PulsePort for details.", key, true);
+                    gym.getName() + " has been put on hold. Contact SYNO for details.", key, true);
             case BLOCKED -> notificationService.notifyOwner(gym.getId(), NotificationType.GYM_STATUS_CHANGED, "Service blocked",
-                    gym.getName() + " is blocked. Members and staff cannot use PulsePort until it is renewed or reactivated.",
+                    gym.getName() + " is blocked. Members and staff cannot use SYNO until it is renewed or reactivated.",
                     key, true);
             case DELETION_SCHEDULED -> notificationService.notifyOwner(gym.getId(), NotificationType.GYM_STATUS_CHANGED,
-                    "Deletion scheduled", "The data of " + gym.getName() + " is scheduled for deletion. Contact PulsePort to stop it.",
+                    "Deletion scheduled", "The data of " + gym.getName() + " is scheduled for deletion. Contact SYNO to stop it.",
                     key, true);
             default -> {
                 // PENDING and DELETED: nobody to tell

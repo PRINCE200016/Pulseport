@@ -339,7 +339,7 @@ class OpenApiDocumentationIntegrationTest extends IntegrationTestSupport {
         JsonNode spec = spec();
         assertThat(spec.at("/components/securitySchemes/bearerAuth/scheme").asText()).isEqualTo("bearer");
         assertThat(spec.at("/components/securitySchemes/cronKey/name").asText()).isEqualTo("X-Cron-Key");
-        assertThat(spec.at("/info/title").asText()).isEqualTo("PulsePort API");
+        assertThat(spec.at("/info/title").asText()).isEqualTo("SYNO API");
 
         operations(spec).forEach((key, op) -> {
             if (key.contains("/api/v1/test/")) {

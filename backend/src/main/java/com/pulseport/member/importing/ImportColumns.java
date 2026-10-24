@@ -24,7 +24,7 @@ public final class ImportColumns {
     public static final List<String> RULES = List.of(
             "Required. 2 to 120 characters",
             "Required. 10-digit Indian mobile number; unique within the gym",
-            "Required. Valid email; unique across PulsePort",
+            "Required. Valid email; unique across SYNO",
             "Optional. MALE, FEMALE or OTHER",
             "Optional. YYYY-MM-DD",
             "Required. Exact name of an active membership plan valid at the branch",

@@ -59,7 +59,7 @@ public class OpenApiConfig {
     public OpenAPI pulsePortOpenApi() {
         return new OpenAPI()
                 .info(new Info()
-                        .title("PulsePort API")
+                        .title("SYNO API")
                         .version("v1")
                         .description("""
                                 Multi-tenant gym management API. Every response uses the envelope \

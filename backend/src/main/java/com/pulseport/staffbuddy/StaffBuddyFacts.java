@@ -94,7 +94,7 @@ public class StaffBuddyFacts {
         counts.put(StaffBuddyAction.BLOCKED_GYMS, byStatus.getOrDefault(GymStatus.BLOCKED, 0L));
         counts.put(StaffBuddyAction.INACTIVE_GYMS, d.inactiveGyms());
         counts.put(StaffBuddyAction.AI_USAGE, d.aiUsage().today());
-        return new Facts(Role.PLATFORM_ADMIN, d.asOf(), "PulsePort", null, f, Map.of(), counts);
+        return new Facts(Role.PLATFORM_ADMIN, d.asOf(), "SYNO", null, f, Map.of(), counts);
     }
 
     private Facts gym(Role role, Long requestedBranchId) {

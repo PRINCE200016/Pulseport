@@ -42,7 +42,7 @@ public class ManageMemberImportController {
     @PreAuthorize("hasAnyRole('GYM_OWNER', 'BRANCH_ADMIN')")
     @Operation(summary = "Import template (.xlsx)", description = "The Members sheet with the column headers and an Instructions sheet.")
     public ResponseEntity<byte[]> template() {
-        return xlsx(memberImportService.template(), "pulseport-member-import-template.xlsx");
+        return xlsx(memberImportService.template(), "syno-member-import-template.xlsx");
     }
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -74,7 +74,7 @@ public class ManageMemberImportController {
     public ResponseEntity<byte[]> errors(@PathVariable String id) {
         byte[] content = errorFiles.get(id, TenantContext.getGymId())
                 .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND, "This error file is no longer available"));
-        return xlsx(content, "pulseport-import-errors.xlsx");
+        return xlsx(content, "syno-import-errors.xlsx");
     }
 
     private static ResponseEntity<byte[]> xlsx(byte[] content, String filename) {

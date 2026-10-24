@@ -56,7 +56,7 @@ public class PdfReportSheet implements ReportSheet {
             }
         });
         document.addTitle(heading.title());
-        document.addCreator("PulsePort");
+        document.addCreator("SYNO");
         document.open();
         document.add(fonts.paragraph(heading.gymName(), 14, true, Color.BLACK));
         document.add(fonts.paragraph(heading.title(), 11, true, BRAND));

@@ -37,7 +37,7 @@ public class MeDataRightsController {
     @GetMapping("/data-export")
     @PreAuthorize("hasRole('MEMBER')")
     @Operation(summary = "Download my data (JSON or XLSX)",
-            description = "Everything PulsePort stores about the member: account, profile and consents, memberships, daily logs "
+            description = "Everything SYNO stores about the member: account, profile and consents, memberships, daily logs "
                     + "(with sleep times), workouts, weights, badges, visits, transfers, Buddy chats, recaps and usage, "
                     + "notifications and deletion requests. JSON (default) or XLSX with one sheet per table. Timestamps are "
                     + "UTC. Never includes the password hash. Audited (MEMBER_DATA_EXPORTED).")
