@@ -6,6 +6,7 @@ h2.pp-announcement__title { white-space: normal; overflow-wrap: anywhere; }
 
 /* Attendance desk (Design.md 7.3): one large input and the check-in button */
 .pp-attendance-filters { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.pp-attendance-filters[hidden] { display: none; }
 .pp-attendance-filters .ant-select, .pp-attendance-filters .ant-picker { width: 100%; }
 @media (min-width: 768px) { .pp-attendance-filters { grid-template-columns: repeat(2, minmax(0, 240px)); } }
 .pp-attendance-desk { display: flex; flex-direction: column; gap: 8px; padding: 16px; }
