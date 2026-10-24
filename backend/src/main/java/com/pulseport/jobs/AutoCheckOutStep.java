@@ -45,8 +45,7 @@ public class AutoCheckOutStep implements DailyJobStep {
 
     @Override
     public StepResult run(LocalDate today) {
-        Integer closed = transaction.execute(tx -> attendanceRepository.autoCheckOut(AttendanceRules.openSince(clock.instant()),
-                AttendanceRules.AUTO_OUT_MINUTES));
+        Integer closed = transaction.execute(tx -> attendanceRepository.autoCheckOut(AttendanceRules.openSince(clock.instant())));
         int count = closed == null ? 0 : closed;
         return new StepResult(NAME, count, count, 0, 0, List.of());
     }
