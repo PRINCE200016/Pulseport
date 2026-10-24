@@ -10,6 +10,8 @@ import { GymBrandSlot } from '../components/brand/GymBrandSlot';
 import { initials } from '../components/AccountSheet';
 import { useRouteEnter } from '../components/motion/useRouteEnter';
 import { useHealthSyncOnOpen } from '../native/healthSync';
+import { TopbarBack } from '../components/nav/TopbarBack';
+import { useChromeBack } from '../app/chrome';
 import './shell.css';
 import '../i18n/strings/member';
 
@@ -18,7 +20,7 @@ const TABS = [
   { to: '/app/log', labelKey: 'nav.log', icon: <PlusOutlined />, className: 'pp-bottomnav__item--log' },
   { to: '/app/buddy', labelKey: 'nav.buddy', icon: <CommentOutlined /> },
   { to: '/app/progress', labelKey: 'nav.progress', icon: <LineChartOutlined /> },
-  { to: '/app/me', labelKey: 'nav.profile', icon: <UserOutlined /> },
+  { to: '/app/me', labelKey: 'nav.me', icon: <UserOutlined /> },
 ];
 
 /**
@@ -32,6 +34,9 @@ export const MemberLayout = () => {
   const user = useAuthStore((s) => s.user);
   const active = (to: string) => (to === '/app' ? pathname === '/app' : pathname === to || pathname.startsWith(`${to}/`));
   const current = TABS.find((tab) => active(tab.to));
+  // Screens that are not a tab show a back arrow in place of the gym brand (D63)
+  const onTab = TABS.some((tab) => pathname === tab.to);
+  const back = useChromeBack();
   // Android app with Sync from phone on: send the phone's data when the app opens (M7.12)
   useHealthSyncOnOpen();
 
@@ -46,10 +51,16 @@ export const MemberLayout = () => {
       </a>
       <div className="pp-shell__column">
         <header className="pp-topbar">
-          {/* Gym logo and name when the gym has them (Design.md 2.3, 8.8) */}
-          <Link to="/app" className="pp-topbar__title" aria-label={t('nav.homeLink')}>
-            <GymBrandSlot />
-          </Link>
+          {onTab ? (
+            /* Gym logo and name when the gym has them (Design.md 2.3, 8.8) */
+            <Link to="/app" className="pp-topbar__title" aria-label={t('nav.homeLink')}>
+              <GymBrandSlot />
+            </Link>
+          ) : (
+            <span className="pp-topbar__title">
+              <TopbarBack to={back} home="/app" />
+            </span>
+          )}
           <NotificationBell to="/app/notifications" />
           <Link to="/app/me" className="pp-icon-btn pp-pressable" aria-label={t('nav.profile')}>
             <span className="pp-avatar" aria-hidden="true">

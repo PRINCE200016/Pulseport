@@ -301,3 +301,14 @@ a.pp-staff-card__title { text-decoration: none; }
 @media (max-width: 480px) {
   .pp-wa-card__actions .pp-wa-button { width: 100%; }
 }
+
+/* Find a member on the staff Home (D63) */
+.pp-finder { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.pp-finder__label { font-weight: 600; font-size: 16px; }
+.pp-finder__results { display: flex; flex-direction: column; gap: 8px; padding: 8px; border-radius: var(--pp-radius-md); background: var(--pp-surface); border: 1px solid var(--pp-border); }
+.pp-finder__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.pp-finder__row { display: flex; flex-direction: column; gap: 2px; padding: 10px 8px; border-radius: var(--pp-radius-sm); color: var(--pp-text); text-decoration: none; min-height: var(--pp-touch); }
+.pp-finder__row:hover, .pp-finder__row:visited { color: var(--pp-text); }
+.pp-finder__name { font-weight: 600; overflow-wrap: anywhere; }
+.pp-finder__meta { font-size: 13px; color: var(--pp-text-secondary); overflow-wrap: anywhere; }
+.pp-finder__empty { margin: 4px 8px; }

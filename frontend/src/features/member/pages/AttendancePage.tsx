@@ -21,7 +21,7 @@ export const AttendancePage = () => {
 
   return (
     <div className="pp-member-page">
-      <PageHeader title={t('member.attendance.title')} back="/app/me" />
+      <PageHeader title={t('member.attendance.title')} back="/app" />
       {query.isLoading ? (
         <PageSkeleton variant="list" />
       ) : query.error ? (

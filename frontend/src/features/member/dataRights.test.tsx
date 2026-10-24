@@ -13,6 +13,7 @@ import { signIn } from '../../test/render';
 import { GymBrandSlot } from '../../components/brand/GymBrandSlot';
 import { DataPage } from './pages/DataPage';
 import { MeHubPage } from './pages/MeHubPage';
+import { FeatureTiles } from './components/FeatureTiles';
 
 configure({ asyncUtilTimeout: 10000 });
 // Typing into dialogs is slow on a busy machine; the default 5 s is too tight for these flows
@@ -176,7 +177,7 @@ describe('Profile hub', () => {
     expect(screen.queryByRole('link', { name: /Directions to/ })).not.toBeInTheDocument();
   });
 
-  it('gives directions to the member’s branch when it has a location (D52)', async () => {
+  it('gives directions to the member’s branch from a Home tile when it has a location (D52, D63)', async () => {
     useServer((c) => {
       if (c.url === '/me/profile')
         return {
@@ -191,9 +192,9 @@ describe('Profile hub', () => {
       if (c.url === '/me/home') return { data: { streak: 0 } };
       return undefined;
     });
-    renderAt(<MeHubPage />, '/app/me');
+    renderAt(<FeatureTiles />, '/app');
 
-    const link = await screen.findByRole('link', { name: /Directions to Kothrud.*12 MG Road, Pune/ });
+    const link = await screen.findByRole('link', { name: /Directions.*Find Kothrud on the map/ });
     expect(link).toHaveAttribute('href', 'https://www.google.com/maps/dir/?api=1&destination=18.52043,73.856744');
     expect(link).toHaveAttribute('rel', 'noopener noreferrer');
   });

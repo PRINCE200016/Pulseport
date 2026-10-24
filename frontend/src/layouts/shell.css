@@ -292,3 +292,6 @@
 
 /* Rail and sider start below the status bar (edge-to-edge app in landscape or on tablets) */
 .pp-rail, .pp-shell--admin .pp-sider { padding-top: var(--pp-safe-top); }
+
+/* Back arrow as a button (history back, D63) */
+button.pp-topbar__back { border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }

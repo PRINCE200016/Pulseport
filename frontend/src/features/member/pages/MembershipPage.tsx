@@ -24,7 +24,7 @@ export const MembershipPage = () => {
 
   return (
     <div className="pp-member-page">
-      <PageHeader title={t('member.membership.title')} back="/app/me" />
+      <PageHeader title={t('member.membership.title')} back="/app" />
       {query.isLoading ? (
         <PageSkeleton variant="detail" />
       ) : query.error || !data ? (

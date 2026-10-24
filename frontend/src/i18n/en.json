@@ -71,7 +71,11 @@
       "insights": "Reports and insights",
       "catalogue": "Catalogue",
       "setup": "Gym setup",
-      "settings": "Settings"
+      "settings": "Settings",
+      "people": "People",
+      "desk": "Daily desk",
+      "grow": "Grow",
+      "money": "Money and insights"
     },
     "enquiries": "Enquiries",
     "training": "Personal training",
@@ -81,7 +85,33 @@
     "staffAttendance": "Staff attendance",
     "money": "Money",
     "whatsapp": "WhatsApp reminders",
-    "pressBackToExit": "Press back again to exit"
+    "pressBackToExit": "Press back again to exit",
+    "me": "Me",
+    "desc": {
+      "members": "Find, add and manage members",
+      "enquiries": "People who asked about joining",
+      "inactiveMembers": "Members who stopped logging",
+      "transfers": "Members moved between branches",
+      "bulkImport": "Add many members from Excel",
+      "deleteRequests": "Members who asked to delete their data",
+      "qrPoster": "Print the join and check-in QR",
+      "classes": "Weekly classes and bookings",
+      "training": "Trainers and personal training packages",
+      "staffAttendance": "Staff check-in, leave and payroll",
+      "pulsy": "Your daily brief from Pulsy",
+      "whatsapp": "Send reminders in one tap",
+      "referrals": "Friends members brought, and rewards",
+      "announcements": "News for your members",
+      "fitPlans": "Workout and diet plans to give members",
+      "money": "What you collected and what is due",
+      "reports": "Download reports",
+      "branches": "Branches, QR codes and locations",
+      "branchAdmins": "People who run each branch",
+      "membershipPlans": "Plans, prices and benefits",
+      "gymProfile": "Name, logo and contact details",
+      "gymPage": "The page people see when they scan your QR",
+      "mySubscription": "Your SYNO plan and payments"
+    }
   },
   "roles": {
     "PLATFORM_ADMIN": "Platform admin",

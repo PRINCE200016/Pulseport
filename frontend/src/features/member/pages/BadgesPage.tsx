@@ -76,7 +76,7 @@ export const BadgesPage = () => {
 
   return (
     <div className="pp-member-page">
-      <PageHeader title={t('member.badges.title')} back="/app/me" />
+      <PageHeader title={t('member.badges.title')} back="/app" />
       {query.isLoading ? (
         <PageSkeleton variant="detail" />
       ) : query.error || !data ? (

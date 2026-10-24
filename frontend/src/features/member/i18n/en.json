@@ -526,6 +526,36 @@
       "doneVisit": "In {{in}}, out {{out}}",
       "doneVisitAuto": "In {{in}}, out {{out}} (auto)",
       "doneToday": "You have already visited today. See you tomorrow!"
+    },
+    "tiles": {
+      "title": "Your gym",
+      "plan": "My plan",
+      "planHint": "Today's workout and meals",
+      "planToday": "Today: {{day}}",
+      "classes": "Classes",
+      "classesHint": "Book a group class",
+      "membership": "Membership",
+      "membershipHint": "Your plan and renewal",
+      "membershipUntil": "Paid until {{date}}",
+      "attendance": "Attendance",
+      "attendanceHint": "Your gym visits",
+      "invite": "Invite friends",
+      "inviteHint": "Share your link, get free days",
+      "goals": "Goals",
+      "goalsHint": "Steps, sleep and water targets",
+      "badges": "Badges",
+      "badgesHint": "Streaks and badges you earned",
+      "announcements": "Announcements",
+      "announcementsHint": "News from your gym",
+      "directions": "Directions",
+      "directionsHint": "Find {{branch}} on the map",
+      "sync": "Sync from phone",
+      "syncHint": "Count steps and sleep automatically"
+    },
+    "ended": {
+      "title": "Your membership has ended",
+      "body": "Contact your gym to renew. Your history stays safe.",
+      "see": "See membership"
     }
   }
 }

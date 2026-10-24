@@ -526,6 +526,36 @@
       "doneVisit": "{{in}} पर अंदर, {{out}} पर बाहर",
       "doneVisitAuto": "{{in}} पर अंदर, {{out}} पर बाहर (अपने आप)",
       "doneToday": "आज आप आ चुके हैं। कल मिलते हैं!"
+    },
+    "tiles": {
+      "title": "आपका जिम",
+      "plan": "मेरा प्लान",
+      "planHint": "आज का वर्कआउट और खाना",
+      "planToday": "आज: {{day}}",
+      "classes": "क्लासेज़",
+      "classesHint": "ग्रुप क्लास बुक करें",
+      "membership": "मेंबरशिप",
+      "membershipHint": "आपका प्लान और रिन्यूअल",
+      "membershipUntil": "{{date}} तक भुगतान",
+      "attendance": "हाज़िरी",
+      "attendanceHint": "आपकी जिम विज़िट",
+      "invite": "दोस्तों को बुलाएं",
+      "inviteHint": "लिंक शेयर करें, मुफ़्त दिन पाएं",
+      "goals": "लक्ष्य",
+      "goalsHint": "कदम, नींद और पानी के लक्ष्य",
+      "badges": "बैज",
+      "badgesHint": "आपकी स्ट्रीक और बैज",
+      "announcements": "घोषणाएं",
+      "announcementsHint": "आपके जिम की ख़बरें",
+      "directions": "रास्ता",
+      "directionsHint": "मैप पर {{branch}} खोजें",
+      "sync": "फ़ोन से सिंक",
+      "syncHint": "कदम और नींद अपने आप गिनें"
+    },
+    "ended": {
+      "title": "आपकी मेंबरशिप ख़त्म हो गई है",
+      "body": "रिन्यू करने के लिए अपने जिम से संपर्क करें। आपका पुराना डेटा सुरक्षित है।",
+      "see": "मेंबरशिप देखें"
     }
   }
 }
