@@ -545,3 +545,12 @@
 .pp-phone-sync__reads { margin: 8px 0; padding-inline-start: 20px; }
 .pp-from-phone { display: flex; align-items: center; gap: 4px; }
 .pp-log__phone { margin: 0; font-size: 13px; }
+
+/* Punch in / out on Home (M7.13) */
+.pp-punch { display: flex; flex-direction: column; gap: 12px; padding: 16px; }
+.pp-punch--in { box-shadow: inset 4px 0 0 var(--pp-success); }
+.pp-punch__text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.pp-punch__title { margin: 0; font-size: 18px; line-height: 24px; font-weight: 600; }
+.pp-punch__status { margin: 0; font-size: 15px; color: var(--pp-text); }
+.pp-punch__reason { margin: 0; color: var(--pp-text-secondary); }
+.pp-punch__hint { margin: 0; font-size: 13px; color: var(--pp-text-secondary); display: flex; align-items: center; gap: 6px; }

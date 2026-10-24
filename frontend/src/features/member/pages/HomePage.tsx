@@ -15,6 +15,7 @@ import { BuddyCard } from '../components/Buddy';
 import { StreakTrace } from '../components/StreakTrace';
 import { MetricChip, TodayPulse } from '../components/TodayPulse';
 import { MembershipAlert } from '../components/MembershipAlert';
+import { PunchCard } from '../components/PunchCard';
 import { ConsentCard } from '../components/Consent';
 import { GlassIcon } from '../components/inputs';
 import { InstallApp } from '../components/InstallApp';
@@ -82,6 +83,8 @@ export const HomePage = () => {
           <p className="pp-home__date">{formatDay(data.date)}</p>
         </header>
       </HeroBanner>
+
+      <PunchCard />
 
       {data.membership?.alert && (
         <MembershipAlert state={data.membership.state} daysLeft={data.membership.daysLeft} paidUntil={data.membership.paidUntil} />

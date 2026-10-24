@@ -1,0 +1,120 @@
+import { useEffect, useState } from 'react';
+import { App, Button } from 'antd';
+import { LoginOutlined, LogoutOutlined, QrcodeOutlined } from '@ant-design/icons';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
+import { http } from '../../../api/http';
+import { toApiError } from '../../../api/errors';
+import { minutesSince, type CurrentAttendance, type PunchVisit } from '../../../api/attendance';
+import i18n from '../../../i18n/i18n';
+import { formatMinutes, toDate } from '../../../utils/format';
+import '../member.css';
+
+export const punchKeys = { current: ['me', 'attendance', 'current'] as const };
+
+const time = (iso?: string) =>
+  iso ? new Intl.DateTimeFormat(i18n.resolvedLanguage === 'hi' ? 'hi-IN' : 'en-IN', { hour: 'numeric', minute: '2-digit' }).format(toDate(iso)) : '';
+
+/** The current time, ticking every 30 s while mounted, for the "35 min" counter. */
+const useNow = () => {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 30_000);
+    return () => window.clearInterval(timer);
+  }, []);
+  return now;
+};
+
+/**
+ * Punch in / Punch out on member Home (M7.13). Out: a big Punch in button (the branch QR still
+ * works). In: since when and for how long, with Punch out. A visit counts as inside for
+ * autoOutMinutes without a punch-out. Hidden when the gym's plan has no attendance.
+ */
+export const PunchCard = () => {
+  const { t } = useTranslation();
+  const { message } = App.useApp();
+  const client = useQueryClient();
+  const now = useNow();
+  const current = useQuery({
+    queryKey: punchKeys.current,
+    queryFn: () => http.get<CurrentAttendance>('/me/attendance/current'),
+    refetchOnWindowFocus: true,
+  });
+
+  const refresh = () => {
+    void client.invalidateQueries({ queryKey: punchKeys.current });
+    // Attendance history and Home streak-like views
+    void client.invalidateQueries({ queryKey: ['me', 'attendance'] });
+  };
+  const setVisit = (visit: PunchVisit | undefined) =>
+    client.setQueryData<CurrentAttendance>(punchKeys.current, (old) =>
+      old ? { ...old, visit, punchInAllowed: !visit && !old.reason } : old,
+    );
+
+  const punchIn = useMutation({
+    mutationFn: () => http.post<PunchVisit>('/me/attendance/punch-in'),
+    onSuccess: (visit) => {
+      setVisit(visit);
+      void message.success(t('member.punch.inDone', { time: time(visit.checkInAt) }), 2.5);
+      refresh();
+    },
+    onError: (error) => {
+      void message.error(toApiError(error).message ?? t('errors.generic'), 5);
+      refresh();
+    },
+  });
+
+  const punchOut = useMutation({
+    mutationFn: () => http.post<PunchVisit>('/me/attendance/punch-out'),
+    onSuccess: () => {
+      setVisit(undefined);
+      void message.success(t('member.punch.outDone'), 2.5);
+      refresh();
+    },
+    onError: (error) => {
+      // 422: the visit was already counted out (auto-out after 3 hours, or by the desk)
+      if (toApiError(error).code === 'INVALID_STATUS_TRANSITION') void message.info(t('member.punch.alreadyOut'), 4);
+      else void message.error(toApiError(error).message ?? t('errors.generic'), 5);
+      refresh();
+    },
+  });
+
+  const data = current.data;
+  if (!data || data.reason === 'FEATURE_OFF') return null;
+  const visit = data.visit;
+  const busy = punchIn.isPending || punchOut.isPending;
+
+  return (
+    <section className={`pp-member-card pp-punch${visit ? ' pp-punch--in' : ''}`} aria-labelledby="pp-punch-title">
+      <div className="pp-punch__text">
+        <h2 id="pp-punch-title" className="pp-punch__title">
+          {visit ? t('member.punch.inTitle') : t('member.punch.outTitle')}
+        </h2>
+        {visit ? (
+          <p className="pp-punch__status pp-stat" role="status">
+            {t('member.punch.since', { time: time(visit.checkInAt), duration: formatMinutes(minutesSince(visit.checkInAt, now)) })}
+          </p>
+        ) : data.reason ? (
+          <p className="pp-punch__reason">{t(`member.punch.reason.${data.reason}`)}</p>
+        ) : null}
+      </div>
+      {visit ? (
+        <>
+          <Button size="large" block icon={<LogoutOutlined />} loading={punchOut.isPending} disabled={busy} onClick={() => punchOut.mutate()}>
+            {t('member.punch.out')}
+          </Button>
+          <p className="pp-punch__hint">{t('member.punch.autoOut', { count: Math.round((data.autoOutMinutes ?? 180) / 60) })}</p>
+        </>
+      ) : data.punchInAllowed ? (
+        <>
+          <Button type="primary" size="large" block icon={<LoginOutlined />} loading={punchIn.isPending} disabled={busy} onClick={() => punchIn.mutate()}>
+            {t('member.punch.in')}
+          </Button>
+          <p className="pp-punch__hint">
+            <QrcodeOutlined aria-hidden="true" /> {t('member.punch.qrHint')}
+          </p>
+        </>
+      ) : null}
+    </section>
+  );
+};
