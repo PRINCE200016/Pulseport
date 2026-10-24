@@ -185,11 +185,11 @@ a.pp-staff-card__title { text-decoration: none; }
   border: 1px solid var(--pp-border);
   border-radius: var(--pp-radius-md);
   background: #FFFFFF;
-  color: #17162B;
+  color: #0B2B3A;
   text-align: center;
 }
 .pp-qr-poster__headline { margin: 0; font-family: var(--pp-font-display); font-size: 28px; line-height: 34px; font-weight: 600; }
-.pp-qr-poster__branch { margin: 0; color: #545372; overflow-wrap: anywhere; }
+.pp-qr-poster__branch { margin: 0; color: #3F5862; overflow-wrap: anywhere; }
 .pp-qr-poster__img { width: 64%; height: auto; aspect-ratio: 1; }
 .pp-qr-poster__steps { color: #545372; font-size: 13px; line-height: 18px; max-width: 32ch; }
 .pp-qr-actions { display: flex; flex-direction: column; gap: 12px; }

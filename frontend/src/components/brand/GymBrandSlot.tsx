@@ -7,7 +7,7 @@ import './brand.css';
 
 /**
  * The member header's brand (Design.md 2.3, 8.8): the gym's logo and name when the gym has a logo,
- * the PulsePort mark with the gym name when it has none, and the full PulsePort lockup when the gym
+ * the SYNO mark with the gym name when it has none, and the full SYNO lockup when the gym
  * is unknown or the image cannot load. The login response carries no branding, so the fields come
  * from GET /auth/me (cached for the session).
  */

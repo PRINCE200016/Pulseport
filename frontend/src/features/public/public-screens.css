@@ -315,10 +315,10 @@ fieldset.pp-form-group > legend + * { clear: both; }
 .pp-hero--photo .pp-hero__title { color: #FFFFFF; }
 .pp-hero--photo .pp-hero__sub { color: rgba(255, 255, 255, 0.88); }
 .pp-hero--photo .pp-button-link,
-:root[data-theme='dark'] .pp-hero--photo .pp-button-link { background: #C2410C; color: #FFFFFF; box-shadow: 0 8px 20px rgba(194, 65, 12, 0.35); }
+:root[data-theme='dark'] .pp-hero--photo .pp-button-link { background: #15803D; color: #FFFFFF; box-shadow: 0 8px 20px rgba(21, 128, 61, 0.35); }
 .pp-hero--photo .pp-landing__secondary { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.6); color: #FFFFFF; }
 @media (hover: hover) and (pointer: fine) {
-  .pp-hero--photo .pp-button-link:hover, :root[data-theme='dark'] .pp-hero--photo .pp-button-link:hover { background: #9A3412; color: #FFFFFF; }
+  .pp-hero--photo .pp-button-link:hover, :root[data-theme='dark'] .pp-hero--photo .pp-button-link:hover { background: #166534; color: #FFFFFF; }
   .pp-hero--photo .pp-landing__secondary:hover { border-color: #FFFFFF; color: #FFFFFF; background: rgba(255, 255, 255, 0.16); }
 }
 .pp-hero--photo .pp-preview__frame { background: var(--pp-bg); box-shadow: var(--pp-shadow-lg); border: 0; color: var(--pp-text); }

@@ -9,7 +9,7 @@ const serverUrl = process.env.CAP_SERVER_URL ?? 'https://pulseport-rho.vercel.ap
 
 const config: CapacitorConfig = {
   appId: 'com.pulseport.app',
-  appName: 'PulsePort',
+  appName: 'SYNO',
   webDir: 'dist',
   server: {
     url: `${serverUrl.replace(/\/$/, '')}/app`,

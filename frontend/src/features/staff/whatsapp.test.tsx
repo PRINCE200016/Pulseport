@@ -128,7 +128,7 @@ describe('WhatsApp reminders (M7.11)', () => {
     const adapter = useServer('BRANCH_ADMIN', () => undefined, []);
     renderAt('BRANCH_ADMIN', '/whatsapp');
     await waitFor(() => expect(adapter.mock.calls.some(([c]) => c.url === '/auth/me')).toBe(true));
-    expect(await screen.findByText('Ask the gym owner to upgrade the PulsePort plan to use this.')).toBeInTheDocument();
+    expect(await screen.findByText('Ask the gym owner to upgrade the SYNO plan to use this.')).toBeInTheDocument();
     expect(screen.queryByText('No renewals due in the next 7 days')).not.toBeInTheDocument();
   });
 });

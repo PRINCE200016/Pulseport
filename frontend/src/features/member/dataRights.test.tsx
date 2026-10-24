@@ -105,7 +105,7 @@ describe('Your data: account deletion', () => {
     renderAt(<DataPage />);
 
     expect(await screen.findByRole('button', { name: 'Request account deletion' })).toBeInTheDocument();
-    expect(screen.queryByText(/Can't reach PulsePort/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Can't reach SYNO/)).not.toBeInTheDocument();
   });
 
   it('a pending request hides the form', async () => {
@@ -140,7 +140,7 @@ describe('GymBrandSlot', () => {
     expect(document.querySelector('img.pp-gym-brand__logo')?.getAttribute('src')).toBe('https://res.cloudinary.com/x/logo.png');
   });
 
-  it('falls back to the PulsePort mark when the logo cannot load, and to the full lockup without a gym', async () => {
+  it('falls back to the SYNO mark when the logo cannot load, and to the full lockup without a gym', async () => {
     useServer((c) =>
       c.url === '/auth/me' ? { data: { id: 1, role: 'MEMBER', fullName: 'Rahul', gymName: 'Iron Temple', gymLogoUrl: 'https://res.cloudinary.com/x/broken.png' } } : undefined,
     );
@@ -152,7 +152,7 @@ describe('GymBrandSlot', () => {
     expect(screen.getByText('Iron Temple')).toBeInTheDocument();
   });
 
-  it('keeps the PulsePort lockup when /auth/me has no gym', async () => {
+  it('keeps the SYNO lockup when /auth/me has no gym', async () => {
     useServer((c) => (c.url === '/auth/me' ? { data: { id: 1, role: 'MEMBER', fullName: 'Rahul' } } : undefined));
     renderAt(<GymBrandSlot />, '/app');
 

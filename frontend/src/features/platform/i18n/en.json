@@ -43,7 +43,7 @@
     "requests": {
       "title": "Gym requests",
       "empty": "No gym requests.",
-      "emptyHint": "New registrations from the PulsePort QR appear here.",
+      "emptyHint": "New registrations from the SYNO QR appear here.",
       "openQr": "Open registration QR",
       "select": "Select a request to review it.",
       "submitted": "Submitted {{when}}",

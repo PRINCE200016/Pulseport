@@ -285,7 +285,7 @@
 }
 .pp-rail .pp-bottomnav__item { border-radius: var(--pp-radius-md); }
 .pp-sheet-row { transition: background-color var(--pp-dur-fast) var(--pp-ease-out); }
-/* Narrow phones: the page title wins over the "PulsePort admin" context label (R2) */
+/* Narrow phones: the page title wins over the "SYNO admin" context label (R2) */
 @media (max-width: 575px) {
   .pp-topbar__context { display: none; }
 }

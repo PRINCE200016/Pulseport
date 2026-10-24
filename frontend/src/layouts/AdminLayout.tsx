@@ -42,7 +42,7 @@ export const AdminLayout = ({ role }: { role: StaffRole }) => {
   const title = pageTitle ?? (current ? t(current.labelKey) : t('app.name'));
 
   useEffect(() => {
-    document.title = `${title} · PulsePort`;
+    document.title = `${title} · SYNO`;
   }, [title]);
 
   // Any navigation (a tile, back, a link elsewhere) leaves the More sheet closed

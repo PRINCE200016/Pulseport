@@ -36,32 +36,42 @@ export const PulseTrace = ({ animated = false, flat = false, width = 160, classN
   </svg>
 );
 
-/** The mark alone: an indigo tile with a bold P and an ember chevron for progress (Design.md 2.1). */
+/** The open ring of the SYNO logo (D61): its arc, with a gap at the top right, on a 32 x 32 box. */
+export const RING_PATH = 'M26.34 12.24A11 11 0 1 1 19.76 5.66';
+
+/**
+ * The mark alone: the thick open ring of SYNO (the O), green to teal with a gap at the top right
+ * (D61). Used where space is small (rails, avatars, favicons); decorative, so hidden from readers.
+ */
 export const LogoMark = ({ size = 28 }: { size?: number }) => {
-  const gradient = `pp-logo-g${useId().replace(/:/g, '')}`;
+  const gradient = `pp-ring-g${useId().replace(/:/g, '')}`;
   return (
     <svg className="pp-logo__mark" width={size} height={size} viewBox="0 0 32 32" aria-hidden="true" focusable="false">
       <defs>
-        <linearGradient id={gradient} x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#4F46E5" />
-          <stop offset="1" stopColor="#6D28D9" />
+        <linearGradient id={gradient} x1="5" y1="27" x2="27" y2="5" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="#22C55E" />
+          <stop offset="1" stopColor="#14B8A6" />
         </linearGradient>
       </defs>
-      <rect width="32" height="32" rx="9" fill={`url(#${gradient})`} />
-      <path d="M11 24.5V7.5h6.25a5.25 5.25 0 0 1 0 10.5H11" fill="none" stroke="#FFFFFF" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M18.5 25.5l3.5-3.5 3.5 3.5" fill="none" stroke="#FF8A4C" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
+      <path d={RING_PATH} fill="none" stroke={`url(#${gradient})`} strokeWidth="6.5" strokeLinecap="round" />
     </svg>
   );
 };
 
-/** Logo: the mark plus the "PulsePort" wordmark (Design.md 2.1). */
-export const Logo = ({ wordmark = true, size = 28, inverse = false }: { wordmark?: boolean; size?: number; inverse?: boolean }) => (
-  <span className={inverse ? 'pp-logo pp-logo--inverse' : 'pp-logo'}>
-    <LogoMark size={size} />
-    {wordmark && (
-      <span className="pp-logo__word">
-        Pulse<span className="pp-logo__port">Port</span>
+/**
+ * Logo: the SYNO wordmark, bold uppercase SYN followed by the ring as the O (D61). Read out as
+ * "SYNO". Without the wordmark it is the ring alone.
+ */
+export const Logo = ({ wordmark = true, size = 28, inverse = false }: { wordmark?: boolean; size?: number; inverse?: boolean }) =>
+  wordmark ? (
+    <span className={inverse ? 'pp-logo pp-logo--inverse' : 'pp-logo'} role="img" aria-label="SYNO" style={{ fontSize: Math.round(size * 0.82) }}>
+      <span className="pp-logo__word" aria-hidden="true">
+        SYN
+        <LogoMark size={Math.round(size * 0.74)} />
       </span>
-    )}
-  </span>
-);
+    </span>
+  ) : (
+    <span className={inverse ? 'pp-logo pp-logo--inverse' : 'pp-logo'}>
+      <LogoMark size={size} />
+    </span>
+  );

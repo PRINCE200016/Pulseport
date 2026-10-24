@@ -11,11 +11,11 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.ico', 'favicon.svg', 'icons/*.png'],
       manifest: {
-        name: 'PulsePort',
-        short_name: 'PulsePort',
+        name: 'SYNO',
+        short_name: 'SYNO',
         description: 'Gym management for every branch, and a pocket wellness tracker for members',
-        theme_color: '#4338CA',
-        background_color: '#F6F6FB',
+        theme_color: '#0B2B3A',
+        background_color: '#F3F7F7',
         display: 'standalone',
         orientation: 'portrait',
         icons: [

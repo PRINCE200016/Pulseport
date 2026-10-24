@@ -104,7 +104,7 @@ export const JoinPage = () => {
 
   const gym = info.data?.gymName ?? '';
   useEffect(() => {
-    document.title = `${gym || t('member.join.title')} · PulsePort`;
+    document.title = `${gym || t('member.join.title')} · SYNO`;
   }, [gym, t]);
 
   if (info.isLoading) {

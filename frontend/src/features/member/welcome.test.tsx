@@ -113,7 +113,7 @@ describe('branch QR welcome page', () => {
     expect(within(welcome).getByRole('link', { name: /WhatsApp/ })).toHaveAttribute('href', expect.stringContaining('https://wa.me/919876543210'));
     expect(within(welcome).getByRole('link', { name: /Call/ })).toHaveAttribute('href', 'tel:+919876500001');
     expect(within(welcome).getByRole('link', { name: /Website/ })).toHaveAttribute('rel', 'noopener noreferrer nofollow');
-    expect(within(welcome).getByRole('link', { name: 'Own a gym? See PulsePort' })).toHaveAttribute('href', '/?ref=GYM0007');
+    expect(within(welcome).getByRole('link', { name: 'Own a gym? See SYNO' })).toHaveAttribute('href', '/?ref=GYM0007');
     expect(within(welcome).getByRole('img', { name: 'Steam room' })).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /Join Iron Temple/ }));

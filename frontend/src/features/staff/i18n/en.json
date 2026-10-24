@@ -32,7 +32,7 @@
     },
     "limit": {
       "title": "Member limit reached",
-      "owner": "Contact PulsePort to upgrade.",
+      "owner": "Contact SYNO to upgrade.",
       "branch": "Contact the gym owner."
     },
     "plan": {

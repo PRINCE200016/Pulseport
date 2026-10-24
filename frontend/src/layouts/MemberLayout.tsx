@@ -36,7 +36,7 @@ export const MemberLayout = () => {
   useHealthSyncOnOpen();
 
   useEffect(() => {
-    document.title = `${current ? t(current.labelKey) : t('app.name')} · PulsePort`;
+    document.title = `${current ? t(current.labelKey) : t('app.name')} · SYNO`;
   }, [current, t]);
 
   return (

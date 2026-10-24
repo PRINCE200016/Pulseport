@@ -49,6 +49,5 @@
   .pp-public--backdrop .pp-banner { position: relative; z-index: 1; }
   .pp-public--backdrop .pp-public__bar { background: transparent; }
   .pp-public--backdrop .pp-public__bar .pp-logo { color: #FFFFFF; }
-  .pp-public--backdrop .pp-public__bar .pp-logo__port { color: #C7C4FF; }
   .pp-public--backdrop .pp-public__main:not(.pp-public__main--wide) { border: 0; box-shadow: var(--pp-shadow-lg); }
 }

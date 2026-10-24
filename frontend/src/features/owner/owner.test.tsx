@@ -81,7 +81,7 @@ describe('branches', () => {
     fireEvent.click(within(form).getByRole('button', { name: 'Add branch' }));
 
     expect(await screen.findByText('Your plan allows 1 active branch. Upgrade your plan to add more.')).toBeInTheDocument();
-    expect(screen.getByText('Contact PulsePort to upgrade.')).toBeInTheDocument();
+    expect(screen.getByText('Contact SYNO to upgrade.')).toBeInTheDocument();
     const post = adapter.mock.calls.find(([c]) => c.method === 'post')![0];
     expect(JSON.parse(post.data as string)).toEqual({ name: 'Indiranagar', city: 'Bengaluru' });
   });
@@ -94,7 +94,7 @@ describe('branches', () => {
     renderOwner('/owner/branches');
     expect(await screen.findByText('1 of 1 branch used')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Add branch/ })).toBeDisabled();
-    expect(screen.getByText('Upgrade your plan to add more branches. Contact PulsePort.')).toBeInTheDocument();
+    expect(screen.getByText('Upgrade your plan to add more branches. Contact SYNO.')).toBeInTheDocument();
   });
 });
 
@@ -216,7 +216,7 @@ describe('my subscription', () => {
   it('shows the empty state without a subscription', async () => {
     useServer(() => ok({ gymStatus: 'ACTIVE', plan: null, current: null, upcoming: null, usage: { branchesUsed: 1, branchesMax: null, membersUsed: 0, membersMax: null }, subscriptions: [] }));
     renderOwner('/owner/subscription');
-    expect(await screen.findByText('No active subscription. Contact PulsePort to renew.')).toBeInTheDocument();
+    expect(await screen.findByText('No active subscription. Contact SYNO to renew.')).toBeInTheDocument();
   });
 
   it('shows the error with a retry and the request id', async () => {

@@ -19,6 +19,7 @@ export const WakingUpScreen = ({ retryIn, gaveUp, slow = false, onRetry }: Wakin
   return (
     <main className="pp-system-screen" aria-busy={!gaveUp}>
       <Logo />
+      <p className="pp-brand-tagline">{t('app.tagline')}</p>
       <PulseTrace animated={!gaveUp} flat={gaveUp} width={200} />
       <div role="status" aria-live="polite">
         <h1 className="pp-system-screen__title">{gaveUp ? t('boot.unreachable') : slow ? t('boot.slow') : t('boot.waking')}</h1>
@@ -41,6 +42,7 @@ export const SplashScreen = () => {
   return (
     <main className="pp-system-screen" aria-busy="true">
       <Logo />
+      <p className="pp-brand-tagline">{t('app.tagline')}</p>
       <span className="pp-visually-hidden" role="status">
         {t('common.loading')}
       </span>

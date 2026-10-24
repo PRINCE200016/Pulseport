@@ -23,7 +23,7 @@ export const passwordsMatch = (t: TFunction): [(v: { newPassword: string; confir
 
 export const useDocumentTitle = (title: string) => {
   useEffect(() => {
-    document.title = `${title} · PulsePort`;
+    document.title = `${title} · SYNO`;
   }, [title]);
 };
 

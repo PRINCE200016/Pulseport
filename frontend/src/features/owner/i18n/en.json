@@ -19,11 +19,11 @@
       "members_one": "{{used}} of {{max}} member",
       "members_other": "{{used}} of {{max}} members",
       "membersUnlimited": "{{used}} members, unlimited",
-      "atLimit": "You've reached your plan limit. Contact PulsePort to upgrade your plan."
+      "atLimit": "You've reached your plan limit. Contact SYNO to upgrade your plan."
     },
     "limit": {
       "title": "Plan limit reached",
-      "contact": "Contact PulsePort to upgrade.",
+      "contact": "Contact SYNO to upgrade.",
       "ok": "Got it"
     },
     "branches": {
@@ -35,8 +35,8 @@
       "phone": "Branch phone",
       "empty": "No branches yet. Add your first branch to start registrations.",
       "emptyFiltered": "No branches match this filter.",
-      "atLimit": "Upgrade your plan to add more branches. Contact PulsePort.",
-      "noPlan": "Your gym has no active subscription. Contact PulsePort to renew.",
+      "atLimit": "Upgrade your plan to add more branches. Contact SYNO.",
+      "noPlan": "Your gym has no active subscription. Contact SYNO to renew.",
       "created": "{{name}} was added",
       "saved": "Branch saved",
       "save": "Save branch",
@@ -149,7 +149,7 @@
       "saved": "Gym profile saved"
     },
     "subscription": {
-      "none": "No active subscription. Contact PulsePort to renew.",
+      "none": "No active subscription. Contact SYNO to renew.",
       "cycle": {
         "MONTHLY": "Monthly · {{price}}",
         "YEARLY": "Yearly · {{price}}"
@@ -167,7 +167,7 @@
       "buddyNotIncluded": "Pulse Buddy: not included",
       "history": "History",
       "paidOn": "paid on {{date}}",
-      "note": "Renew by contacting PulsePort. Payment is collected offline."
+      "note": "Renew by contacting SYNO. Payment is collected offline."
     },
     "transfers": {
       "title": "Transfers",
@@ -230,7 +230,7 @@
       "upload": "Upload logo",
       "replace": "Replace",
       "remove": "Remove",
-      "removeConfirm": "Remove the logo? Members see the PulsePort brand again.",
+      "removeConfirm": "Remove the logo? Members see the SYNO brand again.",
       "uploaded": "Logo updated",
       "removed": "Logo removed",
       "wrongType": "Choose a PNG, JPEG or WebP image.",

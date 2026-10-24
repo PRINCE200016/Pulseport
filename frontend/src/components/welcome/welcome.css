@@ -315,7 +315,7 @@
   color: var(--pp-text-secondary);
 }
 
-/* PulsePort footer: a quiet invitation for other gym owners */
+/* SYNO footer: a quiet invitation for other gym owners */
 .pp-welcome__powered {
   display: grid;
   gap: 8px;

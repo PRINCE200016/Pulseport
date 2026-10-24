@@ -32,7 +32,7 @@ describe('shells', () => {
     signIn('BRANCH_ADMIN');
     useAuthStore.getState().setGymStatus('GRACE');
     const { unmount } = renderAt('/branch', <Route path="/branch/*" element={<AdminLayout role="BRANCH_ADMIN" />} />);
-    expect(screen.getByRole('status')).toHaveTextContent("This gym's PulsePort subscription needs renewal");
+    expect(screen.getByRole('status')).toHaveTextContent("This gym's SYNO subscription needs renewal");
     unmount();
 
     signIn('PLATFORM_ADMIN');

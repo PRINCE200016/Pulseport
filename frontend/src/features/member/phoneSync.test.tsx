@@ -79,7 +79,7 @@ describe('Sync from phone (M7.12)', () => {
     native.isNative = false;
     serve({ available: true, enabled: false });
     renderSection();
-    expect(await screen.findByText(/Install the PulsePort Android app/)).toBeInTheDocument();
+    expect(await screen.findByText(/Install the SYNO Android app/)).toBeInTheDocument();
     expect(screen.queryByRole('switch')).not.toBeInTheDocument();
   });
 

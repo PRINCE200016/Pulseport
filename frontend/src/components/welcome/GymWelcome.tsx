@@ -95,7 +95,7 @@ interface GymWelcomeProps {
   page: PublicGymPage;
   /** The sticky Join button; omitted in the owner's preview. */
   joinAction?: ReactNode;
-  /** Owner preview: links are shown but the PulsePort footer link does not navigate away. */
+  /** Owner preview: links are shown but the SYNO footer link does not navigate away. */
   preview?: boolean;
 }
 
