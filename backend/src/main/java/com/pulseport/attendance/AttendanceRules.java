@@ -10,8 +10,9 @@ import java.time.Instant;
  */
 public final class AttendanceRules {
 
-    public static final Duration AUTO_OUT = Duration.ofMinutes(180);
-    public static final int AUTO_OUT_MINUTES = (int) AUTO_OUT.toMinutes();
+    /** A compile-time constant: the auto check-out query uses it too. */
+    public static final int AUTO_OUT_MINUTES = 180;
+    public static final Duration AUTO_OUT = Duration.ofMinutes(AUTO_OUT_MINUTES);
 
     private AttendanceRules() {}
 

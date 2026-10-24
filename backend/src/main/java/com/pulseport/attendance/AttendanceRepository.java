@@ -35,9 +35,10 @@ public interface AttendanceRepository extends JpaRepository<Attendance, Long> {
 
     /** Daily job (no tenant context): closes visits left open past the auto check-out time at check-in + 180 minutes. */
     @Modifying
-    @Query(value = "UPDATE attendance SET check_out_at = check_in_at + make_interval(mins => :minutes) "
+    // Standard SQL interval literal: PostgreSQL in production, H2 in some tests
+    @Query(value = "UPDATE attendance SET check_out_at = check_in_at + INTERVAL '" + AttendanceRules.AUTO_OUT_MINUTES + "' MINUTE "
             + "WHERE check_out_at IS NULL AND check_in_at <= :cutoff", nativeQuery = true)
-    int autoCheckOut(@Param("cutoff") Instant cutoff, @Param("minutes") int minutes);
+    int autoCheckOut(@Param("cutoff") Instant cutoff);
 
     // ---- M7.13 KPIs. Native, so the gym is passed explicitly (outside the Hibernate filters). "Covered"
     // members: ACTIVE members with an ACTIVE membership covering today and no freeze covering today. ----
