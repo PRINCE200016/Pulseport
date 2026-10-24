@@ -98,6 +98,11 @@ class MemberCreationIntegrationTest extends IntegrationTestSupport {
                 """.formatted(phone, email, branchId, membership);
     }
 
+    /** The first membership every staff add now needs (D65). */
+    private String plan() {
+        return "{\"planId\": %d}".formatted(monthly.getId());
+    }
+
     private ResultActions create(String token, String json) throws Exception {
         return mockMvc.perform(post(MEMBERS).header("Authorization", bearer(token))
                 .contentType(MediaType.APPLICATION_JSON).content(json));
@@ -138,6 +143,7 @@ class MemberCreationIntegrationTest extends IntegrationTestSupport {
         List<AuditLog> audit = auditLogRepository.findByTargetTypeAndTargetIdOrderByIdAsc("USER", id);
         assertThat(audit).extracting(AuditLog::getAction).containsExactly("MEMBER_CREATED");
         assertThat(audit.get(0).getGymId()).isEqualTo(fx.gymA().gym().getId());
+        assertThat(audit.get(0).getDetails()).containsEntry("planId", monthly.getId().intValue()).containsKey("amount");
 
         // The member sets a password from the link and signs in
         String token = link.getValue().substring(link.getValue().indexOf("token=") + 6);
@@ -148,36 +154,40 @@ class MemberCreationIntegrationTest extends IntegrationTestSupport {
     }
 
     @Test
-    @DisplayName("without a plan no membership is created")
-    void withoutMembership() throws Exception {
-        String response = create(owner, body(email(), phone(), fx.gymA().branch1().branch().getId(), "null"))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.data.membershipState").value("EXPIRED"))
-                .andReturn().getResponse().getContentAsString();
-        Long id = ((Number) JsonPath.read(response, "$.data.id")).longValue();
-        assertThat(memberMembershipRepository.findAll()).noneMatch(m -> m.getMemberId().equals(id));
+    @DisplayName("D65: staff must choose a plan; without one it is a field error on membership and nothing is created")
+    void planRequired() throws Exception {
+        String email = email();
+        create(owner, body(email, phone(), fx.gymA().branch1().branch().getId(), "null"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errorCode").value("VALIDATION_ERROR"))
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("membership"));
+        create(owner, body(email, phone(), fx.gymA().branch1().branch().getId(), "{\"startDate\": \"" + TODAY + "\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("membership.planId"));
+        assertThat(userRepository.existsByEmailIgnoreCase(email)).isFalse();
+        verify(emailService, never()).sendSetPasswordLink(anyString(), anyString(), anyString(), anyString(), anyString());
     }
 
     @Test
     @DisplayName("owner must choose a branch; another gym's branch is 404")
     void ownerBranchRules() throws Exception {
-        create(owner, body(email(), phone(), null, "null"))
+        create(owner, body(email(), phone(), null, plan()))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errorCode").value("VALIDATION_ERROR"))
                 .andExpect(jsonPath("$.fieldErrors[0].field").value("branchId"));
-        create(owner, body(email(), phone(), fx.gymB().branch1().branch().getId(), "null"))
+        create(owner, body(email(), phone(), fx.gymB().branch1().branch().getId(), plan()))
                 .andExpect(status().isNotFound());
     }
 
     @Test
     @DisplayName("branch admin: own branch by default, another branch is 404")
     void branchAdminScope() throws Exception {
-        create(admin1, body(email(), phone(), null, "null"))
+        create(admin1, body(email(), phone(), null, plan()))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.data.branchId").value(fx.gymA().branch1().branch().getId()));
-        create(admin1, body(email(), phone(), fx.gymA().branch2().branch().getId(), "null"))
+        create(admin1, body(email(), phone(), fx.gymA().branch2().branch().getId(), plan()))
                 .andExpect(status().isNotFound());
-        create(admin1, body(email(), phone(), fx.gymB().branch1().branch().getId(), "null"))
+        create(admin1, body(email(), phone(), fx.gymB().branch1().branch().getId(), plan()))
                 .andExpect(status().isNotFound());
     }
 
@@ -185,12 +195,12 @@ class MemberCreationIntegrationTest extends IntegrationTestSupport {
     @DisplayName("members and platform admins cannot add members")
     void roleMatrix() throws Exception {
         String member = accessTokenFor(fx.gymA().branch1().members().get(0));
-        create(member, body(email(), phone(), fx.gymA().branch1().branch().getId(), "null")).andExpect(status().isForbidden());
+        create(member, body(email(), phone(), fx.gymA().branch1().branch().getId(), plan())).andExpect(status().isForbidden());
         User platformAdmin = createUser(Role.PLATFORM_ADMIN, null, null, "ACTIVE", null);
-        create(accessTokenFor(platformAdmin), body(email(), phone(), fx.gymA().branch1().branch().getId(), "null"))
+        create(accessTokenFor(platformAdmin), body(email(), phone(), fx.gymA().branch1().branch().getId(), plan()))
                 .andExpect(status().isForbidden());
         mockMvc.perform(post(MEMBERS).contentType(MediaType.APPLICATION_JSON)
-                .content(body(email(), phone(), fx.gymA().branch1().branch().getId(), "null"))).andExpect(status().isUnauthorized());
+                .content(body(email(), phone(), fx.gymA().branch1().branch().getId(), plan()))).andExpect(status().isUnauthorized());
     }
 
     @Test
@@ -199,17 +209,20 @@ class MemberCreationIntegrationTest extends IntegrationTestSupport {
         String email = email();
         String phone = phone();
         Long branch = fx.gymA().branch1().branch().getId();
-        create(owner, body(email, phone, branch, "null")).andExpect(status().isCreated());
+        create(owner, body(email, phone, branch, plan())).andExpect(status().isCreated());
 
-        create(owner, body(email.toUpperCase(), phone(), branch, "null"))
+        create(owner, body(email.toUpperCase(), phone(), branch, plan()))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.errorCode").value("DUPLICATE"))
                 .andExpect(jsonPath("$.fieldErrors[0].field").value("email"));
-        create(owner, body(email(), phone, fx.gymA().branch2().branch().getId(), "null"))
+        create(owner, body(email(), phone, fx.gymA().branch2().branch().getId(), plan()))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.fieldErrors[0].field").value("phone"));
         // The same phone in another gym is fine
-        create(accessTokenFor(fx.gymB().owner()), body(email(), phone, fx.gymB().branch1().branch().getId(), "null"))
+        MembershipPlan gymBPlan = membershipPlanRepository.save(MembershipPlan.builder().gymId(fx.gymB().gym().getId())
+                .accessType(AccessType.ALL_BRANCHES).name(unique("Monthly")).durationDays(30).price(new BigDecimal("1200")).build());
+        create(accessTokenFor(fx.gymB().owner()), body(email(), phone, fx.gymB().branch1().branch().getId(),
+                "{\"planId\": %d}".formatted(gymBPlan.getId())))
                 .andExpect(status().isCreated());
     }
 
@@ -220,7 +233,7 @@ class MemberCreationIntegrationTest extends IntegrationTestSupport {
         gymPlanA.setMaxMembers((int) active);
         subscriptionPlanRepository.save(gymPlanA);
         String email = email();
-        create(owner, body(email, phone(), fx.gymA().branch1().branch().getId(), "null"))
+        create(owner, body(email, phone(), fx.gymA().branch1().branch().getId(), plan()))
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.errorCode").value("PLAN_LIMIT_REACHED"));
         assertThat(userRepository.existsByEmailIgnoreCase(email)).isFalse();
@@ -241,7 +254,7 @@ class MemberCreationIntegrationTest extends IntegrationTestSupport {
     @Test
     @DisplayName("bean validation on the body")
     void validation() throws Exception {
-        create(owner, body("not-an-email", "12345", fx.gymA().branch1().branch().getId(), "null"))
+        create(owner, body("not-an-email", "12345", fx.gymA().branch1().branch().getId(), plan()))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errorCode").value("VALIDATION_ERROR"));
     }

@@ -159,8 +159,10 @@ class MemberJoinAndApprovalIntegrationTest extends IntegrationTestSupport {
         verify(emailService).sendMemberApproved(org.mockito.ArgumentMatchers.argThat(w -> w.email().equals(email)
                 && w.memberCode().equals(code) && w.endDate().equals(TODAY.plusDays(29)) && w.startDate().equals(TODAY)
                 && w.gymName().equals(fx.gymA().gym().getName())));
-        assertThat(auditLogRepository.findByTargetTypeAndTargetIdOrderByIdAsc("USER", memberId))
-                .extracting(AuditLog::getAction).containsExactly("MEMBER_APPROVED");
+        List<AuditLog> approved = auditLogRepository.findByTargetTypeAndTargetIdOrderByIdAsc("USER", memberId);
+        assertThat(approved).extracting(AuditLog::getAction).containsExactly("MEMBER_APPROVED");
+        assertThat(approved.get(0).getDetails()).containsEntry("planId", branch1Plan.getId().intValue());
+        assertThat(String.valueOf(approved.get(0).getDetails().get("amount"))).startsWith("1500");
 
         login(email, PASSWORD).andExpect(status().isOk()).andExpect(jsonPath("$.data.user.userCode").value(code));
         mockMvc.perform(get(APPROVALS).header("Authorization", bearer(admin))).andExpect(jsonPath("$.data.items", hasSize(0)));
@@ -215,6 +217,11 @@ class MemberJoinAndApprovalIntegrationTest extends IntegrationTestSupport {
         approve(owner, memberId, allBranchesPlan.getId(), "\"startDate\": \"" + TODAY.minusDays(31) + "\"")
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.fieldErrors[0].field").value("startDate"));
+        // D65: a refused plan changes nothing: the member stays PENDING, without a code or membership
+        User stillPending = userRepository.findById(memberId).orElseThrow();
+        assertThat(stillPending.getStatus()).isEqualTo("PENDING");
+        assertThat(stillPending.getUserCode()).isNull();
+        assertThat(memberMembershipRepository.findByMemberIdOrderByStartDateDescIdDesc(memberId)).isEmpty();
 
         approve(owner, memberId, allBranchesPlan.getId(), "\"startDate\": \"" + TODAY.plusDays(10) + "\"")
                 .andExpect(status().isOk())

@@ -106,7 +106,7 @@ public class MemberApprovalService {
 
     @Transactional
     @Audited(action = "MEMBER_APPROVED", targetType = "USER", targetId = "#memberId", gymId = "#result.gymId()",
-            details = "{memberCode: #result.memberCode(), planId: #request.planId(), "
+            details = "{memberCode: #result.memberCode(), planId: #request.planId(), amount: #request.amount(), "
                     + "startDate: #result.membership().startDate().toString(), endDate: #result.membership().endDate().toString()}")
     public MemberDecisionDto approve(Long memberId, ApproveMemberRequest request) {
         Gym gym = lockOwnGym();

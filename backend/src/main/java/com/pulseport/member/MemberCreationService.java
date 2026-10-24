@@ -60,12 +60,13 @@ public class MemberCreationService {
     /**
      * Adds one member. Same rules as the import: email unique across PulsePort, phone unique among the
      * gym's members, the gym's member limit (checked with the gym row locked), an active branch in the
-     * caller's scope. An optional first membership follows the assign rules.
+     * caller's scope. The first membership (required for staff adds, D65) follows the assign rules, in the
+     * same transaction: an invalid plan adds nothing.
      */
     @Transactional
     @Audited(action = "MEMBER_CREATED", targetType = "USER", targetId = "#result.id()", gymId = "#result.gymId()",
             details = "{memberCode: #result.memberCode(), branchId: #result.branchId(), "
-                    + "planId: #request.membership()?.planId()}")
+                    + "planId: #request.membership().planId(), amount: #request.membership().amount()}")
     public MemberDetailDto create(CreateMemberRequest request) {
         Long branchId = request.branchId();
         if (TenantContext.getRole() == Role.BRANCH_ADMIN && branchId == null) {
@@ -98,9 +99,7 @@ public class MemberCreationService {
             // A concurrent registration with the same email passed the existence check.
             throw duplicateEmail();
         }
-        if (request.membership() != null) {
-            membershipService.assign(member.getId(), request.membership());
-        }
+        membershipService.assign(member.getId(), request.membership());
         events.publishEvent(new MemberImportEvents.MembersImported(gym.getName(), List.of(invite(member))));
         return memberManagementService.get(member.getId());
     }
