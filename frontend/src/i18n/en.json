@@ -171,7 +171,15 @@
     "goHome": "Go to your home",
     "goStart": "Go to the start page",
     "network": "Can't reach SYNO. Check your connection and try again.",
-    "generic": "Something failed on our side. Try again."
+    "generic": "Something failed on our side. Try again.",
+    "crash": {
+      "title": "Something went wrong on this screen",
+      "body": "Reload to try again. Your saved data is safe.",
+      "reload": "Reload",
+      "details": "Technical details",
+      "copy": "Copy details",
+      "copied": "Copied"
+    }
   },
   "status": {
     "backToLogin": "Back to log in",

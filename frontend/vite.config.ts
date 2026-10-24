@@ -2,13 +2,47 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
+import { copyFileSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import type { Plugin } from 'vite';
+
+/**
+ * Source maps are built "hidden" (no sourceMappingURL in the bundle) so a crash stack copied from
+ * the error screen can be mapped, but they are never deployed: after the build they are deleted
+ * from dist, or moved to SOURCEMAP_DIR when that is set (a private place, never the site).
+ */
+const keepSourceMapsPrivate = (): Plugin => ({
+  name: 'syno-private-sourcemaps',
+  apply: 'build',
+  enforce: 'post',
+  closeBundle() {
+    const dist = resolve(__dirname, 'dist');
+    const target = process.env.SOURCEMAP_DIR ? resolve(process.env.SOURCEMAP_DIR) : null;
+    const walk = (dir: string): string[] =>
+      readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)]));
+    for (const file of walk(dist).filter((p) => p.endsWith('.map'))) {
+      if (target) {
+        const to = join(target, file.slice(dist.length + 1));
+        mkdirSync(resolve(to, '..'), { recursive: true });
+        copyFileSync(file, to);
+        rmSync(file);
+      } else {
+        rmSync(file);
+      }
+    }
+  },
+});
 
 // https://vitejs.dev/config/
 export default defineConfig({
+  build: { sourcemap: 'hidden' },
   plugins: [
     react(),
+    keepSourceMapsPrivate(),
     VitePWA({
       registerType: 'autoUpdate',
+      // The service worker gets no source map (it would be served next to it)
+      workbox: { sourcemap: false },
       includeAssets: ['favicon.ico', 'favicon.svg', 'icons/*.png'],
       manifest: {
         name: 'SYNO',
