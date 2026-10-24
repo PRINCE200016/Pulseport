@@ -3,6 +3,7 @@ package com.pulseport.attendance;
 import com.pulseport.attendance.dto.AttendanceDto;
 import com.pulseport.attendance.dto.CheckInRequest;
 import com.pulseport.attendance.dto.MyAttendanceDto;
+import com.pulseport.attendance.dto.PunchDtos;
 import com.pulseport.attendance.dto.SelfCheckInDtos;
 import com.pulseport.common.ApiResponse;
 import com.pulseport.common.PageResponse;
@@ -42,7 +43,8 @@ public class AttendanceController {
     @Operation(summary = "Check a member in by member code",
             description = "Branch Admin: at their own branch (another branchId is 404), members of that branch. Gym Owner: branchId required, any member "
                     + "of the gym. 403 FORBIDDEN when the branch has attendance switched off; 404 for an unknown or out-of-scope "
-                    + "code; 422 INVALID_STATUS_TRANSITION for an inactive member; 409 DUPLICATE when already checked in today.")
+                    + "code; 422 INVALID_STATUS_TRANSITION for an inactive or frozen member; 409 DUPLICATE while the member has an open visit "
+                    + "(no check-out, checked in less than 180 minutes ago, M7.13).")
     public ApiResponse<AttendanceDto> checkIn(@Valid @RequestBody CheckInRequest request) {
         return ApiResponse.success(attendanceService.checkIn(request).attendance(), "Checked in");
     }
@@ -61,10 +63,68 @@ public class AttendanceController {
     @Operation(summary = "Check myself in with the branch check-in QR",
             description = "Member scans the branch check-in QR (M7.3). 404 for a code of another gym; 403 FORBIDDEN when the branch "
                     + "does not record visits, the membership is not current, or it is for another branch; 403 "
-                    + "FEATURE_NOT_IN_PLAN without SELF_CHECK_IN. Once a day per branch: a repeat scan returns alreadyCheckedIn.")
+                    + "FEATURE_NOT_IN_PLAN without SELF_CHECK_IN. While a visit is open (no check-out, less than 180 minutes, M7.13) a scan "
+                    + "returns it with alreadyCheckedIn; after check-out a new visit starts.")
     public ApiResponse<SelfCheckInDtos.Result> selfCheckIn(@Valid @RequestBody SelfCheckInDtos.Request request) {
         SelfCheckInDtos.Result result = attendanceService.selfCheckIn(request.token());
         return ApiResponse.success(result, result.alreadyCheckedIn() ? "Already checked in today" : "Checked in");
+    }
+
+    @GetMapping("/me/attendance/current")
+    @PreAuthorize("hasRole('MEMBER')")
+    @Operation(summary = "My punch state",
+            description = "M7.13: the open visit (no check-out, checked in less than autoOutMinutes ago) or null, punchInAllowed, and "
+                    + "reason when punching in is not possible: FEATURE_OFF, ATTENDANCE_OFF, NO_MEMBERSHIP or FROZEN (checked in that order).")
+    public ApiResponse<PunchDtos.MemberPunchState> current() {
+        return ApiResponse.success(attendanceService.current());
+    }
+
+    @PostMapping("/me/attendance/punch-in")
+    @ResponseStatus(HttpStatus.CREATED)
+    @PreAuthorize("hasRole('MEMBER')")
+    @Operation(summary = "Punch in",
+            description = "M7.13: a visit at the member's current branch with method APP. 403 FEATURE_NOT_IN_PLAN without SELF_CHECK_IN; "
+                    + "403 FORBIDDEN when the branch does not record visits or the membership is not current; 422 "
+                    + "INVALID_STATUS_TRANSITION when frozen or while a visit is open. Several visits a day are fine.")
+    public ApiResponse<AttendanceDto> punchIn() {
+        return ApiResponse.success(attendanceService.punchIn(), "Punched in");
+    }
+
+    @PostMapping("/me/attendance/punch-out")
+    @PreAuthorize("hasRole('MEMBER')")
+    @Operation(summary = "Punch out", description = "M7.13: closes the open visit now. 422 INVALID_STATUS_TRANSITION when none is open.")
+    public ApiResponse<AttendanceDto> punchOut() {
+        return ApiResponse.success(attendanceService.punchOut(), "Punched out");
+    }
+
+    @GetMapping("/manage/attendance/summary")
+    @PreAuthorize("hasAnyRole('GYM_OWNER', 'BRANCH_ADMIN')")
+    @Operation(summary = "Attendance KPIs for today",
+            description = "M7.13, gym timezone: activeMembers (ACTIVE members with a current, unfrozen membership), cameToday (distinct "
+                    + "members checked in today), insideNow (open visits), notYetToday and notComing7Days (among activeMembers, no visit "
+                    + "today / in the last 7 days or never). Branch Admin: own branch (another branchId is 404). Gym Owner: branchId, "
+                    + "or the whole gym when omitted.")
+    public ApiResponse<PunchDtos.AttendanceSummary> summary(@RequestParam(required = false) Long branchId) {
+        return ApiResponse.success(attendanceService.summary(branchId));
+    }
+
+    @GetMapping("/manage/attendance/inside")
+    @PreAuthorize("hasAnyRole('GYM_OWNER', 'BRANCH_ADMIN')")
+    @Operation(summary = "Members inside now",
+            description = "M7.13: open visits (no check-out, checked in less than 180 minutes ago), newest first, with the member's "
+                    + "phone; check out with PATCH /manage/attendance/{id}/check-out. Scope as for /summary.")
+    public ApiResponse<List<AttendanceDto>> inside(@RequestParam(required = false) Long branchId) {
+        return ApiResponse.success(attendanceService.inside(branchId));
+    }
+
+    @GetMapping("/manage/attendance/not-coming")
+    @PreAuthorize("hasAnyRole('GYM_OWNER', 'BRANCH_ADMIN')")
+    @Operation(summary = "Members not coming",
+            description = "M7.13: ACTIVE members with a current, unfrozen membership and no visit in the last days (1-90, default 7, "
+                    + "today included) or never: never first, then the longest ago, at most 200. Scope as for /summary.")
+    public ApiResponse<List<PunchDtos.NotComingMember>> notComing(@RequestParam(required = false) Integer days,
+                                                                 @RequestParam(required = false) Long branchId) {
+        return ApiResponse.success(attendanceService.notComing(days, branchId));
     }
 
     @GetMapping("/manage/attendance/at-risk")

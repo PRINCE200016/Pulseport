@@ -226,6 +226,12 @@ class OpenApiDocumentationIntegrationTest extends IntegrationTestSupport {
             "GET /api/v1/me/attendance",
             "POST /api/v1/me/check-in",
             "GET /api/v1/manage/attendance/at-risk",
+            "GET /api/v1/me/attendance/current",
+            "POST /api/v1/me/attendance/punch-in",
+            "POST /api/v1/me/attendance/punch-out",
+            "GET /api/v1/manage/attendance/summary",
+            "GET /api/v1/manage/attendance/inside",
+            "GET /api/v1/manage/attendance/not-coming",
             // M5.3
             "POST /api/v1/me/buddy/chat",
             "GET /api/v1/me/buddy/messages",
