@@ -28,6 +28,9 @@ public interface AttendanceRepository extends JpaRepository<Attendance, Long> {
     /** The member's open visit at any branch of the gym, newest first. */
     Optional<Attendance> findFirstByMemberIdAndCheckOutAtIsNullAndCheckInAtAfterOrderByCheckInAtDesc(Long memberId, Instant since);
 
+    /** The member's latest visit since {@code from} (start of today), open or closed: one visit a day (D62). */
+    Optional<Attendance> findFirstByMemberIdAndCheckInAtGreaterThanEqualOrderByCheckInAtDesc(Long memberId, Instant from);
+
     /** Inside now, across the caller's scope (tenant filters), newest first. */
     List<Attendance> findByCheckOutAtIsNullAndCheckInAtAfterOrderByCheckInAtDescIdDesc(Instant since);
 

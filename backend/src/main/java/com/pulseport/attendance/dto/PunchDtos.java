@@ -9,15 +9,17 @@ public final class PunchDtos {
 
     private PunchDtos() {}
 
-    /** Why the member cannot punch in now, checked in this order. */
-    public enum PunchBlockReason { FEATURE_OFF, ATTENDANCE_OFF, NO_MEMBERSHIP, FROZEN }
+    /** Why the member cannot punch in now, checked in this order. DONE_TODAY: one visit a day (D62). */
+    public enum PunchBlockReason { FEATURE_OFF, ATTENDANCE_OFF, NO_MEMBERSHIP, FROZEN, DONE_TODAY }
 
     /**
      * GET /me/attendance/current. visit is the open visit (no check-out, within autoOutMinutes) or
-     * null; punchInAllowed is true when nothing blocks punching in and no visit is open.
+     * null; todayVisit is today's latest visit when none is open (it ended, or ran past the auto-out
+     * time), else null; punchInAllowed is true when nothing blocks punching in and no visit is open.
      */
     @Schema(name = "MemberPunchStateDto")
-    public record MemberPunchState(AttendanceDto visit, boolean punchInAllowed, PunchBlockReason reason, int autoOutMinutes) {}
+    public record MemberPunchState(AttendanceDto visit, AttendanceDto todayVisit, boolean punchInAllowed, PunchBlockReason reason,
+                                   int autoOutMinutes) {}
 
     /**
      * GET /manage/attendance/summary for one day in the gym's time zone. activeMembers: ACTIVE members

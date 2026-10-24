@@ -157,8 +157,8 @@ public class AttendanceService {
     /**
      * A member checks in by scanning their branch's check-in QR (M7.3, feature SELF_CHECK_IN). The
      * branch must be of the member's gym, record attendance, and be covered by the member's current
-     * membership (their own branch, or any branch with an all-branches plan). While a visit is open
-     * (M7.13 rule) a scan returns it; otherwise a new visit starts, so several visits a day are fine.
+     * membership (their own branch, or any branch with an all-branches plan). One visit a day (D62): a
+     * scan while a visit is open, or after today's visit closed, returns that visit (alreadyCheckedIn).
      */
     @Transactional
     public SelfCheckInDtos.Result selfCheckIn(String token) {
@@ -184,12 +184,14 @@ public class AttendanceService {
             throw new BusinessException(ErrorCode.FORBIDDEN, "Your membership is for another branch");
         }
         String gymName = gymRepository.findById(member.getGymId()).map(Gym::getName).orElse(null);
-        // M7.13: while a visit is open the scan returns it; after check-out (or 180 minutes) a new visit starts
-        Attendance open = openVisit(member.getId());
-        if (open != null) {
-            String openBranch = open.getBranchId().equals(branch.getId()) ? branch.getName()
-                    : branchRepository.findById(open.getBranchId()).map(Branch::getName).orElse(branch.getName());
-            return new SelfCheckInDtos.Result(true, gymName, openBranch, open.getCheckInAt());
+        // D62: one visit a day. The scan returns the open visit, or today's closed one, and creates nothing new
+        Attendance earlier = openVisit(member.getId());
+        if (earlier == null) earlier = todayVisit(member.getId(), today, zone);
+        if (earlier != null) {
+            Long earlierBranch = earlier.getBranchId();
+            String branchName = earlierBranch.equals(branch.getId()) ? branch.getName()
+                    : branchRepository.findById(earlierBranch).map(Branch::getName).orElse(branch.getName());
+            return new SelfCheckInDtos.Result(true, gymName, branchName, earlier.getCheckInAt());
         }
         Attendance saved = attendanceRepository.save(Attendance.builder().gymId(branch.getGymId()).branchId(branch.getId())
                 .memberId(member.getId()).checkInAt(Instant.now(clock)).recordedBy(member.getId()).method(AttendanceMethod.SELF).build());
@@ -226,21 +228,26 @@ public class AttendanceService {
 
     // ---- M7.13 member punch in/out (D60) -------------------------------------------------------
 
-    /** The member's open visit, whether they may punch in now, and why not. */
+    /**
+     * The member's open visit, today's finished visit when nothing is open, whether they may punch in
+     * now and why not (D62: one visit a day, DONE_TODAY).
+     */
     @Transactional(readOnly = true)
     public PunchDtos.MemberPunchState current() {
         User member = currentMember.user();
         Attendance open = openVisit(member.getId());
+        ZoneId zone = zone(member.getGymId());
+        Attendance today = open == null ? todayVisit(member.getId(), LocalDate.now(clock.withZone(zone)), zone) : null;
         PunchDtos.PunchBlockReason reason = punchBlock(member);
-        AttendanceDto visit = open == null ? null
-                : dto(open, member, branchRepository.findById(open.getBranchId()).orElse(null), false);
-        return new PunchDtos.MemberPunchState(visit, reason == null && open == null, reason, AttendanceRules.AUTO_OUT_MINUTES);
+        if (reason == null && today != null) reason = PunchDtos.PunchBlockReason.DONE_TODAY;
+        return new PunchDtos.MemberPunchState(memberDto(open, member), memberDto(today, member), reason == null && open == null,
+                reason, AttendanceRules.AUTO_OUT_MINUTES);
     }
 
     /**
      * Punch in with the app button at the member's current branch (method APP). The M7.3 rules apply:
      * feature SELF_CHECK_IN, attendance on at the branch, a current membership, not frozen. 422 while
-     * a visit is open; several visits a day are fine.
+     * a visit is open, and once the member has visited today (D62: one visit a day, any branch).
      */
     @Transactional
     public AttendanceDto punchIn() {
@@ -251,13 +258,17 @@ public class AttendanceService {
         if (branch.getStatus() != BranchStatus.ACTIVE || !Boolean.TRUE.equals(branch.getAttendanceEnabled())) {
             throw new BusinessException(ErrorCode.FORBIDDEN, "This branch does not record visits right now");
         }
-        LocalDate today = LocalDate.now(clock.withZone(zone(member.getGymId())));
+        ZoneId zone = zone(member.getGymId());
+        LocalDate today = LocalDate.now(clock.withZone(zone));
         if (currentMembership(member.getId(), today) == null) {
             throw new BusinessException(ErrorCode.FORBIDDEN, "Your membership is not active. Renew at the front desk to check in.");
         }
         refuseIfFrozen(member.getId(), today);
         if (openVisit(member.getId()) != null) {
             throw new BusinessException(ErrorCode.INVALID_STATUS_TRANSITION, "You are already punched in");
+        }
+        if (todayVisit(member.getId(), today, zone) != null) {
+            throw new BusinessException(ErrorCode.INVALID_STATUS_TRANSITION, "You have already visited today");
         }
         Attendance saved = attendanceRepository.save(Attendance.builder().gymId(branch.getGymId()).branchId(branch.getId())
                 .memberId(member.getId()).checkInAt(Instant.now(clock)).recordedBy(member.getId()).method(AttendanceMethod.APP).build());
@@ -290,6 +301,16 @@ public class AttendanceService {
 
     private MemberMembership currentMembership(Long memberId, LocalDate today) {
         return MemberCoverage.of(memberMembershipRepository.findByMemberIdOrderByStartDateDescIdDesc(memberId), today).current();
+    }
+
+    /** The member's latest visit that started today (gym time zone) at any branch, open or closed, or null. */
+    private Attendance todayVisit(Long memberId, LocalDate today, ZoneId zone) {
+        return attendanceRepository.findFirstByMemberIdAndCheckInAtGreaterThanEqualOrderByCheckInAtDesc(memberId,
+                today.atStartOfDay(zone).toInstant()).orElse(null);
+    }
+
+    private AttendanceDto memberDto(Attendance visit, User member) {
+        return visit == null ? null : dto(visit, member, branchRepository.findById(visit.getBranchId()).orElse(null), false);
     }
 
     /** The member's open visit at any branch (AttendanceRules), or null. */

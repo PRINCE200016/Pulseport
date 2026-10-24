@@ -126,9 +126,65 @@ class PunchAttendanceIntegrationTest extends IntegrationTestSupport {
         call(member, "POST", "/api/v1/me/attendance/punch-out").andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.errorCode").value("INVALID_STATUS_TRANSITION"));
 
-        // Several visits a day
-        call(member, "POST", "/api/v1/me/attendance/punch-in").andExpect(status().isCreated());
-        assertThat(attendanceRepository.findAll()).filteredOn(a -> a.getMemberId().equals(member.getId())).hasSize(2);
+        // D62: one visit a day. After punching out, the day is done: no second punch-in, the QR records nothing new
+        call(member, "GET", "/api/v1/me/attendance/current")
+                .andExpect(jsonPath("$.data.visit").doesNotExist())
+                .andExpect(jsonPath("$.data.todayVisit.id").value(visitId))
+                .andExpect(jsonPath("$.data.todayVisit.checkOutAt").exists())
+                .andExpect(jsonPath("$.data.reason").value("DONE_TODAY"))
+                .andExpect(jsonPath("$.data.punchInAllowed").value(false));
+        call(member, "POST", "/api/v1/me/attendance/punch-in").andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.errorCode").value("INVALID_STATUS_TRANSITION"))
+                .andExpect(jsonPath("$.message").value("You have already visited today"));
+        mockMvc.perform(post("/api/v1/me/check-in").header("Authorization", bearer(accessTokenFor(member)))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"token\": \"%s\"}".formatted(branch1.getCheckinToken())))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.alreadyCheckedIn").value(true));
+        assertThat(attendanceRepository.findAll()).filteredOn(a -> a.getMemberId().equals(member.getId())).hasSize(1);
+        // Staff can still record a visit at the desk as a manual correction
+        member.setUserCode(unique("M").toUpperCase());
+        userRepository.save(member);
+        mockMvc.perform(post("/api/v1/manage/attendance/check-in").header("Authorization", bearer(accessTokenFor(fx.gymA().owner())))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"branchId\": %d, \"memberCode\": \"%s\"}".formatted(branch1.getId(), member.getUserCode())))
+                .andExpect(status().isCreated());
+    }
+
+    @Test
+    @DisplayName("one visit a day (D62): a visit past the auto-out time still counts today; yesterday's visit does not, even near midnight")
+    void oneVisitADay() throws Exception {
+        Instant now = Instant.now().truncatedTo(ChronoUnit.MILLIS);
+        Instant dayStart = today.atStartOfDay(zone).toInstant();
+
+        // Checked in today more than 180 minutes ago (or at the very start of today) and never punched out
+        User autoOut = fx.gymA().branch1().members().get(0);
+        cover(autoOut);
+        Instant earlyToday = now.minus(Duration.ofMinutes(190)).isBefore(dayStart) ? dayStart : now.minus(Duration.ofMinutes(190));
+        Attendance stale = visit(autoOut, earlyToday, now.minus(Duration.ofMinutes(190)).isBefore(dayStart) ? now.minusSeconds(1) : null);
+        call(autoOut, "GET", "/api/v1/me/attendance/current")
+                .andExpect(jsonPath("$.data.visit").doesNotExist())
+                .andExpect(jsonPath("$.data.todayVisit.id").value(stale.getId()))
+                .andExpect(jsonPath("$.data.reason").value("DONE_TODAY"));
+        call(autoOut, "POST", "/api/v1/me/attendance/punch-in").andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.message").value("You have already visited today"));
+
+        // Last visit one minute before today started (gym time zone): a new day, punch-in allowed
+        User yesterday = fx.gymA().branch1().members().get(1);
+        cover(yesterday);
+        visit(yesterday, dayStart.minus(Duration.ofMinutes(5)), dayStart.minus(Duration.ofMinutes(1)));
+        call(yesterday, "GET", "/api/v1/me/attendance/current")
+                .andExpect(jsonPath("$.data.todayVisit").doesNotExist())
+                .andExpect(jsonPath("$.data.reason").doesNotExist())
+                .andExpect(jsonPath("$.data.punchInAllowed").value(true));
+        call(yesterday, "POST", "/api/v1/me/attendance/punch-in").andExpect(status().isCreated());
+
+        // A visit today at another branch counts too (all-branches plan)
+        User roamer = fx.gymA().branch2().members().get(0);
+        cover(roamer);
+        attendanceRepository.save(Attendance.builder().gymId(roamer.getGymId()).branchId(branch1.getId()).memberId(roamer.getId())
+                .checkInAt(now.minusSeconds(120).isBefore(dayStart) ? dayStart : now.minusSeconds(120)).checkOutAt(now.minusSeconds(1)).build());
+        call(roamer, "POST", "/api/v1/me/attendance/punch-in").andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.message").value("You have already visited today"));
     }
 
     @Test
@@ -137,7 +193,8 @@ class PunchAttendanceIntegrationTest extends IntegrationTestSupport {
         User member = phone(fx.gymA().branch1().members().get(0), "9876500102");
         cover(member);
         Instant now = Instant.now().truncatedTo(ChronoUnit.MILLIS);
-        Attendance stale = visit(member, now.minus(Duration.ofMinutes(190)), null);
+        // Yesterday evening, so the one-visit-a-day rule (D62) does not block today's punch-in
+        Attendance stale = visit(member, today.minusDays(1).atStartOfDay(zone).toInstant().plus(Duration.ofHours(20)), null);
         User other = fx.gymA().branch1().members().get(1);
         cover(other);
         Attendance fresh = visit(other, now.minus(Duration.ofMinutes(170)), null);

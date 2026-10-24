@@ -63,8 +63,8 @@ public class AttendanceController {
     @Operation(summary = "Check myself in with the branch check-in QR",
             description = "Member scans the branch check-in QR (M7.3). 404 for a code of another gym; 403 FORBIDDEN when the branch "
                     + "does not record visits, the membership is not current, or it is for another branch; 403 "
-                    + "FEATURE_NOT_IN_PLAN without SELF_CHECK_IN. While a visit is open (no check-out, less than 180 minutes, M7.13) a scan "
-                    + "returns it with alreadyCheckedIn; after check-out a new visit starts.")
+                    + "FEATURE_NOT_IN_PLAN without SELF_CHECK_IN. One visit a day (D62): while a visit is open, or after today's "
+                    + "visit ended, a scan returns that visit with alreadyCheckedIn and records nothing new.")
     public ApiResponse<SelfCheckInDtos.Result> selfCheckIn(@Valid @RequestBody SelfCheckInDtos.Request request) {
         SelfCheckInDtos.Result result = attendanceService.selfCheckIn(request.token());
         return ApiResponse.success(result, result.alreadyCheckedIn() ? "Already checked in today" : "Checked in");
@@ -73,8 +73,9 @@ public class AttendanceController {
     @GetMapping("/me/attendance/current")
     @PreAuthorize("hasRole('MEMBER')")
     @Operation(summary = "My punch state",
-            description = "M7.13: the open visit (no check-out, checked in less than autoOutMinutes ago) or null, punchInAllowed, and "
-                    + "reason when punching in is not possible: FEATURE_OFF, ATTENDANCE_OFF, NO_MEMBERSHIP or FROZEN (checked in that order).")
+            description = "M7.13: the open visit (no check-out, checked in less than autoOutMinutes ago) or null; todayVisit, today's "
+                    + "finished visit when none is open (D62); punchInAllowed; and reason when punching in is not possible: FEATURE_OFF, "
+                    + "ATTENDANCE_OFF, NO_MEMBERSHIP, FROZEN or DONE_TODAY (checked in that order).")
     public ApiResponse<PunchDtos.MemberPunchState> current() {
         return ApiResponse.success(attendanceService.current());
     }
@@ -85,7 +86,8 @@ public class AttendanceController {
     @Operation(summary = "Punch in",
             description = "M7.13: a visit at the member's current branch with method APP. 403 FEATURE_NOT_IN_PLAN without SELF_CHECK_IN; "
                     + "403 FORBIDDEN when the branch does not record visits or the membership is not current; 422 "
-                    + "INVALID_STATUS_TRANSITION when frozen or while a visit is open. Several visits a day are fine.")
+                    + "INVALID_STATUS_TRANSITION when frozen, while a visit is open (\"You are already punched in\") or once the member has "
+                    + "visited today at any branch (\"You have already visited today\", D62: one visit a day).")
     public ApiResponse<AttendanceDto> punchIn() {
         return ApiResponse.success(attendanceService.punchIn(), "Punched in");
     }
