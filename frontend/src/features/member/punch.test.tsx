@@ -99,4 +99,37 @@ describe('member punch card (M7.13)', () => {
     await waitFor(() => expect(screen.queryByRole('heading', { name: 'At the gym?' })).not.toBeInTheDocument());
     expect(screen.queryByText(/punch in/i)).not.toBeInTheDocument();
   });
+
+  it("shows today's visit instead of a button once the member has been (one visit a day)", async () => {
+    const checkInAt = new Date(new Date().setHours(6, 42, 0, 0)).toISOString();
+    const checkOutAt = new Date(new Date().setHours(8, 10, 0, 0)).toISOString();
+    serve((c) => (c.url === '/me/attendance/current' ? { data: { punchInAllowed: false, reason: 'DONE_TODAY', autoOutMinutes: 180, todayVisit: { id: 3, checkInAt, checkOutAt } } } : undefined));
+    renderCard();
+    expect(await screen.findByRole('heading', { name: 'Done for today' })).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent(/In 6:42\sam, out 8:10\sam$/i);
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+
+  it('marks the out time as automatic when the visit was not punched out', async () => {
+    const checkInAt = new Date(new Date().setHours(6, 42, 0, 0)).toISOString();
+    serve((c) => (c.url === '/me/attendance/current' ? { data: { punchInAllowed: false, reason: 'DONE_TODAY', autoOutMinutes: 180, todayVisit: { id: 3, checkInAt } } } : undefined));
+    renderCard();
+    expect(await screen.findByRole('status')).toHaveTextContent(/In 6:42\sam, out 9:42\sam \(auto\)/i);
+  });
+
+  it('shows a refused punch-in (already visited today) as information and refreshes', async () => {
+    let state: unknown = out;
+    serve((c) => {
+      if (c.url === '/me/attendance/current') return { data: state };
+      if (c.url === '/me/attendance/punch-in') {
+        state = { punchInAllowed: false, reason: 'DONE_TODAY', autoOutMinutes: 180 };
+        return { status: 422, errorCode: 'INVALID_STATUS_TRANSITION' };
+      }
+    });
+    renderCard();
+    fireEvent.click(await screen.findByRole('button', { name: /Punch in/ }));
+    expect(await screen.findByRole('heading', { name: 'Done for today' })).toBeInTheDocument();
+    // The server's message is shown as information (the fake server answers "No")
+    expect(await screen.findByText('No')).toBeInTheDocument();
+  });
 });

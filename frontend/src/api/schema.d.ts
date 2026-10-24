@@ -233,7 +233,7 @@ export interface paths {
         post?: never;
         /**
          * Remove the gym logo
-         * @description The app header shows the PulsePort brand again. Idempotent. Audited.
+         * @description The app header shows the SYNO brand again. Idempotent. Audited.
          */
         delete: operations["remove"];
         options?: never;
@@ -1161,7 +1161,7 @@ export interface paths {
         put?: never;
         /**
          * Check myself in with the branch check-in QR
-         * @description Member scans the branch check-in QR (M7.3). 404 for a code of another gym; 403 FORBIDDEN when the branch does not record visits, the membership is not current, or it is for another branch; 403 FEATURE_NOT_IN_PLAN without SELF_CHECK_IN. While a visit is open (no check-out, less than 180 minutes, M7.13) a scan returns it with alreadyCheckedIn; after check-out a new visit starts.
+         * @description Member scans the branch check-in QR (M7.3). 404 for a code of another gym; 403 FORBIDDEN when the branch does not record visits, the membership is not current, or it is for another branch; 403 FEATURE_NOT_IN_PLAN without SELF_CHECK_IN. One visit a day (D62): while a visit is open, or after today's visit ended, a scan returns that visit with alreadyCheckedIn and records nothing new.
          */
         post: operations["selfCheckIn"];
         delete?: never;
@@ -1221,7 +1221,7 @@ export interface paths {
         put?: never;
         /**
          * Punch in
-         * @description M7.13: a visit at the member's current branch with method APP. 403 FEATURE_NOT_IN_PLAN without SELF_CHECK_IN; 403 FORBIDDEN when the branch does not record visits or the membership is not current; 422 INVALID_STATUS_TRANSITION when frozen or while a visit is open. Several visits a day are fine.
+         * @description M7.13: a visit at the member's current branch with method APP. 403 FEATURE_NOT_IN_PLAN without SELF_CHECK_IN; 403 FORBIDDEN when the branch does not record visits or the membership is not current; 422 INVALID_STATUS_TRANSITION when frozen, while a visit is open ("You are already punched in") or once the member has visited today at any branch ("You have already visited today", D62: one visit a day).
          */
         post: operations["punchIn"];
         delete?: never;
@@ -2967,7 +2967,7 @@ export interface paths {
         };
         /**
          * Download my data (JSON or XLSX)
-         * @description Everything PulsePort stores about the member: account, profile and consents, memberships, daily logs (with sleep times), workouts, weights, badges, visits, transfers, Buddy chats, recaps and usage, notifications and deletion requests. JSON (default) or XLSX with one sheet per table. Timestamps are UTC. Never includes the password hash. Audited (MEMBER_DATA_EXPORTED).
+         * @description Everything SYNO stores about the member: account, profile and consents, memberships, daily logs (with sleep times), workouts, weights, badges, visits, transfers, Buddy chats, recaps and usage, notifications and deletion requests. JSON (default) or XLSX with one sheet per table. Timestamps are UTC. Never includes the password hash. Audited (MEMBER_DATA_EXPORTED).
          */
         get: operations["dataExport"];
         put?: never;
@@ -3091,7 +3091,7 @@ export interface paths {
         };
         /**
          * My punch state
-         * @description M7.13: the open visit (no check-out, checked in less than autoOutMinutes ago) or null, punchInAllowed, and reason when punching in is not possible: FEATURE_OFF, ATTENDANCE_OFF, NO_MEMBERSHIP or FROZEN (checked in that order).
+         * @description M7.13: the open visit (no check-out, checked in less than autoOutMinutes ago) or null; todayVisit, today's finished visit when none is open (D62); punchInAllowed; and reason when punching in is not possible: FEATURE_OFF, ATTENDANCE_OFF, NO_MEMBERSHIP, FROZEN or DONE_TODAY (checked in that order).
          */
         get: operations["current"];
         put?: never;
@@ -7083,9 +7083,10 @@ export interface components {
         };
         MemberPunchStateDto: {
             visit?: components["schemas"]["AttendanceDto"];
+            todayVisit?: components["schemas"]["AttendanceDto"];
             punchInAllowed?: boolean;
             /** @enum {string} */
-            reason?: "FEATURE_OFF" | "ATTENDANCE_OFF" | "NO_MEMBERSHIP" | "FROZEN";
+            reason?: "FEATURE_OFF" | "ATTENDANCE_OFF" | "NO_MEMBERSHIP" | "FROZEN" | "DONE_TODAY";
             /** Format: int32 */
             autoOutMinutes?: number;
         };

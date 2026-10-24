@@ -519,8 +519,13 @@
       "reason": {
         "ATTENDANCE_OFF": "Your branch does not record attendance in the app.",
         "NO_MEMBERSHIP": "Punch in needs an active membership. Renew at the desk.",
-        "FROZEN": "Your membership is frozen, so punch in is paused."
-      }
+        "FROZEN": "Your membership is frozen, so punch in is paused.",
+        "DONE_TODAY": "You have already visited today. See you tomorrow!"
+      },
+      "doneTitle": "Done for today",
+      "doneVisit": "In {{in}}, out {{out}}",
+      "doneVisitAuto": "In {{in}}, out {{out}} (auto)",
+      "doneToday": "You have already visited today. See you tomorrow!"
     }
   }
 }
