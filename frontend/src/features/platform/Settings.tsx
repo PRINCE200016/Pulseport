@@ -159,8 +159,8 @@ const SettingsPage = () => {
           </div>
         </div>
         <div className="pp-download-row">
-          <DownloadButton url="/platform/settings/registration-qr?format=png" fileName="pulseport-gym-registration-qr.png" label={t('platform.settings.downloadPng')} block />
-          <DownloadButton url="/platform/settings/registration-qr?format=pdf" fileName="pulseport-gym-registration-poster.pdf" label={t('platform.settings.downloadPdf')} block />
+          <DownloadButton url="/platform/settings/registration-qr?format=png" fileName="syno-gym-registration-qr.png" label={t('platform.settings.downloadPng')} block />
+          <DownloadButton url="/platform/settings/registration-qr?format=pdf" fileName="syno-gym-registration-poster.pdf" label={t('platform.settings.downloadPdf')} block />
         </div>
       </section>
 

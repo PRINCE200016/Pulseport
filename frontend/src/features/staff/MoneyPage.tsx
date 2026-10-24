@@ -159,7 +159,7 @@ const Money = () => {
           </Section>
 
           <p className="pp-field__hint">{t('staff.money.rule')}</p>
-          <DownloadButton url={`/owner/money/export?${params.toString()}`} fileName={`pulseport-money-${month}.xlsx`} label={t('staff.money.download')} />
+          <DownloadButton url={`/owner/money/export?${params.toString()}`} fileName={`syno-money-${month}.xlsx`} label={t('staff.money.download')} />
         </>
       )}
     </div>

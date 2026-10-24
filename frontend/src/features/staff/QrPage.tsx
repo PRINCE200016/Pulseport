@@ -25,7 +25,7 @@ export const QrPage = () => {
     staleTime: Infinity,
   });
   useEffect(() => () => void (qr.data && URL.revokeObjectURL(qr.data)), [qr.data]);
-  const name = `pulseport-branch-${branchId}`;
+  const name = `syno-branch-${branchId}`;
 
   return (
     <div className="pp-page">

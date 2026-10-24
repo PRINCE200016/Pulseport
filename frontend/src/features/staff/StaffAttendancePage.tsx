@@ -233,7 +233,7 @@ const PayrollView = ({ branchId }: { branchId: string }) => {
           <p className="pp-field__hint">{t('staff.staffAttendance.rule')}</p>
           <DownloadButton
             url={`/owner/staff-payroll/export?${params.toString()}`}
-            fileName={`pulseport-staff-payroll-${month}.xlsx`}
+            fileName={`syno-staff-payroll-${month}.xlsx`}
             label={t('staff.staffAttendance.download')}
           />
         </>

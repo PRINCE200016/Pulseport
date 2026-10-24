@@ -26,7 +26,7 @@ const useServer = (reportStatus = 200) => {
       return {
         status: 200,
         data: new Blob(['x']),
-        headers: { 'content-disposition': 'attachment; filename="pulseport-gym0007-renewals-2026-10-12-to-2026-11-11.pdf"' },
+        headers: { 'content-disposition': 'attachment; filename="syno-gym0007-renewals-2026-10-12-to-2026-11-11.pdf"' },
         config,
         statusText: '',
       };
@@ -83,7 +83,7 @@ describe('reports screen', () => {
   it('downloads the chosen report and format with the server file name', async () => {
     const adapter = useServer();
     const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
-      expect(this.download).toBe('pulseport-gym0007-renewals-2026-10-12-to-2026-11-11.pdf');
+      expect(this.download).toBe('syno-gym0007-renewals-2026-10-12-to-2026-11-11.pdf');
     });
     renderReports();
 

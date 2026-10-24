@@ -74,7 +74,7 @@ export const DeletionZone = ({ gym }: { gym: GymDetail }) => {
             <span className="pp-danger__label">{t('platform.deletion.export')}</span>
             <span className="pp-muted">{t('platform.deletion.exportDesc')}</span>
           </div>
-          <DownloadButton url={`/platform/gyms/${gym.id}/export`} fileName={`pulseport-gym-${gym.id}-export.zip`} label={t('platform.deletion.download')} />
+          <DownloadButton url={`/platform/gyms/${gym.id}/export`} fileName={`syno-gym-${gym.id}-export.zip`} label={t('platform.deletion.download')} />
         </div>
       )}
       {allowed.schedule && (

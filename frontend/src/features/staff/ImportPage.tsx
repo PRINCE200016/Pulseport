@@ -90,7 +90,7 @@ export const ImportPage = () => {
         <li className="pp-import-step">
           <h2 className="pp-import-step__title">{t('staff.import.step1')}</h2>
           <p className="pp-muted">{t('staff.import.step1Body')}</p>
-          <DownloadButton url="/manage/members/import/template" fileName="pulseport-member-import-template.xlsx" label={t('staff.import.template')} block />
+          <DownloadButton url="/manage/members/import/template" fileName="syno-member-import-template.xlsx" label={t('staff.import.template')} block />
         </li>
 
         <li className="pp-import-step">
@@ -179,7 +179,7 @@ const ImportResultView = ({ result }: { result: ImportResult }) => {
             <>
               <DownloadButton
                 url={`/manage/members/import/errors/${result.errorFileId}`}
-                fileName="pulseport-import-errors.xlsx"
+                fileName="syno-import-errors.xlsx"
                 label={t('staff.import.downloadRejected')}
                 block
               />
