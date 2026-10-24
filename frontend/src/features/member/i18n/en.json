@@ -28,7 +28,7 @@
     },
     "consent": {
       "title": "Turn on activity tracking",
-      "body": "PulsePort stores your steps, sleep, water, workouts and weight so you can see your progress.",
+      "body": "SYNO stores your steps, sleep, water, workouts and weight so you can see your progress.",
       "who": "Your gym sees your steps, workouts and averages. Sleep times stay private.",
       "turnOn": "Turn on tracking",
       "notNow": "Not now"
@@ -42,8 +42,8 @@
     },
     "install": {
       "action": "Install app",
-      "hint": "Add PulsePort to your home screen to log your day in one tap.",
-      "title": "Install PulsePort",
+      "hint": "Add SYNO to your home screen to log your day in one tap.",
+      "title": "Install SYNO",
       "ios1": "Tap the Share button in Safari.",
       "ios2": "Choose Add to Home Screen.",
       "ios3": "Tap Add.",
@@ -290,7 +290,7 @@
       "notYourBranch": "Not your branch? Don't submit. Ask reception for the right poster.",
       "email": "Email",
       "password": "Password",
-      "consent": "I agree to PulsePort storing my health and activity data for my own tracking and my gym's member management",
+      "consent": "I agree to SYNO storing my health and activity data for my own tracking and my gym's member management",
       "consentRequired": "Tick this box to join. Tracking needs your consent.",
       "privacy": "Read privacy policy",
       "submit": "Join {{gym}}",
@@ -400,7 +400,7 @@
       "title": "Your data",
       "hubPending": "Deletion requested",
       "downloadTitle": "Download your data",
-      "downloadBody": "A copy of everything PulsePort stores about you: profile, memberships, logs with sleep times, workouts, weights, badges, visits and Pulsy chats.",
+      "downloadBody": "A copy of everything SYNO stores about you: profile, memberships, logs with sleep times, workouts, weights, badges, visits and Pulsy chats.",
       "format": "File format",
       "excel": "Excel",
       "json": "JSON",
@@ -478,7 +478,7 @@
       "title": "Sync from phone",
       "label": "Count steps and sleep automatically",
       "hint": "Reads Health Connect on this phone about every hour and when you open the app. Values you type always stay.",
-      "webHint": "Install the PulsePort Android app to fill steps, sleep, heart rate and workouts from your phone automatically.",
+      "webHint": "Install the SYNO Android app to fill steps, sleep, heart rate and workouts from your phone automatically.",
       "needsConsent": "Turn on health tracking above first.",
       "deviceName": "Android phone",
       "last": "Last synced {{when}}",
@@ -492,7 +492,7 @@
       "missingBody": "Health Connect keeps your phone’s health data. Install or update it, then try again.",
       "openHealthConnect": "Open Health Connect",
       "explainTitle": "Read your health data?",
-      "explainBody": "Next, Android asks which data PulsePort may read from Health Connect. We read only:",
+      "explainBody": "Next, Android asks which data SYNO may read from Health Connect. We read only:",
       "reads": {
         "steps": "Steps",
         "sleep": "Sleep",
@@ -519,8 +519,43 @@
       "reason": {
         "ATTENDANCE_OFF": "Your branch does not record attendance in the app.",
         "NO_MEMBERSHIP": "Punch in needs an active membership. Renew at the desk.",
-        "FROZEN": "Your membership is frozen, so punch in is paused."
-      }
+        "FROZEN": "Your membership is frozen, so punch in is paused.",
+        "DONE_TODAY": "You have already visited today. See you tomorrow!"
+      },
+      "doneTitle": "Done for today",
+      "doneVisit": "In {{in}}, out {{out}}",
+      "doneVisitAuto": "In {{in}}, out {{out}} (auto)",
+      "doneToday": "You have already visited today. See you tomorrow!"
+    },
+    "tiles": {
+      "title": "Your gym",
+      "plan": "My plan",
+      "planHint": "Today's workout and meals",
+      "planToday": "Today: {{day}}",
+      "classes": "Classes",
+      "classesHint": "Book a group class",
+      "membership": "Membership",
+      "membershipHint": "Your plan and renewal",
+      "membershipUntil": "Paid until {{date}}",
+      "attendance": "Attendance",
+      "attendanceHint": "Your gym visits",
+      "invite": "Invite friends",
+      "inviteHint": "Share your link, get free days",
+      "goals": "Goals",
+      "goalsHint": "Steps, sleep and water targets",
+      "badges": "Badges",
+      "badgesHint": "Streaks and badges you earned",
+      "announcements": "Announcements",
+      "announcementsHint": "News from your gym",
+      "directions": "Directions",
+      "directionsHint": "Find {{branch}} on the map",
+      "sync": "Sync from phone",
+      "syncHint": "Count steps and sleep automatically"
+    },
+    "ended": {
+      "title": "Your membership has ended",
+      "body": "Contact your gym to renew. Your history stays safe.",
+      "see": "See membership"
     }
   }
 }

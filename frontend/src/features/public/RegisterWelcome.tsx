@@ -29,7 +29,7 @@ const FEATURES: { key: string; icon: ReactNode }[] = [
 const FAQ = ['after', 'members', 'phone', 'privacy', 'language'] as const;
 
 /**
- * The welcome page the platform registration QR opens (Design.md 8.10, add-on W2): what PulsePort
+ * The welcome page the platform registration QR opens (Design.md 8.10, add-on W2): what SYNO
  * does for a gym, how joining works, live plans and honest answers, then "Register your gym".
  */
 export const RegisterWelcome = ({ onStart, referredBy }: { onStart: () => void; referredBy?: string }) => {

@@ -14,7 +14,7 @@ export const AnnouncementsPage = () => {
 
   return (
     <div className="pp-member-page">
-      <PageHeader title={t('member.announcements.title')} back="/app/me" />
+      <PageHeader title={t('member.announcements.title')} back="/app" />
       {query.isLoading ? (
         <PageSkeleton variant="list" />
       ) : query.error ? (

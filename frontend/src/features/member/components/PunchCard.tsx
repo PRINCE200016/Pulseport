@@ -59,7 +59,10 @@ export const PunchCard = () => {
       refresh();
     },
     onError: (error) => {
-      void message.error(toApiError(error).message ?? t('errors.generic'), 5);
+      // 422: already inside, or already visited today (one visit a day, D62): say so, not an error
+      const apiError = toApiError(error);
+      if (apiError.code === 'INVALID_STATUS_TRANSITION') void message.info(apiError.message ?? t('member.punch.doneToday'), 4);
+      else void message.error(apiError.message ?? t('errors.generic'), 5);
       refresh();
     },
   });
@@ -82,18 +85,27 @@ export const PunchCard = () => {
   const data = current.data;
   if (!data || data.reason === 'FEATURE_OFF') return null;
   const visit = data.visit;
+  // One visit a day (D62): after it, show when it was instead of a button
+  const done = !visit && data.reason === 'DONE_TODAY' ? data.todayVisit : undefined;
+  const doneOut = done && (done.checkOutAt ?? (done.checkInAt ? new Date(new Date(done.checkInAt).getTime() + (data.autoOutMinutes ?? 180) * 60_000).toISOString() : undefined));
   const busy = punchIn.isPending || punchOut.isPending;
 
   return (
     <section className={`pp-member-card pp-punch${visit ? ' pp-punch--in' : ''}`} aria-labelledby="pp-punch-title">
       <div className="pp-punch__text">
         <h2 id="pp-punch-title" className="pp-punch__title">
-          {visit ? t('member.punch.inTitle') : t('member.punch.outTitle')}
+          {visit ? t('member.punch.inTitle') : data.reason === 'DONE_TODAY' ? t('member.punch.doneTitle') : t('member.punch.outTitle')}
         </h2>
         {visit ? (
           <p className="pp-punch__status pp-stat" role="status">
             {t('member.punch.since', { time: time(visit.checkInAt), duration: formatMinutes(minutesSince(visit.checkInAt, now)) })}
           </p>
+        ) : done ? (
+          <p className="pp-punch__status" role="status">
+            {t(done.checkOutAt ? 'member.punch.doneVisit' : 'member.punch.doneVisitAuto', { in: time(done.checkInAt), out: time(doneOut) })}
+          </p>
+        ) : data.reason === 'DONE_TODAY' ? (
+          <p className="pp-punch__reason">{t('member.punch.doneToday')}</p>
         ) : data.reason ? (
           <p className="pp-punch__reason">{t(`member.punch.reason.${data.reason}`)}</p>
         ) : null}

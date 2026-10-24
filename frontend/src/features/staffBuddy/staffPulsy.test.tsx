@@ -133,7 +133,7 @@ describe('Pulsy brief on the dashboard', () => {
     apiClient.defaults.adapter = vi.fn(async (config: InternalAxiosRequestConfig) => {
       const data =
         config.url === '/staff-buddy/brief'
-          ? { date: '2026-10-13', scope: 'PulsePort', text: 'On PulsePort: 3 gym requests waiting.', actions: [{ action: 'GYM_REQUESTS', count: 3 }] }
+          ? { date: '2026-10-13', scope: 'SYNO', text: 'On SYNO: 3 gym requests waiting.', actions: [{ action: 'GYM_REQUESTS', count: 3 }] }
           : config.url === '/platform/dashboard'
             ? { gymsByStatus: {}, totalGyms: 0, pendingRequests: 3, revenue: {}, inactiveGymList: [] }
             : { items: [], page: 0, size: 5, totalItems: 0, totalPages: 0 };
@@ -148,7 +148,7 @@ describe('Pulsy brief on the dashboard', () => {
       </QueryClientProvider>,
     );
     const brief = (await screen.findByRole('heading', { name: "Pulsy's brief" }, LONG)).closest('section')!;
-    expect(await within(brief).findByText('On PulsePort: 3 gym requests waiting.')).toBeInTheDocument();
+    expect(await within(brief).findByText('On SYNO: 3 gym requests waiting.')).toBeInTheDocument();
     fireEvent.click(within(brief).getByRole('button', { name: /Gym requests\s*3/ }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/platform/gym-requests'));
   }, 40000);

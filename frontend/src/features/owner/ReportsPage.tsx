@@ -144,7 +144,7 @@ export const ReportsPage = () => {
         <StickyActionBar>
           <DownloadButton
             url={reportUrl({ ...values, type })}
-            fileName={`pulseport-${type}.${values.format ?? 'xlsx'}`}
+            fileName={`syno-${type}.${values.format ?? 'xlsx'}`}
             label={t('owner.reports.download')}
             type="primary"
             block

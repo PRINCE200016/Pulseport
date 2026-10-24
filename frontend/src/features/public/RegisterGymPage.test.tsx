@@ -66,11 +66,11 @@ describe('RegisterGymPage', () => {
     expect(server).toHaveBeenCalledTimes(1);
   });
 
-  it('opens on the PulsePort welcome page, then the form on Register your gym (W2)', async () => {
+  it('opens on the SYNO welcome page, then the form on Register your gym (W2)', async () => {
     window.scrollTo = vi.fn();
     useServer((config) => (config.url === '/public/subscription-plans' ? ok([]) : ok({ valid: true })));
     renderRoute('/register-gym/tok', '/register-gym/:token', <RegisterGymPage />);
-    expect(await screen.findByRole('heading', { name: 'Run your gym on PulsePort' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Run your gym on SYNO' })).toBeInTheDocument();
     expect(screen.getByText('Do my members pay for the app?')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Register your gym' }));
     expect(await screen.findByLabelText('Gym name')).toBeInTheDocument();

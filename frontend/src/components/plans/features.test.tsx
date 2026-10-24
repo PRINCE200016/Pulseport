@@ -30,7 +30,7 @@ describe('plan features (D48)', () => {
     me(['FREEZE']);
     renderAt('/x', <Route path="/x" element={<FeatureGate feature="CLASSES"><p>Classes screen</p></FeatureGate>} />);
     expect(await screen.findByRole('heading', { name: 'Classes and booking' })).toBeInTheDocument();
-    expect(screen.getByText('Contact PulsePort to upgrade your plan and turn this on.')).toBeInTheDocument();
+    expect(screen.getByText('Contact SYNO to upgrade your plan and turn this on.')).toBeInTheDocument();
     expect(screen.queryByText('Classes screen')).not.toBeInTheDocument();
   });
 

@@ -78,7 +78,7 @@ export const ApprovalsPage = () => {
       {t('staff.common.openBranches')}
     </Link>
   ) : branchUserId ? (
-    <DownloadButton url={`/manage/branches/${branchUserId}/qr-poster`} fileName={`pulseport-branch-${branchUserId}-poster.pdf`} label={t('staff.qr.downloadPoster')} />
+    <DownloadButton url={`/manage/branches/${branchUserId}/qr-poster`} fileName={`syno-branch-${branchUserId}-poster.pdf`} label={t('staff.qr.downloadPoster')} />
   ) : null;
 
   const hasMore = page + 1 < query.totalPages;

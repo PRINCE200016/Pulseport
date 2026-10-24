@@ -39,7 +39,7 @@ export const DataPage = () => {
         </div>
         <DownloadButton
           url={`/me/data-export?format=${format}`}
-          fileName={`pulseport-my-data.${format}`}
+          fileName={`syno-my-data.${format}`}
           label={t('member.data.download')}
           type="primary"
           block

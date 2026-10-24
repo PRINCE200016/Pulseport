@@ -12,6 +12,7 @@ import { signIn } from '../../test/render';
 import { BadgesPage } from './pages/BadgesPage';
 import { ProgressPage } from './pages/ProgressPage';
 import { MeHubPage } from './pages/MeHubPage';
+import { FeatureTiles } from './components/FeatureTiles';
 import { StreakTrace } from './components/StreakTrace';
 
 type Handler = (config: InternalAxiosRequestConfig) => unknown;
@@ -127,20 +128,21 @@ describe('streak trace', () => {
   });
 });
 
-describe('profile hub', () => {
+describe('Home feature tiles and Me (D63)', () => {
   const profile = { fullName: 'Rahul Sharma', memberCode: 'GYM0007-M0042', gymName: 'Iron Temple', branchName: 'Baner', goals: null };
 
-  it('hides gym visits while the branch does not record attendance', async () => {
+  it('shows the gym features as tiles and hides gym visits while the branch does not record attendance', async () => {
     useServer((c) => {
       if (c.url === '/me/profile') return profile;
       if (c.url === '/me/home') return { streak: 2, unreadNotifications: 0 };
       if (c.url === '/me/attendance') return { attendanceEnabled: false, visits: page([]) };
       return undefined;
     });
-    renderAt('/app/me', '/app/me', <MeHubPage />);
-    expect(await screen.findByRole('link', { name: /Announcements/ })).toHaveAttribute('href', '/app/me/announcements');
-    expect(await screen.findByRole('link', { name: /Badges.*2-day streak/ })).toHaveAttribute('href', '/app/me/badges');
-    expect(screen.queryByRole('link', { name: /Gym visits/ })).not.toBeInTheDocument();
+    renderAt('/app', '/app', <FeatureTiles />);
+    expect(await screen.findByRole('link', { name: /Announcements.*News from your gym/ })).toHaveAttribute('href', '/app/me/announcements');
+    expect(screen.getByRole('link', { name: /Badges.*Streaks and badges/ })).toHaveAttribute('href', '/app/me/badges');
+    expect(screen.getByRole('link', { name: /Membership/ })).toHaveAttribute('href', '/app/me/membership');
+    expect(screen.queryByRole('link', { name: /Your gym visits/ })).not.toBeInTheDocument();
   });
 
   it('shows gym visits when attendance is on', async () => {
@@ -150,7 +152,19 @@ describe('profile hub', () => {
       if (c.url === '/me/attendance') return { attendanceEnabled: true, visits: page([]) };
       return undefined;
     });
+    renderAt('/app', '/app', <FeatureTiles />);
+    expect(await screen.findByRole('link', { name: /Attendance.*Your gym visits/ })).toHaveAttribute('href', '/app/me/attendance');
+  });
+
+  it('keeps only the account on Me', async () => {
+    useServer((c) => {
+      if (c.url === '/me/profile') return profile;
+      if (c.url === '/me/home') return { streak: 0, unreadNotifications: 3 };
+      return undefined;
+    });
     renderAt('/app/me', '/app/me', <MeHubPage />);
-    expect(await screen.findByRole('link', { name: /Gym visits/ })).toHaveAttribute('href', '/app/me/attendance');
+    expect(await screen.findByRole('link', { name: /Notifications.*3 unread/ })).toHaveAttribute('href', '/app/notifications');
+    expect(screen.getByRole('link', { name: /Settings/ })).toHaveAttribute('href', '/app/me/settings');
+    expect(screen.queryByRole('link', { name: /Announcements/ })).not.toBeInTheDocument();
   });
 });

@@ -65,6 +65,7 @@ export const LoginPage = () => {
 
   return (
     <div className="pp-auth">
+      <p className="pp-brand-tagline">{t('app.tagline')}</p>
       <AuthHeading title={t('public.login.title')} />
       <form className="pp-form-stack" onSubmit={handleSubmit(onSubmit)} noValidate>
         <TextField

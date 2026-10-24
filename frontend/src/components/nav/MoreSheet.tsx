@@ -11,6 +11,8 @@ import './moreSheet.css';
 export interface MoreSheetItem {
   to: string;
   label: string;
+  /** One plain line under the label (D63); items with one are shown as rows. */
+  description?: string;
   icon: ReactNode;
   group: string;
   active: boolean;
@@ -66,7 +68,10 @@ const MorePanel = ({ onClose, title, items, groups, footer }: MoreSheetProps) =>
 
   const needle = query.trim().toLocaleLowerCase();
   const visible = useMemo(
-    () => (needle ? items.filter((item) => item.label.toLocaleLowerCase().includes(needle)) : items),
+    () =>
+      needle
+        ? items.filter((item) => item.label.toLocaleLowerCase().includes(needle) || !!item.description?.toLocaleLowerCase().includes(needle))
+        : items,
     [items, needle],
   );
   const sections = groups
@@ -167,7 +172,7 @@ const MorePanel = ({ onClose, title, items, groups, footer }: MoreSheetProps) =>
               <h3 className="pp-more__group-title" id={`${titleId}-${section.key}`}>
                 {section.label}
               </h3>
-              <ul className="pp-more__grid">
+              <ul className={section.items.some((item) => item.description) ? 'pp-more__grid pp-more__grid--rows' : 'pp-more__grid'}>
                 {section.items.map((item, index) => (
                   <li key={item.to} style={{ ['--i' as string]: index }}>
                     <Link
@@ -180,7 +185,10 @@ const MorePanel = ({ onClose, title, items, groups, footer }: MoreSheetProps) =>
                         {item.icon}
                         {!!item.badge && <span className="pp-badge">{item.badge > 99 ? '99+' : item.badge}</span>}
                       </span>
-                      <span className="pp-more__label">{item.label}</span>
+                      <span className="pp-more__text">
+                        <span className="pp-more__label">{item.label}</span>
+                        {item.description && <span className="pp-more__desc">{item.description}</span>}
+                      </span>
                       {!!item.badge && item.badgeLabel && <span className="pp-visually-hidden">{item.badgeLabel}</span>}
                     </Link>
                   </li>

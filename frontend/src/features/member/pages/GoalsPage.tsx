@@ -125,7 +125,7 @@ export const GoalsPage = () => {
   const goals = useGoals();
   return (
     <div className="pp-member-page">
-      <PageHeader title={t('member.goals.title')} back="/app/me" />
+      <PageHeader title={t('member.goals.title')} back="/app" />
       {goals.isLoading ? (
         <PageSkeleton variant="form" />
       ) : goals.error || !goals.data ? (

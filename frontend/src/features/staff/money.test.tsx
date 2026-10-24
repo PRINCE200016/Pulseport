@@ -34,6 +34,6 @@ describe('money dashboard (M7.10)', () => {
   it('shows the upgrade card when the plan lacks the feature', async () => {
     useServer(() => undefined, ['CLASSES']);
     renderStaff('GYM_OWNER', '/owner/money');
-    expect(await screen.findByText('Contact PulsePort to upgrade your plan and turn this on.')).toBeInTheDocument();
+    expect(await screen.findByText('Contact SYNO to upgrade your plan and turn this on.')).toBeInTheDocument();
   });
 });

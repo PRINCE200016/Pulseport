@@ -16,6 +16,7 @@ import { StreakTrace } from '../components/StreakTrace';
 import { MetricChip, TodayPulse } from '../components/TodayPulse';
 import { MembershipAlert } from '../components/MembershipAlert';
 import { PunchCard } from '../components/PunchCard';
+import { FeatureTiles, MembershipEndedCard } from '../components/FeatureTiles';
 import { ConsentCard } from '../components/Consent';
 import { GlassIcon } from '../components/inputs';
 import { InstallApp } from '../components/InstallApp';
@@ -86,8 +87,13 @@ export const HomePage = () => {
 
       <PunchCard />
 
-      {data.membership?.alert && (
-        <MembershipAlert state={data.membership.state} daysLeft={data.membership.daysLeft} paidUntil={data.membership.paidUntil} />
+      {/* No running membership: one clear card first; otherwise the "ends soon" note (D63) */}
+      {!data.membership?.state || data.membership.state === 'EXPIRED' ? (
+        <MembershipEndedCard />
+      ) : (
+        data.membership.alert && (
+          <MembershipAlert state={data.membership.state} daysLeft={data.membership.daysLeft} paidUntil={data.membership.paidUntil} />
+        )
       )}
 
       {data.healthDataConsent === false && !consentDismissed ? (
@@ -118,6 +124,8 @@ export const HomePage = () => {
           )}
         </section>
       )}
+
+      <FeatureTiles />
 
       {data.streak != null && <HomeStreak streak={data.streak} />}
       {data.buddyMessage && <BuddyCard message={data.buddyMessage} name={buddyName} />}

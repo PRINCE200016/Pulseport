@@ -1,17 +1,21 @@
-.pp-logo { display: inline-flex; align-items: center; gap: 10px; color: var(--pp-text); }
-.pp-logo__mark { flex: none; display: block; border-radius: 9px; box-shadow: 0 4px 12px rgba(67, 56, 202, 0.28); }
+/* SYNO logo (D61): navy (white on dark and photos) uppercase SYN with the green-teal ring as the O */
+.pp-logo { display: inline-flex; align-items: center; color: var(--pp-logo-ink); }
+.pp-logo__mark { flex: none; display: block; }
 .pp-logo__word {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.02em;
   font-family: 'Poppins', var(--pp-font-display);
-  font-weight: 700;
-  font-size: 20px;
+  font-weight: 800;
+  font-size: 1em;
   line-height: 1;
-  letter-spacing: -0.02em;
+  letter-spacing: 0.02em;
   white-space: nowrap;
 }
-.pp-logo__port { color: var(--pp-primary); }
-/* On photos and the brand gradient the wordmark is white */
+/* The ring sits on the baseline like a letter */
+.pp-logo__word .pp-logo__mark { transform: translateY(0.02em); }
+/* On photos and dark headers the wordmark is white; the ring keeps its colours */
 .pp-logo--inverse { color: #FFFFFF; }
-.pp-logo--inverse .pp-logo__port { color: #C7C4FF; }
 
 .pp-trace { display: block; color: var(--pp-primary); }
 .pp-trace__dot { fill: var(--pp-pulse); }
@@ -54,3 +58,6 @@
   font-family: var(--pp-font-display);
   font-weight: 600;
 }
+
+/* Tagline under the logo on first screens (D61) */
+.pp-brand-tagline { margin: 0; color: var(--pp-text-secondary); font-weight: 600; letter-spacing: 0.01em; }

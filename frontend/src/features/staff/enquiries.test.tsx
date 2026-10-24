@@ -121,6 +121,6 @@ describe('enquiries (M7.2)', () => {
     useServer(() => undefined, ['FREEZE']);
     renderBranch('/branch/enquiries');
     expect(await screen.findByRole('heading', { name: 'Enquiries and trial passes' })).toBeInTheDocument();
-    expect(screen.getByText('Ask the gym owner to upgrade the PulsePort plan to use this.')).toBeInTheDocument();
+    expect(screen.getByText('Ask the gym owner to upgrade the SYNO plan to use this.')).toBeInTheDocument();
   });
 });

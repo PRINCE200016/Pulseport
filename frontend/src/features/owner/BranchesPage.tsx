@@ -255,10 +255,10 @@ export const BranchDetail = () => {
           <Section title={t('owner.branches.qrTitle')} id="pp-branch-qr">
             <QrPreview branchId={id} name={branch.name ?? ''} />
             <div className="pp-button-row">
-              <DownloadButton url={`/manage/branches/${id}/qr`} fileName={`pulseport-${fileCode(branch)}-qr.png`} label={t('owner.branches.downloadQr')} />
+              <DownloadButton url={`/manage/branches/${id}/qr`} fileName={`syno-${fileCode(branch)}-qr.png`} label={t('owner.branches.downloadQr')} />
               <DownloadButton
                 url={`/manage/branches/${id}/qr-poster`}
-                fileName={`pulseport-${fileCode(branch)}-poster.pdf`}
+                fileName={`syno-${fileCode(branch)}-poster.pdf`}
                 label={t('owner.branches.downloadPoster')}
                 type="primary"
               />
@@ -269,8 +269,8 @@ export const BranchDetail = () => {
                 <h3 className="pp-section__title">{t('owner.branches.checkInTitle')}</h3>
                 <p className="pp-field__hint">{t('owner.branches.checkInHint')}</p>
                 <div className="pp-button-row">
-                  <DownloadButton url={`/manage/branches/${id}/checkin-qr`} fileName={`pulseport-${fileCode(branch)}-check-in-qr.png`} label={t('owner.branches.checkInQr')} />
-                  <DownloadButton url={`/manage/branches/${id}/checkin-poster`} fileName={`pulseport-${fileCode(branch)}-check-in-poster.pdf`} label={t('owner.branches.checkInPoster')} />
+                  <DownloadButton url={`/manage/branches/${id}/checkin-qr`} fileName={`syno-${fileCode(branch)}-check-in-qr.png`} label={t('owner.branches.checkInQr')} />
+                  <DownloadButton url={`/manage/branches/${id}/checkin-poster`} fileName={`syno-${fileCode(branch)}-check-in-poster.pdf`} label={t('owner.branches.checkInPoster')} />
                 </div>
               </div>
             )}

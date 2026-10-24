@@ -10,7 +10,7 @@ import './status.css';
 /** One heading, one paragraph, at most two actions (Design.md 6.1). */
 const StatusPage = ({ title, children, flat = true }: { title: string; children: ReactNode; flat?: boolean }) => {
   useEffect(() => {
-    document.title = `${title} · PulsePort`;
+    document.title = `${title} · SYNO`;
   }, [title]);
   return (
     <section className="pp-status" aria-labelledby="pp-status-title">

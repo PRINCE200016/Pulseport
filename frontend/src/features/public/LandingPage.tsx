@@ -23,12 +23,12 @@ type Cycle = 'MONTHLY' | 'YEARLY';
 // shortcut: the contact address comes from the build env until the backend exposes it; set VITE_CONTACT_EMAIL
 const CONTACT_EMAIL = (import.meta.env.VITE_CONTACT_EMAIL as string | undefined) || null;
 
-/** `/`: explains PulsePort to gym owners and shows the plans (Design.md 8.1). No sign-up: gyms register via the platform QR. */
+/** `/`: explains SYNO to gym owners and shows the plans (Design.md 8.1). No sign-up: gyms register via the platform QR. */
 export const LandingPage = () => {
   const { t } = useTranslation();
   useDocumentTitle(t('public.landing.docTitle'));
   const { search } = useLocation();
-  // A gym's PulsePort ad links here with ?ref=GYM0007; remember it for the registration form (W2)
+  // A gym's SYNO ad links here with ?ref=GYM0007; remember it for the registration form (W2)
   useEffect(() => rememberReferral(new URLSearchParams(search).get('ref')), [search]);
   return (
     <div className="pp-landing">
@@ -72,7 +72,7 @@ const Hero = () => {
   );
 };
 
-/** Real PulsePort components with sample data, framed and labelled as such (no drawn fake UI). */
+/** Real SYNO components with sample data, framed and labelled as such (no drawn fake UI). */
 const ProductPreview = () => {
   const { t } = useTranslation();
   return (
@@ -122,7 +122,7 @@ const ForOwners = () => {
         <p className="pp-landing__lead">{t('public.landing.ownersLead')}</p>
       </div>
       <dl className="pp-points">
-        {[1, 2, 3].map((n) => (
+        {[1, 2, 3, 4].map((n) => (
           <div key={n} className="pp-points__item">
             <dt>{t(`public.landing.ownersPoint${n}Title`)}</dt>
             <dd>{t(`public.landing.ownersPoint${n}Body`)}</dd>
@@ -143,7 +143,7 @@ const ForMembers = () => {
       </h2>
       <p className="pp-landing__lead">{t('public.landing.membersLead')}</p>
       <ul className="pp-members__list">
-        {[1, 2, 3].map((n) => (
+        {[1, 2, 3, 4].map((n) => (
           <li key={n}>
             <CheckOutlined aria-hidden="true" />
             <span>{t(`public.landing.membersPoint${n}`)}</span>

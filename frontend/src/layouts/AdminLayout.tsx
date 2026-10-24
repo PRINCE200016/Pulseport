@@ -4,12 +4,13 @@ import { Badge, Menu } from 'antd';
 import { useQuery } from '@tanstack/react-query';
 import { http, type Schemas } from '../api/http';
 import { formatDay } from '../utils/format';
-import { ArrowLeftOutlined, EllipsisOutlined } from '@ant-design/icons';
+import { EllipsisOutlined } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
 import { useAuthStore, homeFor } from '../store/authStore';
 import { NAV_GROUPS, ROLE_NAV, isActive, type StaffRole } from './roleNav';
 import { BottomNav, NavRail } from '../components/nav/BottomNav';
 import { MoreSheet } from '../components/nav/MoreSheet';
+import { TopbarBack } from '../components/nav/TopbarBack';
 import { AccountSheet, initials } from '../components/AccountSheet';
 import { NotificationBell } from '../components/NotificationBell';
 import { OfflineBar, StatusBanner } from '../components/StatusBanner';
@@ -42,7 +43,7 @@ export const AdminLayout = ({ role }: { role: StaffRole }) => {
   const title = pageTitle ?? (current ? t(current.labelKey) : t('app.name'));
 
   useEffect(() => {
-    document.title = `${title} · PulsePort`;
+    document.title = `${title} · SYNO`;
   }, [title]);
 
   // Any navigation (a tile, back, a link elsewhere) leaves the More sheet closed
@@ -127,10 +128,9 @@ export const AdminLayout = ({ role }: { role: StaffRole }) => {
 
       <div className="pp-shell__column">
         <header className="pp-topbar">
-          {back ? (
-            <Link to={back} className="pp-icon-btn pp-pressable pp-topbar__back" aria-label={t('nav.back')}>
-              <ArrowLeftOutlined />
-            </Link>
+          {/* Every screen that is not a tab has a way back (D63) */}
+          {back || !primary.some((item) => isActive(item, pathname, home)) ? (
+            <TopbarBack to={back} home={home} />
           ) : (
             <span className="pp-topbar__logo">
               <Logo wordmark={false} />
@@ -171,6 +171,7 @@ export const AdminLayout = ({ role }: { role: StaffRole }) => {
           return {
             to: item.to,
             label: t(item.labelKey),
+            description: item.descKey ? t(item.descKey) : undefined,
             icon: item.icon,
             group: item.group ?? 'operations',
             active: isActive(item, pathname, home),

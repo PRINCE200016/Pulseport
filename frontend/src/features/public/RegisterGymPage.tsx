@@ -23,7 +23,7 @@ export type GymRegistrationValues = {
   gym: { name: string; city: string; state: string; address: string };
   firstBranch: { name: string; city: string; address: string; phone: string; sameAsGym: boolean };
   owner: { fullName: string; email: string; phone: string; password?: string };
-  /** Optional code of the gym that recommended PulsePort (W2). */
+  /** Optional code of the gym that recommended SYNO (W2). */
   referralCode: string;
 };
 

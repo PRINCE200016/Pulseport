@@ -18,8 +18,8 @@ describe('shells', () => {
 
   it.each([
     ['PLATFORM_ADMIN', '/platform', ['Home', 'Requests', 'Gyms', 'Renewals', 'More']],
-    ['GYM_OWNER', '/owner', ['Home', 'Approvals', 'Members', 'Renewals', 'More']],
-    ['BRANCH_ADMIN', '/branch', ['Home', 'Approvals', 'Members', 'Renewals', 'More']],
+    ['GYM_OWNER', '/owner', ['Home', 'Approvals', 'Attendance', 'Renewals', 'More']],
+    ['BRANCH_ADMIN', '/branch', ['Home', 'Approvals', 'Attendance', 'Renewals', 'More']],
   ] as const)('%s gets four destinations plus More on phone', (role, home, labels) => {
     signIn(role);
     renderAt(home, <Route path={`${home}/*`} element={<AdminLayout role={role} />} />);
@@ -32,7 +32,7 @@ describe('shells', () => {
     signIn('BRANCH_ADMIN');
     useAuthStore.getState().setGymStatus('GRACE');
     const { unmount } = renderAt('/branch', <Route path="/branch/*" element={<AdminLayout role="BRANCH_ADMIN" />} />);
-    expect(screen.getByRole('status')).toHaveTextContent("This gym's PulsePort subscription needs renewal");
+    expect(screen.getByRole('status')).toHaveTextContent("This gym's SYNO subscription needs renewal");
     unmount();
 
     signIn('PLATFORM_ADMIN');
@@ -54,19 +54,23 @@ describe('shells', () => {
     const sheet = () => screen.getByRole('dialog', { name: 'More' });
     const closed = () => waitFor(() => expect(screen.queryByRole('dialog', { name: 'More' })).not.toBeInTheDocument());
 
-    it('shows the owner overflow as grouped tiles with a search box, and locks the page', () => {
+    it('shows the owner overflow grouped, with a description per item and a search box, and locks the page (D63)', () => {
       signIn('GYM_OWNER');
       renderAt('/owner/reports', <Route path="/owner/*" element={<AdminLayout role="GYM_OWNER" />} />);
       openMore();
       expect(within(bottomNav()).getByRole('button', { name: 'More' })).toHaveAttribute('aria-expanded', 'true');
       const headings = within(sheet()).getAllByRole('heading', { level: 3 }).map((h) => h.textContent);
-      expect(headings).toEqual(['Operations', 'Members', 'Reports and insights', 'Gym setup']);
-      expect(within(sheet()).getByRole('link', { name: 'Reports' })).toHaveAttribute('aria-current', 'page');
+      expect(headings).toEqual(['People', 'Daily desk', 'Grow', 'Money and insights', 'Gym setup']);
+      // Members stays the first People item even though Home has a search
+      expect(within(sheet()).getAllByRole('link')[0]).toHaveTextContent(/^MembersFind, add and manage members$/);
+      expect(within(sheet()).getByRole('link', { name: /^Reports/ })).toHaveAttribute('aria-current', 'page');
       expect(within(sheet()).queryByRole('link', { name: 'Approvals' })).not.toBeInTheDocument();
       expect(document.body.style.position).toBe('fixed');
 
       fireEvent.change(within(sheet()).getByRole('searchbox', { name: 'Search the menu…' }), { target: { value: 'branch' } });
-      expect(within(sheet()).getAllByRole('link').map((l) => l.textContent)).toEqual(['Branches', 'Branch admins']);
+      // Search matches labels and descriptions
+      const labels = () => within(sheet()).getAllByRole('link').map((l) => l.querySelector('.pp-more__label')?.textContent);
+      expect(labels()).toEqual(['Transfers', 'Branches', 'Branch admins']);
       fireEvent.change(within(sheet()).getByRole('searchbox'), { target: { value: 'zzz' } });
       expect(within(sheet()).getByRole('status')).toHaveTextContent('Nothing in the menu matches "zzz"');
     });
@@ -97,12 +101,12 @@ describe('shells', () => {
       await closed();
 
       openMore();
-      fireEvent.click(within(sheet()).getByRole('link', { name: 'Attendance' }));
+      fireEvent.click(within(sheet()).getByRole('link', { name: /^Classes/ }));
       await closed();
       expect(within(bottomNav()).getByRole('button', { name: 'More' })).toHaveAttribute('aria-expanded', 'false');
 
       openMore();
-      expect(within(sheet()).getByRole('link', { name: 'Attendance' })).toHaveAttribute('aria-current', 'page');
+      expect(within(sheet()).getByRole('link', { name: /^Classes/ })).toHaveAttribute('aria-current', 'page');
     });
   });
 
@@ -111,7 +115,7 @@ describe('shells', () => {
     useAuthStore.getState().setGymStatus('GRACE');
     renderAt('/app/log', <Route path="/app/*" element={<MemberLayout />} />);
     const tabs = within(bottomNav()).getAllByRole('link');
-    expect(tabs.map((tab) => tab.textContent)).toEqual(['Home', 'Log', 'Buddy', 'Progress', 'Profile']);
+    expect(tabs.map((tab) => tab.textContent)).toEqual(['Home', 'Log', 'Buddy', 'Progress', 'Me']);
     expect(tabs[1]).toHaveAttribute('aria-current', 'page');
     expect(document.querySelector('.pp-banner--warning')).toBeNull();
   });

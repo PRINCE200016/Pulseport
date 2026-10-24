@@ -4,12 +4,12 @@
     "rateLimitedMinutes_one": "Too many attempts. Try again in {{count}} minute.",
     "rateLimitedMinutes_other": "Too many attempts. Try again in {{count}} minutes.",
     "landing": {
-      "docTitle": "PulsePort · Gym management for every branch",
+      "docTitle": "SYNO · Gym management for every branch",
       "heroTitle": "Run every branch of your gym from one place.",
       "heroSub": "Members join by scanning a QR and log their day in 30 seconds.",
       "seePricing": "See pricing",
       "logIn": "Log in",
-      "previewCaption": "An owner's dashboard, built from PulsePort's own screen components. Sample data.",
+      "previewCaption": "An owner's dashboard, built from SYNO's own screen components. Sample data.",
       "previewGym": "Iron Temple Fitness · Koramangala",
       "previewPending": "Pending approvals",
       "previewRenewals": "Renewals due this week",
@@ -35,8 +35,9 @@
       "membersPoint1": "Works on any phone and installs like an app",
       "membersPoint2": "Available in English and Hindi",
       "membersPoint3": "Health data stays private to the member. Staff see weekly averages only.",
-      "buddyTitle": "Pulse Buddy is coming soon",
-      "buddyBody": "A workout buddy that members can chat with in Hinglish, Hindi or English.",
+      "membersPoint4": "The Android app syncs steps and sleep through Health Connect, including from smartwatches that share data with it",
+      "buddyTitle": "Meet Pulsy, your workout buddy",
+      "buddyBody": "Members chat with Pulsy in English or Hindi for tips, motivation and a weekly recap of their progress.",
       "pricingTitle": "Pricing",
       "pricingLead": "Prices are per gym, not per branch.",
       "monthly": "Monthly",
@@ -49,13 +50,13 @@
       "members_one": "Up to {{n}} member",
       "members_other": "Up to {{n}} members",
       "membersUnlimited": "Unlimited members",
-      "buddyIncluded": "Pulse Buddy included when it launches",
+      "buddyIncluded": "Pulse Buddy included",
       "buddyNotIncluded": "Pulse Buddy not included",
       "contactForPricing": "Contact us for pricing",
-      "contactTitle": "Bring your gym to PulsePort",
-      "contactBody": "Gyms join through a registration link from the PulsePort team. Write to us and we'll send yours.",
-      "contactNoEmail": "Gyms join through a registration link from the PulsePort team.",
-      "footer": "© {{year}} PulsePort"
+      "contactTitle": "Bring your gym to SYNO",
+      "contactBody": "Gyms join through a registration link from the SYNO team. Write to us and we'll send yours.",
+      "contactNoEmail": "Gyms join through a registration link from the SYNO team.",
+      "footer": "© {{year}} SYNO"
     },
     "login": {
       "title": "Log in",
@@ -104,7 +105,7 @@
     },
     "setPassword": {
       "title": "Set your password",
-      "intro": "Choose a password for your PulsePort account.",
+      "intro": "Choose a password for your SYNO account.",
       "submit": "Set password",
       "invalidTitle": "This link doesn't work",
       "invalidBody": "This link is invalid or has expired. Ask your gym to send a new one.",
@@ -112,7 +113,7 @@
     },
     "register": {
       "title": "Register your gym",
-      "intro": "PulsePort reviews every registration. You can log in once your gym is approved.",
+      "intro": "SYNO reviews every registration. You can log in once your gym is approved.",
       "jumpLabel": "Form sections",
       "jumpGym": "Gym",
       "jumpBranch": "Branch",
@@ -141,16 +142,16 @@
       "nameLength": "Use 2-120 characters.",
       "tooLong": "Use at most {{max}} characters.",
       "invalidTitle": "This registration link is not valid",
-      "invalidBody": "This registration link is not valid. Ask PulsePort for a new one.",
+      "invalidBody": "This registration link is not valid. Ask SYNO for a new one.",
       "tooMany_one": "Too many registrations from this network. Try again in {{count}} minute.",
       "tooMany_other": "Too many registrations from this network. Try again in {{count}} minutes.",
       "referralGroup": "Referred by a gym? (optional)",
       "referralCode": "Gym code",
-      "referralHint": "The code of the gym that told you about PulsePort, e.g. GYM0007. You'll find it on their PulsePort page or member welcome kit.",
+      "referralHint": "The code of the gym that told you about SYNO, e.g. GYM0007. You'll find it on their SYNO page or member welcome kit.",
       "referralInvalid": "Enter a gym code like GYM0007, or leave it empty."
     },
     "welcome": {
-      "title": "Run your gym on PulsePort",
+      "title": "Run your gym on SYNO",
       "lead": "Members join with a QR scan, renewals remind themselves, and every member gets an app with Pulsy, an AI workout buddy. Set up takes one form.",
       "referred": "Recommended by gym {{code}}",
       "featuresTitle": "What your gym gets",
@@ -192,14 +193,14 @@
       "step1Title": "Register your gym",
       "step1Body": "Tell us about your gym, your first branch and yourself. It takes about three minutes.",
       "step2Title": "We approve it",
-      "step2Body": "PulsePort reviews the registration, sets your plan and emails you a welcome kit.",
+      "step2Body": "SYNO reviews the registration, sets your plan and emails you a welcome kit.",
       "step3Title": "Print your QR and go",
       "step3Body": "Download your branch poster, put it at the desk, and members start joining.",
       "faqTitle": "Questions owners ask",
       "faq": {
         "after": {
           "q": "What happens after I register?",
-          "a": "Your registration waits for approval by PulsePort. We contact you, set your plan and start date, and you get an email with your gym code and a welcome kit. Then you sign in with the email and password you chose."
+          "a": "Your registration waits for approval by SYNO. We contact you, set your plan and start date, and you get an email with your gym code and a welcome kit. Then you sign in with the email and password you chose."
         },
         "members": {
           "q": "Do my members pay for the app?",
@@ -207,7 +208,7 @@
         },
         "phone": {
           "q": "Does it work on phones?",
-          "a": "Yes. PulsePort works in any phone browser and can be installed on the home screen like an app."
+          "a": "Yes. SYNO works in any phone browser and can be installed on the home screen like an app."
         },
         "privacy": {
           "q": "Is members' health data private?",

@@ -1,21 +1,26 @@
 /* Design tokens: docs/Design.md 3.7 (visual refresh R1, D46). Components read these variables; never hard-code colours. */
 :root {
-  --pp-bg:#F6F6FB; --pp-surface:#FFFFFF; --pp-surface-raised:#FFFFFF;
-  --pp-border:#E3E2EE; --pp-border-strong:#C3C1D6;
-  --pp-text:#17162B; --pp-text-secondary:#545372; --pp-text-tertiary:#63627F;
-  --pp-primary:#4338CA; --pp-primary-hover:#3730A3; --pp-primary-soft:#ECEBFC; --pp-on-primary:#FFFFFF;
-  --pp-pulse:#EA580C; --pp-pulse-strong:#C2410C; --pp-pulse-soft:#FFF0E6; --pp-on-pulse:#FFFFFF;
+  /* SYNO brand (D61): navy ink, teal and green from the logo ring, mint as the soft tint */
+  --pp-brand-navy:#0B2B3A; --pp-brand-teal:#14B8A6; --pp-brand-green:#22C55E; --pp-brand-mint:#E6FAF6;
+  --pp-logo-ink:#0B2B3A;
+  --pp-bg:#F3F7F7; --pp-surface:#FFFFFF; --pp-surface-raised:#FFFFFF;
+  --pp-border:#DCE7E8; --pp-border-strong:#B7CACD;
+  --pp-text:#0B2B3A; --pp-text-secondary:#3F5862; --pp-text-tertiary:#557079;
+  --pp-primary:#0F766E; --pp-primary-hover:#115E59; --pp-primary-soft:#E6FAF6; --pp-on-primary:#FFFFFF;
+  --pp-pulse:#15803D; --pp-pulse-strong:#166534; --pp-pulse-soft:#E8F7EE; --pp-on-pulse:#FFFFFF;
   --pp-turmeric:#E9A23B; --pp-turmeric-soft:#FDF3E2;
-  --pp-success:#18784F; --pp-warning:#9A5B00; --pp-danger:#C2362F; --pp-info:#2F6FB0; --pp-muted:#63627F;
-  --pp-success-soft:#E4F3EC; --pp-warning-soft:#F8EEDD; --pp-danger-soft:#F9E7E6; --pp-info-soft:#E6EEF7; --pp-muted-soft:#EFEFF5;
+  --pp-success:#18784F; --pp-warning:#9A5B00; --pp-danger:#C2362F; --pp-info:#2F6FB0; --pp-muted:#557079;
+  --pp-success-soft:#E4F3EC; --pp-warning-soft:#F8EEDD; --pp-danger-soft:#F9E7E6; --pp-info-soft:#E6EEF7; --pp-muted-soft:#EDF2F3;
   --pp-sleep:#5B6CD9; --pp-water:#2A9BB8;
   /* Brand gradient (logo mark, hero banners, the primary action strip) and the photo overlay */
-  --pp-gradient-brand:linear-gradient(135deg,#4338CA 0%,#6D28D9 100%);
-  --pp-gradient-hero:linear-gradient(160deg,rgba(30,27,75,0.62) 0%,rgba(30,27,75,0.86) 60%,rgba(67,56,202,0.92) 100%);
-  --pp-hero-fallback:radial-gradient(120% 140% at 100% 0%,#6D28D9 0%,transparent 55%),linear-gradient(135deg,#1E1B4B 0%,#312E81 100%);
-  --pp-shadow-sm:0 1px 2px rgba(23,22,43,0.05),0 1px 3px rgba(23,22,43,0.07);
-  --pp-shadow-md:0 6px 16px rgba(23,22,43,0.08),0 2px 4px rgba(23,22,43,0.04);
-  --pp-shadow-lg:0 -2px 0 rgba(23,22,43,0.02),0 18px 48px rgba(23,22,43,0.18);
+  /* White text sits on these, so they stay dark (navy to deep teal) */
+  --pp-gradient-brand:linear-gradient(135deg,#0B2B3A 0%,#0F766E 100%);
+  --pp-gradient-ring:linear-gradient(135deg,#22C55E 0%,#14B8A6 100%);
+  --pp-gradient-hero:linear-gradient(160deg,rgba(11,43,58,0.62) 0%,rgba(11,43,58,0.86) 60%,rgba(15,118,110,0.92) 100%);
+  --pp-hero-fallback:radial-gradient(120% 140% at 100% 0%,#0F766E 0%,transparent 55%),linear-gradient(135deg,#071E28 0%,#0B2B3A 100%);
+  --pp-shadow-sm:0 1px 2px rgba(11,43,58,0.05),0 1px 3px rgba(11,43,58,0.07);
+  --pp-shadow-md:0 6px 16px rgba(11,43,58,0.08),0 2px 4px rgba(11,43,58,0.04);
+  --pp-shadow-lg:0 -2px 0 rgba(11,43,58,0.02),0 18px 48px rgba(11,43,58,0.18);
   --pp-radius-sm:8px; --pp-radius-md:12px; --pp-radius-lg:20px; --pp-radius-pill:999px;
   --pp-font-display:'Poppins','Mukta',system-ui,sans-serif;
   --pp-font-body:'Inter','Mukta','Noto Sans Devanagari',system-ui,-apple-system,'Segoe UI',sans-serif;
@@ -40,16 +45,17 @@
   --primary:var(--pp-primary); --accent:var(--pp-pulse); --bg:var(--pp-bg); --surface:var(--pp-surface); --text:var(--pp-text);
 }
 :root[data-theme="dark"] {
-  --pp-bg:#0F0E1D; --pp-surface:#181730; --pp-surface-raised:#211F3D;
-  --pp-border:#2E2C52; --pp-border-strong:#474470;
-  --pp-text:#ECECF7; --pp-text-secondary:#B0AFCB; --pp-text-tertiary:#8E8DAD;
-  --pp-primary:#A5A1FF; --pp-primary-hover:#BEBBFF; --pp-primary-soft:#2A2758; --pp-on-primary:#14123A;
-  --pp-pulse:#FF8A4C; --pp-pulse-strong:#FF8A4C; --pp-pulse-soft:#3A2014; --pp-on-pulse:#1F0E05;
+  --pp-logo-ink:#FFFFFF;
+  --pp-bg:#071E28; --pp-surface:#0C2A36; --pp-surface-raised:#113442;
+  --pp-border:#1C4250; --pp-border-strong:#2D5A6A;
+  --pp-text:#E8F3F2; --pp-text-secondary:#A9C3C6; --pp-text-tertiary:#86A3A8;
+  --pp-primary:#2DD4BF; --pp-primary-hover:#5EEAD4; --pp-primary-soft:#0F3B3B; --pp-on-primary:#04211F;
+  --pp-pulse:#4ADE80; --pp-pulse-strong:#4ADE80; --pp-pulse-soft:#123A24; --pp-on-pulse:#052E16;
   --pp-turmeric:#F2B85C; --pp-turmeric-soft:#3A2E19;
-  --pp-success:#4CC28F; --pp-warning:#E6A23C; --pp-danger:#F0716A; --pp-info:#6EA8E0; --pp-muted:#8E8DAD;
-  --pp-success-soft:#173528; --pp-warning-soft:#382A14; --pp-danger-soft:#3C1F24; --pp-info-soft:#1C2A44; --pp-muted-soft:#24223F;
+  --pp-success:#4CC28F; --pp-warning:#E6A23C; --pp-danger:#F0716A; --pp-info:#6EA8E0; --pp-muted:#86A3A8;
+  --pp-success-soft:#173528; --pp-warning-soft:#382A14; --pp-danger-soft:#3C1F24; --pp-info-soft:#1C2A44; --pp-muted-soft:#16323D;
   --pp-sleep:#8C99F0; --pp-water:#5CC0DA;
-  --pp-gradient-brand:linear-gradient(135deg,#4F46E5 0%,#7C3AED 100%);
+  --pp-gradient-brand:linear-gradient(135deg,#0B2B3A 0%,#0F766E 100%);
   --pp-shadow-sm:0 1px 2px rgba(0,0,0,0.30);
   --pp-shadow-md:0 6px 18px rgba(0,0,0,0.35);
   --pp-shadow-lg:0 18px 48px rgba(0,0,0,0.55);

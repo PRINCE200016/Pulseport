@@ -16,6 +16,7 @@ import { staffKeys, useDashboard, useStaff, type EnquirySummary, type MemberRene
 import { BranchScope, RenewalRow, TrendChart } from './components';
 import { RenewSheet } from './RenewSheet';
 import { AttendanceKpis } from './AttendanceInsights';
+import { MemberFinder } from './MemberFinder';
 import './staff.css';
 import { HeroBanner } from '../../components/brand/HeroBanner';
 
@@ -63,6 +64,8 @@ export const DashboardPage = () => {
   return (
     <div className="pp-page">
       {header}
+      {/* The most common desk task first: open a member (D63) */}
+      <MemberFinder branchId={isOwner ? values.branchId || undefined : undefined} />
       {/* Attendance at a glance (M7.13); hidden when the gym or branch has no attendance */}
       <AttendanceKpis branchId={isOwner ? values.branchId ?? '' : ''} />
       <HeroBanner photo="gym">

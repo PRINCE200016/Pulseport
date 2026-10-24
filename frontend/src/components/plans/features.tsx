@@ -8,7 +8,7 @@ import { http } from '../../api/http';
 import { useAuthStore, type AuthUser } from '../../store/authStore';
 import './planBenefits.css';
 
-/** Phase 7 features a PulsePort plan can include (D48), in display order. */
+/** Phase 7 features a SYNO plan can include (D48), in display order. */
 export const PLAN_FEATURES = [
   'ENQUIRIES',
   'SELF_CHECK_IN',

@@ -32,7 +32,7 @@
     },
     "limit": {
       "title": "Member limit reached",
-      "owner": "Contact PulsePort to upgrade.",
+      "owner": "Contact SYNO to upgrade.",
       "branch": "Contact the gym owner."
     },
     "plan": {
@@ -878,6 +878,15 @@
       "notComingHint_other": "Active members with no visit in the last {{count}} days, longest away first.",
       "notComingEmpty": "Everyone came in the last 7 days.",
       "neverCame": "Never came"
+    },
+    "finder": {
+      "label": "Find a member",
+      "placeholder": "Name, phone or member code",
+      "none": "No member matches \"{{q}}\"",
+      "all_one": "See {{count}} result",
+      "all_other": "See all {{count}} results",
+      "count_one": "{{count}} member found",
+      "count_other": "{{count}} members found"
     }
   }
 }

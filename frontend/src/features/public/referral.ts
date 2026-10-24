@@ -1,5 +1,5 @@
 /**
- * Referral codes (add-on W2): PulsePort ads on gym pages and welcome kits link to `/?ref=GYM0007`.
+ * Referral codes (add-on W2): SYNO ads on gym pages and welcome kits link to `/?ref=GYM0007`.
  * The landing page remembers the code on this device for 90 days, so an owner who registers later
  * through the platform QR finds it prefilled. Only a gym code is stored, never personal data, and a
  * blocked or failing storage simply means no prefill.
