@@ -47,6 +47,30 @@ npm run dev        # http://localhost:5173; /api is proxied to http://localhost:
 
 The frontend always calls the relative path `/api/v1`; there is no backend URL in frontend code.
 
+### Pulsy without a Gemini key (local stub)
+
+`scripts/gemini-stub.mjs` stands in for the Gemini API, so the member chat takes the same success
+path as in production. A keyword in the chat message picks the reply:
+
+| Keyword | Reply the app receives |
+|---------|------------------------|
+| (none) | `TEXT` |
+| `#proposal` | `LOG_PROPOSAL` with steps, sleep and water; `workouts` is `[]` |
+| `#workout` | `LOG_PROPOSAL` with one workout; steps, sleep and water are `null` |
+| `#reject` | `TEXT` "could not log that" (proposal out of range), `proposal: null` |
+| `#fenced` | `TEXT` (reply wrapped in a ```json fence, still accepted) |
+| `#badjson`, `#blocked`, `#error`, `#slow` | fallback: `TEXT`, `fallback: true`, the message is given back |
+
+```bash
+node scripts/gemini-stub.mjs                       # http://localhost:8790 (GEMINI_STUB_PORT to change)
+# start the backend with these two variables, e.g. in the IDE run configuration or the shell:
+GEMINI_BASE_URL=http://localhost:8790 GEMINI_API_KEY=dummy ./mvnw spring-boot:run
+```
+
+The member needs Pulse Buddy in the gym's plan and the AI consent on (Settings). After the daily
+limit the chat answers 429 `AI_LIMIT_REACHED`. Inside `data` every field is present; absent values are
+`null` (only the response envelope leaves nulls out).
+
 ---
 
 ## 2. Neon (database)
