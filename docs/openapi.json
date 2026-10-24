@@ -5787,7 +5787,7 @@
           "Attendance"
         ],
         "summary": "Check myself in with the branch check-in QR",
-        "description": "Member scans the branch check-in QR (M7.3). 404 for a code of another gym; 403 FORBIDDEN when the branch does not record visits, the membership is not current, or it is for another branch; 403 FEATURE_NOT_IN_PLAN without SELF_CHECK_IN. Once a day per branch: a repeat scan returns alreadyCheckedIn.",
+        "description": "Member scans the branch check-in QR (M7.3). 404 for a code of another gym; 403 FORBIDDEN when the branch does not record visits, the membership is not current, or it is for another branch; 403 FEATURE_NOT_IN_PLAN without SELF_CHECK_IN. While a visit is open (no check-out, less than 180 minutes, M7.13) a scan returns it with alreadyCheckedIn; after check-out a new visit starts.",
         "operationId": "selfCheckIn",
         "requestBody": {
           "content": {
@@ -5873,6 +5873,120 @@
               "*/*": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiResponseBuddyChatResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/me/attendance/punch-out": {
+      "post": {
+        "tags": [
+          "Attendance"
+        ],
+        "summary": "Punch out",
+        "description": "M7.13: closes the open visit now. 422 INVALID_STATUS_TRANSITION when none is open.",
+        "operationId": "punchOut",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseAttendanceDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/me/attendance/punch-in": {
+      "post": {
+        "tags": [
+          "Attendance"
+        ],
+        "summary": "Punch in",
+        "description": "M7.13: a visit at the member's current branch with method APP. 403 FEATURE_NOT_IN_PLAN without SELF_CHECK_IN; 403 FORBIDDEN when the branch does not record visits or the membership is not current; 422 INVALID_STATUS_TRANSITION when frozen or while a visit is open. Several visits a day are fine.",
+        "operationId": "punchIn",
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseAttendanceDto"
                 }
               }
             }
@@ -7763,7 +7877,7 @@
           "Attendance"
         ],
         "summary": "Check a member in by member code",
-        "description": "Branch Admin: at their own branch (another branchId is 404), members of that branch. Gym Owner: branchId required, any member of the gym. 403 FORBIDDEN when the branch has attendance switched off; 404 for an unknown or out-of-scope code; 422 INVALID_STATUS_TRANSITION for an inactive member; 409 DUPLICATE when already checked in today.",
+        "description": "Branch Admin: at their own branch (another branchId is 404), members of that branch. Gym Owner: branchId required, any member of the gym. 403 FORBIDDEN when the branch has attendance switched off; 404 for an unknown or out-of-scope code; 422 INVALID_STATUS_TRANSITION for an inactive or frozen member; 409 DUPLICATE while the member has an open visit (no check-out, checked in less than 180 minutes ago, M7.13).",
         "operationId": "checkIn_1",
         "requestBody": {
           "content": {
@@ -13159,6 +13273,63 @@
         ]
       }
     },
+    "/api/v1/me/attendance/current": {
+      "get": {
+        "tags": [
+          "Attendance"
+        ],
+        "summary": "My punch state",
+        "description": "M7.13: the open visit (no check-out, checked in less than autoOutMinutes ago) or null, punchInAllowed, and reason when punching in is not possible: FEATURE_OFF, ATTENDANCE_OFF, NO_MEMBERSHIP or FROZEN (checked in that order).",
+        "operationId": "current",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseMemberPunchStateDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/api/v1/me/announcements": {
       "get": {
         "tags": [
@@ -15098,6 +15269,219 @@
               "*/*": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiResponsePageResponseAttendanceDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/manage/attendance/summary": {
+      "get": {
+        "tags": [
+          "Attendance"
+        ],
+        "summary": "Attendance KPIs for today",
+        "description": "M7.13, gym timezone: activeMembers (ACTIVE members with a current, unfrozen membership), cameToday (distinct members checked in today), insideNow (open visits), notYetToday and notComing7Days (among activeMembers, no visit today / in the last 7 days or never). Branch Admin: own branch (another branchId is 404). Gym Owner: branchId, or the whole gym when omitted.",
+        "operationId": "summary_4",
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseAttendanceSummaryDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/manage/attendance/not-coming": {
+      "get": {
+        "tags": [
+          "Attendance"
+        ],
+        "summary": "Members not coming",
+        "description": "M7.13: ACTIVE members with a current, unfrozen membership and no visit in the last days (1-90, default 7, today included) or never: never first, then the longest ago, at most 200. Scope as for /summary.",
+        "operationId": "notComing",
+        "parameters": [
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "branchId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListNotComingMemberDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/manage/attendance/inside": {
+      "get": {
+        "tags": [
+          "Attendance"
+        ],
+        "summary": "Members inside now",
+        "description": "M7.13: open visits (no check-out, checked in less than 180 minutes ago), newest first, with the member's phone; check out with PATCH /manage/attendance/{id}/check-out. Scope as for /summary.",
+        "operationId": "inside",
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListAttendanceDto"
                 }
               }
             }
@@ -20262,6 +20646,77 @@
           }
         }
       },
+      "ApiResponseAttendanceDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "#/components/schemas/AttendanceDto"
+          },
+          "message": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "fieldErrors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldErrorItem"
+            }
+          },
+          "requestId": {
+            "type": "string"
+          }
+        }
+      },
+      "AttendanceDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "memberId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "memberCode": {
+            "type": "string"
+          },
+          "memberName": {
+            "type": "string"
+          },
+          "memberPhone": {
+            "type": "string"
+          },
+          "branchId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "branchName": {
+            "type": "string"
+          },
+          "checkInAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "checkOutAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "STAFF",
+              "SELF",
+              "APP"
+            ]
+          }
+        }
+      },
       "WhatsappSendRequest": {
         "type": "object",
         "properties": {
@@ -20944,73 +21399,6 @@
         "required": [
           "memberCode"
         ]
-      },
-      "ApiResponseAttendanceDto": {
-        "type": "object",
-        "properties": {
-          "success": {
-            "type": "boolean"
-          },
-          "data": {
-            "$ref": "#/components/schemas/AttendanceDto"
-          },
-          "message": {
-            "type": "string"
-          },
-          "errorCode": {
-            "type": "string"
-          },
-          "fieldErrors": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/FieldErrorItem"
-            }
-          },
-          "requestId": {
-            "type": "string"
-          }
-        }
-      },
-      "AttendanceDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "memberId": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "memberCode": {
-            "type": "string"
-          },
-          "memberName": {
-            "type": "string"
-          },
-          "branchId": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "branchName": {
-            "type": "string"
-          },
-          "checkInAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "checkOutAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "method": {
-            "type": "string",
-            "enum": [
-              "STAFF",
-              "SELF"
-            ]
-          }
-        }
       },
       "CreateAnnouncementRequest": {
         "type": "object",
@@ -25303,6 +25691,56 @@
           }
         }
       },
+      "ApiResponseMemberPunchStateDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "#/components/schemas/MemberPunchStateDto"
+          },
+          "message": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "fieldErrors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldErrorItem"
+            }
+          },
+          "requestId": {
+            "type": "string"
+          }
+        }
+      },
+      "MemberPunchStateDto": {
+        "type": "object",
+        "properties": {
+          "visit": {
+            "$ref": "#/components/schemas/AttendanceDto"
+          },
+          "punchInAllowed": {
+            "type": "boolean"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "FEATURE_OFF",
+              "ATTENDANCE_OFF",
+              "NO_MEMBERSHIP",
+              "FROZEN"
+            ]
+          },
+          "autoOutMinutes": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "ApiResponsePageResponseAnnouncementDto": {
         "type": "object",
         "properties": {
@@ -26805,6 +27243,152 @@
           },
           "data": {
             "$ref": "#/components/schemas/PageResponseAttendanceDto"
+          },
+          "message": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "fieldErrors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldErrorItem"
+            }
+          },
+          "requestId": {
+            "type": "string"
+          }
+        }
+      },
+      "ApiResponseAttendanceSummaryDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "#/components/schemas/AttendanceSummaryDto"
+          },
+          "message": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "fieldErrors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldErrorItem"
+            }
+          },
+          "requestId": {
+            "type": "string"
+          }
+        }
+      },
+      "AttendanceSummaryDto": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "activeMembers": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "cameToday": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "insideNow": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "notYetToday": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "notComing7Days": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "ApiResponseListNotComingMemberDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NotComingMemberDto"
+            }
+          },
+          "message": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "fieldErrors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldErrorItem"
+            }
+          },
+          "requestId": {
+            "type": "string"
+          }
+        }
+      },
+      "NotComingMemberDto": {
+        "type": "object",
+        "properties": {
+          "memberId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "memberCode": {
+            "type": "string"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "branchId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "branchName": {
+            "type": "string"
+          },
+          "lastVisit": {
+            "type": "string",
+            "format": "date"
+          },
+          "daysSince": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "ApiResponseListAttendanceDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AttendanceDto"
+            }
           },
           "message": {
             "type": "string"

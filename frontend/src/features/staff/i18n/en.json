@@ -859,6 +859,25 @@
       "duePlanLine_other": "{{count}} members × {{price}}",
       "rule": "Amounts are what staff recorded on memberships and PT packages, on the day they were recorded. Cancelled ones are left out. While the month is running it is compared with last month up to the same day.",
       "download": "Download Excel"
+    },
+    "punch": {
+      "kpiLabel": "Attendance today",
+      "cameToday": "Came today",
+      "insideNow": "Inside now",
+      "notYetToday": "Not yet today",
+      "notComing_one": "Not coming {{count}}+ day",
+      "notComing_other": "Not coming {{count}}+ days",
+      "tabsLabel": "Attendance view",
+      "tabToday": "Today",
+      "tabNotComing": "Not coming",
+      "insideEmpty": "Nobody is inside right now.",
+      "insideCount_one": "{{count}} member inside (counted out after 3 hours)",
+      "insideCount_other": "{{count}} members inside (counted out after 3 hours)",
+      "byApp": "Punched in by app",
+      "notComingHint_one": "Active members with no visit in the last {{count}} day, longest away first.",
+      "notComingHint_other": "Active members with no visit in the last {{count}} days, longest away first.",
+      "notComingEmpty": "Everyone came in the last 7 days.",
+      "neverCame": "Never came"
     }
   }
 }

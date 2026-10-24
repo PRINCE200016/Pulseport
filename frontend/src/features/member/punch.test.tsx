@@ -1,0 +1,102 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { Route } from 'react-router-dom';
+import { App as AntdApp } from 'antd';
+import { AxiosError, type InternalAxiosRequestConfig } from 'axios';
+import { apiClient } from '../../api/axios';
+import { renderAt, signIn } from '../../test/render';
+import '../../i18n/strings/member';
+import { PunchCard } from './components/PunchCard';
+
+vi.setConfig({ testTimeout: 45_000 });
+
+type Reply = { status?: number; data?: unknown; errorCode?: string };
+
+const serve = (handler: (c: InternalAxiosRequestConfig) => Reply | undefined) => {
+  const calls: string[] = [];
+  apiClient.defaults.adapter = vi.fn(async (config: InternalAxiosRequestConfig) => {
+    calls.push(`${config.method} ${config.url}`);
+    const reply = handler(config) ?? { status: 404, errorCode: 'NOT_FOUND' };
+    const status = reply.status ?? 200;
+    if (status >= 400) {
+      const response = { status, statusText: '', headers: {}, config, data: { success: false, errorCode: reply.errorCode, message: 'No' } };
+      throw new AxiosError('failed', String(status), config, null, response);
+    }
+    return { status, statusText: '', headers: {}, config, data: { success: true, data: reply.data } };
+  });
+  return calls;
+};
+
+const tenMinutesAgo = () => new Date(Date.now() - 10 * 60_000).toISOString();
+// The API leaves null fields out
+const out = { punchInAllowed: true, autoOutMinutes: 180 };
+const inside = (checkInAt = tenMinutesAgo()) => ({ visit: { id: 9, memberId: 5, checkInAt, method: 'APP' }, punchInAllowed: false, autoOutMinutes: 180 });
+
+const renderCard = () => renderAt('/app', <Route path="/app" element={<AntdApp><PunchCard /></AntdApp>} />);
+
+describe('member punch card (M7.13)', () => {
+  beforeEach(() => signIn('MEMBER'));
+
+  it('punches in with the button and then shows the time inside and Punch out', async () => {
+    let state: unknown = out;
+    const calls = serve((c) => {
+      if (c.url === '/me/attendance/current') return { data: state };
+      if (c.url === '/me/attendance/punch-in') {
+        state = inside(new Date().toISOString());
+        return { data: (state as ReturnType<typeof inside>).visit };
+      }
+    });
+    renderCard();
+    expect(await screen.findByRole('heading', { name: 'At the gym?' })).toBeInTheDocument();
+    expect(screen.getByText('Or scan the check-in QR at the desk')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Punch in/ }));
+    expect(await screen.findByRole('button', { name: /Punch out/ })).toBeInTheDocument();
+    expect(calls).toContain('post /me/attendance/punch-in');
+    expect(screen.getByText('Counted out automatically after 3 hours')).toBeInTheDocument();
+  });
+
+  it('shows how long the member is inside and punches out', async () => {
+    let state: unknown = inside();
+    const calls = serve((c) => {
+      if (c.url === '/me/attendance/current') return { data: state };
+      if (c.url === '/me/attendance/punch-out') {
+        state = out;
+        return { data: { id: 9 } };
+      }
+    });
+    renderCard();
+    expect(await screen.findByRole('heading', { name: "You're at the gym" })).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent(/In since .* · 10\s?m/);
+    fireEvent.click(screen.getByRole('button', { name: /Punch out/ }));
+    expect(await screen.findByRole('button', { name: /Punch in/ })).toBeInTheDocument();
+    expect(calls).toContain('post /me/attendance/punch-out');
+  });
+
+  it('treats a refused punch-out as already counted out and refreshes', async () => {
+    let state: unknown = inside();
+    serve((c) => {
+      if (c.url === '/me/attendance/current') return { data: state };
+      if (c.url === '/me/attendance/punch-out') {
+        state = out;
+        return { status: 422, errorCode: 'INVALID_STATUS_TRANSITION' };
+      }
+    });
+    renderCard();
+    fireEvent.click(await screen.findByRole('button', { name: /Punch out/ }));
+    expect(await screen.findByText('You were already counted out.')).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: /Punch in/ })).toBeInTheDocument();
+  });
+
+  it('explains why punch in is not possible, and hides the card without the feature', async () => {
+    serve((c) => (c.url === '/me/attendance/current' ? { data: { visit: null, punchInAllowed: false, reason: 'FROZEN', autoOutMinutes: 180 } } : undefined));
+    const { unmount } = renderCard();
+    expect(await screen.findByText('Your membership is frozen, so punch in is paused.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Punch in/ })).not.toBeInTheDocument();
+    unmount();
+
+    serve((c) => (c.url === '/me/attendance/current' ? { data: { visit: null, punchInAllowed: false, reason: 'FEATURE_OFF', autoOutMinutes: 180 } } : undefined));
+    renderCard();
+    await waitFor(() => expect(screen.queryByRole('heading', { name: 'At the gym?' })).not.toBeInTheDocument());
+    expect(screen.queryByText(/punch in/i)).not.toBeInTheDocument();
+  });
+});

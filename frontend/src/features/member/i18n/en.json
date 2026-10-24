@@ -503,6 +503,24 @@
       },
       "explainTyped": "Only the last 7 days are sent. A value you typed is never replaced, and you can still edit any day.",
       "continue": "Continue"
+    },
+    "punch": {
+      "outTitle": "At the gym?",
+      "inTitle": "You're at the gym",
+      "in": "Punch in",
+      "out": "Punch out",
+      "since": "In since {{time}} · {{duration}}",
+      "autoOut_one": "Counted out automatically after {{count}} hour",
+      "autoOut_other": "Counted out automatically after {{count}} hours",
+      "qrHint": "Or scan the check-in QR at the desk",
+      "inDone": "Punched in at {{time}}",
+      "outDone": "Punched out. See you next time!",
+      "alreadyOut": "You were already counted out.",
+      "reason": {
+        "ATTENDANCE_OFF": "Your branch does not record attendance in the app.",
+        "NO_MEMBERSHIP": "Punch in needs an active membership. Renew at the desk.",
+        "FROZEN": "Your membership is frozen, so punch in is paused."
+      }
     }
   }
 }

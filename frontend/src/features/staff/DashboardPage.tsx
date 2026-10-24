@@ -15,6 +15,7 @@ import { usePlanFeatures } from '../../components/plans/features';
 import { staffKeys, useDashboard, useStaff, type EnquirySummary, type MemberRenewalDue } from './api';
 import { BranchScope, RenewalRow, TrendChart } from './components';
 import { RenewSheet } from './RenewSheet';
+import { AttendanceKpis } from './AttendanceInsights';
 import './staff.css';
 import { HeroBanner } from '../../components/brand/HeroBanner';
 
@@ -62,6 +63,8 @@ export const DashboardPage = () => {
   return (
     <div className="pp-page">
       {header}
+      {/* Attendance at a glance (M7.13); hidden when the gym or branch has no attendance */}
+      <AttendanceKpis branchId={isOwner ? values.branchId ?? '' : ''} />
       <HeroBanner photo="gym">
         <p className="pp-staff-greeting">{t(`staff.dashboard.greeting.${greetingKey(new Date().getHours())}`, { name: firstName })}</p>
         <p className="pp-hero-banner__sub">{formatDay(new Date())}</p>

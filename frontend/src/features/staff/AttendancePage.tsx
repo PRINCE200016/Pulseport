@@ -15,6 +15,7 @@ import i18n from '../../i18n/i18n';
 import { usePlanFeatures } from '../../components/plans/features';
 import { whatsappLink } from '../../utils/whatsapp';
 import { staffKeys, useOwnerBranches, useStaff, type AtRiskMember, type Visit } from './api';
+import { InsideNow, NotComing } from './AttendanceInsights';
 import './staff.css';
 
 const time = (iso?: string) =>
@@ -27,7 +28,8 @@ const time = (iso?: string) =>
 export const AttendancePage = () => {
   const { t } = useTranslation();
   const { isOwner } = useStaff();
-  const { values, set } = useUrlState(['date', 'branchId'] as const);
+  const { values, set } = useUrlState(['date', 'branchId', 'tab'] as const);
+  const tab = values.tab === 'inside' || values.tab === 'not-coming' ? values.tab : 'today';
   const today = isoToday();
   const date = values.date && values.date <= today ? values.date : today;
   const branches = useOwnerBranches(isOwner);
@@ -40,7 +42,7 @@ export const AttendancePage = () => {
   const visits = useQuery({
     queryKey: staffKeys.attendance(date, branchId),
     queryFn: () => http.get<Page<Visit>>('/manage/attendance', { date, branchId, size: 100 }),
-    enabled: ready,
+    enabled: ready && tab === 'today',
   });
   const off = (isOwner && branches.isSuccess && !enabled.length) || toApiError(visits.error).code === 'FORBIDDEN';
 
@@ -84,45 +86,69 @@ export const AttendancePage = () => {
             />
           </div>
         )}
-        <div className="pp-field">
-          <label className="pp-field__label" htmlFor={`${branchSelectId}-date`}>
-            {t('staff.attendance.date')}
-          </label>
-          <DatePicker
-            id={`${branchSelectId}-date`}
-            value={dayjs(date)}
-            format="DD MMM YYYY"
-            inputReadOnly
-            allowClear={false}
-            maxDate={dayjs(today)}
-            onChange={(v) => set({ date: v && v.format('YYYY-MM-DD') !== today ? v.format('YYYY-MM-DD') : null })}
-          />
-        </div>
+        {tab === 'today' && (
+          <div className="pp-field">
+            <label className="pp-field__label" htmlFor={`${branchSelectId}-date`}>
+              {t('staff.attendance.date')}
+            </label>
+            <DatePicker
+              id={`${branchSelectId}-date`}
+              value={dayjs(date)}
+              format="DD MMM YYYY"
+              inputReadOnly
+              allowClear={false}
+              maxDate={dayjs(today)}
+              onChange={(v) => set({ date: v && v.format('YYYY-MM-DD') !== today ? v.format('YYYY-MM-DD') : null })}
+            />
+          </div>
+        )}
       </div>
 
-      {date === today && <AttendanceDesk branchId={branchId} />}
+      {/* Today (desk and visits), who is inside now, and who has not come for 7+ days (M7.13) */}
+      <div className="pp-tabs-bar pp-scroll-x">
+        <Segmented
+          value={tab}
+          onChange={(v) => set({ tab: v === 'today' ? null : String(v), date: null })}
+          aria-label={t('staff.punch.tabsLabel')}
+          options={[
+            { value: 'today', label: t('staff.punch.tabToday') },
+            { value: 'inside', label: t('staff.punch.insideNow') },
+            { value: 'not-coming', label: t('staff.punch.tabNotComing') },
+          ]}
+        />
+      </div>
 
-      <Section
-        title={date === today ? t('staff.attendance.today') : t('staff.attendance.on', { date: formatDay(date) })}
-        id="pp-attendance-list"
-        action={visits.data ? <span className="pp-staff-caption" aria-live="polite">{t('staff.attendance.counts', { total: items.length, inside })}</span> : undefined}
-      >
-        {visits.isLoading ? (
-          <PageSkeleton variant="list" />
-        ) : visits.error ? (
-          <QueryError error={visits.error} onRetry={() => void visits.refetch()} />
-        ) : !items.length ? (
-          <p className="pp-muted">{date === today ? t('staff.attendance.emptyToday') : t('staff.attendance.empty')}</p>
-        ) : (
-          <ul className="pp-staff-list" aria-labelledby="pp-attendance-list">
-            {items.map((v) => (
-              <VisitRow key={v.id} visit={v} canCheckOut={date === today} />
-            ))}
-          </ul>
-        )}
-      </Section>
+      {tab === 'inside' ? (
+        <InsideNow branchId={branchId} />
+      ) : tab === 'not-coming' ? (
+        <NotComing branchId={branchId} />
+      ) : (
+        <>
+          {date === today && <AttendanceDesk branchId={branchId} />}
 
-      {!features.loading && features.has('SELF_CHECK_IN') && <AtRiskSection branchId={branchId} />}
+          <Section
+            title={date === today ? t('staff.attendance.today') : t('staff.attendance.on', { date: formatDay(date) })}
+            id="pp-attendance-list"
+            action={visits.data ? <span className="pp-staff-caption" aria-live="polite">{t('staff.attendance.counts', { total: items.length, inside })}</span> : undefined}
+          >
+            {visits.isLoading ? (
+              <PageSkeleton variant="list" />
+            ) : visits.error ? (
+              <QueryError error={visits.error} onRetry={() => void visits.refetch()} />
+            ) : !items.length ? (
+              <p className="pp-muted">{date === today ? t('staff.attendance.emptyToday') : t('staff.attendance.empty')}</p>
+            ) : (
+              <ul className="pp-staff-list" aria-labelledby="pp-attendance-list">
+                {items.map((v) => (
+                  <VisitRow key={v.id} visit={v} canCheckOut={date === today} />
+                ))}
+              </ul>
+            )}
+          </Section>
+
+          {!features.loading && features.has('SELF_CHECK_IN') && <AtRiskSection branchId={branchId} />}
+        </>
+      )}
     </div>
   );
 };
@@ -241,7 +267,9 @@ const VisitRow = ({ visit: v, canCheckOut }: { visit: Visit; canCheckOut: boolea
         </span>
       </div>
       <p className="pp-staff-card__meta">
-        {[v.memberCode, v.method === 'SELF' ? t('staff.attendance.selfCheckIn') : null].filter(Boolean).join(' · ')}
+        {[v.memberCode, v.method === 'APP' ? t('staff.punch.byApp') : v.method === 'SELF' ? t('staff.attendance.selfCheckIn') : null]
+          .filter(Boolean)
+          .join(' · ')}
       </p>
       {canCheckOut && !v.checkOutAt && (
         <div className="pp-staff-card__actions">
