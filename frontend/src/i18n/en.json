@@ -80,7 +80,8 @@
     "referrals": "Referrals",
     "staffAttendance": "Staff attendance",
     "money": "Money",
-    "whatsapp": "WhatsApp reminders"
+    "whatsapp": "WhatsApp reminders",
+    "pressBackToExit": "Press back again to exit"
   },
   "roles": {
     "PLATFORM_ADMIN": "Platform admin",

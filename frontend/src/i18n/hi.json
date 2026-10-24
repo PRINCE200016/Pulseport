@@ -80,7 +80,8 @@
     "referrals": "रेफ़रल",
     "staffAttendance": "स्टाफ हाज़िरी",
     "money": "कमाई",
-    "whatsapp": "WhatsApp रिमाइंडर"
+    "whatsapp": "WhatsApp रिमाइंडर",
+    "pressBackToExit": "बाहर निकलने के लिए फिर से वापस दबाएं"
   },
   "roles": {
     "PLATFORM_ADMIN": "प्लेटफ़ॉर्म एडमिन",
