@@ -71,7 +71,7 @@ export const AttendancePage = () => {
   return (
     <div className="pp-page">
       {header}
-      <div className="pp-attendance-filters">
+      <div className="pp-attendance-filters" hidden={!isOwner && tab !== 'today'}>
         {isOwner && (
           <div className="pp-field">
             <label className="pp-field__label" htmlFor={branchSelectId}>
