@@ -24,6 +24,7 @@ import {
 import { isoToday } from '../../../utils/format';
 import { SaveButton } from '../components/SaveButton';
 import { GymWelcome } from '../../../components/welcome/GymWelcome';
+import { JoinEnquiry } from '../components/JoinEnquiry';
 import '../member.css';
 import '../../../i18n/strings/member';
 
@@ -136,6 +137,8 @@ export const JoinPage = () => {
         gymName={gym}
         branchName={[info.data.branchName, info.data.branchCity].filter(Boolean).join(', ')}
         page={info.data.page}
+        // acceptingEnquiries (D79) is newer than the generated API types
+        enquiry={(info.data as { acceptingEnquiries?: boolean }).acceptingEnquiries ? <JoinEnquiry branchQrToken={branchQrToken} /> : undefined}
         joinAction={
           <StickyActionBar>
             <SaveButton

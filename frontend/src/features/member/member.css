@@ -631,3 +631,7 @@
 .pp-workout-done { display: flex; align-items: center; gap: 8px; min-height: var(--pp-touch); padding: 8px 12px; border-radius: var(--pp-radius-md); }
 .pp-workout-done--on { background: var(--pp-success-soft); color: var(--pp-success); font-weight: 600; }
 .pp-workout-done--on .ant-btn { margin-left: auto; }
+
+/* Want to join? (#18): the enquiry form and its off-screen honeypot */
+.pp-join-enquiry__done { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--pp-success); font-weight: 600; }
+.pp-honeypot { position: absolute; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }

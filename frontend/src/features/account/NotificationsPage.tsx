@@ -26,8 +26,8 @@ import { Stagger } from '../../components/motion/motion';
 import './account-screens.css';
 
 type Notification = Schemas['NotificationDto'];
-// TRIAL_ENDED (D76) is newer than the generated API types
-type NotificationType = NonNullable<Notification['type']> | 'TRIAL_ENDED';
+// TRIAL_ENDED (D76) and ENQUIRY_ONLINE (D79) are newer than the generated API types
+type NotificationType = NonNullable<Notification['type']> | 'TRIAL_ENDED' | 'ENQUIRY_ONLINE';
 
 const ICONS: Partial<Record<NotificationType, ReactNode>> = {
   GYM_APPROVED: <CheckCircleOutlined />,
@@ -44,10 +44,11 @@ const ICONS: Partial<Record<NotificationType, ReactNode>> = {
   CLASS_SPOT_CONFIRMED: <CalendarOutlined />,
   CLASS_BOOKING_CANCELLED: <CloseCircleOutlined />,
   TRIAL_ENDED: <UserAddOutlined />,
+  ENQUIRY_ONLINE: <UserAddOutlined />,
 };
 
 /** Types with their own title in the app's language; the rest show the server's title. */
-const TITLED: NotificationType[] = ['CLASS_BOOKING_CANCELLED', 'TRIAL_ENDED'];
+const TITLED: NotificationType[] = ['CLASS_BOOKING_CANCELLED', 'TRIAL_ENDED', 'ENQUIRY_ONLINE'];
 
 /** The screen a notification opens, per role (Design.md 8.6). Null: the row only expands. */
 export const destinationFor = (type: NotificationType | undefined, role: UserRole): string | null => {
@@ -57,6 +58,7 @@ export const destinationFor = (type: NotificationType | undefined, role: UserRol
     case 'NEW_REGISTRATION':
       return staff ? `${home}/approvals` : null;
     case 'TRIAL_ENDED':
+    case 'ENQUIRY_ONLINE':
       return staff ? `${home}/enquiries` : null;
     case 'MEMBERSHIP_EXPIRY':
       return staff ? `${home}/renewals` : role === 'MEMBER' ? '/app/me/membership' : null;

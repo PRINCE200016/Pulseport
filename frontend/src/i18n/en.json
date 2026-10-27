@@ -406,6 +406,17 @@
       "SHOWERS": "Showers",
       "PARKING": "Parking",
       "WOMEN_FRIENDLY": "Women-friendly"
+    },
+    "enquiry": {
+      "title": "Want to join?",
+      "intro": "Leave your name and number and the gym will call you back. No account needed.",
+      "name": "Your name",
+      "phone": "Phone",
+      "email": "Email",
+      "interest": "What are you looking for?",
+      "submit": "Ask the gym to call me",
+      "thanks": "Thank you! The gym will contact you soon.",
+      "nameLength": "Enter your name (2 to 100 characters)."
     }
   },
   "plans": {
