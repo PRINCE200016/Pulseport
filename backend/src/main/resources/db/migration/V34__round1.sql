@@ -28,3 +28,15 @@ ALTER TABLE branches
     ADD COLUMN geofence_enabled BOOLEAN NOT NULL DEFAULT FALSE,
     ADD COLUMN geofence_radius_m INTEGER NOT NULL DEFAULT 200,
     ADD CONSTRAINT chk_branches_geofence_radius CHECK (geofence_radius_m BETWEEN 50 AND 1000);
+
+-- Round 1 #4 (D70): how a membership was paid and its receipt number. A payment receipt, not a GST
+-- invoice. Earlier payments keep both NULL (shown as a dash). Receipt numbers are per gym, allocated
+-- from gyms.next_receipt_no under the row lock of an UPDATE, so concurrent payments never share one.
+ALTER TABLE member_memberships
+    ADD COLUMN payment_mode VARCHAR(10),
+    ADD COLUMN receipt_no VARCHAR(20),
+    ADD CONSTRAINT member_memberships_payment_mode_check
+        CHECK (payment_mode IS NULL OR payment_mode IN ('CASH', 'UPI', 'CARD', 'BANK', 'OTHER'));
+CREATE UNIQUE INDEX uq_member_memberships_receipt ON member_memberships (gym_id, receipt_no);
+
+ALTER TABLE gyms ADD COLUMN next_receipt_no BIGINT NOT NULL DEFAULT 1;

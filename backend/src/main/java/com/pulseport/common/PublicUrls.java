@@ -31,6 +31,11 @@ public class PublicUrls {
         return base + "/app/check-in/" + checkinToken;
     }
 
+    /** A receipt PDF by signed link (D70); /api/v1 on the public site is rewritten to the backend. */
+    public String receipt(String token) {
+        return base + "/api/v1/public/receipts/" + token;
+    }
+
     /** Page that sets a password from a single-use link (imported members, staff). */
     public String setPassword(String token) {
         return base + "/set-password?token=" + token;

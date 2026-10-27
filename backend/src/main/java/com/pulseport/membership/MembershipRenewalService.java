@@ -50,9 +50,9 @@ public class MembershipRenewalService {
     public MembershipDto renewSame(Long memberId, RenewSameRequest request) {
         requireActiveMember(memberId);
         MembershipPlan plan = renewablePlan(memberId);
-        RenewSameRequest body = request == null ? new RenewSameRequest(null, null) : request;
+        RenewSameRequest body = request == null ? new RenewSameRequest(null, null, null) : request;
         return membershipService.assign(memberId, new AssignMembershipRequest(plan.getId(), null,
-                body.amount() != null ? body.amount() : plan.getPrice(), body.notes()));
+                body.amount() != null ? body.amount() : plan.getPrice(), body.notes(), body.paymentMode()));
     }
 
     /** In the caller's scope (else 404) and ACTIVE (else 422, as assign). */

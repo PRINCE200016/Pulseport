@@ -2,6 +2,7 @@ package com.pulseport.gym;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.ColumnDefault;
 
 import java.time.Instant;
 
@@ -20,6 +21,14 @@ public class Gym {
 
     @Column(name = "gym_code", unique = true, length = 12)
     private String gymCode;
+
+    /**
+     * The next receipt number (D70). Read-only here: only ReceiptNumbers changes it, with an UPDATE that
+     * locks the row, so saving a Gym loaded earlier can never write back a stale value.
+     */
+    @Column(name = "next_receipt_no", nullable = false, insertable = false, updatable = false)
+    @ColumnDefault("1")
+    private Long nextReceiptNo;
 
     @Column(name = "name", nullable = false, length = 120)
     private String name;

@@ -24,6 +24,7 @@ import com.pulseport.membership.MemberMembershipRepository;
 import com.pulseport.membership.MembershipPlan;
 import com.pulseport.membership.MembershipPlanService;
 import com.pulseport.membership.MembershipStatus;
+import com.pulseport.membership.ReceiptNumbers;
 import com.pulseport.notification.NotificationService;
 import com.pulseport.notification.NotificationType;
 import com.pulseport.security.AccountStateCache;
@@ -82,6 +83,7 @@ public class MemberApprovalService {
     private final ApplicationEventPublisher events;
     private final NotificationService notificationService;
     private final PhoneMatches phoneMatches;
+    private final ReceiptNumbers receiptNumbers;
     private final Clock clock;
 
     @Transactional(readOnly = true)
@@ -138,6 +140,7 @@ public class MemberApprovalService {
         member.setRejectionReason(null);
         User saved = userRepository.save(member);
 
+        ReceiptNumbers.Payment payment = receiptNumbers.record(gym.getId(), request.amount(), request.paymentMode());
         MemberMembership membership = memberMembershipRepository.save(MemberMembership.builder()
                 .gymId(gym.getId())
                 .branchId(saved.getBranchId())
@@ -147,6 +150,8 @@ public class MemberApprovalService {
                 .endDate(start.plusDays(plan.getDurationDays() - 1L))
                 .status(MembershipStatus.ACTIVE)
                 .amount(request.amount())
+                .paymentMode(payment.mode())
+                .receiptNo(payment.receiptNo())
                 .notes(blankToNull(request.notes()))
                 .createdBy(TenantContext.getUserId())
                 .createdAt(now)

@@ -58,6 +58,15 @@ public class MemberMembership {
     @Column(name = "notes")
     private String notes;
 
+    /** How it was paid (D70); null when nothing was paid or recorded before D70. */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "payment_mode", length = 10)
+    private PaymentMode paymentMode;
+
+    /** The gym's receipt number for the payment (D70), unique per gym; null without a payment. */
+    @Column(name = "receipt_no", length = 20)
+    private String receiptNo;
+
     @Column(name = "created_by")
     private Long createdBy;
 

@@ -57,6 +57,7 @@ public class MembershipService {
     private final BranchRepository branchRepository;
     private final ScopedMembers scopedMembers;
     private final ReferralService referralService;
+    private final ReceiptNumbers receiptNumbers;
     private final Clock clock;
 
     /** Today in the caller's gym timezone. */
@@ -89,7 +90,8 @@ public class MembershipService {
     @Transactional
     @Audited(action = "MEMBERSHIP_ASSIGNED", targetType = "MEMBERSHIP", targetId = "#result.id()", gymId = "#result.gymId()",
             details = "{memberId: #memberId, planId: #request.planId(), startDate: #result.startDate().toString(), "
-                    + "endDate: #result.endDate().toString(), amount: #request.amount()}")
+                    + "endDate: #result.endDate().toString(), amount: #request.amount(), paymentMode: #result.paymentMode(), "
+                    + "receiptNo: #result.receiptNo()}")
     public MembershipDto assign(Long memberId, AssignMembershipRequest request) {
         User member = scopedMembers.require(memberId);
         if (!"ACTIVE".equalsIgnoreCase(member.getStatus())) {
@@ -109,6 +111,7 @@ public class MembershipService {
             throw fieldError("startDate", "Overlaps an active membership ending " + lastEnd + "; start on " + lastEnd.plusDays(1)
                     + " or later");
         }
+        ReceiptNumbers.Payment payment = receiptNumbers.record(member.getGymId(), request.amount(), request.paymentMode());
         MemberMembership saved = memberMembershipRepository.save(MemberMembership.builder()
                 .gymId(member.getGymId())
                 .branchId(member.getBranchId())
@@ -118,6 +121,8 @@ public class MembershipService {
                 .endDate(end)
                 .status(MembershipStatus.ACTIVE)
                 .amount(request.amount())
+                .paymentMode(payment.mode())
+                .receiptNo(payment.receiptNo())
                 .notes(blankToNull(request.notes()))
                 .createdBy(TenantContext.getUserId())
                 .createdAt(Instant.now(clock))
@@ -195,7 +200,7 @@ public class MembershipService {
         Long daysLeft = active ? ChronoUnit.DAYS.between(today, m.getEndDate()) : null;
         return new MembershipDto(m.getId(), m.getGymId(), m.getMemberId(), m.getBranchId(), m.getPlanId(), planName, m.getStartDate(),
                 m.getEndDate(), m.getStatus(), current, daysLeft, m.getAmount(), m.getNotes(), m.getCreatedBy(),
-                m.getCreatedAt(), m.getCancelledAt(), m.getCancelReason());
+                m.getCreatedAt(), m.getCancelledAt(), m.getCancelReason(), m.getPaymentMode(), m.getReceiptNo());
     }
 
     public Map<Long, String> planNames(Collection<Long> planIds) {
