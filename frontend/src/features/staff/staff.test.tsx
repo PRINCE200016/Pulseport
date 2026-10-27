@@ -157,7 +157,7 @@ describe('approvals', () => {
     fireEvent.click(await screen.findByText(/Monthly · 30/, {}, LONG));
     fireEvent.click(within(sheet).getByRole('button', { name: 'Approve member' }));
 
-    await waitFor(() => expect(body).toEqual({ planId: 31, startDate: isoToday(), amount: 1500 }), LONG);
+    await waitFor(() => expect(body).toEqual({ planId: 31, startDate: isoToday(), amount: 1500, paymentMode: 'CASH' }), LONG);
     await waitFor(() => expect(screen.queryByRole('article', { name: 'Rahul Sharma' })).not.toBeInTheDocument(), LONG);
     // The chosen plan made the form dirty; after approving the sheet still closes without asking
     await waitFor(() => expect(router.state.location.pathname).toBe('/branch/approvals'), LONG);

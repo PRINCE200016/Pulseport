@@ -513,5 +513,18 @@
     "setsReps": "{{sets}} × {{reps}}",
     "rest_one": "{{count}} सेकंड आराम",
     "rest_other": "{{count}} सेकंड आराम"
+  },
+  "receipt": {
+    "short": "रसीद",
+    "button": "रसीद {{no}}",
+    "shareTitle": "भुगतान रसीद {{no}}",
+    "openInBrowser": "अभी रसीद ब्राउज़र में खुलती है। यह रसीद पाने के लिए SYNO को Chrome में खोलें।",
+    "mode": {
+      "CASH": "नकद",
+      "UPI": "UPI",
+      "CARD": "कार्ड",
+      "BANK": "बैंक ट्रांसफ़र",
+      "OTHER": "अन्य"
+    }
   }
 }

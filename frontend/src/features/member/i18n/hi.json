@@ -254,7 +254,8 @@
       "trainingUntil": "{{date}} तक",
       "sessionsLeft_one": "{{count}} सेशन बाकी",
       "sessionsLeft_other": "{{count}} सेशन बाकी",
-      "trainingFrozen": "आपके ट्रेनिंग पैकेज भी फ़्रीज़ के दिनों जितने आगे बढ़ गए हैं।"
+      "trainingFrozen": "आपके ट्रेनिंग पैकेज भी फ़्रीज़ के दिनों जितने आगे बढ़ गए हैं।",
+      "receipts": "भुगतान की रसीदें"
     },
     "settings": {
       "title": "सेटिंग्स",

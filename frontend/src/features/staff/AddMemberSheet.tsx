@@ -12,10 +12,11 @@ import { ResponsiveSheet } from '../../components/ui/controls';
 import { Section } from '../../components/ui/Page';
 import { applyServerErrors, BirthDateField, DateField, SelectField, TextField } from '../../components/form/form';
 import { isoToday } from '../../utils/format';
+import { PAYMENT_MODES } from '../../components/receipt/ReceiptButton';
 import { addDays, invalidateStaff, useOwnerBranches, usePlans, useStaff, type MemberDetail } from './api';
 import { usePlanLimitModal } from './components';
 import { endDateFor, planOptions, ReadOnlyEnd } from './RenewSheet';
-import { NoPlansCard, PaymentFields, usePlanPricePrefill } from './MembershipFields';
+import { NoPlansCard, PaymentFields, paymentOf, usePlanPricePrefill } from './MembershipFields';
 import { phoneConflict, PhoneInUseNotice, type PhoneMatch } from './PhoneInUse';
 import './staff.css';
 
@@ -33,6 +34,7 @@ const makeSchema = (t: TFunction, isOwner: boolean) =>
     planId: z.number({ required_error: t('staff.form.planRequired'), invalid_type_error: t('staff.form.planRequired') }),
     startDate: z.string().nullable().optional(),
     amount: z.number().min(0).max(99999999.99).nullable().optional(),
+    paymentMode: z.enum(PAYMENT_MODES).nullable().optional(),
   });
 type AddValues = z.infer<ReturnType<typeof makeSchema>>;
 
@@ -69,6 +71,7 @@ export const AddMemberSheet = () => {
       planId: undefined,
       startDate: today,
       amount: null,
+      paymentMode: 'CASH',
     },
   });
   const [branchId, planId, startDate, phone] = useWatch({ control, name: ['branchId', 'planId', 'startDate', 'phone'] });
@@ -90,7 +93,7 @@ export const AddMemberSheet = () => {
           gender: v.gender ?? undefined,
           dateOfBirth: v.dateOfBirth ?? undefined,
           branchId: v.branchId ?? undefined,
-          membership: { planId: v.planId, startDate: v.startDate || undefined, amount: v.amount ?? undefined },
+          membership: { planId: v.planId, startDate: v.startDate || undefined, ...paymentOf(v.amount, v.paymentMode) },
         } satisfies Schemas['CreateMemberRequest']),
         // D68, newer than docs/openapi.json
         ...(v.confirmDuplicatePhone ? { confirmDuplicatePhone: true } : {}),

@@ -14,7 +14,7 @@ const openQuickRenew = async () => {
 };
 
 describe('renew same plan (#9)', () => {
-  it('shows the plan, price and dates and renews in one tap at the plan price, sending no amount', async () => {
+  it('shows the plan, price and dates and renews in one tap at the plan price, sending no amount, paid in cash', async () => {
     let sent: unknown = null;
     useServer((c) => {
       if (c.url === '/manage/renewals-due') return { data: page([row]) };
@@ -32,7 +32,7 @@ describe('renew same plan (#9)', () => {
     expect(within(sheet).getByText(/1 Nov.* to .*30 Nov/)).toBeInTheDocument();
     await waitFor(() => expect((within(sheet).getByLabelText(/^Amount paid/) as HTMLInputElement).value.replace(/[^0-9.]/g, '')).toBe('1500'));
     fireEvent.click(await screen.findByRole('button', { name: /Renew for ₹1,500/ }));
-    await waitFor(() => expect(sent).toEqual({}));
+    await waitFor(() => expect(sent).toEqual({ paymentMode: 'CASH' }));
   });
 
   it('sends the amount only when staff changed it', async () => {
@@ -51,8 +51,11 @@ describe('renew same plan (#9)', () => {
     const sheet = await openQuickRenew();
     const amount = await within(sheet).findByLabelText(/^Amount paid/, {}, LONG);
     fireEvent.change(amount, { target: { value: '1200' } });
+    // How it was paid (#4): Cash is chosen; staff pick UPI
+    fireEvent.mouseDown(within(sheet).getByRole('combobox', { name: /^Paid by/ }));
+    fireEvent.click(await screen.findByTitle('UPI'));
     fireEvent.click(await screen.findByRole('button', { name: /Renew for ₹1,200/ }));
-    await waitFor(() => expect(sent).toEqual({ amount: 1200 }));
+    await waitFor(() => expect(sent).toEqual({ amount: 1200, paymentMode: 'UPI' }));
   });
 
   it('opens the full Renew sheet when the plan is no longer offered', async () => {

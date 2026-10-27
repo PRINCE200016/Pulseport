@@ -254,7 +254,8 @@
       "trainingUntil": "until {{date}}",
       "sessionsLeft_one": "{{count}} session left",
       "sessionsLeft_other": "{{count}} sessions left",
-      "trainingFrozen": "Your training packages have moved by the frozen days too."
+      "trainingFrozen": "Your training packages have moved by the frozen days too.",
+      "receipts": "Payment receipts"
     },
     "settings": {
       "title": "Settings",

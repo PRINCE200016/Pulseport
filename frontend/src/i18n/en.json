@@ -513,5 +513,18 @@
     "setsReps": "{{sets}} × {{reps}}",
     "rest_one": "{{count}} s rest",
     "rest_other": "{{count}} s rest"
+  },
+  "receipt": {
+    "short": "Receipt",
+    "button": "Receipt {{no}}",
+    "shareTitle": "Payment receipt {{no}}",
+    "openInBrowser": "Receipts open in the browser for now. Open SYNO in Chrome to get this receipt.",
+    "mode": {
+      "CASH": "Cash",
+      "UPI": "UPI",
+      "CARD": "Card",
+      "BANK": "Bank transfer",
+      "OTHER": "Other"
+    }
   }
 }

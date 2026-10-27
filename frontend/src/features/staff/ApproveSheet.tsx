@@ -14,7 +14,7 @@ import { addDays, invalidateStaff, usePlans, useStaff } from './api';
 import { usePlanLimitModal } from './components';
 import type { ApprovalsOutlet } from './ApprovalsPage';
 import { endDateFor, membershipSchema, planOptions, ReadOnlyEnd, type MembershipForm } from './RenewSheet';
-import { NoPlansCard, PaymentFields, usePlanPricePrefill } from './MembershipFields';
+import { NoPlansCard, PaymentFields, paymentOf, usePlanPricePrefill } from './MembershipFields';
 import './staff.css';
 
 /** .../approvals/:memberId/approve (Design.md 8.4): plan, start date, amount and notes. */
@@ -37,7 +37,7 @@ export const ApproveSheet = () => {
 
   const { control, handleSubmit, setError, setValue, formState } = useForm<MembershipForm>({
     resolver: zodResolver(membershipSchema(t)),
-    defaultValues: { startDate: today, amount: null, notes: '' },
+    defaultValues: { startDate: today, amount: null, paymentMode: 'CASH', notes: '' },
   });
   const [planId, startDate] = useWatch({ control, name: ['planId', 'startDate'] });
   const end = endDateFor(startDate || today, plans.data?.items.find((p) => p.id === planId));
@@ -50,7 +50,7 @@ export const ApproveSheet = () => {
       http.patch<Schemas['MemberDecisionDto']>(`/manage/approvals/${memberId}/approve`, {
         planId: values.planId,
         startDate: values.startDate || undefined,
-        amount: values.amount ?? undefined,
+        ...paymentOf(values.amount, values.paymentMode),
         notes: values.notes || undefined,
       }),
     onSuccess: (decision) => {

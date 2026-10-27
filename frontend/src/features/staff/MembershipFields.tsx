@@ -1,8 +1,9 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import type { Control, FieldValues, Path, PathValue, UseFormSetValue } from 'react-hook-form';
+import { useWatch, type Control, type FieldValues, type Path, type PathValue, type UseFormSetValue } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { NumberField } from '../../components/form/form';
+import { NumberField, SelectField } from '../../components/form/form';
+import { PAYMENT_MODES, type PaymentMode } from '../../components/receipt/ReceiptButton';
 import type { MembershipPlan } from './api';
 import { useStaff } from './api';
 import './staff.css';
@@ -25,23 +26,44 @@ export const usePlanPricePrefill = <T extends FieldValues & { amount?: number | 
 };
 
 /**
- * What the member paid for the membership. One place for Approve, Add member and Renew so the
- * payment mode and receipt reference (#4) are added once.
+ * The payment part of a membership request (#4, D70): an amount above 0 is a payment and carries
+ * its mode (Cash unless chosen); 0 or none is no payment, so no mode is sent.
+ */
+export const paymentOf = (amount: number | null | undefined, mode: PaymentMode | null | undefined) => ({
+  amount: amount ?? undefined,
+  paymentMode: amount != null && amount > 0 ? (mode ?? 'CASH') : undefined,
+});
+
+/**
+ * What the member paid for the membership, and how (#4). One place for Approve, Add member and
+ * Renew; the server numbers the receipt.
  */
 export const PaymentFields = <T extends FieldValues>({ control }: { control: Control<T> }) => {
   const { t } = useTranslation();
+  const amount = useWatch({ control, name: 'amount' as Path<T> }) as number | null | undefined;
   return (
-    <NumberField
-      control={control}
-      name={'amount' as Path<T>}
-      label={t('staff.form.amount')}
-      hint={t('staff.payment.amountHint')}
-      required={false}
-      min={0}
-      step={100}
-      decimal
-      prefix="₹"
-    />
+    <>
+      <NumberField
+        control={control}
+        name={'amount' as Path<T>}
+        label={t('staff.form.amount')}
+        hint={t('staff.payment.amountHint')}
+        required={false}
+        min={0}
+        step={100}
+        decimal
+        prefix="₹"
+      />
+      {amount != null && amount > 0 && (
+        <SelectField
+          control={control}
+          name={'paymentMode' as Path<T>}
+          label={t('staff.payment.mode')}
+          required={false}
+          options={PAYMENT_MODES.map((m) => ({ value: m, label: t(`receipt.mode.${m}`) }))}
+        />
+      )}
+    </>
   );
 };
 

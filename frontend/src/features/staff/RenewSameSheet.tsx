@@ -12,6 +12,7 @@ import { PageSkeleton } from '../../components/ui/Page';
 import { QueryError } from '../../components/ui/data';
 import { applyServerErrors } from '../../components/form/form';
 import { formatCurrency, formatDay } from '../../utils/format';
+import { PAYMENT_MODES } from '../../components/receipt/ReceiptButton';
 import { invalidateStaff, staffKeys, type Membership, type MemberRenewalDue } from './api';
 import { usePlanLimitModal } from './components';
 import { PaymentFields } from './MembershipFields';
@@ -27,7 +28,10 @@ export interface RenewSamePreview {
   endDate: string;
 }
 
-const schema = z.object({ amount: z.number().min(0).max(99999999.99).nullable().optional() });
+const schema = z.object({
+  amount: z.number().min(0).max(99999999.99).nullable().optional(),
+  paymentMode: z.enum(PAYMENT_MODES).nullable().optional(),
+});
 type RenewSameForm = z.infer<typeof schema>;
 
 /**
@@ -67,11 +71,11 @@ export const RenewSameSheet = ({
   });
   const { control, handleSubmit, setError, reset, formState } = useForm<RenewSameForm>({
     resolver: zodResolver(schema),
-    defaultValues: { amount: null },
+    defaultValues: { amount: null, paymentMode: 'CASH' },
   });
   const price = preview.data ? Number(preview.data.price) : null;
   useEffect(() => {
-    if (price != null) reset({ amount: price });
+    if (price != null) reset({ amount: price, paymentMode: 'CASH' });
   }, [price, reset]);
 
   // The field error (plan of another branch) says more than the 400's general message
@@ -87,12 +91,16 @@ export const RenewSameSheet = ({
   }, [preview.error]);
 
   const save = useMutation({
-    // The amount is sent only when staff changed it; otherwise the server takes the plan's current price
-    mutationFn: (values: RenewSameForm) =>
-      http.post<Membership>(
-        `/manage/members/${memberId}/memberships/renew-same`,
-        values.amount != null && values.amount !== price ? { amount: values.amount } : {},
-      ),
+    // The amount is sent only when staff changed it (else the server takes the plan's current
+    // price); a payment above 0 carries its mode (#4)
+    mutationFn: (values: RenewSameForm) => {
+      const changed = values.amount != null && values.amount !== price;
+      const paid = changed ? values.amount! : (price ?? 0);
+      return http.post<Membership>(`/manage/members/${memberId}/memberships/renew-same`, {
+        ...(changed ? { amount: values.amount } : {}),
+        ...(paid > 0 ? { paymentMode: values.paymentMode ?? 'CASH' } : {}),
+      });
+    },
     onSuccess: (saved) => {
       void message.success(t('staff.renew.done', { date: formatDay(saved.endDate) }), 2.5);
       invalidateStaff(client);
