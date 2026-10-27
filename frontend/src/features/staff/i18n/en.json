@@ -705,7 +705,8 @@
         "EXPIRED": "Expired",
         "BIRTHDAY": "Birthdays",
         "INACTIVE": "Inactive",
-        "FOLLOW_UP": "Enquiry follow-ups"
+        "FOLLOW_UP": "Enquiry follow-ups",
+        "NOT_COMING": "Not coming"
       },
       "language": "Message language",
       "lang": {
@@ -718,7 +719,8 @@
         "EXPIRED": "No memberships ended in the last 30 days",
         "BIRTHDAY": "No birthdays today",
         "INACTIVE": "Everyone has been active this week",
-        "FOLLOW_UP": "No enquiry follow-ups due"
+        "FOLLOW_UP": "No enquiry follow-ups due",
+        "NOT_COMING": "Everyone has come in the last 7 days"
       },
       "emptyHint": "Check again tomorrow, or switch to another list.",
       "endsToday": "Ends today",
@@ -753,7 +755,10 @@
       "saveTemplate": "Save template",
       "resetTemplate": "Use built-in text",
       "templateSaved": "Template saved",
-      "templateReset": "Built-in text restored"
+      "templateReset": "Built-in text restored",
+      "lastVisit_one": "Last visit {{date}} ({{count}} day ago)",
+      "lastVisit_other": "Last visit {{date}} ({{count}} days ago)",
+      "neverCame": "Has not come yet"
     },
     "referrals": {
       "title": "Referrals",
