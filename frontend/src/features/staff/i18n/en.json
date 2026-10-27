@@ -212,6 +212,15 @@
       "done": "Membership renewed until {{date}}",
       "inactive": "Activate the member first."
     },
+    "renewSame": {
+      "otherPlan": "Other plan",
+      "price": "Price now",
+      "dates": "Dates",
+      "fromTo": "{{start}} to {{end}}",
+      "submit": "Renew",
+      "submitFor": "Renew for {{amount}}",
+      "choosePlan": "Choose a plan to renew."
+    },
     "renewals": {
       "title": "Renewals",
       "rangeLabel": "Ending within",
@@ -226,7 +235,10 @@
         "1": "No memberships end today.",
         "3": "No memberships end in the next 3 days.",
         "7": "No memberships end this week."
-      }
+      },
+      "renewSame": "Renew same plan",
+      "renewSameFor": "Renew {{name}} on the same plan",
+      "otherPlanFor": "Renew {{name}} on another plan"
     },
     "import": {
       "title": "Bulk import",

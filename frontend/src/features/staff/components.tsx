@@ -85,7 +85,18 @@ export const PhoneLink = ({ phone, name, icon }: { phone?: string; name?: string
 };
 
 /** Renewals list item (Design.md 7.3 RenewalRow). */
-export const RenewalRow = ({ row, onRenew, showBranch }: { row: MemberRenewalDue; onRenew: (row: MemberRenewalDue) => void; showBranch: boolean }) => {
+export const RenewalRow = ({
+  row,
+  onRenew,
+  onRenewSame,
+  showBranch,
+}: {
+  row: MemberRenewalDue;
+  onRenew: (row: MemberRenewalDue) => void;
+  /** One-tap renewal on the member's current plan (#9). */
+  onRenewSame: (row: MemberRenewalDue) => void;
+  showBranch: boolean;
+}) => {
   const { t } = useTranslation();
   const { base } = useStaff();
   return (
@@ -102,8 +113,11 @@ export const RenewalRow = ({ row, onRenew, showBranch }: { row: MemberRenewalDue
       <p className="pp-staff-card__meta">{t('staff.renewals.ends', { date: formatDay(row.endDate) })}</p>
       <div className="pp-staff-card__actions">
         <PhoneLink phone={row.phone} />
-        <Button type="primary" onClick={() => onRenew(row)}>
-          {t('staff.renewals.renew')}
+        <Button onClick={() => onRenew(row)} aria-label={t('staff.renewals.otherPlanFor', { name: row.fullName })}>
+          {t('staff.renewSame.otherPlan')}
+        </Button>
+        <Button type="primary" onClick={() => onRenewSame(row)} aria-label={t('staff.renewals.renewSameFor', { name: row.fullName })}>
+          {t('staff.renewals.renewSame')}
         </Button>
       </div>
     </article>

@@ -76,7 +76,7 @@ a.pp-staff-card__title { text-decoration: none; }
 }
 .pp-staff-card__time { flex: none; color: var(--pp-text-tertiary); font-size: 12px; }
 .pp-staff-card__meta { margin: 0; min-width: 0; font-size: 14px; line-height: 20px; color: var(--pp-text-secondary); font-variant-numeric: tabular-nums; }
-.pp-staff-card__actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+.pp-staff-card__actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 8px; }
 .pp-staff-card__actions .pp-tel { margin-right: auto; min-height: 44px; display: inline-flex; align-items: center; }
 
 /* Dashboard: chart and side list side by side on desktop */
@@ -317,3 +317,9 @@ a.pp-staff-card__title { text-decoration: none; }
 .pp-no-plans { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 16px; }
 .pp-no-plans__title { margin: 0; font-weight: 600; }
 .pp-no-plans .pp-muted { margin: 0; }
+
+/* Renew same plan (#9): plan, price and dates from the preview */
+.pp-renew-same { display: grid; gap: 8px; margin: 0; padding: 12px 16px; }
+.pp-renew-same > div { display: flex; justify-content: space-between; gap: 12px; }
+.pp-renew-same dt { color: var(--pp-text-secondary); }
+.pp-renew-same dd { margin: 0; font-weight: 600; text-align: right; overflow-wrap: anywhere; }
