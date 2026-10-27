@@ -6,6 +6,7 @@ import com.pulseport.auth.UserRepository;
 import com.pulseport.common.ApiResponse;
 import com.pulseport.common.BusinessException;
 import com.pulseport.common.ErrorCode;
+import com.pulseport.common.PhoneNumbers;
 import com.pulseport.common.ValidationPatterns;
 import com.pulseport.gym.Branch;
 import com.pulseport.gym.BranchService;
@@ -15,7 +16,10 @@ import com.pulseport.gym.GymPlanLimits;
 import com.pulseport.gym.GymRepository;
 import com.pulseport.member.Gender;
 import com.pulseport.member.MemberCreationService;
+import com.pulseport.member.PhoneMatches;
+import com.pulseport.member.dto.ImportCheckDto;
 import com.pulseport.member.dto.ImportResultDto;
+import com.pulseport.member.dto.PhoneMatchDto;
 import com.pulseport.membership.MemberMembership;
 import com.pulseport.membership.MemberMembershipRepository;
 import com.pulseport.membership.MembershipPlan;
@@ -72,7 +76,8 @@ import java.util.zip.ZipFile;
  *   <li>Every row is validated; valid rows become ACTIVE members of one branch with member codes
  *       (D16), a profile and a membership. Invalid rows are returned with a reason and in an error
  *       file (kept in memory for one hour).</li>
- *   <li>Email is unique across PulsePort and phone within the gym, also between rows of the file.</li>
+ *   <li>Email is unique across PulsePort, also between rows of the file. A phone another member of the gym or
+ *       an earlier row uses is imported only with allowDuplicatePhones (D68); POST .../check lists them first.</li>
  *   <li>The gym's member limit applies: valid rows beyond it are rejected.</li>
  *   <li>Imported members have no usable password; they get a single-use set-password link by email
  *       after the import commits. Health-data consent is collected from the member later (D17).</li>
@@ -101,6 +106,7 @@ public class MemberImportService {
     private final MembershipPlanRepository membershipPlanRepository;
     private final MemberMembershipRepository memberMembershipRepository;
     private final MemberCreationService memberCreationService;
+    private final PhoneMatches phoneMatchFinder;
     private final ImportErrorFiles errorFiles;
     private final ApplicationEventPublisher events;
     private final Clock clock;
@@ -112,69 +118,43 @@ public class MemberImportService {
     /** A rejected row with its original values. */
     record Rejected(int row, Map<String, String> raw, String reason) {}
 
+    /** A file read and checked against the file itself and the database; nothing saved. */
+    private record Analysis(Map<String, Integer> columns, int totalRows, List<Candidate> candidates, List<Rejected> rejected,
+                            Map<Integer, Integer> sameAsRow, Map<String, PhoneMatchDto> phoneMatches) {
+
+        boolean duplicatePhone(Candidate c) {
+            return sameAsRow.containsKey(c.row()) || phoneMatches.containsKey(c.phone());
+        }
+    }
+
     /**
-     * @param requestedBranchId the branch to import into; required for a Gym Owner, ignored for a
-     *                          Branch Admin (always their own branch)
+     * @param requestedBranchId     the branch to import into; required for a Gym Owner, ignored for a
+     *                              Branch Admin (always their own branch)
+     * @param allowDuplicatePhones  import rows whose phone another member of the gym or an earlier row
+     *                              uses (D68); otherwise they are rejected
      */
     @Transactional(timeout = 120)
     @Audited(action = "MEMBERS_IMPORTED", targetType = "BRANCH", targetId = "#result.branchId()", gymId = "#result.gymId()",
-            details = "{totalRows: #result.totalRows(), imported: #result.imported(), rejected: #result.rejected()}")
-    public ImportResultDto importMembers(byte[] file, Long requestedBranchId) {
-        Long branchId = TenantContext.getRole() == Role.BRANCH_ADMIN ? TenantContext.getBranchId() : requestedBranchId;
-        if (branchId == null) {
-            throw fieldError("branchId", "Choose the branch to import into");
-        }
-        Branch branch = branchService.scopedBranch(branchId);
-        if (branch.getStatus() != BranchStatus.ACTIVE) {
-            throw fieldError("branchId", "Choose an active branch");
-        }
+            details = "{totalRows: #result.totalRows(), imported: #result.imported(), rejected: #result.rejected(), "
+                    + "allowDuplicatePhones: #allowDuplicatePhones}")
+    public ImportResultDto importMembers(byte[] file, Long requestedBranchId, boolean allowDuplicatePhones) {
+        Branch branch = importBranch(requestedBranchId);
         Gym gym = gymRepository.findByIdForUpdate(branch.getGymId())
                 .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND, "Gym not found"));
-        LocalDate today = LocalDate.now(clock.withZone(ZoneId.of(gym.getTimezone())));
-
-        List<Map<String, String>> rows = new ArrayList<>();
-        List<Integer> rowNumbers = new ArrayList<>();
-        Map<String, Integer> columns = readRows(file, rows, rowNumbers);
-
-        Map<String, MembershipPlan> plans = assignablePlans(branch);
-        List<Candidate> candidates = new ArrayList<>();
-        List<Rejected> rejected = new ArrayList<>();
-        Set<String> emailsInFile = new HashSet<>();
-        Set<String> phonesInFile = new HashSet<>();
-        for (int i = 0; i < rows.size(); i++) {
-            Map<String, String> raw = rows.get(i);
-            int rowNumber = rowNumbers.get(i);
-            try {
-                Candidate candidate = validate(rowNumber, raw, plans, today);
-                if (!emailsInFile.add(candidate.email())) {
-                    throw new RowException("Duplicate email in the file");
-                }
-                if (!phonesInFile.add(candidate.phone())) {
-                    throw new RowException("Duplicate phone in the file");
-                }
-                candidates.add(candidate);
-            } catch (RowException e) {
-                rejected.add(new Rejected(rowNumber, raw, e.getMessage()));
-            }
-        }
-
-        // Against the database, in two queries
-        Set<String> takenEmails = candidates.isEmpty() ? Set.of()
-                : new HashSet<>(userRepository.findExistingEmails(candidates.stream().map(Candidate::email).toList()));
-        Set<String> takenPhones = candidates.isEmpty() ? Set.of()
-                : new HashSet<>(userRepository.findMemberPhonesOfGym(gym.getId(), candidates.stream().map(Candidate::phone).toList()));
+        Analysis analysis = analyse(file, branch, gym);
+        List<Rejected> rejected = new ArrayList<>(analysis.rejected());
         OptionalLong slots = gymPlanLimits.remainingMemberSlots(gym);
         long remaining = slots.isPresent() ? slots.getAsLong() : Long.MAX_VALUE;
 
         Instant now = Instant.now(clock);
         List<MemberImportEvents.Invite> invites = new ArrayList<>();
         int imported = 0;
-        for (Candidate c : candidates) {
-            if (takenEmails.contains(c.email())) {
-                rejected.add(new Rejected(c.row(), c.raw(), "Email is already registered"));
+        for (Candidate c : analysis.candidates()) {
+            if (!allowDuplicatePhones && analysis.sameAsRow().containsKey(c.row())) {
+                rejected.add(new Rejected(c.row(), c.raw(), "Duplicate phone in the file"));
                 continue;
             }
-            if (takenPhones.contains(c.phone())) {
+            if (!allowDuplicatePhones && analysis.phoneMatches().containsKey(c.phone())) {
                 rejected.add(new Rejected(c.row(), c.raw(), "Phone already belongs to a member of this gym"));
                 continue;
             }
@@ -197,10 +177,94 @@ public class MemberImportService {
         }
 
         rejected.sort((a, b) -> Integer.compare(a.row(), b.row()));
-        String errorFileId = rejected.isEmpty() ? null : errorFiles.put(gym.getId(), errorFile(columns, rejected));
-        List<ImportResultDto.RowError> preview = rejected.stream().limit(PREVIEW_ERRORS)
+        String errorFileId = rejected.isEmpty() ? null : errorFiles.put(gym.getId(), errorFile(analysis.columns(), rejected));
+        return new ImportResultDto(gym.getId(), branch.getId(), analysis.totalRows(), imported, rejected.size(), errorFileId,
+                preview(rejected));
+    }
+
+    /** The same checks as the import, without saving anything (D68): which rows would fail, which phones repeat. */
+    @Transactional(readOnly = true)
+    public ImportCheckDto check(byte[] file, Long requestedBranchId) {
+        Branch branch = importBranch(requestedBranchId);
+        Gym gym = gymRepository.findById(branch.getGymId())
+                .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND, "Gym not found"));
+        Analysis analysis = analyse(file, branch, gym);
+        List<ImportCheckDto.PhoneWarning> warnings = analysis.candidates().stream()
+                .filter(analysis::duplicatePhone)
+                .map(c -> new ImportCheckDto.PhoneWarning(c.row(), c.email(), c.phone(), analysis.sameAsRow().get(c.row()),
+                        analysis.phoneMatches().get(c.phone())))
+                .toList();
+        OptionalLong slots = gymPlanLimits.remainingMemberSlots(gym);
+        List<Rejected> rejected = new ArrayList<>(analysis.rejected());
+        rejected.sort((a, b) -> Integer.compare(a.row(), b.row()));
+        return new ImportCheckDto(branch.getId(), analysis.totalRows(), analysis.candidates().size(), rejected.size(),
+                slots.isPresent() ? slots.getAsLong() : null, preview(rejected), warnings);
+    }
+
+    private Branch importBranch(Long requestedBranchId) {
+        Long branchId = TenantContext.getRole() == Role.BRANCH_ADMIN ? TenantContext.getBranchId() : requestedBranchId;
+        if (branchId == null) {
+            throw fieldError("branchId", "Choose the branch to import into");
+        }
+        Branch branch = branchService.scopedBranch(branchId);
+        if (branch.getStatus() != BranchStatus.ACTIVE) {
+            throw fieldError("branchId", "Choose an active branch");
+        }
+        return branch;
+    }
+
+    /**
+     * Validates every row, then checks emails (unique across PulsePort, rejected) and phones (shared ones
+     * only noted: an earlier row of the file, or members of the gym) in two queries.
+     */
+    private Analysis analyse(byte[] file, Branch branch, Gym gym) {
+        LocalDate today = LocalDate.now(clock.withZone(ZoneId.of(gym.getTimezone())));
+        List<Map<String, String>> rows = new ArrayList<>();
+        List<Integer> rowNumbers = new ArrayList<>();
+        Map<String, Integer> columns = readRows(file, rows, rowNumbers);
+
+        Map<String, MembershipPlan> plans = assignablePlans(branch);
+        List<Candidate> valid = new ArrayList<>();
+        List<Rejected> rejected = new ArrayList<>();
+        Set<String> emailsInFile = new HashSet<>();
+        for (int i = 0; i < rows.size(); i++) {
+            Map<String, String> raw = rows.get(i);
+            int rowNumber = rowNumbers.get(i);
+            try {
+                Candidate candidate = validate(rowNumber, raw, plans, today);
+                if (!emailsInFile.add(candidate.email())) {
+                    throw new RowException("Duplicate email in the file");
+                }
+                valid.add(candidate);
+            } catch (RowException e) {
+                rejected.add(new Rejected(rowNumber, raw, e.getMessage()));
+            }
+        }
+
+        // Against the database, in two queries
+        Set<String> takenEmails = valid.isEmpty() ? Set.of()
+                : new HashSet<>(userRepository.findExistingEmails(valid.stream().map(Candidate::email).toList()));
+        List<Candidate> candidates = new ArrayList<>();
+        Map<String, Integer> firstRowOfPhone = new HashMap<>();
+        Map<Integer, Integer> sameAsRow = new HashMap<>();
+        for (Candidate c : valid) {
+            if (takenEmails.contains(c.email())) {
+                rejected.add(new Rejected(c.row(), c.raw(), "Email is already registered"));
+                continue;
+            }
+            Integer first = firstRowOfPhone.putIfAbsent(c.phone(), c.row());
+            if (first != null) {
+                sameAsRow.put(c.row(), first);
+            }
+            candidates.add(c);
+        }
+        Map<String, PhoneMatchDto> phoneMatches = phoneMatchFinder.findAll(gym.getId(), firstRowOfPhone.keySet(), null);
+        return new Analysis(columns, rows.size(), candidates, rejected, sameAsRow, phoneMatches);
+    }
+
+    private static List<ImportResultDto.RowError> preview(List<Rejected> rejected) {
+        return rejected.stream().limit(PREVIEW_ERRORS)
                 .map(r -> new ImportResultDto.RowError(r.row(), r.raw().get(ImportColumns.EMAIL), r.reason())).toList();
-        return new ImportResultDto(gym.getId(), branch.getId(), rows.size(), imported, rejected.size(), errorFileId, preview);
     }
 
     /** The template: the import columns, and an instructions sheet with the rule of each column. */
@@ -292,10 +356,7 @@ public class MemberImportService {
         if (fullName.length() < 2 || fullName.length() > 120) {
             throw new RowException("Full name must be 2 to 120 characters");
         }
-        String phone = required(raw, ImportColumns.PHONE, "phone").replaceAll("[\\s-]", "");
-        if (phone.startsWith("+91")) {
-            phone = phone.substring(3);
-        }
+        String phone = PhoneNumbers.normalize(required(raw, ImportColumns.PHONE, "phone"));
         if (!MOBILE.matcher(phone).matches()) {
             throw new RowException("Phone must be a 10-digit Indian mobile number");
         }

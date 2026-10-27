@@ -1,5 +1,7 @@
 package com.pulseport.registration.dto;
 
+import com.pulseport.common.PhoneNumbers;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.pulseport.common.ValidationPatterns;
 import com.pulseport.member.Gender;
 import jakarta.validation.constraints.Email;
@@ -19,7 +21,7 @@ public record MemberJoinRequest(
         @NotBlank(message = "Full name is required") @Size(min = 2, max = 120, message = "Full name must be 2 to 120 characters") String fullName,
         @NotBlank(message = "Email is required") @Email(message = "Invalid email format") @Size(max = 160) String email,
         @NotBlank(message = "Phone is required")
-        @Pattern(regexp = ValidationPatterns.INDIAN_MOBILE, message = ValidationPatterns.INDIAN_MOBILE_MESSAGE) String phone,
+        @JsonDeserialize(using = PhoneNumbers.Json.class) @Pattern(regexp = ValidationPatterns.INDIAN_MOBILE, message = ValidationPatterns.INDIAN_MOBILE_MESSAGE) String phone,
         @NotBlank(message = "Password is required")
         @Size(min = 8, max = 72, message = "Password must be 8 to 72 characters") String password,
         Gender gender,

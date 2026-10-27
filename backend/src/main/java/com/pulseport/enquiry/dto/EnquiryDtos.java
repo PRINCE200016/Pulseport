@@ -1,5 +1,7 @@
 package com.pulseport.enquiry.dto;
 
+import com.pulseport.common.PhoneNumbers;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.pulseport.common.ValidationPatterns;
 import com.pulseport.enquiry.Enquiry;
 import com.pulseport.enquiry.EnquiryNote;
@@ -30,7 +32,7 @@ public final class EnquiryDtos {
             Long branchId,
             @NotBlank(message = "Name is required") @Size(max = 100, message = "Name can be at most 100 characters") String name,
             @NotBlank(message = "Phone is required")
-            @Pattern(regexp = ValidationPatterns.INDIAN_MOBILE, message = ValidationPatterns.INDIAN_MOBILE_MESSAGE) String phone,
+            @JsonDeserialize(using = PhoneNumbers.Json.class) @Pattern(regexp = ValidationPatterns.INDIAN_MOBILE, message = ValidationPatterns.INDIAN_MOBILE_MESSAGE) String phone,
             @Email(message = "Invalid email format") @Size(max = 160) String email,
             @NotNull(message = "Source is required") EnquirySource source,
             @Size(max = 200, message = "Interest can be at most 200 characters") String interest,
@@ -43,7 +45,7 @@ public final class EnquiryDtos {
     public record UpdateRequest(
             @NotBlank(message = "Name is required") @Size(max = 100, message = "Name can be at most 100 characters") String name,
             @NotBlank(message = "Phone is required")
-            @Pattern(regexp = ValidationPatterns.INDIAN_MOBILE, message = ValidationPatterns.INDIAN_MOBILE_MESSAGE) String phone,
+            @JsonDeserialize(using = PhoneNumbers.Json.class) @Pattern(regexp = ValidationPatterns.INDIAN_MOBILE, message = ValidationPatterns.INDIAN_MOBILE_MESSAGE) String phone,
             @Email(message = "Invalid email format") @Size(max = 160) String email,
             @NotNull(message = "Source is required") EnquirySource source,
             @Size(max = 200, message = "Interest can be at most 200 characters") String interest,

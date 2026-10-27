@@ -204,21 +204,42 @@ class MemberCreationIntegrationTest extends IntegrationTestSupport {
     }
 
     @Test
-    @DisplayName("duplicate email (any account) and phone (a member of this gym) are DUPLICATE on the field")
+    @DisplayName("duplicate email is DUPLICATE; a phone of this gym (any written form) is PHONE_IN_USE until confirmed (D68)")
     void duplicates() throws Exception {
         String email = email();
         String phone = phone();
         Long branch = fx.gymA().branch1().branch().getId();
         create(owner, body(email, phone, branch, plan())).andExpect(status().isCreated());
+        User first = userRepository.findByEmailIgnoreCase(email).orElseThrow();
 
         create(owner, body(email.toUpperCase(), phone(), branch, plan()))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.errorCode").value("DUPLICATE"))
                 .andExpect(jsonPath("$.fieldErrors[0].field").value("email"));
-        create(owner, body(email(), phone, fx.gymA().branch2().branch().getId(), plan()))
+        // "+91 98765-43210" is the same phone; the owner sees who has it
+        String written = "+91 " + phone.substring(0, 5) + "-" + phone.substring(5);
+        create(owner, body(email(), written, fx.gymA().branch2().branch().getId(), plan()))
                 .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.fieldErrors[0].field").value("phone"));
-        // The same phone in another gym is fine
+                .andExpect(jsonPath("$.errorCode").value("PHONE_IN_USE"))
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("phone"))
+                .andExpect(jsonPath("$.data.members[0].id").value(first.getId()))
+                .andExpect(jsonPath("$.data.members[0].memberCode").value(first.getUserCode()))
+                .andExpect(jsonPath("$.data.members[0].fullName").value("Ravi Kumar"))
+                .andExpect(jsonPath("$.data.members[0].branchId").value(branch))
+                .andExpect(jsonPath("$.data.inOtherBranch").value(false));
+        // The Branch Admin of branch 2 only learns that another branch has it
+        create(accessTokenFor(fx.gymA().branch2().admin()), body(email(), phone, null, plan()))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.errorCode").value("PHONE_IN_USE"))
+                .andExpect(jsonPath("$.data.members").isEmpty())
+                .andExpect(jsonPath("$.data.inOtherBranch").value(true));
+        // Confirmed: added, stored in the canonical form
+        String confirmedEmail = email();
+        create(owner, body(confirmedEmail, written, fx.gymA().branch2().branch().getId(), plan())
+                .replace("\"membership\"", "\"confirmDuplicatePhone\": true, \"membership\""))
+                .andExpect(status().isCreated());
+        assertThat(userRepository.findByEmailIgnoreCase(confirmedEmail).orElseThrow().getPhone()).isEqualTo(phone);
+        // The same phone in another gym is fine, without a warning
         MembershipPlan gymBPlan = membershipPlanRepository.save(MembershipPlan.builder().gymId(fx.gymB().gym().getId())
                 .accessType(AccessType.ALL_BRANCHES).name(unique("Monthly")).durationDays(30).price(new BigDecimal("1200")).build());
         create(accessTokenFor(fx.gymB().owner()), body(email(), phone, fx.gymB().branch1().branch().getId(),

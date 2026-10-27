@@ -1,5 +1,7 @@
 package com.pulseport.training.dto;
 
+import com.pulseport.common.PhoneNumbers;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.pulseport.common.ValidationPatterns;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.DecimalMax;
@@ -25,7 +27,7 @@ public final class TrainingDtos {
     public record TrainerRequest(
             Long branchId,
             @NotBlank(message = "Name is required") @Size(max = 100, message = "Name can be at most 100 characters") String name,
-            @Pattern(regexp = "^$|" + ValidationPatterns.INDIAN_MOBILE, message = ValidationPatterns.INDIAN_MOBILE_MESSAGE) String phone,
+            @JsonDeserialize(using = PhoneNumbers.Json.class) @Pattern(regexp = "^$|" + ValidationPatterns.INDIAN_MOBILE, message = ValidationPatterns.INDIAN_MOBILE_MESSAGE) String phone,
             @Size(max = 100, message = "Speciality can be at most 100 characters") String speciality,
             @NotNull(message = "Commission is required") @DecimalMin(value = "0", message = "Commission is 0 to 100%")
             @DecimalMax(value = "100", message = "Commission is 0 to 100%") @Digits(integer = 3, fraction = 2) BigDecimal commissionPercent,

@@ -33,11 +33,13 @@ public class GlobalExceptionHandler {
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     @ExceptionHandler(BusinessException.class)
-    public ResponseEntity<ApiResponse<Void>> handleBusinessException(BusinessException ex) {
+    public ResponseEntity<ApiResponse<Object>> handleBusinessException(BusinessException ex) {
         log.warn("Business exception: code={}, message={}", ex.getErrorCode(), ex.getMessage());
         ErrorCode code = ex.getErrorCode() != null ? ex.getErrorCode() : ErrorCode.INTERNAL_ERROR;
         HttpStatus status = code.getHttpStatus();
-        return ResponseEntity.status(status).body(ApiResponse.error(code, ex.getMessage(), ex.getFieldErrors()));
+        ApiResponse<Object> body = ApiResponse.error(code, ex.getMessage(), ex.getFieldErrors());
+        body.setData(ex.getData());
+        return ResponseEntity.status(status).body(body);
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

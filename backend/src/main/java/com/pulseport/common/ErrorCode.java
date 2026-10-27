@@ -17,6 +17,8 @@ public enum ErrorCode {
     NOT_FOUND(HttpStatus.NOT_FOUND, "Resource not found"),
     VALIDATION_ERROR(HttpStatus.BAD_REQUEST, "Validation failed"),
     DUPLICATE(HttpStatus.CONFLICT, "Resource already exists"),
+    /** Another member of the gym has this phone; data says who, the caller may repeat with a confirmation (D68). */
+    PHONE_IN_USE(HttpStatus.CONFLICT, "This phone number already belongs to a member of this gym"),
     PLAN_LIMIT_REACHED(HttpStatus.UNPROCESSABLE_ENTITY, "Plan limit reached"),
     CONSENT_REQUIRED(HttpStatus.UNPROCESSABLE_ENTITY, "Consent required"),
     AI_DISABLED(HttpStatus.FORBIDDEN, "AI feature is disabled"),

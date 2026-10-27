@@ -1,5 +1,7 @@
 package com.pulseport.staffattendance.dto;
 
+import com.pulseport.common.PhoneNumbers;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.pulseport.common.ValidationPatterns;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.DecimalMin;
@@ -31,7 +33,7 @@ public final class StaffDtos {
             Long userId,
             Long trainerId,
             @NotBlank(message = "Name is required") @Size(max = 100, message = "Name can be at most 100 characters") String name,
-            @Pattern(regexp = "^$|" + ValidationPatterns.INDIAN_MOBILE, message = ValidationPatterns.INDIAN_MOBILE_MESSAGE) String phone,
+            @JsonDeserialize(using = PhoneNumbers.Json.class) @Pattern(regexp = "^$|" + ValidationPatterns.INDIAN_MOBILE, message = ValidationPatterns.INDIAN_MOBILE_MESSAGE) String phone,
             @NotNull(message = "Salary is required") @DecimalMin(value = "0.00", message = "Salary cannot be negative")
             @Digits(integer = 8, fraction = 2, message = "Salary must have at most 8 digits and 2 decimals") BigDecimal monthlySalary,
             @Min(value = 1, message = "Choose a day of the week") @Max(value = 7, message = "Choose a day of the week") Integer weeklyOff,

@@ -70,6 +70,7 @@ public class MemberManagementService {
     private final RefreshTokenService refreshTokenService;
     private final AccountStateCache accountStateCache;
     private final FreezeService freezeService;
+    private final PhoneMatches phoneMatches;
     private final Clock clock;
 
     /**
@@ -126,6 +127,9 @@ public class MemberManagementService {
             details = "{fullName: #request.fullName(), phone: #request.phone()}")
     public MemberDetailDto update(Long memberId, UpdateMemberRequest request) {
         User member = scopedMembers.require(memberId);
+        if (!request.phone().equals(member.getPhone())) {
+            phoneMatches.requireConfirmed(member.getGymId(), request.phone(), memberId, request.confirmDuplicatePhone());
+        }
         member.setFullName(request.fullName().trim());
         member.setPhone(request.phone());
         userRepository.save(member);

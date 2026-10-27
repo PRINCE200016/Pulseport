@@ -23,7 +23,7 @@ public final class ImportColumns {
     /** Rule shown on the instructions sheet of the template, per column. */
     public static final List<String> RULES = List.of(
             "Required. 2 to 120 characters",
-            "Required. 10-digit Indian mobile number; unique within the gym",
+            "Required. 10-digit Indian mobile number (+91 or 0 in front is fine); a phone another member uses needs confirmation",
             "Required. Valid email; unique across SYNO",
             "Optional. MALE, FEMALE or OTHER",
             "Optional. YYYY-MM-DD",

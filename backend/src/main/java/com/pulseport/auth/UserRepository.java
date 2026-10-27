@@ -59,7 +59,8 @@ public interface UserRepository extends JpaRepository<User, Long>, JpaSpecificat
     @Query(value = "SELECT LOWER(email) FROM users WHERE LOWER(email) IN (:emails)", nativeQuery = true)
     java.util.List<String> findExistingEmails(@Param("emails") java.util.Collection<String> emails);
 
-    /** Which of these phones already belong to a member of the gym (native: a branch filter must not hide any). */
-    @Query(value = "SELECT phone FROM users WHERE gym_id = :gymId AND role = 'MEMBER' AND phone IN (:phones)", nativeQuery = true)
-    java.util.List<String> findMemberPhonesOfGym(@Param("gymId") Long gymId, @Param("phones") java.util.Collection<String> phones);
+    /** Members of the gym (any branch, not rejected) using one of these phones (D68; native: no branch filter). */
+    @Query(value = "SELECT * FROM users WHERE gym_id = :gymId AND role = 'MEMBER' AND status <> 'REJECTED' AND phone IN (:phones) "
+            + "ORDER BY id", nativeQuery = true)
+    java.util.List<User> findMembersOfGymByPhones(@Param("gymId") Long gymId, @Param("phones") java.util.Collection<String> phones);
 }

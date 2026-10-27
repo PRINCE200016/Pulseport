@@ -1,5 +1,7 @@
 package com.pulseport.registration.dto;
 
+import com.pulseport.common.PhoneNumbers;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.pulseport.common.ValidationPatterns;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
@@ -39,13 +41,13 @@ public record GymRegistrationRequest(
             @NotBlank(message = "Branch name is required") @Size(max = 120) String name,
             @Size(max = 255) String address,
             @NotBlank(message = "City is required") @Size(max = 100) String city,
-            @Pattern(regexp = INDIAN_MOBILE, message = INDIAN_MOBILE_MESSAGE) String phone
+            @JsonDeserialize(using = PhoneNumbers.Json.class) @Pattern(regexp = INDIAN_MOBILE, message = INDIAN_MOBILE_MESSAGE) String phone
     ) {}
 
     public record OwnerDetails(
             @NotBlank(message = "Full name is required") @Size(min = 2, max = 120) String fullName,
             @NotBlank(message = "Email is required") @Email(message = "Invalid email format") @Size(max = 160) String email,
-            @NotBlank(message = "Phone is required") @Pattern(regexp = INDIAN_MOBILE, message = INDIAN_MOBILE_MESSAGE) String phone,
+            @NotBlank(message = "Phone is required") @JsonDeserialize(using = PhoneNumbers.Json.class) @Pattern(regexp = INDIAN_MOBILE, message = INDIAN_MOBILE_MESSAGE) String phone,
             @NotBlank(message = "Password is required")
             @Size(min = 8, max = 72, message = "Password must be 8 to 72 characters") String password
     ) {}

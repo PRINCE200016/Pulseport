@@ -18,6 +18,7 @@ import com.pulseport.gym.GymRepository;
 import com.pulseport.member.dto.ApproveMemberRequest;
 import com.pulseport.member.dto.MemberDecisionDto;
 import com.pulseport.member.dto.PendingMemberDto;
+import com.pulseport.member.dto.PhoneMatchDto;
 import com.pulseport.membership.MemberMembership;
 import com.pulseport.membership.MemberMembershipRepository;
 import com.pulseport.membership.MembershipPlan;
@@ -80,6 +81,7 @@ public class MemberApprovalService {
     private final AccountStateCache accountStateCache;
     private final ApplicationEventPublisher events;
     private final NotificationService notificationService;
+    private final PhoneMatches phoneMatches;
     private final Clock clock;
 
     @Transactional(readOnly = true)
@@ -96,11 +98,12 @@ public class MemberApprovalService {
         Map<Long, String> branchNames = branchRepository.findAllById(
                         page.getContent().stream().map(User::getBranchId).filter(Objects::nonNull).distinct().toList())
                 .stream().collect(Collectors.toMap(Branch::getId, Branch::getName));
+        Map<Long, PhoneMatchDto> phoneMatches = this.phoneMatches.forMembers(TenantContext.getGymId(), page.getContent());
         return PageResponse.from(page, page.getContent().stream().map(u -> {
             MemberProfile profile = profiles.get(u.getId());
             return new PendingMemberDto(u.getId(), u.getFullName(), u.getEmail(), u.getPhone(), u.getBranchId(),
                     branchNames.get(u.getBranchId()), profile != null ? profile.getGender() : null,
-                    profile != null ? profile.getDateOfBirth() : null, u.getCreatedAt());
+                    profile != null ? profile.getDateOfBirth() : null, u.getCreatedAt(), phoneMatches.get(u.getId()));
         }).toList());
     }
 

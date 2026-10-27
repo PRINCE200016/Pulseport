@@ -163,6 +163,7 @@ class OpenApiDocumentationIntegrationTest extends IntegrationTestSupport {
             // M2.5
             "GET /api/v1/manage/members/import/template",
             "POST /api/v1/manage/members/import",
+            "POST /api/v1/manage/members/import/check",
             "GET /api/v1/manage/members/import/errors/{id}",
             // M3.1
             "GET /api/v1/platform/workout-types",

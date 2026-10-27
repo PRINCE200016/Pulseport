@@ -55,12 +55,13 @@ public class MemberCreationService {
     private final MembershipService membershipService;
     private final MemberManagementService memberManagementService;
     private final ApplicationEventPublisher events;
+    private final PhoneMatches phoneMatches;
     private final Clock clock;
 
     /**
-     * Adds one member. Same rules as the import: email unique across PulsePort, phone unique among the
-     * gym's members, the gym's member limit (checked with the gym row locked), an active branch in the
-     * caller's scope. The first membership (required for staff adds, D65) follows the assign rules, in the
+     * Adds one member. Same rules as the import: email unique across PulsePort, a phone another member of
+     * the gym uses only when confirmed (D68), the gym's member limit (checked with the gym row locked), an
+     * active branch in the caller's scope. The first membership (required for staff adds, D65) follows the assign rules, in the
      * same transaction: an invalid plan adds nothing.
      */
     @Transactional
@@ -85,9 +86,7 @@ public class MemberCreationService {
         if (userRepository.existsByEmailIgnoreCase(email)) {
             throw duplicateEmail();
         }
-        if (!userRepository.findMemberPhonesOfGym(gym.getId(), List.of(request.phone())).isEmpty()) {
-            throw fieldError(ErrorCode.DUPLICATE, "phone", "Phone already belongs to a member of this gym");
-        }
+        phoneMatches.requireConfirmed(gym.getId(), request.phone(), null, request.confirmDuplicatePhone());
         gymPlanLimits.requireRoomForActiveMember(gym);
 
         User member;

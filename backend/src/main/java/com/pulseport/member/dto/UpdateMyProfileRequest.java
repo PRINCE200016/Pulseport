@@ -1,5 +1,7 @@
 package com.pulseport.member.dto;
 
+import com.pulseport.common.PhoneNumbers;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.pulseport.common.ValidationPatterns;
 import com.pulseport.member.FitnessGoal;
 import com.pulseport.member.Gender;
@@ -18,7 +20,7 @@ import java.time.LocalDate;
 public record UpdateMyProfileRequest(
         @NotBlank(message = "Full name is required") @Size(min = 2, max = 120, message = "Full name must be 2 to 120 characters") String fullName,
         @NotBlank(message = "Phone is required")
-        @Pattern(regexp = ValidationPatterns.INDIAN_MOBILE, message = ValidationPatterns.INDIAN_MOBILE_MESSAGE) String phone,
+        @JsonDeserialize(using = PhoneNumbers.Json.class) @Pattern(regexp = ValidationPatterns.INDIAN_MOBILE, message = ValidationPatterns.INDIAN_MOBILE_MESSAGE) String phone,
         Gender gender,
         @Past(message = "Date of birth must be in the past") LocalDate dateOfBirth,
         @DecimalMin(value = "50.0", message = "Height must be at least 50 cm") @DecimalMax(value = "260.0", message = "Height must be at most 260 cm")

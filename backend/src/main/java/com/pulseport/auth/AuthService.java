@@ -3,6 +3,7 @@ package com.pulseport.auth;
 import com.pulseport.auth.dto.*;
 import com.pulseport.common.BusinessException;
 import com.pulseport.common.ErrorCode;
+import com.pulseport.common.PhoneNumbers;
 import com.pulseport.gym.BranchStatus;
 import com.pulseport.gym.Gym;
 import com.pulseport.gym.GymRepository;
@@ -196,7 +197,7 @@ public class AuthService {
         }
 
         // Otherwise check phone numbers
-        List<User> usersByPhone = userRepository.findAllByPhone(identifier);
+        List<User> usersByPhone = userRepository.findAllByPhone(PhoneNumbers.normalize(identifier));
         if (usersByPhone.size() > 1) {
             boolean knowsAPassword = usersByPhone.stream()
                     .anyMatch(u -> u.getPasswordHash() != null && passwordEncoder.matches(password, u.getPasswordHash()));
