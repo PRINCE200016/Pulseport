@@ -39,7 +39,17 @@ public final class SecurityPaths {
 
     /** POST targets that create accounts from a QR link (gym registration, member join). */
     public static boolean isPublicRegistration(String path) {
-        return path.startsWith("/api/v1/public/gym-registration/") || path.startsWith("/api/v1/public/join/");
+        return path.startsWith("/api/v1/public/gym-registration/") || (path.startsWith("/api/v1/public/join/") && !isPublicEnquiry(path));
+    }
+
+    /** POST /public/check-in/{token}/trial: a trial pass holder checks in by QR (D76). */
+    public static boolean isPublicTrialCheckIn(String path) {
+        return path.startsWith("/api/v1/public/check-in/") && path.endsWith("/trial");
+    }
+
+    /** POST /public/join/{branchQrToken}/enquiry: the enquiry form of the public gym page (D79). */
+    public static boolean isPublicEnquiry(String path) {
+        return path.startsWith("/api/v1/public/join/") && path.endsWith("/enquiry");
     }
 
     public static boolean ignoresBearerToken(HttpServletRequest request) {

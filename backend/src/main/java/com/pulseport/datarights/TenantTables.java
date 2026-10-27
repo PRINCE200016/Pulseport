@@ -37,6 +37,7 @@ public final class TenantTables {
             new TenantTable("whatsapp_sends", "id"),
             new TenantTable("whatsapp_templates", "id"),
             // Enquiries (M7.2): notes first; enquiries.member_id references users
+            new TenantTable("trial_visits", "id"),
             new TenantTable("enquiry_notes", "id"),
             new TenantTable("enquiries", "id"),
             new TenantTable("daily_health_logs", "id"),

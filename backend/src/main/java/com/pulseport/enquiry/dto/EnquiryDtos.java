@@ -99,6 +99,10 @@ public final class EnquiryDtos {
     @Schema(name = "EnquiryDetailDto")
     public record DetailDto(EnquiryDto enquiry, List<NoteDto> notes) {}
 
+    /** A day a trial pass holder checked in (D76). */
+    @Schema(name = "TrialVisitDto")
+    public record TrialVisitDto(LocalDate date, Instant checkInAt) {}
+
     /** Counts for the list tabs and the dashboard tile. */
     @Schema(name = "EnquirySummaryDto")
     public record SummaryDto(Map<EnquiryStatus, Long> byStatus, long dueToday, long overdue, long open) {}

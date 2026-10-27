@@ -70,6 +70,7 @@ public class EnquiryService {
     private final MembershipService membershipService;
     private final PlanFeatureGuard planFeatureGuard;
     private final TenantGuard tenantGuard;
+    private final TrialVisitRepository trialVisitRepository;
     private final Clock clock;
 
     @Transactional(readOnly = true)
@@ -247,6 +248,15 @@ public class EnquiryService {
     private EnquiryNote addNoteRow(Enquiry e, String text, Instant now) {
         return noteRepository.save(EnquiryNote.builder().gymId(e.getGymId()).enquiryId(e.getId()).note(text.trim())
                 .createdBy(TenantContext.getUserId()).createdAt(now).build());
+    }
+
+    /** The days a trial pass holder checked in (D76), newest first. */
+    @Transactional(readOnly = true)
+    public java.util.List<com.pulseport.enquiry.dto.EnquiryDtos.TrialVisitDto> trialVisits(Long id) {
+        requireFeature();
+        Enquiry e = scoped(id);
+        return trialVisitRepository.findOfEnquiry(e.getGymId(), e.getId()).stream()
+                .map(v -> new com.pulseport.enquiry.dto.EnquiryDtos.TrialVisitDto(v.getVisitDate(), v.getCheckInAt())).toList();
     }
 
     private Enquiry scoped(Long id) {

@@ -91,4 +91,10 @@ public class EnquiryController {
     public ApiResponse<EnquiryDto> startTrial(@PathVariable Long id, @Valid @RequestBody TrialRequest request) {
         return ApiResponse.success(enquiryService.startTrial(id, request), "Trial pass created");
     }
+
+    @GetMapping("/{id}/trial-visits")
+    @Operation(summary = "Trial visits", description = "D76: the days the guest checked in with the trial pass, newest first." + GATE)
+    public ApiResponse<java.util.List<com.pulseport.enquiry.dto.EnquiryDtos.TrialVisitDto>> trialVisits(@PathVariable Long id) {
+        return ApiResponse.success(enquiryService.trialVisits(id));
+    }
 }

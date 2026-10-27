@@ -27,7 +27,9 @@ import java.util.concurrent.TimeUnit;
  *   <li>login: 5 failed attempts / 15 min per account, plus a looser per-IP limit (successful
  *       logins are not counted);</li>
  *   <li>forgot-password (OTP request): 3 / hour per email;</li>
- *   <li>public registration (gym via platform QR, member via branch QR): 5 / hour per IP (D7).</li>
+ *   <li>public registration (gym via platform QR, member via branch QR): 5 / hour per IP (D7);</li>
+ *   <li>trial pass check-in: 30 / hour per IP (D76; a whole gym shares one Wi-Fi IP);</li>
+ *   <li>online enquiry from the gym page: 5 / hour per IP (D79).</li>
  * </ul>
  * The per-account bucket is keyed on the identifier only, so rotating X-Forwarded-For values
  * cannot reset it. Per-IP buckets use {@link ClientIpResolver}, which ignores the client-supplied
@@ -45,6 +47,8 @@ public class RateLimitFilter extends OncePerRequestFilter {
     static final Duration OTP_WINDOW = Duration.ofHours(1);
     static final int REGISTRATIONS_PER_IP = 5;
     static final Duration REGISTRATION_WINDOW = Duration.ofHours(1);
+    static final int TRIAL_CHECK_INS_PER_IP = 30;
+    static final int ENQUIRIES_PER_IP = 5;
 
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
 
@@ -52,6 +56,8 @@ public class RateLimitFilter extends OncePerRequestFilter {
     private final Cache<String, Bucket> loginIpBuckets = newCache(LOGIN_WINDOW);
     private final Cache<String, Bucket> otpBuckets = newCache(OTP_WINDOW);
     private final Cache<String, Bucket> registrationBuckets = newCache(REGISTRATION_WINDOW);
+    private final Cache<String, Bucket> trialCheckInBuckets = newCache(REGISTRATION_WINDOW);
+    private final Cache<String, Bucket> enquiryBuckets = newCache(REGISTRATION_WINDOW);
     private final ClientIpResolver clientIpResolver;
 
     public RateLimitFilter(ClientIpResolver clientIpResolver) {
@@ -108,6 +114,20 @@ public class RateLimitFilter extends OncePerRequestFilter {
             }
         }
 
+        if (SecurityPaths.isPublicTrialCheckIn(path)) {
+            Bucket bucket = trialCheckInBuckets.get(clientIpResolver.resolve(request), k -> newBucket(TRIAL_CHECK_INS_PER_IP, REGISTRATION_WINDOW));
+            if (rejectIfExhausted(bucket, response)) {
+                return;
+            }
+        }
+
+        if (SecurityPaths.isPublicEnquiry(path)) {
+            Bucket bucket = enquiryBuckets.get(clientIpResolver.resolve(request), k -> newBucket(ENQUIRIES_PER_IP, REGISTRATION_WINDOW));
+            if (rejectIfExhausted(bucket, response)) {
+                return;
+            }
+        }
+
         filterChain.doFilter(request, response);
     }
 
@@ -117,6 +137,8 @@ public class RateLimitFilter extends OncePerRequestFilter {
         loginIpBuckets.invalidateAll();
         otpBuckets.invalidateAll();
         registrationBuckets.invalidateAll();
+        trialCheckInBuckets.invalidateAll();
+        enquiryBuckets.invalidateAll();
     }
 
     private boolean rejectIfExhausted(Bucket bucket, HttpServletResponse response) throws IOException {

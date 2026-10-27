@@ -23,5 +23,9 @@ public enum NotificationType {
     /** A referred friend was approved and the referrer earned bonus days (M7.8). */
     REFERRAL_REWARD,
     /** Class bookings inside a freeze were cancelled (Round 1 #5, D67). */
-    CLASS_BOOKING_CANCELLED
+    CLASS_BOOKING_CANCELLED,
+    /** A trial pass ended: staff are asked to convert the guest (D76). */
+    TRIAL_ENDED,
+    /** An enquiry came in from the public gym page (D79). */
+    ENQUIRY_ONLINE
 }
