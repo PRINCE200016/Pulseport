@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.TestPropertySource;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.math.BigDecimal;
@@ -18,6 +19,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 /** D70: receipt numbers come from plain SQL that H2 (the test profile) runs too, per gym, and survive a Gym save. */
 @SpringBootTest
 @ActiveProfiles("test")
+// Its own in-memory database: another context of the test profile dropping the shared schema cannot affect it
+@TestPropertySource(properties = "spring.datasource.url=jdbc:h2:mem:receipt_numbers;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH")
 class ReceiptNumbersH2Test {
 
     @Autowired private ReceiptNumbers receiptNumbers;
