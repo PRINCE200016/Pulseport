@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Alert, App, Button, Popconfirm } from 'antd';
+import { Alert, App, Button, Popconfirm, Select, Switch } from 'antd';
 import { AimOutlined, EnvironmentOutlined } from '@ant-design/icons';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
@@ -21,6 +21,12 @@ export const GOOGLE_MAPS_LINK = /^https:\/\/(maps\.app\.goo\.gl\/|goo\.gl\/maps\
 export const ROUGH_FIX_METRES = 100;
 
 const locationsKey = ['owner', 'branches', 'locations'] as const;
+
+/** Punch-in area radius choices in metres (D69: 50 to 1000, default 200). */
+export const GEOFENCE_RADII = [50, 100, 200, 300, 500, 1000];
+// geofenceEnabled / geofenceRadiusM (D69) are newer than docs/openapi.json
+type GeoBranch = Branch & { geofenceEnabled?: boolean | null; geofenceRadiusM?: number | null };
+const geo = (b: Branch) => b as GeoBranch;
 
 type Coordinates = { latitude: number; longitude: number; accuracy?: number };
 type LocationState = 'exact' | 'link' | 'address' | 'none';
@@ -70,6 +76,9 @@ export const BranchLocationSection = ({ gymName }: { gymName: string }) => {
                     <span className="pp-status-tag__dot" aria-hidden="true" />
                     {t(`owner.location.state.${state}`)}
                   </span>
+                  {geo(b).geofenceEnabled && (
+                    <span className="pp-muted">{t('owner.location.geofence.on', { metres: geo(b).geofenceRadiusM ?? 200 })}</span>
+                  )}
                 </div>
                 <div className="pp-location-list__actions">
                   {url && (
@@ -105,6 +114,9 @@ const LocationSheet = ({ branch, onClose }: { branch: Branch; onClose: () => voi
   );
   const [locating, setLocating] = useState(false);
   const [gpsError, setGpsError] = useState<string | null>(null);
+  const [fenceOn, setFenceOn] = useState(!!geo(branch).geofenceEnabled);
+  const [radius, setRadius] = useState(geo(branch).geofenceRadiusM ?? 200);
+  const fenceChanged = fenceOn !== !!geo(branch).geofenceEnabled || radius !== (geo(branch).geofenceRadiusM ?? 200);
   const schema = useMemo(
     () => z.object({ mapUrl: z.string().trim().max(500).refine((v) => !v || GOOGLE_MAPS_LINK.test(v), t('owner.location.linkInvalid')) }),
     [t],
@@ -112,14 +124,18 @@ const LocationSheet = ({ branch, onClose }: { branch: Branch; onClose: () => voi
   const form = useForm<Values>({ resolver: zodResolver(schema), defaultValues: { mapUrl: branch.mapUrl ?? '' } });
 
   const save = useMutation({
-    mutationFn: (body: { latitude: number | null; longitude: number | null; mapUrl: string }) =>
+    mutationFn: (body: { latitude: number | null; longitude: number | null; mapUrl: string; geofenceEnabled?: boolean; geofenceRadiusM?: number }) =>
       http.put<Branch>(`/owner/branches/${branch.id}/location`, body),
     onSuccess: () => {
       void client.invalidateQueries({ queryKey: ['owner', 'branches'] });
       void message.success(t('owner.location.saved'));
       onClose();
     },
-    onError: (error) => applyServerErrors(error, form.setError),
+    onError: (error) => {
+      const apiError = applyServerErrors(error, form.setError, { toastOther: false });
+      const radiusError = apiError.fieldErrors.find((f) => f.field === 'geofenceRadiusM');
+      if (radiusError || !apiError.fieldErrors.length) void message.error(radiusError?.message ?? apiError.message ?? t('errors.generic'), 5);
+    },
   });
 
   const locate = () => {
@@ -154,7 +170,13 @@ const LocationSheet = ({ branch, onClose }: { branch: Branch; onClose: () => voi
     // A new link replaces the stored coordinates, so the server reads the link's own pin
     const linkChanged = link !== (branch.mapUrl ?? '');
     const keep = coords && !(coords.source === 'saved' && linkChanged) ? coords.value : null;
-    save.mutate({ latitude: keep?.latitude ?? null, longitude: keep?.longitude ?? null, mapUrl: link });
+    save.mutate({
+      latitude: keep?.latitude ?? null,
+      longitude: keep?.longitude ?? null,
+      mapUrl: link,
+      // Omitted keeps the stored punch-in area (D69)
+      ...(fenceChanged ? { geofenceEnabled: fenceOn, geofenceRadiusM: radius } : {}),
+    });
   });
 
   const hasSomething = locationState(branch) === 'exact' || locationState(branch) === 'link';
@@ -164,7 +186,7 @@ const LocationSheet = ({ branch, onClose }: { branch: Branch; onClose: () => voi
     <ResponsiveSheet
       title={t('owner.location.sheetTitle', { branch: branch.name })}
       onClose={onClose}
-      dirty={form.formState.isDirty || coords?.source === 'phone'}
+      dirty={form.formState.isDirty || coords?.source === 'phone' || fenceChanged}
       footer={
         <>
           {hasSomething && (
@@ -237,6 +259,31 @@ const LocationSheet = ({ branch, onClose }: { branch: Branch; onClose: () => voi
           spellCheck={false}
           placeholder="https://maps.app.goo.gl/…"
         />
+
+        <section className="pp-location-gps" aria-labelledby={`pp-fence-${branch.id}`}>
+          <h4 className="pp-location-gps__title" id={`pp-fence-${branch.id}`}>
+            {t('owner.location.geofence.title')}
+          </h4>
+          <p className="pp-muted pp-flush">{t('owner.location.geofence.hint')}</p>
+          <label className="pp-location-fence">
+            <Switch checked={fenceOn} disabled={!fix && !fenceOn} onChange={setFenceOn} />
+            <span>{t('owner.location.geofence.toggle')}</span>
+          </label>
+          {!fix && <p className="pp-muted pp-flush">{t('owner.location.geofence.needsLocation')}</p>}
+          {fenceOn && (
+            <div className="pp-field">
+              <label className="pp-field__label" htmlFor={`pp-fence-radius-${branch.id}`}>
+                {t('owner.location.geofence.radius')}
+              </label>
+              <Select
+                id={`pp-fence-radius-${branch.id}`}
+                value={radius}
+                onChange={setRadius}
+                options={GEOFENCE_RADII.map((m) => ({ value: m, label: t('owner.location.geofence.metres', { metres: m }) }))}
+              />
+            </div>
+          )}
+        </section>
       </div>
     </ResponsiveSheet>
   );

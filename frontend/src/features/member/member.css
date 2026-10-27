@@ -590,3 +590,8 @@
 .pp-ended { display: flex; flex-direction: column; gap: 6px; padding: 16px; box-shadow: inset 4px 0 0 var(--pp-warning); }
 .pp-ended__title { margin: 0; font-size: 18px; line-height: 24px; font-weight: 600; }
 .pp-ended__body { margin: 0; color: var(--pp-text-secondary); }
+
+/* Punch-in refused for the location (D69): the reason and the QR as the other way in */
+.pp-punch__problem { display: grid; gap: 4px; padding: 12px 16px; border-radius: var(--pp-radius-md); background: var(--pp-warning-soft); border-left: 3px solid var(--pp-warning); color: var(--pp-text); }
+.pp-punch__problem p { margin: 0; }
+.pp-punch__qr { font-weight: 600; }

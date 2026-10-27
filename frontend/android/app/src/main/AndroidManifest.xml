@@ -67,6 +67,9 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Punch-in area (D69): one location check per punch-in, never stored -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
 
     <!-- Health Connect reads (M7.12, D49): steps, sleep, resting heart rate, active calories, exercise, weight -->
     <uses-permission android:name="android.permission.health.READ_STEPS" />

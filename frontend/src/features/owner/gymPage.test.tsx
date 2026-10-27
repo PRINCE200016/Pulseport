@@ -216,6 +216,40 @@ describe('branch location for directions (D52)', () => {
   });
 });
 
+describe('punch-in area (#2, D69)', () => {
+  it('turns the area on for a branch with an exact location, with the chosen distance', async () => {
+    const user = userEvent.setup();
+    const adapter = serverFor(empty, (c) =>
+      c.method === 'put' && c.url === '/owner/branches/12/location' ? { data: { ...branches[1], geofenceEnabled: true, geofenceRadiusM: 300 } } : undefined,
+    );
+    renderEditor();
+
+    const row = (await screen.findByText('Baner')).closest('li')! as HTMLElement;
+    await user.click(within(row).getByRole('button', { name: /Change/ }));
+    const sheet = await screen.findByRole('dialog');
+    await user.click(within(sheet).getByRole('switch'));
+    fireEvent.mouseDown(within(sheet).getByRole('combobox', { name: 'Distance from the branch' }));
+    await user.click(await screen.findByTitle('300 m'));
+    await user.click(within(sheet).getByRole('button', { name: 'Save location' }));
+
+    const put = () => adapter.mock.calls.find(([c]) => c.method === 'put' && c.url === '/owner/branches/12/location');
+    await waitFor(() => expect(put()).toBeTruthy());
+    expect(JSON.parse(put()![0].data as string)).toMatchObject({ latitude: 18.559, longitude: 73.7868, geofenceEnabled: true, geofenceRadiusM: 300 });
+  });
+
+  it('cannot turn the area on before the branch has an exact location', async () => {
+    const user = userEvent.setup();
+    serverFor(empty, () => undefined);
+    renderEditor();
+
+    const row = (await screen.findByText('Kothrud')).closest('li')! as HTMLElement;
+    await user.click(within(row).getByRole('button', { name: /Set location/ }));
+    const sheet = await screen.findByRole('dialog');
+    expect(within(sheet).getByRole('switch')).toBeDisabled();
+    expect(within(sheet).getByText(/Set the exact location above first/)).toBeInTheDocument();
+  });
+});
+
 describe('branchAddress', () => {
   it('joins address and city without repeating the city', () => {
     expect(branchAddress({ address: '12 MG Road', city: 'Pune' })).toBe('12 MG Road, Pune');

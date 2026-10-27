@@ -132,4 +132,84 @@ describe('member punch card (M7.13)', () => {
     // The server's message is shown as information (the fake server answers "No")
     expect(await screen.findByText('No')).toBeInTheDocument();
   });
+
+  describe('punch-in area (#2, D69)', () => {
+    const fenced = { ...out, geofenceRequired: true };
+    const useLocation = (success: boolean) => {
+      const getCurrentPosition = vi.fn((ok: PositionCallback, fail: PositionErrorCallback) =>
+        success
+          ? ok({ coords: { latitude: 18.5204303, longitude: 73.8567437, accuracy: 18.4 } } as GeolocationPosition)
+          : fail({ code: 1, PERMISSION_DENIED: 1 } as GeolocationPositionError),
+      );
+      Object.defineProperty(navigator, 'geolocation', { value: { getCurrentPosition }, configurable: true });
+      return getCurrentPosition;
+    };
+
+    it('says the location is checked, then sends one fix with the punch-in', async () => {
+      const locate = useLocation(true);
+      let sent: unknown = null;
+      serve((c) => {
+        if (c.url === '/me/attendance/current') return { data: fenced };
+        if (c.url === '/me/attendance/punch-in') {
+          sent = JSON.parse(c.data as string);
+          return { data: inside(new Date().toISOString()).visit };
+        }
+      });
+      renderCard();
+      expect(await screen.findByText('Punch-in checks that you are at the gym. Your location is not saved.')).toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: /Punch in/ }));
+      await waitFor(() => expect(sent).toEqual({ latitude: 18.5204303, longitude: 73.8567437, accuracyM: 18 }));
+      expect(locate).toHaveBeenCalledTimes(1);
+    });
+
+    it('shows the reason and the QR as the other way in when the member is too far', async () => {
+      useLocation(true);
+      apiClient.defaults.adapter = vi.fn(async (config: InternalAxiosRequestConfig) => {
+        if (config.url === '/me/attendance/current') return { status: 200, statusText: '', headers: {}, config, data: { success: true, data: fenced } };
+        const response = {
+          status: 422, statusText: '', headers: {}, config,
+          data: { success: false, errorCode: 'LOCATION_TOO_FAR', message: 'You need to be at Kothrud to punch in. At the gym, you can also scan the QR code' },
+        };
+        throw new AxiosError('failed', '422', config, null, response);
+      });
+      renderCard();
+      fireEvent.click(await screen.findByRole('button', { name: /Punch in/ }));
+      const problem = await screen.findByRole('alert');
+      expect(problem).toHaveTextContent('You need to be at Kothrud to punch in');
+      expect(problem).toHaveTextContent('Scan the check-in QR at the desk with your phone camera instead.');
+    });
+
+    it('sends no location when it is denied, so the server can answer with the QR fallback', async () => {
+      useLocation(false);
+      let body: unknown = 'not sent';
+      serve((c) => {
+        if (c.url === '/me/attendance/current') return { data: fenced };
+        if (c.url === '/me/attendance/punch-in') {
+          body = c.data;
+          return { status: 422, errorCode: 'LOCATION_REQUIRED' };
+        }
+      });
+      renderCard();
+      fireEvent.click(await screen.findByRole('button', { name: /Punch in/ }));
+      expect(await screen.findByRole('alert')).toHaveTextContent('Scan the check-in QR');
+      expect(body).toBeUndefined();
+    });
+
+    it('never asks for the location when the branch has no punch-in area', async () => {
+      const locate = useLocation(true);
+      let state: unknown = out;
+      serve((c) => {
+        if (c.url === '/me/attendance/current') return { data: state };
+        if (c.url === '/me/attendance/punch-in') {
+          state = inside(new Date().toISOString());
+          return { data: (state as ReturnType<typeof inside>).visit };
+        }
+      });
+      renderCard();
+      fireEvent.click(await screen.findByRole('button', { name: /Punch in/ }));
+      expect(await screen.findByRole('button', { name: /Punch out/ })).toBeInTheDocument();
+      expect(locate).not.toHaveBeenCalled();
+      expect(screen.queryByText(/Your location is not saved/)).not.toBeInTheDocument();
+    });
+  });
 });

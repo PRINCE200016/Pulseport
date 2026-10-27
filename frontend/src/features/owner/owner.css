@@ -295,3 +295,5 @@
   text-align: center;
   color: var(--pp-text-secondary);
 }
+/* Punch-in area switch (D69) */
+.pp-location-fence { display: flex; align-items: center; gap: 12px; min-height: var(--pp-touch); cursor: pointer; }

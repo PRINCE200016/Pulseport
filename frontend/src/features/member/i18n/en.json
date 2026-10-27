@@ -527,7 +527,11 @@
       "doneTitle": "Done for today",
       "doneVisit": "In {{in}}, out {{out}}",
       "doneVisitAuto": "In {{in}}, out {{out}} (auto)",
-      "doneToday": "You have already visited today. See you tomorrow!"
+      "doneToday": "You have already visited today. See you tomorrow!",
+      "geoHint": "Punch-in checks that you are at the gym. Your location is not saved.",
+      "locating": "Checking you are at the gym…",
+      "geoFailed": "We could not confirm you are at the gym.",
+      "scanInstead": "Scan the check-in QR at the desk with your phone camera instead."
     },
     "tiles": {
       "title": "Your gym",

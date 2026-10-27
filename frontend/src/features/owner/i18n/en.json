@@ -268,7 +268,16 @@
       "save": "Save location",
       "saved": "Location saved",
       "remove": "Remove location",
-      "removeConfirm": "Remove this branch location? Members will get an address search instead."
+      "removeConfirm": "Remove this branch location? Members will get an address search instead.",
+      "geofence": {
+        "title": "Punch-in area",
+        "hint": "Members can punch in from the app only when they are this close to the branch. The QR at the desk always works. Their location is checked once and never saved.",
+        "toggle": "Members must be at the branch to punch in",
+        "needsLocation": "Set the exact location above first (Use my current location).",
+        "radius": "Distance from the branch",
+        "metres": "{{metres}} m",
+        "on": "Punch-in area: {{metres}} m"
+      }
     },
     "page": {
       "subtitle": "What members see when they scan your branch QR. Only what you fill in here is shown.",
