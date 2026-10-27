@@ -80,7 +80,7 @@ describe('staff attendance (M7.9)', () => {
     }, ['STAFF_ATTENDANCE']);
     renderStaff('GYM_OWNER', '/owner/staff-attendance/new');
     const sheet = await screen.findByRole('dialog', { name: 'Add staff' }, { timeout: 15_000 });
-    fireEvent.mouseDown(within(sheet).getByRole('combobox', { name: 'Branch' }));
+    fireEvent.mouseDown(await within(sheet).findByRole('combobox', { name: 'Branch' }, { timeout: 15_000 }));
     fireEvent.click(await screen.findByTitle('Kothrud'));
     fireEvent.change(within(sheet).getByLabelText('Name'), { target: { value: 'Raju' } });
     fireEvent.change(within(sheet).getByLabelText('Monthly salary'), { target: { value: '12000' } });

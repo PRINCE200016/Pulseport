@@ -57,7 +57,7 @@ describe('personal training (M7.5)', () => {
     }, ['PERSONAL_TRAINING']);
     renderStaff('GYM_OWNER', '/owner/members/42/pt');
     const sheet = await screen.findByRole('dialog', { name: 'Sell PT package to Rahul Sharma' });
-    fireEvent.mouseDown(within(sheet).getByRole('combobox', { name: 'Package' }));
+    fireEvent.mouseDown(await within(sheet).findByRole('combobox', { name: 'Package' }, { timeout: 15_000 }));
     fireEvent.click(await screen.findByTitle(/^12 sessions · 12 sessions, valid 45 days/));
     await waitFor(() => expect((within(sheet).getByLabelText('Amount') as HTMLInputElement).value.replace(/[^0-9.]/g, '')).toMatch(/^9000/));
     fireEvent.click(within(sheet).getByRole('button', { name: 'Sell PT package' }));
