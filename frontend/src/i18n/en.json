@@ -526,5 +526,54 @@
       "BANK": "Bank transfer",
       "OTHER": "Other"
     }
+  },
+  "guide": {
+    "title": "Quick tour",
+    "skip": "Skip",
+    "back": "Back",
+    "next": "Next",
+    "done": "Got it",
+    "step": "Step {{n}} of {{total}}",
+    "again": "Show guide again",
+    "staff": {
+      "today": {
+        "title": "Today at a glance",
+        "body": "Home shows who came today, who is inside now and who has not come for a week. Tap a number to see the members."
+      },
+      "desk": {
+        "title": "Approvals and renewals",
+        "body": "New sign-ups wait in Approvals. Renewals lists memberships ending soon; renew the same plan in one tap."
+      },
+      "plans": {
+        "title": "Plans and prices",
+        "body": "Set your membership plans and prices in More › Plans. Every new member starts on one."
+      },
+      "find": {
+        "title": "Find a member",
+        "body": "Search by name, phone or member code at the top of Home to open a member, renew or check them in."
+      },
+      "more": {
+        "title": "Everything else is in More",
+        "body": "Classes, money, staff attendance, reports and settings are grouped in More, each with a one-line description."
+      }
+    },
+    "member": {
+      "punch": {
+        "title": "Punch in at the gym",
+        "body": "Tap Punch in on Home when you arrive, or scan the check-in QR at the desk."
+      },
+      "plan": {
+        "title": "Your plan for today",
+        "body": "Open My plan on Home for the workout and diet your trainer gave you."
+      },
+      "renew": {
+        "title": "Membership and renewal",
+        "body": "Membership shows the days left and your receipts. We remind you a week before it ends; renew at the desk."
+      },
+      "log": {
+        "title": "Log your day",
+        "body": "Use the Log tab for steps, sleep and water, and ask Pulsy for tips."
+      }
+    }
   }
 }

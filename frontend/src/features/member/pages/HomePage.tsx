@@ -17,6 +17,8 @@ import { MetricChip, TodayPulse } from '../components/TodayPulse';
 import { MembershipAlert, type RenewNudge } from '../components/MembershipAlert';
 import { PunchCard } from '../components/PunchCard';
 import { SetupBanner } from '../setup/SetupBanner';
+import { setupDone, useSetupItems } from '../setup/permissionSetup';
+import { FirstUseGuide } from '../../../components/guide/FirstUseGuide';
 import { FeatureTiles, MembershipEndedCard } from '../components/FeatureTiles';
 import { ConsentCard } from '../components/Consent';
 import { GlassIcon } from '../components/inputs';
@@ -59,6 +61,9 @@ export const HomePage = () => {
   const home = useHome();
   const [consentDismissed, setConsentDismissed] = useState(false);
   const hint = useHomeInstallHint();
+  // The first-use guide waits until the permission setup is done or not needed (D75, D81)
+  const setup = useSetupItems();
+  const guideReady = !setup.loading && (setupDone() || !setup.items.length);
   const buddyName = buddyNameOf(useProfile().data);
 
   const data = home.data;
@@ -95,6 +100,7 @@ export const HomePage = () => {
       </HeroBanner>
 
       <SetupBanner />
+      <FirstUseGuide role="MEMBER" ready={guideReady} />
 
       <PunchCard />
 

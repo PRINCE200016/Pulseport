@@ -14,6 +14,7 @@ import { formatDay, formatNumber } from '../../utils/format';
 import { usePlanFeatures } from '../../components/plans/features';
 import { staffKeys, useDashboard, useStaff, type EnquirySummary, type MemberRenewalDue } from './api';
 import { BranchScope, RenewalRow, TrendChart } from './components';
+import { FirstUseGuide } from '../../components/guide/FirstUseGuide';
 import { useRenewSheets } from './RenewSameSheet';
 import { AttendanceKpis } from './AttendanceInsights';
 import { MemberFinder } from './MemberFinder';
@@ -63,6 +64,7 @@ export const DashboardPage = () => {
 
   return (
     <div className="pp-page">
+      <FirstUseGuide role={isOwner ? 'GYM_OWNER' : 'BRANCH_ADMIN'} />
       {header}
       {/* The most common desk task first: open a member (D63) */}
       <MemberFinder branchId={isOwner ? values.branchId || undefined : undefined} />

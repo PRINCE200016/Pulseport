@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Button } from 'antd';
 import {
   BellOutlined,
@@ -8,6 +8,7 @@ import {
   KeyOutlined,
   LogoutOutlined,
   MobileOutlined,
+  QuestionCircleOutlined,
   RightOutlined,
   SafetyOutlined,
   SettingOutlined,
@@ -23,6 +24,7 @@ import { logout } from '../../../api/session';
 import { useMyDeleteRequest, useHome, useProfile } from '../api';
 import { MemberLanguageSwitch } from '../components/MemberLanguageSwitch';
 import { InstallApp } from '../components/InstallApp';
+import { resetGuide } from '../../../components/guide/FirstUseGuide';
 import '../member.css';
 
 const Row = ({ to, icon, label, detail }: { to: string; icon: ReactNode; label: string; detail?: ReactNode }) => (
@@ -43,6 +45,7 @@ const Row = ({ to, icon, label, detail }: { to: string; icon: ReactNode; label: 
 /** Me (Design.md 8.5, D63): who you are and the account; gym features are tiles on Home. */
 export const MeHubPage = () => {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const profile = useProfile();
   const home = useHome();
   const deletion = useMyDeleteRequest();
@@ -92,6 +95,19 @@ export const MeHubPage = () => {
         />
         <Row to="/app/me/settings" icon={<SettingOutlined />} label={t('member.me.settings')} />
         <Row to="/app/setup" icon={<ControlOutlined />} label={t('member.setup.hubRow')} />
+        <li>
+          <button type="button" className="pp-hub-row pp-pressable" onClick={() => {
+              navigate('/app');
+              resetGuide('MEMBER');
+            }}>
+            <span className="pp-hub-row__icon" aria-hidden="true">
+              <QuestionCircleOutlined />
+            </span>
+            <span className="pp-hub-row__text">
+              <span className="pp-hub-row__label">{t('guide.again')}</span>
+            </span>
+          </button>
+        </li>
         <Row to="/app/me/password" icon={<KeyOutlined />} label={t('account.changePassword')} />
         <Row
           to="/app/me/data"
