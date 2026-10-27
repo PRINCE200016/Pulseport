@@ -87,9 +87,12 @@ public class AttendanceController {
             description = "M7.13: a visit at the member's current branch with method APP. 403 FEATURE_NOT_IN_PLAN without SELF_CHECK_IN; "
                     + "403 FORBIDDEN when the branch does not record visits or the membership is not current; 422 "
                     + "INVALID_STATUS_TRANSITION when frozen, while a visit is open (\"You are already punched in\") or once the member has "
-                    + "visited today at any branch (\"You have already visited today\", D62: one visit a day).")
-    public ApiResponse<AttendanceDto> punchIn() {
-        return ApiResponse.success(attendanceService.punchIn(), "Punched in");
+                    + "visited today at any branch (\"You have already visited today\", D62: one visit a day). D69: when the branch has "
+                    + "a punch-in area (geofenceRequired in /me/attendance/current), send {latitude, longitude, accuracyM}: 422 "
+                    + "LOCATION_REQUIRED without a location or with accuracy worse than 100 m, 422 LOCATION_TOO_FAR outside the radius; "
+                    + "the app then offers the QR scan. The location is never stored.")
+    public ApiResponse<AttendanceDto> punchIn(@Valid @RequestBody(required = false) PunchDtos.PunchInRequest request) {
+        return ApiResponse.success(attendanceService.punchIn(request), "Punched in");
     }
 
     @PostMapping("/me/attendance/punch-out")

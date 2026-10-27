@@ -51,6 +51,15 @@ public class Branch {
     @Column(name = "map_url", length = 500)
     private String mapUrl;
 
+    /** Punch-in only within geofenceRadiusM of the coordinates (D69); needs coordinates. */
+    @Column(name = "geofence_enabled", nullable = false)
+    @Builder.Default
+    private Boolean geofenceEnabled = false;
+
+    @Column(name = "geofence_radius_m", nullable = false)
+    @Builder.Default
+    private Integer geofenceRadiusM = 200;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 10)
     @Builder.Default

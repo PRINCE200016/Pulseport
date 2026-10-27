@@ -27,6 +27,12 @@ public enum ErrorCode {
     PASSWORD_CHANGE_REQUIRED(HttpStatus.FORBIDDEN, "Password change required before proceeding"),
     PHONE_LOGIN_AMBIGUOUS(HttpStatus.BAD_REQUEST, "Multiple accounts use this phone number. Please log in with your email."),
     INVALID_STATUS_TRANSITION(HttpStatus.UNPROCESSABLE_ENTITY, "This status change is not allowed"),
+    /** Punch-in geofence (D69): no location sent, or too imprecise; the app offers the QR scan instead. */
+    LOCATION_REQUIRED(HttpStatus.UNPROCESSABLE_ENTITY, "Your location is needed to punch in"),
+    /** Punch-in geofence (D69): outside the branch radius; the app offers the QR scan instead. */
+    LOCATION_TOO_FAR(HttpStatus.UNPROCESSABLE_ENTITY, "You are too far from the gym to punch in"),
+    /** The geofence cannot be turned on for a branch without coordinates (D69). */
+    BRANCH_LOCATION_MISSING(HttpStatus.UNPROCESSABLE_ENTITY, "The branch location is not set"),
     GYM_REJECTED(HttpStatus.FORBIDDEN, "Gym registration was rejected"),
     /** External storage (logo images) is not configured or did not answer (M6.3). */
     STORAGE_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "Image storage is unavailable. Please try again later"),

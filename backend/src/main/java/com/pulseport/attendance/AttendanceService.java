@@ -240,17 +240,19 @@ public class AttendanceService {
         Attendance today = open == null ? todayVisit(member.getId(), LocalDate.now(clock.withZone(zone)), zone) : null;
         PunchDtos.PunchBlockReason reason = punchBlock(member);
         if (reason == null && today != null) reason = PunchDtos.PunchBlockReason.DONE_TODAY;
+        boolean geofence = branchRepository.findById(member.getBranchId()).map(AttendanceService::hasGeofence).orElse(false);
         return new PunchDtos.MemberPunchState(memberDto(open, member), memberDto(today, member), reason == null && open == null,
-                reason, AttendanceRules.AUTO_OUT_MINUTES);
+                reason, AttendanceRules.AUTO_OUT_MINUTES, geofence);
     }
 
     /**
      * Punch in with the app button at the member's current branch (method APP). The M7.3 rules apply:
      * feature SELF_CHECK_IN, attendance on at the branch, a current membership, not frozen. 422 while
-     * a visit is open, and once the member has visited today (D62: one visit a day, any branch).
+     * a visit is open, and once the member has visited today (D62: one visit a day, any branch). Last,
+     * the branch geofence (D69).
      */
     @Transactional
-    public AttendanceDto punchIn() {
+    public AttendanceDto punchIn(PunchDtos.PunchInRequest location) {
         User member = currentMember.user();
         planFeatureGuard.require(member.getGymId(), PlanFeature.SELF_CHECK_IN);
         Branch branch = branchRepository.findById(member.getBranchId())
@@ -270,6 +272,7 @@ public class AttendanceService {
         if (todayVisit(member.getId(), today, zone) != null) {
             throw new BusinessException(ErrorCode.INVALID_STATUS_TRANSITION, "You have already visited today");
         }
+        requireInsideGeofence(branch, location);
         Attendance saved = attendanceRepository.save(Attendance.builder().gymId(branch.getGymId()).branchId(branch.getId())
                 .memberId(member.getId()).checkInAt(Instant.now(clock)).recordedBy(member.getId()).method(AttendanceMethod.APP).build());
         return dto(saved, member, branch, false);
@@ -286,6 +289,33 @@ public class AttendanceService {
         open.setCheckOutAt(Instant.now(clock));
         attendanceRepository.save(open);
         return dto(open, member, branchRepository.findById(open.getBranchId()).orElse(null), false);
+    }
+
+    /** The branch asks for the member's location at punch-in: geofence on and coordinates set (D69). */
+    private static boolean hasGeofence(Branch branch) {
+        return Boolean.TRUE.equals(branch.getGeofenceEnabled()) && branch.getLatitude() != null && branch.getLongitude() != null;
+    }
+
+    /**
+     * D69: within the branch radius, by a location precise enough to tell. The location is only compared
+     * here: it is not stored, and no message or log line contains it.
+     */
+    private static void requireInsideGeofence(Branch branch, PunchDtos.PunchInRequest location) {
+        if (!hasGeofence(branch)) return;
+        if (location == null || location.latitude() == null || location.longitude() == null || location.accuracyM() == null) {
+            throw new BusinessException(ErrorCode.LOCATION_REQUIRED,
+                    "Allow location to punch in, or scan the QR code at the gym");
+        }
+        if (location.accuracyM() > AttendanceRules.GEOFENCE_MAX_ACCURACY_M) {
+            throw new BusinessException(ErrorCode.LOCATION_REQUIRED,
+                    "Your location is not precise enough. Try again in the open, or scan the QR code at the gym");
+        }
+        double distance = AttendanceRules.distanceMetres(location.latitude(), location.longitude(),
+                branch.getLatitude().doubleValue(), branch.getLongitude().doubleValue());
+        if (distance > branch.getGeofenceRadiusM()) {
+            throw new BusinessException(ErrorCode.LOCATION_TOO_FAR,
+                    "You need to be at " + branch.getName() + " to punch in. At the gym, you can also scan the QR code");
+        }
     }
 
     private PunchDtos.PunchBlockReason punchBlock(User member) {

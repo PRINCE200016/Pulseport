@@ -114,10 +114,12 @@ public class BranchService {
     /**
      * Sets or clears the branch location for directions (D52). Coordinates win; without them the
      * coordinates written in a pasted Google Maps link are used, and a short link is kept as a link.
+     * Also the punch-in geofence (D69): only with coordinates, so clearing them turns it off.
      */
     @Transactional
     @Audited(action = "BRANCH_LOCATION_UPDATED", targetType = "BRANCH", targetId = "#id", gymId = "#result.gymId()",
-            details = "{hasCoordinates: #result.latitude() != null, hasMapLink: #result.mapUrl() != null}")
+            details = "{hasCoordinates: #result.latitude() != null, hasMapLink: #result.mapUrl() != null, "
+                    + "geofenceEnabled: #result.geofenceEnabled(), geofenceRadiusM: #result.geofenceRadiusM()}")
     public BranchDto updateLocation(Long id, BranchLocationRequest request) {
         Branch branch = scopedBranch(id);
         String mapUrl = OwnerGymService.blankToNull(request.mapUrl());
@@ -133,6 +135,19 @@ public class BranchService {
         branch.setLatitude(latitude == null ? null : latitude.setScale(6, RoundingMode.HALF_UP));
         branch.setLongitude(longitude == null ? null : longitude.setScale(6, RoundingMode.HALF_UP));
         branch.setMapUrl(mapUrl == null ? null : mapUrl.trim());
+        if (request.geofenceRadiusM() != null) {
+            branch.setGeofenceRadiusM(request.geofenceRadiusM());
+        }
+        if (latitude == null) {
+            // No coordinates, no geofence: punch-in works as before (D69)
+            if (Boolean.TRUE.equals(request.geofenceEnabled())) {
+                throw new BusinessException(ErrorCode.BRANCH_LOCATION_MISSING,
+                        "Set the branch location (Use my current location) before turning on the punch-in area");
+            }
+            branch.setGeofenceEnabled(false);
+        } else if (request.geofenceEnabled() != null) {
+            branch.setGeofenceEnabled(request.geofenceEnabled());
+        }
         return BranchDto.from(branchRepository.save(branch));
     }
 

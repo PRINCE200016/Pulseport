@@ -1,6 +1,9 @@
 package com.pulseport.attendance.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.DecimalMax;
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.PositiveOrZero;
 
 import java.time.LocalDate;
 
@@ -16,10 +19,22 @@ public final class PunchDtos {
      * GET /me/attendance/current. visit is the open visit (no check-out, within autoOutMinutes) or
      * null; todayVisit is today's latest visit when none is open (it ended, or ran past the auto-out
      * time), else null; punchInAllowed is true when nothing blocks punching in and no visit is open.
+     * geofenceRequired: punch-in must send the device location (D69); ask for it only then.
      */
     @Schema(name = "MemberPunchStateDto")
     public record MemberPunchState(AttendanceDto visit, AttendanceDto todayVisit, boolean punchInAllowed, PunchBlockReason reason,
-                                   int autoOutMinutes) {}
+                                   int autoOutMinutes, boolean geofenceRequired) {}
+
+    /**
+     * Body of POST /me/attendance/punch-in (D69), optional. Needed only when geofenceRequired: the
+     * device location and its accuracy in metres. Checked against the branch at punch time and never
+     * stored, audited or logged.
+     */
+    @Schema(name = "PunchInRequest")
+    public record PunchInRequest(
+            @DecimalMin(value = "-90", message = "Invalid location") @DecimalMax(value = "90", message = "Invalid location") Double latitude,
+            @DecimalMin(value = "-180", message = "Invalid location") @DecimalMax(value = "180", message = "Invalid location") Double longitude,
+            @PositiveOrZero(message = "Invalid location accuracy") Double accuracyM) {}
 
     /**
      * GET /manage/attendance/summary for one day in the gym's time zone. activeMembers: ACTIVE members

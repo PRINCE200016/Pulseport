@@ -21,3 +21,10 @@ ALTER TABLE notifications ADD CONSTRAINT notifications_type_check CHECK (type IN
     'ACCOUNT_DELETION_REQUESTED', 'ACCOUNT_DELETION_REJECTED', 'CLASS_SPOT_CONFIRMED', 'REFERRAL_REWARD',
     'CLASS_BOOKING_CANCELLED'
 ));
+
+-- Round 1 #2 (D69): punch-in geofence per branch, off by default. Uses the D52 branch coordinates; a
+-- branch without them has no geofence. The member's location is checked at punch time and never stored.
+ALTER TABLE branches
+    ADD COLUMN geofence_enabled BOOLEAN NOT NULL DEFAULT FALSE,
+    ADD COLUMN geofence_radius_m INTEGER NOT NULL DEFAULT 200,
+    ADD CONSTRAINT chk_branches_geofence_radius CHECK (geofence_radius_m BETWEEN 50 AND 1000);
