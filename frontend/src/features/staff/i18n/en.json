@@ -277,7 +277,9 @@
       "phoneWarnings_other": "{{count}} rows have a phone number other members already use:",
       "sameAsRow": "Same phone as row {{row}}",
       "importShared": "Import these too (families often share a phone)",
-      "importNow": "Import members"
+      "importNow": "Import members",
+      "downloadToFix": "Download rows to fix",
+      "fixHint": "Fix these rows in Excel, choose the file again and check it again before importing."
     },
     "qr": {
       "title": "QR poster",
