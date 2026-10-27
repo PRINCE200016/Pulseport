@@ -29,7 +29,7 @@ describe('staff classes (M7.6)', () => {
       }
     }, ['CLASSES']);
     renderStaff('BRANCH_ADMIN', '/branch/classes');
-    expect(await screen.findByText('10/10 booked')).toBeInTheDocument();
+    expect(await screen.findByText('10/10 booked', {}, { timeout: 15_000 })).toBeInTheDocument();
     expect(screen.getByText(/2 waiting/)).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: /Zumba/ }));

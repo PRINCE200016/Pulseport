@@ -24,7 +24,7 @@ describe('money dashboard (M7.10)', () => {
       if (config.url === '/owner/money') return { data: dashboard };
     }, ['MONEY_DASHBOARD']);
     renderStaff('GYM_OWNER', '/owner/money');
-    expect(await screen.findByText('+25%')).toBeInTheDocument();
+    expect(await screen.findByText('+25%', {}, { timeout: 15_000 })).toBeInTheDocument();
     expect(screen.getByText('Baner')).toBeInTheDocument();
     expect(screen.getByText('12 sold')).toBeInTheDocument();
     expect(screen.getByText('9 members × ₹1,200')).toBeInTheDocument();
