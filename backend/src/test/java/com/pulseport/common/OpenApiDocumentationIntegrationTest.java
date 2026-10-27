@@ -171,6 +171,9 @@ class OpenApiDocumentationIntegrationTest extends IntegrationTestSupport {
             "GET /api/v1/public/receipts/{token}",
             "POST /api/v1/public/check-in/{checkinToken}/trial",
             "GET /api/v1/manage/enquiries/{id}/trial-visits",
+            "PUT /api/v1/me/plans/workout/done",
+            "DELETE /api/v1/me/plans/workout/done",
+            "GET /api/v1/manage/members/{memberId}/plans/workout/completion",
             "GET /api/v1/manage/members/import/errors/{id}",
             // M3.1
             "GET /api/v1/platform/workout-types",

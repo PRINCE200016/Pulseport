@@ -50,6 +50,7 @@ public final class TenantTables {
             // Referrals (M7.8): reference members and memberships
             new TenantTable("member_referrals", "id"),
             // Workout and diet plans (M7.7)
+            new TenantTable("workout_completions", "id"),
             new TenantTable("member_plans", "id"),
             new TenantTable("plan_templates", "id"),
             // Classes (M7.6): bookings first; classes reference trainers

@@ -66,6 +66,37 @@ class FitPlanIntegrationTest extends IntegrationTestSupport {
     }
 
     @Test
+    @DisplayName("D78: the member ticks today's workout once, can undo it the same day; staff see 7/30-day completion")
+    void workoutDone() throws Exception {
+        String member = bearer(accessTokenFor(a));
+        mockMvc.perform(put("/api/v1/me/plans/workout/done").header("Authorization", member))
+                .andExpect(status().isUnprocessableEntity());
+        long w = id(create(owner, WORKOUT.formatted("Tick")));
+        assign(owner, a, w, today.minusDays(9)).andExpect(status().isCreated());
+
+        mockMvc.perform(put("/api/v1/me/plans/workout/done").header("Authorization", member))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.date").value(today.toString()))
+                .andExpect(jsonPath("$.data.dayIndex").value(0));
+        mockMvc.perform(put("/api/v1/me/plans/workout/done").header("Authorization", member)).andExpect(status().isOk());
+        mockMvc.perform(get("/api/v1/me/plans").header("Authorization", member))
+                .andExpect(jsonPath("$.data[0].doneToday").value(true));
+        mockMvc.perform(get("/api/v1/manage/members/{id}/plans/workout/completion", a.getId()).header("Authorization", owner))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.hasPlan").value(true))
+                .andExpect(jsonPath("$.data.done7").value(1))
+                .andExpect(jsonPath("$.data.planned7").value(7))
+                .andExpect(jsonPath("$.data.planned30").value(10))
+                .andExpect(jsonPath("$.data.doneDates[0]").value(today.toString()));
+        mockMvc.perform(get("/api/v1/manage/members/{id}/plans/workout/completion", a.getId())
+                .header("Authorization", bearer(accessTokenFor(fx.gymA().branch2().admin())))).andExpect(status().isNotFound());
+
+        mockMvc.perform(delete("/api/v1/me/plans/workout/done").header("Authorization", member)).andExpect(status().isOk());
+        mockMvc.perform(get("/api/v1/me/plans").header("Authorization", member))
+                .andExpect(jsonPath("$.data[0].doneToday").value(false));
+    }
+
+    @Test
     @DisplayName("assigning copies the template, replaces the plan of the same kind, and shows today's rotating day to the member")
     void assignAndRead() throws Exception {
         long w1 = id(create(owner, WORKOUT.formatted("Beginner")).andExpect(status().isCreated())

@@ -7,6 +7,8 @@ import com.pulseport.common.ApiResponse;
 import com.pulseport.common.BusinessException;
 import com.pulseport.common.ErrorCode;
 import com.pulseport.fitplan.PlanDtos.AssignRequest;
+import com.pulseport.fitplan.PlanDtos.CompletionDto;
+import com.pulseport.fitplan.PlanDtos.WorkoutDoneDto;
 import com.pulseport.fitplan.PlanDtos.MemberPlanDto;
 import com.pulseport.fitplan.PlanDtos.TemplateDto;
 import com.pulseport.fitplan.PlanDtos.TemplateRequest;
@@ -44,6 +46,7 @@ public class FitPlanService {
     private final MembershipService membershipService;
     private final PlanFeatureGuard planFeatureGuard;
     private final TenantGuard tenantGuard;
+    private final WorkoutCompletionRepository completionRepository;
     private final Clock clock;
 
     @Transactional(readOnly = true)
@@ -118,6 +121,52 @@ public class FitPlanService {
         return memberPlanRepository.findByMemberIdAndActiveTrueOrderByKindAsc(member.getId()).stream().map(p -> toDto(p, today)).toList();
     }
 
+    /** Ticks today's workout of the member's plan as done (D78); again the same day changes nothing. */
+    @Transactional
+    public WorkoutDoneDto markDone() {
+        User member = currentMember.user();
+        requireFeature(member.getGymId());
+        LocalDate today = currentMember.today(member);
+        MemberPlan plan = memberPlanRepository.findByMemberIdAndKindAndActiveTrue(member.getId(), PlanTemplate.Kind.WORKOUT)
+                .orElseThrow(() -> new BusinessException(ErrorCode.INVALID_STATUS_TRANSITION, "You have no workout plan"));
+        Integer day = toDto(plan, today).todayDay();
+        if (day == null) throw new BusinessException(ErrorCode.INVALID_STATUS_TRANSITION, "Your plan starts on " + plan.getStartDate());
+        WorkoutCompletion done = completionRepository.findByMemberIdAndDoneDate(member.getId(), today)
+                .orElseGet(() -> completionRepository.save(WorkoutCompletion.builder().gymId(member.getGymId())
+                        .branchId(member.getBranchId()).memberId(member.getId()).memberPlanId(plan.getId()).doneDate(today)
+                        .dayIndex(day.shortValue()).createdAt(Instant.now(clock)).build()));
+        return new WorkoutDoneDto(done.getDoneDate(), done.getDayIndex());
+    }
+
+    /** Undoes today's tick (D78); only today, and nothing to undo is fine. */
+    @Transactional
+    public void undoDone() {
+        User member = currentMember.user();
+        requireFeature(member.getGymId());
+        completionRepository.findByMemberIdAndDoneDate(member.getId(), currentMember.today(member)).ifPresent(completionRepository::delete);
+    }
+
+    /** Staff view of a member's workout plan completion (D78). */
+    @Transactional(readOnly = true)
+    public CompletionDto completion(Long memberId) {
+        User member = scopedMembers.require(memberId);
+        requireFeature(member.getGymId());
+        LocalDate today = membershipService.today();
+        MemberPlan plan = memberPlanRepository.findByMemberIdAndKindAndActiveTrue(memberId, PlanTemplate.Kind.WORKOUT).orElse(null);
+        List<LocalDate> done = completionRepository.findByMemberIdAndDoneDateBetweenOrderByDoneDateDesc(memberId, today.minusDays(29), today)
+                .stream().map(WorkoutCompletion::getDoneDate).toList();
+        long done7 = done.stream().filter(d -> !d.isBefore(today.minusDays(6))).count();
+        return new CompletionDto(plan != null, (int) done7, planned(plan, today, 7), done.size(), planned(plan, today, 30), done);
+    }
+
+    /** Plan days in the last {@code days} days, today included, from the plan start. */
+    private static int planned(MemberPlan plan, LocalDate today, int days) {
+        if (plan == null || plan.getStartDate().isAfter(today)) return 0;
+        LocalDate from = today.minusDays(days - 1L);
+        if (plan.getStartDate().isAfter(from)) from = plan.getStartDate();
+        return (int) ChronoUnit.DAYS.between(from, today) + 1;
+    }
+
     private PlanTemplate apply(PlanTemplate t, TemplateRequest r) {
         if (r.kind() == PlanTemplate.Kind.WORKOUT && r.workout() == null) throw invalid("workout", "Add the workout days");
         if (r.kind() == PlanTemplate.Kind.DIET && r.diet() == null) throw invalid("diet", "Add the meals");
@@ -140,8 +189,10 @@ public class FitPlanService {
             todayDay = (int) (ChronoUnit.DAYS.between(p.getStartDate(), today) % p.getWorkout().days().size());
         }
         String by = p.getAssignedBy() == null ? null : userRepository.findById(p.getAssignedBy()).map(User::getFullName).orElse(null);
+        Boolean doneToday = p.getKind() == PlanTemplate.Kind.WORKOUT
+                ? completionRepository.findByMemberIdAndDoneDate(p.getMemberId(), today).isPresent() : null;
         return new MemberPlanDto(p.getId(), p.getGymId(), p.getMemberId(), p.getKind(), p.getName(), p.getDescription(), p.getWorkout(),
-                p.getDiet(), p.getStartDate(), todayDay, by);
+                p.getDiet(), p.getStartDate(), todayDay, by, doneToday);
     }
 
     private void requireFeature(Long gymId) {

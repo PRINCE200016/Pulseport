@@ -78,4 +78,27 @@ public class FitPlanController {
     public ApiResponse<List<MemberPlanDto>> mine() {
         return ApiResponse.success(service.mine());
     }
+
+    @PutMapping("/me/plans/workout/done")
+    @PreAuthorize("hasRole('MEMBER')")
+    @Operation(summary = "Tick today's workout as done", description = "D78: one a day; again changes nothing. 422 "
+            + "INVALID_STATUS_TRANSITION without a workout plan or before it starts; 403 FEATURE_NOT_IN_PLAN without WORKOUT_PLANS.")
+    public ApiResponse<PlanDtos.WorkoutDoneDto> markDone() {
+        return ApiResponse.success(service.markDone(), "Workout done");
+    }
+
+    @DeleteMapping("/me/plans/workout/done")
+    @PreAuthorize("hasRole('MEMBER')")
+    @Operation(summary = "Undo today's workout tick", description = "D78: only today's tick can be undone.")
+    public ApiResponse<Void> undoDone() {
+        service.undoDone();
+        return ApiResponse.success(null, "Workout tick removed");
+    }
+
+    @GetMapping("/manage/members/{memberId}/plans/workout/completion")
+    @PreAuthorize("hasAnyRole('GYM_OWNER', 'BRANCH_ADMIN')")
+    @Operation(summary = "Workout plan completion", description = "D78: ticked days out of plan days in the last 7 and 30 days, and the ticked dates.")
+    public ApiResponse<PlanDtos.CompletionDto> completion(@PathVariable Long memberId) {
+        return ApiResponse.success(service.completion(memberId));
+    }
 }
