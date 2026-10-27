@@ -27,13 +27,13 @@ vi.setConfig({ testTimeout: 45_000 });
 
 type Call = { method?: string; url?: string; data?: unknown };
 
-const serve = (status: Record<string, unknown>) => {
+const serve = (status: Record<string, unknown>, syncResult: Record<string, unknown> = { daysApplied: 1, stepsUpdated: 1 }) => {
   const calls: Call[] = [];
   apiClient.defaults.adapter = vi.fn(async (config: InternalAxiosRequestConfig) => {
     calls.push({ method: config.method, url: config.url, data: config.data ? JSON.parse(config.data as string) : undefined });
     let data: unknown = status;
     if (config.url === '/me/health-sync/device' && config.method === 'post') data = { token: 'secret-token', status: { ...status, enabled: true } };
-    if (config.url === '/me/health-sync' && config.method === 'post') data = { daysApplied: 1, stepsUpdated: 1 };
+    if (config.url === '/me/health-sync' && config.method === 'post') data = syncResult;
     return { status: 200, statusText: '', headers: {}, config, data: { success: true, data } };
   });
   return calls;
@@ -64,6 +64,16 @@ describe('Sync from phone (M7.12)', () => {
       source: 'HEALTH_CONNECT',
       days: [{ date: '2026-10-22', steps: 8421 }],
     }));
+  });
+
+  it("after Sync now, says which of the member's own entries were kept (D74)", async () => {
+    serve(
+      { available: true, enabled: true, deviceName: 'Android phone', lastSyncAt: new Date().toISOString() },
+      { daysApplied: 1, sleepUpdated: 0, keptManual: [{ date: '2026-10-26', field: 'SLEEP' }] },
+    );
+    renderSection();
+    fireEvent.click(await screen.findByRole('button', { name: /Sync now/ }));
+    expect(await screen.findByText(/You logged sleep yourself for .*26 Oct.*; your own entry is kept\./)).toBeInTheDocument();
   });
 
   it('turning it off revokes the phone and stops the job', async () => {

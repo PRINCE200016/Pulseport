@@ -4,7 +4,10 @@ import { http, type Schemas } from '../api/http';
 import { isNativeApp, PulseHealth } from './pulseHealth';
 
 export type HealthSyncStatus = Schemas['HealthSyncStatusDto'];
-export type HealthSyncResult = Schemas['HealthSyncResultDto'];
+/** A day and value the member typed themselves, which the sync left as it was (D74). */
+export type KeptManual = { date: string; field: 'STEPS' | 'SLEEP' | 'WEIGHT' };
+// keptManual (D74) is newer than docs/openapi.json
+export type HealthSyncResult = Schemas['HealthSyncResultDto'] & { keptManual?: KeptManual[] | null };
 
 export const healthSyncKey = ['me', 'health-sync'] as const;
 

@@ -623,3 +623,4 @@
 .pp-setup-actions > .ant-btn { flex: 1; }
 .pp-setup-banner { display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 16px; border-radius: var(--pp-radius-lg); background: var(--pp-info-soft); border-left: 3px solid var(--pp-info); }
 .pp-setup-banner__link { flex: 1; min-width: 0; color: var(--pp-text); font-weight: 600; min-height: var(--pp-touch); display: flex; align-items: center; }
+.pp-phone-sync__kept { margin: 8px 0 0; padding-inline-start: 20px; font-size: 14px; color: var(--pp-text-secondary); }

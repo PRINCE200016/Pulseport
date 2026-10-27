@@ -509,7 +509,8 @@
         "weight": "Weight"
       },
       "explainTyped": "Only the last 7 days are sent. A value you typed is never replaced, and you can still edit any day.",
-      "continue": "Continue"
+      "continue": "Continue",
+      "kept": "You logged {{what}} yourself for {{date}}; your own entry is kept."
     },
     "punch": {
       "outTitle": "At the gym?",

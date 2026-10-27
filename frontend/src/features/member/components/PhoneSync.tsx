@@ -6,8 +6,8 @@ import { useTranslation } from 'react-i18next';
 import { http, type Schemas } from '../../../api/http';
 import { toApiError } from '../../../api/errors';
 import { Section } from '../../../components/ui/Page';
-import { formatRelative } from '../../../utils/format';
-import { healthSyncKey, syncFromPhone, useHealthSyncStatus } from '../../../native/healthSync';
+import { formatDay, formatRelative } from '../../../utils/format';
+import { healthSyncKey, syncFromPhone, useHealthSyncStatus, type KeptManual } from '../../../native/healthSync';
 import { isNativeApp, PulseHealth } from '../../../native/pulseHealth';
 import { SyncCheck } from './SyncCheck';
 
@@ -28,6 +28,8 @@ export const PhoneSyncSection = ({ consent }: { consent: boolean }) => {
   const native = isNativeApp();
   const status = useHealthSyncStatus();
   const [explain, setExplain] = useState(false);
+  // After Sync now: the member's own entries the phone did not overwrite (D74)
+  const [kept, setKept] = useState<KeptManual[]>([]);
   const fail = (error: unknown) => void message.error(toApiError(error).message ?? t('errors.generic'), 5);
 
   const enable = useMutation({
@@ -74,7 +76,14 @@ export const PhoneSyncSection = ({ consent }: { consent: boolean }) => {
     onError: fail,
   });
 
-  const now = useMutation({ mutationFn: () => syncFromPhone(client), onSuccess: () => void client.invalidateQueries({ queryKey: healthSyncKey }), onError: fail });
+  const now = useMutation({
+    mutationFn: () => syncFromPhone(client),
+    onSuccess: (result) => {
+      setKept(result?.keptManual ?? []);
+      void client.invalidateQueries({ queryKey: healthSyncKey });
+    },
+    onError: fail,
+  });
 
   const s = status.data;
   if (!s?.available) return null;
@@ -116,6 +125,15 @@ export const PhoneSyncSection = ({ consent }: { consent: boolean }) => {
             </Button>
           )}
         </div>
+        {kept.length > 0 && (
+          <ul className="pp-phone-sync__kept" aria-live="polite">
+            {kept.map((k) => (
+              <li key={`${k.date}-${k.field}`}>
+                {t('member.phoneSync.kept', { what: t(`member.syncCheck.short.${k.field === 'STEPS' ? 'steps' : k.field === 'SLEEP' ? 'sleep' : 'weight'}`), date: formatDay(k.date) })}
+              </li>
+            ))}
+          </ul>
+        )}
         {native && s.enabled && <SyncCheck />}
       </div>
       <Modal
