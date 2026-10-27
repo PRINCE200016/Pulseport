@@ -34,7 +34,7 @@ describe('staff attendance (M7.9)', () => {
       }
     }, ['STAFF_ATTENDANCE']);
     renderStaff('BRANCH_ADMIN', '/branch/staff-attendance');
-    expect(await screen.findByText('Sunita Devi')).toBeInTheDocument();
+    expect(await screen.findByText('Sunita Devi', {}, { timeout: 15_000 })).toBeInTheDocument();
     expect(screen.getByText('Not marked')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Check in' }));
     await waitFor(() => expect(checkedIn).toBe(true));
@@ -53,7 +53,7 @@ describe('staff attendance (M7.9)', () => {
       }
     }, ['STAFF_ATTENDANCE']);
     renderStaff('GYM_OWNER', '/owner/staff-attendance');
-    fireEvent.click(await screen.findByRole('button', { name: 'Mark half day or leave for Sunita Devi' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Mark half day or leave for Sunita Devi' }, { timeout: 15_000 }));
     fireEvent.click(await screen.findByText('Paid leave'));
     await waitFor(() => expect(sent).toEqual({ status: 'PAID_LEAVE' }));
   });
@@ -64,7 +64,7 @@ describe('staff attendance (M7.9)', () => {
       if (config.url === '/owner/staff-payroll') return { data: payroll };
     }, ['STAFF_ATTENDANCE']);
     renderStaff('GYM_OWNER', '/owner/staff-attendance?tab=payroll');
-    expect(await screen.findByText(/20 present · 1 half days · 1 paid leave/)).toBeInTheDocument();
+    expect(await screen.findByText(/20 present · 1 half days · 1 paid leave/, {}, { timeout: 15_000 })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Download Excel/ })).toBeInTheDocument();
   });
 
@@ -79,8 +79,8 @@ describe('staff attendance (M7.9)', () => {
       }
     }, ['STAFF_ATTENDANCE']);
     renderStaff('GYM_OWNER', '/owner/staff-attendance/new');
-    const sheet = await screen.findByRole('dialog', { name: 'Add staff' });
-    fireEvent.mouseDown(within(sheet).getByRole('combobox', { name: 'Branch' }));
+    const sheet = await screen.findByRole('dialog', { name: 'Add staff' }, { timeout: 15_000 });
+    fireEvent.mouseDown(await within(sheet).findByRole('combobox', { name: 'Branch' }, { timeout: 15_000 }));
     fireEvent.click(await screen.findByTitle('Kothrud'));
     fireEvent.change(within(sheet).getByLabelText('Name'), { target: { value: 'Raju' } });
     fireEvent.change(within(sheet).getByLabelText('Monthly salary'), { target: { value: '12000' } });

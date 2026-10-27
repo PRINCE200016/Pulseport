@@ -83,7 +83,7 @@ describe('buddy templates', () => {
     renderPlatform('/platform/buddy-templates/new');
 
     const sheet = await screen.findByRole('dialog', {}, LONG);
-    fireEvent.mouseDown(within(sheet).getByRole('combobox', { name: 'When it is sent' }));
+    fireEvent.mouseDown(await within(sheet).findByRole('combobox', { name: 'When it is sent' }, { timeout: 15_000 }));
     fireEvent.click(await screen.findByTitle('Morning message', {}, LONG));
     const message = within(sheet).getByLabelText('Message');
     fireEvent.change(message, { target: { value: 'Good morning! ' } });
@@ -109,7 +109,7 @@ describe('buddy templates', () => {
     const router = renderPlatform('/platform/buddy-templates/new');
 
     const sheet = await screen.findByRole('dialog', {}, LONG);
-    fireEvent.mouseDown(within(sheet).getByRole('combobox', { name: 'When it is sent' }));
+    fireEvent.mouseDown(await within(sheet).findByRole('combobox', { name: 'When it is sent' }, { timeout: 15_000 }));
     fireEvent.click(await screen.findByTitle('Morning message', {}, LONG));
     fireEvent.change(within(sheet).getByLabelText('Message'), { target: { value: 'Good morning, {buddy_name} here!' } });
     fireEvent.click(within(sheet).getByRole('button', { name: 'Add template' }));

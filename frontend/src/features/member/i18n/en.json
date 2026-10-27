@@ -19,7 +19,11 @@
       "expiring_one": "Your membership ends in {{count}} day ({{date}}). Renew at reception.",
       "expiring_other": "Your membership ends in {{count}} days ({{date}}). Renew at reception.",
       "endsToday": "Your membership ends today. Renew at reception.",
-      "expired": "Your membership has ended. Renew at reception to keep tracking with your gym."
+      "expired": "Your membership has ended. Renew at reception to keep tracking with your gym.",
+      "renewFor": "Renew {{plan}} for {{price}}",
+      "call": "Call the gym",
+      "whatsapp": "WhatsApp",
+      "whatsappText": "Hi, I'd like to renew my {{plan}} membership."
     },
     "membershipState": {
       "ACTIVE": "Active",
@@ -253,7 +257,9 @@
       "training": "Personal training",
       "trainingUntil": "until {{date}}",
       "sessionsLeft_one": "{{count}} session left",
-      "sessionsLeft_other": "{{count}} sessions left"
+      "sessionsLeft_other": "{{count}} sessions left",
+      "trainingFrozen": "Your training packages have moved by the frozen days too.",
+      "receipts": "Payment receipts"
     },
     "settings": {
       "title": "Settings",
@@ -442,7 +448,8 @@
       "booked": "Booked. See you there!",
       "waitlisted": "You are #{{n}} on the waitlist. We will tell you if a place opens up.",
       "cancelled": "Booking cancelled",
-      "rule": "You can cancel a booking until 2 hours before the class. If a class is full, join the waitlist; you get the place automatically when someone cancels."
+      "rule": "You can cancel a booking until 2 hours before the class. If a class is full, join the waitlist; you get the place automatically when someone cancels.",
+      "frozenUntil": "Membership frozen until {{date}}"
     },
     "plan": {
       "title": "My plan",
@@ -502,7 +509,8 @@
         "weight": "Weight"
       },
       "explainTyped": "Only the last 7 days are sent. A value you typed is never replaced, and you can still edit any day.",
-      "continue": "Continue"
+      "continue": "Continue",
+      "kept": "You logged {{what}} yourself for {{date}}; your own entry is kept."
     },
     "punch": {
       "outTitle": "At the gym?",
@@ -525,7 +533,11 @@
       "doneTitle": "Done for today",
       "doneVisit": "In {{in}}, out {{out}}",
       "doneVisitAuto": "In {{in}}, out {{out}} (auto)",
-      "doneToday": "You have already visited today. See you tomorrow!"
+      "doneToday": "You have already visited today. See you tomorrow!",
+      "geoHint": "Punch-in checks that you are at the gym. Your location is not saved.",
+      "locating": "Checking you are at the gym…",
+      "geoFailed": "We could not confirm you are at the gym.",
+      "scanInstead": "Scan the check-in QR at the desk with your phone camera instead."
     },
     "tiles": {
       "title": "Your gym",
@@ -556,6 +568,61 @@
       "title": "Your membership has ended",
       "body": "Contact your gym to renew. Your history stays safe.",
       "see": "See membership"
+    },
+    "syncCheck": {
+      "run": "Check what syncs",
+      "failed": "Could not check Health Connect. Try again.",
+      "allowed": "Allowed",
+      "notAllowed": "Not allowed",
+      "found_one": "Found on {{count}} of the last {{days}} days",
+      "found_other": "Found on {{count}} of the last {{days}} days",
+      "readFailed": "Your phone could not be read because one permission is missing. Allow all of them to sync.",
+      "allow": "Allow",
+      "noData": "Nothing in Health Connect for: {{types}}. Turn on Health Connect sync in the app that records it (Samsung Health, Fitbit, Zepp, Mi Fitness…).",
+      "allGood": "Everything is allowed and arriving from Health Connect.",
+      "short": {
+        "steps": "steps",
+        "sleep": "sleep",
+        "heartRate": "resting heart rate",
+        "calories": "active calories",
+        "exercise": "exercise",
+        "weight": "weight"
+      }
+    },
+    "setup": {
+      "title": "Set up the app",
+      "intro": "Allow these once on this phone so every feature works. You can change them later.",
+      "nothing": "Nothing to set up on this device.",
+      "notNow": "Not now",
+      "continue": "Continue",
+      "allow": "Allow",
+      "hubRow": "App permissions",
+      "state": {
+        "allowed": "Allowed",
+        "notAllowed": "Not allowed",
+        "blocked": "Blocked",
+        "oldApp": "Not in this version"
+      },
+      "health": {
+        "title": "Health data",
+        "why": "Reads your steps, sleep and workouts from Health Connect so you do not have to type them."
+      },
+      "location": {
+        "title": "Location",
+        "why": "Your branch checks that you are at the gym when you punch in. Your location is checked once and never saved."
+      },
+      "blocked": {
+        "browser": "Location is blocked for this site. Tap the icon next to the address, open Site settings, set Location to Allow, then come back.",
+        "phone": "Open your phone Settings › Apps › SYNO › Permissions, allow it, then come back."
+      },
+      "oldApp": "This app version cannot use location. Punch in with the check-in QR at the desk (Scan QR), or update the app.",
+      "banner": "Finish setup for {{what}}",
+      "for": {
+        "health": "health sync",
+        "location": "punch-in"
+      },
+      "and": " and ",
+      "closeBanner": "Close"
     }
   }
 }

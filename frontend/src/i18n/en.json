@@ -171,7 +171,15 @@
     "goHome": "Go to your home",
     "goStart": "Go to the start page",
     "network": "Can't reach SYNO. Check your connection and try again.",
-    "generic": "Something failed on our side. Try again."
+    "generic": "Something failed on our side. Try again.",
+    "crash": {
+      "title": "Something went wrong on this screen",
+      "body": "Reload to try again. Your saved data is safe.",
+      "reload": "Reload",
+      "details": "Technical details",
+      "copy": "Copy details",
+      "copied": "Copied"
+    }
   },
   "status": {
     "backToLogin": "Back to log in",
@@ -275,7 +283,10 @@
     "invalidEmail": "Enter a valid email address.",
     "invalidPhone": "Enter a 10-digit mobile number.",
     "passwordLength": "Use 8-72 characters.",
-    "passwordsDiffer": "The passwords don't match."
+    "passwordsDiffer": "The passwords don't match.",
+    "day": "Day",
+    "month": "Month",
+    "year": "Year"
   },
   "pulsy": {
     "title": "Pulsy",
@@ -502,5 +513,18 @@
     "setsReps": "{{sets}} × {{reps}}",
     "rest_one": "{{count}} s rest",
     "rest_other": "{{count}} s rest"
+  },
+  "receipt": {
+    "short": "Receipt",
+    "button": "Receipt {{no}}",
+    "shareTitle": "Payment receipt {{no}}",
+    "openInBrowser": "Receipts open in the browser for now. Open SYNO in Chrome to get this receipt.",
+    "mode": {
+      "CASH": "Cash",
+      "UPI": "UPI",
+      "CARD": "Card",
+      "BANK": "Bank transfer",
+      "OTHER": "Other"
+    }
   }
 }

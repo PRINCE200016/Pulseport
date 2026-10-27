@@ -23,6 +23,8 @@ export interface ApiError {
   requestId?: string;
   /** Seconds, from the Retry-After header of a 429. */
   retryAfter?: number;
+  /** The envelope's data; only a few errors carry any (PHONE_IN_USE, D68). */
+  data?: unknown;
 }
 
 export const toApiError = (error: unknown): ApiError => {
@@ -39,6 +41,7 @@ export const toApiError = (error: unknown): ApiError => {
     fieldErrors: response.data?.fieldErrors ?? [],
     requestId: response.data?.requestId,
     retryAfter: Number.isFinite(retryAfterHeader) ? retryAfterHeader : undefined,
+    data: response.data?.data,
   };
 };
 

@@ -1,5 +1,6 @@
 import { useNavigate, useParams } from 'react-router-dom';
-import { useForm } from 'react-hook-form';
+import { useState } from 'react';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { App, Button } from 'antd';
@@ -8,9 +9,10 @@ import { useTranslation } from 'react-i18next';
 import { http, type Schemas } from '../../api/http';
 import { ResponsiveSheet } from '../../components/ui/controls';
 import { PageSkeleton } from '../../components/ui/Page';
-import { applyServerErrors, DateField, SelectField, TextField } from '../../components/form/form';
-import { isoToday } from '../../utils/format';
+import { applyServerErrors, BirthDateField, SelectField, TextField } from '../../components/form/form';
+
 import { invalidateStaff, useMember, useStaff, type MemberDetail } from './api';
+import { phoneConflict, PhoneInUseNotice, type PhoneMatch } from './PhoneInUse';
 import './staff.css';
 
 const makeSchema = (t: (key: string) => string) =>
@@ -54,22 +56,32 @@ const EditForm = ({ member, onClose }: { member: MemberDetail; onClose: () => vo
       emergencyContact: member.profile?.emergencyContact ?? '',
     },
   });
+  const phone = useWatch({ control, name: 'phone' });
+  // A new phone another member uses (#7): shown until the phone changes or staff save anyway
+  const [conflict, setConflict] = useState<{ match: PhoneMatch; phone: string } | null>(null);
   const save = useMutation({
-    mutationFn: (v: EditValues) =>
+    mutationFn: ({ confirmDuplicatePhone, ...v }: EditValues & { confirmDuplicatePhone?: boolean }) =>
       http.put<MemberDetail>(`/manage/members/${member.id}`, {
         ...v,
         gender: v.gender ?? undefined,
         dateOfBirth: v.dateOfBirth ?? undefined,
         emergencyContact: v.emergencyContact || undefined,
+        // Staff confirmed a phone another member uses (#7, D68)
+        confirmDuplicatePhone: confirmDuplicatePhone || undefined,
       } satisfies Schemas['UpdateMemberRequest']),
     onSuccess: () => {
       void message.success(t('staff.edit.saved'), 2.5);
       invalidateStaff(client);
       onClose();
     },
-    onError: (error) => applyServerErrors(error, setError),
+    onError: (error, v) => {
+      const match = phoneConflict(error);
+      if (match) setConflict({ match, phone: v.phone.trim() });
+      else applyServerErrors(error, setError);
+    },
   });
   const submit = handleSubmit((v) => save.mutate(v));
+  const saveAnyway = handleSubmit((v) => save.mutate({ ...v, confirmDuplicatePhone: true }));
 
   return (
     <ResponsiveSheet
@@ -86,6 +98,7 @@ const EditForm = ({ member, onClose }: { member: MemberDetail; onClose: () => vo
         <p className="pp-muted">{t('staff.edit.emailFixed', { email: member.email })}</p>
         <TextField control={control} name="fullName" label={t('staff.edit.name')} autoComplete="off" maxLength={120} />
         <TextField control={control} name="phone" label={t('staff.members.phone')} type="tel" inputMode="numeric" autoComplete="off" spellCheck={false} maxLength={10} />
+        {conflict && conflict.phone === phone?.trim() && <PhoneInUseNotice match={conflict.match} onConfirm={saveAnyway} loading={save.isPending && !!save.variables?.confirmDuplicatePhone} />}
         <SelectField
           control={control}
           name="gender"
@@ -93,7 +106,7 @@ const EditForm = ({ member, onClose }: { member: MemberDetail; onClose: () => vo
           required={false}
           options={(['MALE', 'FEMALE', 'OTHER'] as const).map((g) => ({ value: g, label: t(`staff.gender.${g}`) }))}
         />
-        <DateField control={control} name="dateOfBirth" label={t('staff.member.dob')} required={false} maxDate={isoToday()} />
+        <BirthDateField control={control} name="dateOfBirth" label={t('staff.member.dob')} required={false} />
         <TextField
           control={control}
           name="emergencyContact"

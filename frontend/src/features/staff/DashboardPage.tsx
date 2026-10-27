@@ -14,7 +14,7 @@ import { formatDay, formatNumber } from '../../utils/format';
 import { usePlanFeatures } from '../../components/plans/features';
 import { staffKeys, useDashboard, useStaff, type EnquirySummary, type MemberRenewalDue } from './api';
 import { BranchScope, RenewalRow, TrendChart } from './components';
-import { RenewSheet } from './RenewSheet';
+import { useRenewSheets } from './RenewSameSheet';
 import { AttendanceKpis } from './AttendanceInsights';
 import { MemberFinder } from './MemberFinder';
 import './staff.css';
@@ -161,7 +161,7 @@ const BranchRows = ({ rows }: { rows: NonNullable<ReturnType<typeof useDashboard
 /** Branch home: memberships ending today, top 5 (Design.md 8.4). */
 const EndingToday = () => {
   const { t } = useTranslation();
-  const [renewing, setRenewing] = useState<MemberRenewalDue | null>(null);
+  const renewal = useRenewSheets();
   const query = useQuery({
     queryKey: ['staff', 'renewals', 'today-top'],
     queryFn: () => http.get<Page<MemberRenewalDue>>('/manage/renewals-due', { days: 1, size: 5 }),
@@ -176,13 +176,13 @@ const EndingToday = () => {
       ) : rows.length ? (
         <div className="pp-staff-list">
           {rows.map((r) => (
-            <RenewalRow key={r.membershipId ?? r.memberId} row={r} onRenew={setRenewing} showBranch={false} />
+            <RenewalRow key={r.membershipId ?? r.memberId} row={r} onRenew={renewal.renew} onRenewSame={renewal.renewSame} showBranch={false} />
           ))}
         </div>
       ) : (
         <p className="pp-muted">{t('staff.renewals.empty.1')}</p>
       )}
-      {renewing && <RenewSheet memberId={String(renewing.memberId)} onClose={() => setRenewing(null)} />}
+      {renewal.sheet}
     </Section>
   );
 };

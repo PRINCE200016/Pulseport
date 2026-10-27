@@ -255,3 +255,14 @@
   .pp-sticky-actions { box-shadow: none; }
 }
 .pp-form-alert { border-radius: var(--pp-radius-md); }
+
+/* Dates on phones (Bug A): the phone's own picker, full width and touch sized */
+.pp-native-date { width: 100%; min-height: var(--pp-touch); padding: 8px 12px; font: inherit; color: var(--pp-text); background: var(--pp-surface); }
+:root[data-theme='dark'] .pp-native-date { color-scheme: dark; }
+.pp-native-date::-webkit-calendar-picker-indicator { cursor: pointer; opacity: 0.8; }
+/* Date of birth as Day / Month / Year */
+.pp-birth-date { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr) minmax(0, 1fr); gap: 8px; }
+.pp-birth-date .ant-select { width: 100%; }
+/* Larger screens keep the calendar popup; it never runs past the window edge */
+.pp-picker-popup { max-width: calc(100vw - 16px); }
+.pp-picker-popup .ant-picker-panel-container { max-width: calc(100vw - 16px); overflow-x: auto; }

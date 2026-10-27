@@ -34,3 +34,30 @@
   text-align: center;
 }
 .pp-error-result__ref { margin: 0; color: var(--pp-text-tertiary); font-size: 12px; }
+
+/* Crash screen (RouteError): actions and copyable details */
+button.pp-button-link { border: 0; font: inherit; cursor: pointer; }
+.pp-button-link--quiet,
+.pp-button-link--quiet:hover,
+.pp-button-link--quiet:visited,
+:root[data-theme='dark'] .pp-button-link--quiet,
+:root[data-theme='dark'] .pp-button-link--quiet:hover {
+  background: transparent;
+  color: var(--pp-text);
+  box-shadow: inset 0 0 0 1px var(--pp-border-strong);
+}
+.pp-route-error__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.pp-route-error__details { width: 100%; max-width: 560px; text-align: start; color: var(--pp-text-secondary); }
+.pp-route-error__details summary { cursor: pointer; min-height: var(--pp-touch); display: flex; align-items: center; justify-content: center; }
+.pp-route-error__details pre {
+  margin: 8px 0 12px;
+  padding: 12px;
+  max-height: 40vh;
+  overflow: auto;
+  border-radius: var(--pp-radius-md);
+  background: var(--pp-surface);
+  color: var(--pp-text);
+  font-size: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

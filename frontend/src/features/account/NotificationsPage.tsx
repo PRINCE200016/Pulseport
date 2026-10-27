@@ -41,10 +41,14 @@ const ICONS: Partial<Record<NotificationType, ReactNode>> = {
   ACCOUNT_DELETION_REQUESTED: <DeleteOutlined />,
   ACCOUNT_DELETION_REJECTED: <CloseCircleOutlined />,
   CLASS_SPOT_CONFIRMED: <CalendarOutlined />,
+  CLASS_BOOKING_CANCELLED: <CloseCircleOutlined />,
 };
 
+/** Types with their own title in the app's language; the rest show the server's title. */
+const TITLED: NotificationType[] = ['CLASS_BOOKING_CANCELLED'];
+
 /** The screen a notification opens, per role (Design.md 8.6). Null: the row only expands. */
-export const destinationFor = (type: Notification['type'], role: UserRole): string | null => {
+export const destinationFor = (type: NotificationType | undefined, role: UserRole): string | null => {
   const staff = role === 'GYM_OWNER' || role === 'BRANCH_ADMIN';
   const home = homeFor(role);
   switch (type) {
@@ -63,6 +67,7 @@ export const destinationFor = (type: Notification['type'], role: UserRole): stri
     case 'ACCOUNT_DELETION_REJECTED':
       return role === 'MEMBER' ? '/app/me/data' : null;
     case 'CLASS_SPOT_CONFIRMED':
+    case 'CLASS_BOOKING_CANCELLED':
       return role === 'MEMBER' ? '/app/classes' : null;
     default:
       return null;
@@ -157,7 +162,8 @@ const NotificationRow = ({ notification: n, role, onRead }: { notification: Noti
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [expanded, setExpanded] = useState(false);
-  const to = destinationFor(n.type, role);
+  const type = n.type;
+  const to = destinationFor(type, role);
   const markRead = useMutation({
     mutationFn: () => http.patch<Notification>(`/notifications/${n.id}/read`),
     onSuccess: onRead,
@@ -177,12 +183,12 @@ const NotificationRow = ({ notification: n, role, onRead }: { notification: Noti
       aria-expanded={to ? undefined : expanded}
     >
       <span className="pp-notification__icon" aria-hidden="true">
-        {(n.type && ICONS[n.type]) ?? <BellOutlined />}
+        {(type && ICONS[type]) ?? <BellOutlined />}
       </span>
       <span className="pp-notification__body">
         <span className="pp-notification__title">
           {!n.read && <span className="pp-visually-hidden">{t('account2.notifications.unreadLabel')}: </span>}
-          {n.title}
+          {type && TITLED.includes(type) ? t(`account2.notifications.type.${type}`) : n.title}
         </span>
         <span className={`pp-notification__message${expanded ? ' pp-notification__message--open' : ''}`}>{n.message}</span>
         <time className="pp-notification__time" dateTime={n.createdAt} title={formatDateTime(n.createdAt)}>

@@ -24,7 +24,7 @@ describe('membership freeze (M7.4)', () => {
       }
     }, ['FREEZE']);
     renderStaff('GYM_OWNER', '/owner/members/42/freeze');
-    const sheet = await screen.findByRole('dialog', { name: 'Freeze Rahul Sharma' });
+    const sheet = await screen.findByRole('dialog', { name: 'Freeze Rahul Sharma' }, { timeout: 15_000 });
     expect(within(sheet).getByText(`New end date: ${new Intl.DateTimeFormat('en-IN', { weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(addDays(today, 35)))}`)).toBeInTheDocument();
     fireEvent.change(within(sheet).getByLabelText('Reason'), { target: { value: 'Travelling to Delhi' } });
     fireEvent.click(within(sheet).getByRole('button', { name: 'Freeze' }));

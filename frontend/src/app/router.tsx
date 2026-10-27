@@ -4,6 +4,7 @@ import { PublicLayout } from '../layouts/PublicLayout';
 import { SplashScreen } from '../components/WakingUpScreen';
 import { RoleGuard } from './RoleGuard';
 import { ErrorResult } from '../components/ErrorResult';
+import { RouteError } from '../components/RouteError';
 import { InactivePage, PendingPage, RejectedPage, UnavailablePage } from '../features/status/StatusPages';
 import { landingRoutes, publicRoutes } from '../features/public/routes';
 import { platformRoutes } from '../features/platform/routes';
@@ -88,4 +89,5 @@ export const routes: RouteObject[] = [
   { element: <PublicLayout />, children: [{ path: '*', element: <ErrorResult code={404} /> }] },
 ];
 
-export const router = createBrowserRouter(routes);
+// One root error screen: a crash on any screen shows Reload / Go home and copyable details, not React Router's developer page
+export const router = createBrowserRouter([{ errorElement: <RouteError />, children: routes }]);

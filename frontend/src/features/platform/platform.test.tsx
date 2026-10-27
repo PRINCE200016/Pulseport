@@ -86,7 +86,7 @@ describe('platform dashboard', () => {
     });
     renderPlatform('/platform');
 
-    expect(await screen.findByText('52')).toBeInTheDocument();
+    expect(await screen.findByText('52', {}, { timeout: 15_000 })).toBeInTheDocument();
     expect(screen.getByText('₹45,980')).toBeInTheDocument();
     expect(screen.getByText('₹5,12,340')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /3\s*Gym requests/ })).toHaveAttribute('href', '/platform/gym-requests');

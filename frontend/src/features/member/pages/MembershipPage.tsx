@@ -8,6 +8,7 @@ import { BenefitList } from '../../../components/plans/PlanBenefits';
 import { formatDay, formatNumber } from '../../../utils/format';
 import { meKeys, type MembershipDto, type MyMembershipDto } from '../api';
 import { MembershipStateTag } from '../components/MembershipAlert';
+import { ReceiptButton, usePaymentText } from '../../../components/receipt/ReceiptButton';
 import '../member.css';
 
 const Period = ({ m }: { m: MembershipDto }) => {
@@ -18,6 +19,7 @@ const Period = ({ m }: { m: MembershipDto }) => {
 /** Membership (Design.md 8.5): state, current and upcoming periods, history. Renewal is at reception. */
 export const MembershipPage = () => {
   const { t } = useTranslation();
+  const paymentText = usePaymentText();
   const query = useQuery({ queryKey: meKeys.membership, queryFn: () => http.get<MyMembershipDto>('/me/membership') });
   const data = query.data;
   const history = data?.history ?? [];
@@ -50,7 +52,7 @@ export const MembershipPage = () => {
             </p>
           )}
 
-          <MyTraining />
+          <MyTraining frozen={!!data.frozenUntil} />
 
           {data.current && (
             <Section title={t('member.membership.current')}>
@@ -93,6 +95,24 @@ export const MembershipPage = () => {
             </Section>
           )}
 
+          {[data.current, data.upcoming].some((m) => m && m.receiptNo != null) && (
+            <Section title={t('member.membership.receipts')}>
+              <ul className="pp-history">
+                {[data.current, data.upcoming].map((m) =>
+                  m && m.receiptNo != null ? (
+                    <li key={m.id} className="pp-history__row">
+                      <span className="pp-history__text">
+                        <span className="pp-history__plan">{m.planName}</span>
+                        <span className="pp-muted">{paymentText(m)}</span>
+                      </span>
+                      <ReceiptButton scope="me" membershipId={m.id!} receiptNo={m.receiptNo!} />
+                    </li>
+                  ) : null,
+                )}
+              </ul>
+            </Section>
+          )}
+
           {history.length > 0 && (
             <Section title={t('member.membership.history')}>
               <ul className="pp-history">
@@ -106,8 +126,10 @@ export const MembershipPage = () => {
                       {m.status === 'CANCELLED' && m.cancelReason && (
                         <span className="pp-muted">{t('member.membership.reason', { reason: m.cancelReason })}</span>
                       )}
+                      {m.receiptNo != null && <span className="pp-muted">{paymentText(m)}</span>}
                     </span>
                     {m.status && <StatusTag status={m.status} />}
+                    {m.receiptNo != null && <ReceiptButton scope="me" membershipId={m.id!} receiptNo={m.receiptNo!} />}
                   </li>
                 ))}
               </ul>
@@ -124,7 +146,7 @@ export const MembershipPage = () => {
 export default MembershipPage;
 
 /** Personal training packages with sessions left (M7.5); hidden when there are none. */
-const MyTraining = () => {
+const MyTraining = ({ frozen }: { frozen: boolean }) => {
   const { t } = useTranslation();
   const query = useQuery({ queryKey: ['me', 'pt-packages'], queryFn: () => http.get<Schemas['MemberPtPackageDto'][]>('/me/pt-packages') });
   const active = (query.data ?? []).filter((p) => p.status === 'ACTIVE' && !p.expired);
@@ -142,6 +164,7 @@ const MyTraining = () => {
           </li>
         ))}
       </ul>
+      {frozen && <p className="pp-muted">{t('member.membership.trainingFrozen')}</p>}
     </Section>
   );
 };

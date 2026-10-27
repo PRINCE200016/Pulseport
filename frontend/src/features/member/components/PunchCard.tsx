@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { App, Button } from 'antd';
-import { LoginOutlined, LogoutOutlined, QrcodeOutlined } from '@ant-design/icons';
+import { EnvironmentOutlined, LoginOutlined, LogoutOutlined, QrcodeOutlined } from '@ant-design/icons';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { http } from '../../../api/http';
@@ -25,6 +25,25 @@ const useNow = () => {
   return now;
 };
 
+/** The punch-in body when the branch has a punch-in area (D69). */
+type PunchLocation = { latitude: number; longitude: number; accuracyM: number };
+
+/**
+ * One fresh location fix for a punch-in, or null when it is unavailable, denied or too slow; the
+ * server then answers LOCATION_REQUIRED and the member scans the QR instead. Never kept.
+ */
+export const currentLocation = (): Promise<PunchLocation | null> =>
+  new Promise((resolve) => {
+    if (!('geolocation' in navigator)) return resolve(null);
+    navigator.geolocation.getCurrentPosition(
+      (p) => resolve({ latitude: p.coords.latitude, longitude: p.coords.longitude, accuracyM: Math.round(p.coords.accuracy) }),
+      () => resolve(null),
+      { enableHighAccuracy: true, timeout: 15_000, maximumAge: 0 },
+    );
+  });
+
+const LOCATION_ERRORS = ['LOCATION_REQUIRED', 'LOCATION_TOO_FAR'];
+
 /**
  * Punch in / Punch out on member Home (M7.13). Out: a big Punch in button (the branch QR still
  * works). In: since when and for how long, with Punch out. A visit counts as inside for
@@ -35,6 +54,9 @@ export const PunchCard = () => {
   const { message } = App.useApp();
   const client = useQueryClient();
   const now = useNow();
+  // A punch-in refused for the location (D69): its message, with the QR as the other way in
+  const [locationProblem, setLocationProblem] = useState<string | null>(null);
+  const [locating, setLocating] = useState(false);
   const current = useQuery({
     queryKey: punchKeys.current,
     queryFn: () => http.get<CurrentAttendance>('/me/attendance/current'),
@@ -51,8 +73,16 @@ export const PunchCard = () => {
       old ? { ...old, visit, punchInAllowed: !visit && !old.reason } : old,
     );
 
+  const geofenceRequired = current.data?.geofenceRequired === true;
   const punchIn = useMutation({
-    mutationFn: () => http.post<PunchVisit>('/me/attendance/punch-in'),
+    mutationFn: async () => {
+      setLocationProblem(null);
+      if (!geofenceRequired) return http.post<PunchVisit>('/me/attendance/punch-in');
+      setLocating(true);
+      const location = await currentLocation().finally(() => setLocating(false));
+      // Sent once with this request and not kept anywhere
+      return http.post<PunchVisit>('/me/attendance/punch-in', location ?? undefined);
+    },
     onSuccess: (visit) => {
       setVisit(visit);
       void message.success(t('member.punch.inDone', { time: time(visit.checkInAt) }), 2.5);
@@ -61,6 +91,7 @@ export const PunchCard = () => {
     onError: (error) => {
       // 422: already inside, or already visited today (one visit a day, D62): say so, not an error
       const apiError = toApiError(error);
+      if (LOCATION_ERRORS.includes(apiError.code)) return setLocationProblem(apiError.message ?? t('member.punch.geoFailed'));
       if (apiError.code === 'INVALID_STATUS_TRANSITION') void message.info(apiError.message ?? t('member.punch.doneToday'), 4);
       else void message.error(apiError.message ?? t('errors.generic'), 5);
       refresh();
@@ -120,11 +151,25 @@ export const PunchCard = () => {
       ) : data.punchInAllowed ? (
         <>
           <Button type="primary" size="large" block icon={<LoginOutlined />} loading={punchIn.isPending} disabled={busy} onClick={() => punchIn.mutate()}>
-            {t('member.punch.in')}
+            {locating ? t('member.punch.locating') : t('member.punch.in')}
           </Button>
-          <p className="pp-punch__hint">
-            <QrcodeOutlined aria-hidden="true" /> {t('member.punch.qrHint')}
-          </p>
+          {locationProblem ? (
+            <div className="pp-punch__problem" role="alert">
+              <p>{locationProblem}</p>
+              <p className="pp-punch__qr">
+                <QrcodeOutlined aria-hidden="true" /> {t('member.punch.scanInstead')}
+              </p>
+            </div>
+          ) : geofenceRequired ? (
+            <p className="pp-punch__hint">
+              <EnvironmentOutlined aria-hidden="true" /> {t('member.punch.geoHint')}
+            </p>
+          ) : null}
+          {!locationProblem && (
+            <p className="pp-punch__hint">
+              <QrcodeOutlined aria-hidden="true" /> {t('member.punch.qrHint')}
+            </p>
+          )}
         </>
       ) : null}
     </section>

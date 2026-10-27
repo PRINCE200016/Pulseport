@@ -153,7 +153,8 @@
       "cancelledOn": "Cancelled on {{date}}: {{reason}}",
       "cancel": "Cancel membership",
       "cancelTitle": "Cancel the {{plan}} membership?",
-      "cancelled": "Membership cancelled"
+      "cancelled": "Membership cancelled",
+      "paidBy": "Paid by: {{payment}}"
     },
     "health": {
       "range": "Period",
@@ -212,6 +213,15 @@
       "done": "Membership renewed until {{date}}",
       "inactive": "Activate the member first."
     },
+    "renewSame": {
+      "otherPlan": "Other plan",
+      "price": "Price now",
+      "dates": "Dates",
+      "fromTo": "{{start}} to {{end}}",
+      "submit": "Renew",
+      "submitFor": "Renew for {{amount}}",
+      "choosePlan": "Choose a plan to renew."
+    },
     "renewals": {
       "title": "Renewals",
       "rangeLabel": "Ending within",
@@ -226,7 +236,10 @@
         "1": "No memberships end today.",
         "3": "No memberships end in the next 3 days.",
         "7": "No memberships end this week."
-      }
+      },
+      "renewSame": "Renew same plan",
+      "renewSameFor": "Renew {{name}} on the same plan",
+      "otherPlanFor": "Renew {{name}} on another plan"
     },
     "import": {
       "title": "Bulk import",
@@ -252,7 +265,19 @@
       "rejectedRows": "Rejected rows",
       "row": "Row {{row}}",
       "downloadRejected": "Download rejected rows",
-      "errorFileHint": "Available for 1 hour."
+      "errorFileHint": "Available for 1 hour.",
+      "check": "Check file",
+      "checking": "Checking…",
+      "checkTitle": "Check before importing",
+      "checkCounts": "{{importable}} of {{total}} rows can be imported",
+      "checkRejected_one": "{{count}} row has a problem and will be skipped:",
+      "checkRejected_other": "{{count}} rows have problems and will be skipped:",
+      "slotsLeft": "Your plan has room for {{count}} more members; rows after that are skipped.",
+      "phoneWarnings_one": "{{count}} row has a phone number another member already uses:",
+      "phoneWarnings_other": "{{count}} rows have a phone number other members already use:",
+      "sameAsRow": "Same phone as row {{row}}",
+      "importShared": "Import these too (families often share a phone)",
+      "importNow": "Import members"
     },
     "qr": {
       "title": "QR poster",
@@ -278,8 +303,8 @@
       "emailHint": "Used to sign in. It cannot be changed later.",
       "branchRequired": "Choose a branch.",
       "branchFirst": "Choose a branch first.",
-      "planGroup": "First membership (optional)",
-      "planHint": "Leave empty to add a membership later.",
+      "planGroup": "First membership",
+      "planHint": "Every member starts with a membership; the end date follows the plan.",
       "submit": "Add member",
       "done": "{{name}} added. Member code {{code}}."
     },
@@ -567,7 +592,9 @@
       "start": "Starts on",
       "amount": "Amount",
       "amountHint": "Collected at the gym. Change it for a discount.",
-      "until": "Valid until {{date}}"
+      "until": "Valid until {{date}}",
+      "freezeHint": "Membership frozen {{from}} to {{to}}: package dates have moved by the frozen days, and no session can be logged on those days.",
+      "frozenToday": "The membership is frozen today"
     },
     "classes": {
       "title": "Classes",
@@ -887,6 +914,24 @@
       "all_other": "See all {{count}} results",
       "count_one": "{{count}} member found",
       "count_other": "{{count}} members found"
+    },
+    "payment": {
+      "amountHint": "Filled from the plan price; change it if the member paid a different amount",
+      "mode": "Paid by"
+    },
+    "noPlans": {
+      "title": "No membership plan yet",
+      "owner": "Create a membership plan for this branch first; members are always added with a plan.",
+      "branch": "There is no membership plan for this branch yet. Ask the gym owner to create one.",
+      "create": "Create a plan"
+    },
+    "phoneInUse": {
+      "title": "This phone number is already in use",
+      "usedBy": "Already used by",
+      "alsoUsedBy": "Phone also used by",
+      "otherBranch": "Also used in another branch of this gym",
+      "body": "Families often share a phone. Save anyway if this is right.",
+      "saveAnyway": "Save anyway"
     }
   }
 }

@@ -10,10 +10,12 @@ import { http } from '../../api/http';
 import { ResponsiveSheet } from '../../components/ui/controls';
 import { PageSkeleton } from '../../components/ui/Page';
 import { QueryError } from '../../components/ui/data';
-import { applyServerErrors, DateField, NumberField, SelectField, TextAreaField } from '../../components/form/form';
+import { applyServerErrors, DateField, SelectField, TextAreaField } from '../../components/form/form';
+import { PAYMENT_MODES } from '../../components/receipt/ReceiptButton';
 import { formatCurrency, formatDay, isoToday } from '../../utils/format';
 import { addDays, invalidateStaff, useMember, usePlans, useStaff, type Membership, type MembershipPlan } from './api';
 import { usePlanLimitModal } from './components';
+import { PaymentFields, paymentOf, usePlanPricePrefill } from './MembershipFields';
 import './staff.css';
 
 /** Shared by approve and renew: plan required, the rest optional (Design.md 13.2.6). */
@@ -22,6 +24,7 @@ export const membershipSchema = (t: TFunction) =>
     planId: z.number({ required_error: t('staff.form.planRequired'), invalid_type_error: t('staff.form.planRequired') }),
     startDate: z.string().nullable().optional(),
     amount: z.number().min(0).max(99999999.99).nullable().optional(),
+    paymentMode: z.enum(PAYMENT_MODES).nullable().optional(),
     notes: z.string().max(500).optional(),
   });
 export type MembershipForm = z.infer<ReturnType<typeof membershipSchema>>;
@@ -44,9 +47,9 @@ export const RenewSheet = ({ memberId, onClose }: { memberId: string; onClose: (
   const planLimit = usePlanLimitModal();
   const member = useMember(memberId);
   const plans = usePlans(member.data?.branchId, !!member.data);
-  const { control, handleSubmit, setError, formState } = useForm<MembershipForm>({
+  const { control, handleSubmit, setError, setValue, formState } = useForm<MembershipForm>({
     resolver: zodResolver(membershipSchema(t)),
-    defaultValues: { startDate: null, amount: null, notes: '' },
+    defaultValues: { startDate: null, amount: null, paymentMode: 'CASH', notes: '' },
   });
   const [planId, startDate] = useWatch({ control, name: ['planId', 'startDate'] });
   const plan = plans.data?.items.find((p) => p.id === planId);
@@ -54,13 +57,14 @@ export const RenewSheet = ({ memberId, onClose }: { memberId: string; onClose: (
   const paidUntil = member.data?.paidUntil;
   const effectiveStart = startDate || (paidUntil && paidUntil >= today ? addDays(paidUntil, 1) : today);
   const end = endDateFor(effectiveStart, plan);
+  usePlanPricePrefill(plans.data?.items, planId, setValue, !!formState.dirtyFields.amount);
 
   const save = useMutation({
     mutationFn: (values: MembershipForm) =>
       http.post<Membership>(`/manage/members/${memberId}/memberships`, {
         planId: values.planId,
         startDate: values.startDate || undefined,
-        amount: values.amount ?? undefined,
+        ...paymentOf(values.amount, values.paymentMode),
         notes: values.notes || undefined,
       }),
     onSuccess: (saved) => {
@@ -113,7 +117,7 @@ export const RenewSheet = ({ memberId, onClose }: { memberId: string; onClose: (
             maxDate={addDays(today, 400)}
           />
           <ReadOnlyEnd end={end} />
-          <NumberField control={control} name="amount" label={t('staff.form.amount')} required={false} min={0} step={100} decimal prefix="₹" />
+          <PaymentFields control={control} />
           <TextAreaField control={control} name="notes" label={t('staff.form.notes')} required={false} maxLength={500} />
         </form>
       )}

@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import dayjs from 'dayjs';
-import { DatePicker } from 'antd';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { http, type Schemas } from '../../api/http';
@@ -12,6 +11,7 @@ import { useUrlState } from '../../hooks/useUrlState';
 import { formatCompactCurrency, formatCurrency, formatMonth, formatNumber } from '../../utils/format';
 import { BranchScope, TrendChart } from './components';
 import './staff.css';
+import { DateInput } from '../../components/form/DateInput';
 
 type Dashboard = Schemas['MoneyDashboardDto'];
 
@@ -42,16 +42,7 @@ const Money = () => {
         <label className="pp-field__label" htmlFor="pp-money-month">
           {t('staff.money.month')}
         </label>
-        <DatePicker
-          id="pp-money-month"
-          picker="month"
-          value={dayjs(`${month}-01`)}
-          allowClear={false}
-          inputReadOnly
-          maxDate={dayjs()}
-          format="MMM YYYY"
-          onChange={(v) => v && setMonth(v.format('YYYY-MM'))}
-        />
+        <DateInput id="pp-money-month" picker="month" value={month} allowClear={false} max={dayjs().format('YYYY-MM')} onChange={(v) => v && setMonth(v)} />
       </div>
       {query.isLoading ? (
         <PageSkeleton variant="dashboard" />

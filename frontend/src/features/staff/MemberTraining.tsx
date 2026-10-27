@@ -43,6 +43,10 @@ export const MemberTraining = ({ memberId }: { memberId: number }) => {
   const navigate = useNavigate();
   const { message } = App.useApp();
   const client = useQueryClient();
+  // A freeze moves the packages' dates and blocks logging on frozen days (D67)
+  const freeze = useMember(String(memberId)).data?.freeze;
+  const today = isoToday();
+  const frozenToday = !!(freeze?.startDate && freeze.endDate && freeze.startDate <= today && today <= freeze.endDate);
   const query = useQuery({
     queryKey: trainingKeys.member(String(memberId)),
     queryFn: () => http.get<MemberPtPackage[]>(`/manage/members/${memberId}/pt-packages`),
@@ -73,6 +77,11 @@ export const MemberTraining = ({ memberId }: { memberId: number }) => {
         <p className="pp-muted">{t('staff.training.noMemberPackages')}</p>
       ) : (
         <ul className="pp-staff-list">
+          {freeze?.startDate && freeze.endDate && (
+            <li className="pp-muted pp-pt-freeze" role="note">
+              {t('staff.training.freezeHint', { from: formatDay(freeze.startDate), to: formatDay(freeze.endDate) })}
+            </li>
+          )}
           {query.data.map((p) => (
             <li key={p.id} className="pp-surface pp-staff-card">
               <div className="pp-staff-card__top">
@@ -92,7 +101,13 @@ export const MemberTraining = ({ memberId }: { memberId: number }) => {
               </p>
               {p.status === 'ACTIVE' && !p.expired && (p.sessionsLeft ?? 0) > 0 && (
                 <div className="pp-staff-card__actions">
-                  <Button type="primary" loading={log.isPending && log.variables === p.id} onClick={() => log.mutate(p.id!)}>
+                  <Button
+                    type="primary"
+                    disabled={frozenToday}
+                    title={frozenToday ? t('staff.training.frozenToday') : undefined}
+                    loading={log.isPending && log.variables === p.id}
+                    onClick={() => log.mutate(p.id!)}
+                  >
                     {t('staff.training.logSession')}
                   </Button>
                 </div>

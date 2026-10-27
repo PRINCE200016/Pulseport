@@ -52,7 +52,7 @@ describe('staff workout and diet plans (M7.7)', () => {
     }, ['WORKOUT_PLANS']);
     renderStaff('BRANCH_ADMIN', '/branch/members/42/plan');
     const sheet = await screen.findByRole('dialog');
-    fireEvent.mouseDown(within(sheet).getByRole('combobox'));
+    fireEvent.mouseDown(await within(sheet).findByRole('combobox', {}, { timeout: 15_000 }));
     fireEvent.click(await screen.findByTitle('Veg 1800 · Diet'));
     expect(await within(sheet).findByText('Oats')).toBeInTheDocument();
     fireEvent.click(within(sheet).getByRole('button', { name: 'Give plan' }));

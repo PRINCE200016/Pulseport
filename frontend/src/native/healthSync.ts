@@ -4,6 +4,8 @@ import { http, type Schemas } from '../api/http';
 import { isNativeApp, PulseHealth } from './pulseHealth';
 
 export type HealthSyncStatus = Schemas['HealthSyncStatusDto'];
+/** A day and value the member typed themselves, which the sync left as it was (D74). */
+export type KeptManual = Schemas['HealthSyncKeptManual'];
 export type HealthSyncResult = Schemas['HealthSyncResultDto'];
 
 export const healthSyncKey = ['me', 'health-sync'] as const;

@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { Button, Segmented } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { http, type Page } from '../../api/http';
@@ -8,7 +7,7 @@ import { Stagger } from '../../components/motion/motion';
 import { useUrlState } from '../../hooks/useUrlState';
 import { staffKeys, useStaff, type MemberRenewalDue } from './api';
 import { BranchScope, RenewalRow } from './components';
-import { RenewSheet } from './RenewSheet';
+import { useRenewSheets } from './RenewSameSheet';
 import './staff.css';
 
 const DAYS = ['1', '3', '7'] as const;
@@ -19,7 +18,7 @@ export const RenewalsPage = () => {
   const { isOwner } = useStaff();
   const { values, page, set } = useUrlState(['days', 'branchId'] as const);
   const days = (DAYS as readonly string[]).includes(values.days) ? values.days : '7';
-  const [renewing, setRenewing] = useState<MemberRenewalDue | null>(null);
+  const renewal = useRenewSheets();
 
   const query = usePagedQuery({
     queryKey: staffKeys.renewals(days, values.branchId),
@@ -52,7 +51,7 @@ export const RenewalsPage = () => {
         <div className="pp-card-list">
           <Stagger className="pp-staff-grid">
             {rows.map((r) => (
-              <RenewalRow key={r.membershipId ?? r.memberId} row={r} onRenew={setRenewing} showBranch={isOwner} />
+              <RenewalRow key={r.membershipId ?? r.memberId} row={r} onRenew={renewal.renew} onRenewSame={renewal.renewSame} showBranch={isOwner} />
             ))}
           </Stagger>
           {page + 1 < query.totalPages && (
@@ -62,7 +61,7 @@ export const RenewalsPage = () => {
           )}
         </div>
       )}
-      {renewing && <RenewSheet memberId={String(renewing.memberId)} onClose={() => setRenewing(null)} />}
+      {renewal.sheet}
     </div>
   );
 };

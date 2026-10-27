@@ -1,7 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import dayjs from 'dayjs';
-import { App, Button, DatePicker, Input, Segmented, Select, type InputRef } from 'antd';
+import { App, Button, Input, Segmented, Select, type InputRef } from 'antd';
 import { LoginOutlined, PhoneOutlined, WhatsAppOutlined } from '@ant-design/icons';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -17,6 +16,7 @@ import { whatsappLink } from '../../utils/whatsapp';
 import { staffKeys, useOwnerBranches, useStaff, type AtRiskMember, type Visit } from './api';
 import { InsideNow, NotComing } from './AttendanceInsights';
 import './staff.css';
+import { DateInput } from '../../components/form/DateInput';
 
 const time = (iso?: string) =>
   iso ? new Intl.DateTimeFormat(i18n.resolvedLanguage === 'hi' ? 'hi-IN' : 'en-IN', { hour: 'numeric', minute: '2-digit' }).format(toDate(iso)) : '';
@@ -91,14 +91,12 @@ export const AttendancePage = () => {
             <label className="pp-field__label" htmlFor={`${branchSelectId}-date`}>
               {t('staff.attendance.date')}
             </label>
-            <DatePicker
+            <DateInput
               id={`${branchSelectId}-date`}
-              value={dayjs(date)}
-              format="DD MMM YYYY"
-              inputReadOnly
+              value={date}
               allowClear={false}
-              maxDate={dayjs(today)}
-              onChange={(v) => set({ date: v && v.format('YYYY-MM-DD') !== today ? v.format('YYYY-MM-DD') : null })}
+              max={today}
+              onChange={(v) => set({ date: v && v !== today ? v : null })}
             />
           </div>
         )}

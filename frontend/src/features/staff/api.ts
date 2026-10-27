@@ -58,6 +58,7 @@ export const staffKeys = {
   members: (filters: Record<string, string>) => ['staff', 'members', filters] as const,
   member: (id: string) => ['staff', 'member', id] as const,
   memberships: (id: string) => ['staff', 'memberships', id] as const,
+  renewSame: (id: number) => ['staff', 'renew-same', id] as const,
   health: (id: string, from: string, to: string) => ['staff', 'health', id, from, to] as const,
   renewals: (days: string, branchId: string) => ['staff', 'renewals', days, branchId] as const,
   plans: (branchId: number | undefined) => ['staff', 'plans', branchId ?? 'all'] as const,

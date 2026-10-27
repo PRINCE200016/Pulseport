@@ -10,12 +10,13 @@ import { Sheet } from '../../../components/Sheet';
 import { formatDay, formatMinutes, formatNumber } from '../../../utils/format';
 import { useQuery } from '@tanstack/react-query';
 import { http } from '../../../api/http';
-import { buddyNameOf, DEFAULT_GOALS, meKeys, useAnnouncements, useHome, useProfile, type ProgressDto } from '../api';
+import { buddyNameOf, DEFAULT_GOALS, meKeys, useAnnouncements, useHome, useProfile, type HomeDto, type ProgressDto } from '../api';
 import { BuddyCard } from '../components/Buddy';
 import { StreakTrace } from '../components/StreakTrace';
 import { MetricChip, TodayPulse } from '../components/TodayPulse';
-import { MembershipAlert } from '../components/MembershipAlert';
+import { MembershipAlert, type RenewNudge } from '../components/MembershipAlert';
 import { PunchCard } from '../components/PunchCard';
+import { SetupBanner } from '../setup/SetupBanner';
 import { FeatureTiles, MembershipEndedCard } from '../components/FeatureTiles';
 import { ConsentCard } from '../components/Consent';
 import { GlassIcon } from '../components/inputs';
@@ -43,6 +44,14 @@ const useGoalHitSheet = (date: string | undefined, hits: string[]) => {
   }, [date, key]);
   return { open, close: () => setOpen(false) };
 };
+
+/** The renewal on offer and the gym's numbers from GET /me/home (#10, D71). */
+const renewNudge = (home: HomeDto): RenewNudge => ({
+  renewPlanName: home.membership?.renewPlanName ?? null,
+  renewPrice: home.membership?.renewPrice ?? null,
+  phone: home.contact?.phone ?? null,
+  whatsapp: home.contact?.whatsapp ?? null,
+});
 
 /** Member Home (Design.md 8.5): one call, the Today Pulse ring as the one bold element. */
 export const HomePage = () => {
@@ -85,6 +94,8 @@ export const HomePage = () => {
         </header>
       </HeroBanner>
 
+      <SetupBanner />
+
       <PunchCard />
 
       {/* No running membership: one clear card first; otherwise the "ends soon" note (D63) */}
@@ -92,7 +103,12 @@ export const HomePage = () => {
         <MembershipEndedCard />
       ) : (
         data.membership.alert && (
-          <MembershipAlert state={data.membership.state} daysLeft={data.membership.daysLeft} paidUntil={data.membership.paidUntil} />
+          <MembershipAlert
+            state={data.membership.state}
+            daysLeft={data.membership.daysLeft}
+            paidUntil={data.membership.paidUntil}
+            nudge={renewNudge(data)}
+          />
         )
       )}
 
