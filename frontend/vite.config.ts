@@ -40,9 +40,11 @@ export default defineConfig({
     react(),
     keepSourceMapsPrivate(),
     VitePWA({
-      registerType: 'autoUpdate',
-      // The service worker gets no source map (it would be served next to it)
-      workbox: { sourcemap: false },
+      // src/pwa/register.ts registers the worker and owns the single, guarded reload onto a new build
+      registerType: 'prompt',
+      injectRegister: false,
+      // A new worker takes over at once; the service worker gets no source map (it would be served next to it)
+      workbox: { sourcemap: false, skipWaiting: true, clientsClaim: true },
       includeAssets: ['favicon.ico', 'favicon.svg', 'icons/*.png'],
       manifest: {
         name: 'SYNO',
