@@ -3,7 +3,7 @@ import { Button, Checkbox, Select, Upload } from 'antd';
 import { InboxOutlined } from '@ant-design/icons';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { http } from '../../api/http';
+import { http, type Schemas } from '../../api/http';
 import { toApiError } from '../../api/errors';
 import { PageHeader } from '../../components/ui/Page';
 import { DownloadButton } from '../../components/ui/controls';
@@ -13,22 +13,13 @@ import { useUrlState } from '../../hooks/useUrlState';
 import { formatNumber } from '../../utils/format';
 import { invalidateStaff, useOwnerBranches, useStaff, type ImportResult } from './api';
 import { BranchScope, usePlanLimitModal } from './components';
-import { PhoneMatchList, type PhoneMatch } from './PhoneInUse';
+import { PhoneMatchList } from './PhoneInUse';
 import './staff.css';
 
 const MAX_BYTES = 2 * 1024 * 1024;
 
 /** POST /manage/members/import/check (#7, D68): the import's outcome without saving anything. */
-export interface ImportCheck {
-  branchId: number;
-  totalRows: number;
-  importable: number;
-  rejected: number;
-  /** null: no member limit on the plan. */
-  memberSlotsLeft: number | null;
-  errors: { row: number; email?: string | null; reason: string }[];
-  phoneWarnings: { row: number; email?: string | null; phone?: string | null; sameAsRow: number | null; match: PhoneMatch | null }[];
-}
+export type ImportCheck = Schemas['ImportCheckDto'];
 
 const fileSize = (bytes: number) =>
   bytes < 1024 * 1024 ? `${formatNumber(Math.ceil(bytes / 1024))} KB` : `${formatNumber(bytes / 1024 / 1024, { maximumFractionDigits: 1 })} MB`;
@@ -195,11 +186,11 @@ const ImportCheckView = ({ check, allowShared, onAllowShared }: { check: ImportC
   return (
     <FadeIn className="pp-import-check" aria-live="polite">
       <h3 className="pp-import-step__title">{t('staff.import.checkTitle')}</h3>
-      <p className="pp-stat">{t('staff.import.checkCounts', { importable: formatNumber(check.importable), total: formatNumber(check.totalRows) })}</p>
-      {check.memberSlotsLeft != null && check.importable > check.memberSlotsLeft && (
+      <p className="pp-stat">{t('staff.import.checkCounts', { importable: formatNumber(check.importable ?? 0), total: formatNumber(check.totalRows ?? 0) })}</p>
+      {check.memberSlotsLeft != null && (check.importable ?? 0) > check.memberSlotsLeft && (
         <p className="pp-field__error">{t('staff.import.slotsLeft', { count: check.memberSlotsLeft })}</p>
       )}
-      {check.rejected > 0 && (
+      {(check.rejected ?? 0) > 0 && (
         <>
           <p className="pp-muted">{t('staff.import.checkRejected', { count: check.rejected })}</p>
           <ul className="pp-staff-rows" aria-label={t('staff.import.rejectedRows')}>

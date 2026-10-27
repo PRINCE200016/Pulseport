@@ -86,18 +86,16 @@ export const AddMemberSheet = () => {
   const save = useMutation({
     mutationFn: (v: AddValues & { confirmDuplicatePhone?: boolean }) =>
       http.post<MemberDetail>('/manage/members', {
-        ...({
-          fullName: v.fullName.trim(),
-          phone: v.phone.trim(),
-          email: v.email.trim(),
-          gender: v.gender ?? undefined,
-          dateOfBirth: v.dateOfBirth ?? undefined,
-          branchId: v.branchId ?? undefined,
-          membership: { planId: v.planId, startDate: v.startDate || undefined, ...paymentOf(v.amount, v.paymentMode) },
-        } satisfies Schemas['CreateMemberRequest']),
-        // D68, newer than docs/openapi.json
-        ...(v.confirmDuplicatePhone ? { confirmDuplicatePhone: true } : {}),
-      }),
+        fullName: v.fullName.trim(),
+        phone: v.phone.trim(),
+        email: v.email.trim(),
+        gender: v.gender ?? undefined,
+        dateOfBirth: v.dateOfBirth ?? undefined,
+        branchId: v.branchId ?? undefined,
+        membership: { planId: v.planId, startDate: v.startDate || undefined, ...paymentOf(v.amount, v.paymentMode) },
+        // Staff confirmed a phone another member uses (#7, D68)
+        confirmDuplicatePhone: v.confirmDuplicatePhone || undefined,
+      } satisfies Schemas['CreateMemberRequest']),
     onSuccess: (member) => {
       if (fromEnquiry) {
         void http

@@ -24,9 +24,6 @@ const locationsKey = ['owner', 'branches', 'locations'] as const;
 
 /** Punch-in area radius choices in metres (D69: 50 to 1000, default 200). */
 export const GEOFENCE_RADII = [50, 100, 200, 300, 500, 1000];
-// geofenceEnabled / geofenceRadiusM (D69) are newer than docs/openapi.json
-type GeoBranch = Branch & { geofenceEnabled?: boolean | null; geofenceRadiusM?: number | null };
-const geo = (b: Branch) => b as GeoBranch;
 
 type Coordinates = { latitude: number; longitude: number; accuracy?: number };
 type LocationState = 'exact' | 'link' | 'address' | 'none';
@@ -76,8 +73,8 @@ export const BranchLocationSection = ({ gymName }: { gymName: string }) => {
                     <span className="pp-status-tag__dot" aria-hidden="true" />
                     {t(`owner.location.state.${state}`)}
                   </span>
-                  {geo(b).geofenceEnabled && (
-                    <span className="pp-muted">{t('owner.location.geofence.on', { metres: geo(b).geofenceRadiusM ?? 200 })}</span>
+                  {b.geofenceEnabled && (
+                    <span className="pp-muted">{t('owner.location.geofence.on', { metres: b.geofenceRadiusM ?? 200 })}</span>
                   )}
                 </div>
                 <div className="pp-location-list__actions">
@@ -114,9 +111,9 @@ const LocationSheet = ({ branch, onClose }: { branch: Branch; onClose: () => voi
   );
   const [locating, setLocating] = useState(false);
   const [gpsError, setGpsError] = useState<string | null>(null);
-  const [fenceOn, setFenceOn] = useState(!!geo(branch).geofenceEnabled);
-  const [radius, setRadius] = useState(geo(branch).geofenceRadiusM ?? 200);
-  const fenceChanged = fenceOn !== !!geo(branch).geofenceEnabled || radius !== (geo(branch).geofenceRadiusM ?? 200);
+  const [fenceOn, setFenceOn] = useState(!!branch.geofenceEnabled);
+  const [radius, setRadius] = useState(branch.geofenceRadiusM ?? 200);
+  const fenceChanged = fenceOn !== !!branch.geofenceEnabled || radius !== (branch.geofenceRadiusM ?? 200);
   const schema = useMemo(
     () => z.object({ mapUrl: z.string().trim().max(500).refine((v) => !v || GOOGLE_MAPS_LINK.test(v), t('owner.location.linkInvalid')) }),
     [t],

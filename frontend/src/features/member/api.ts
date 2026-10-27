@@ -1,19 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { http, type Page, type Schemas } from '../../api/http';
 
-/**
- * shortcut: docs/openapi.json maps HomeDto.membership to the unrelated "Membership" schema (two
- * backend records share the name), so the documented shape (Design.md 13.2.8) is typed here.
- * Use Schemas['HomeDto'] directly once the backend gives the nested record a unique schema name.
- */
-export interface HomeMembership {
-  state?: 'ACTIVE' | 'EXPIRING' | 'EXPIRED';
-  paidUntil?: string;
-  daysLeft?: number;
-  planName?: string;
-  alert?: boolean;
-}
-export type HomeDto = Omit<Schemas['HomeDto'], 'membership'> & { membership?: HomeMembership | null };
+export type HomeMembership = Schemas['HomeMembership'];
+export type HomeDto = Schemas['HomeDto'];
 export type GoalsDto = Schemas['GoalsDto'];
 export type MeProfileDto = Schemas['MeProfileDto'];
 export type DayLogDto = Schemas['DayLogDto'];

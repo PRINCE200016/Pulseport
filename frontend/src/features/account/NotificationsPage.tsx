@@ -26,8 +26,7 @@ import { Stagger } from '../../components/motion/motion';
 import './account-screens.css';
 
 type Notification = Schemas['NotificationDto'];
-// CLASS_BOOKING_CANCELLED (D67) is newer than docs/openapi.json
-type NotificationType = NonNullable<Notification['type']> | 'CLASS_BOOKING_CANCELLED';
+type NotificationType = NonNullable<Notification['type']>;
 
 const ICONS: Partial<Record<NotificationType, ReactNode>> = {
   GYM_APPROVED: <CheckCircleOutlined />,
@@ -163,7 +162,7 @@ const NotificationRow = ({ notification: n, role, onRead }: { notification: Noti
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [expanded, setExpanded] = useState(false);
-  const type = n.type as NotificationType | undefined;
+  const type = n.type;
   const to = destinationFor(type, role);
   const markRead = useMutation({
     mutationFn: () => http.patch<Notification>(`/notifications/${n.id}/read`),

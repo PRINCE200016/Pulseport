@@ -56,8 +56,7 @@ export const useSetupItems = () => {
   const native = isNativeApp();
   const sync = useHealthSyncStatus(native);
   const punch = useQuery({ queryKey: punchKeys.current, queryFn: () => http.get<CurrentAttendance>('/me/attendance/current') });
-  // geofenceRequired (D69) is newer than docs/openapi.json
-  const geofence = (punch.data as { geofenceRequired?: boolean | null } | undefined)?.geofenceRequired === true;
+  const geofence = punch.data?.geofenceRequired === true;
   const healthOn = native && !!sync.data?.available;
   const health = useQuery({ queryKey: ['setup', 'health'], queryFn: healthState, enabled: healthOn, retry: false });
   const location = useQuery({ queryKey: ['setup', 'location'], queryFn: locationState, enabled: geofence, retry: false });

@@ -73,8 +73,7 @@ export const PunchCard = () => {
       old ? { ...old, visit, punchInAllowed: !visit && !old.reason } : old,
     );
 
-  // geofenceRequired (D69) is newer than docs/openapi.json
-  const geofenceRequired = (current.data as (CurrentAttendance & { geofenceRequired?: boolean | null }) | undefined)?.geofenceRequired === true;
+  const geofenceRequired = current.data?.geofenceRequired === true;
   const punchIn = useMutation({
     mutationFn: async () => {
       setLocationProblem(null);

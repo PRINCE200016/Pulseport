@@ -62,15 +62,13 @@ const EditForm = ({ member, onClose }: { member: MemberDetail; onClose: () => vo
   const save = useMutation({
     mutationFn: ({ confirmDuplicatePhone, ...v }: EditValues & { confirmDuplicatePhone?: boolean }) =>
       http.put<MemberDetail>(`/manage/members/${member.id}`, {
-        ...({
-          ...v,
-          gender: v.gender ?? undefined,
-          dateOfBirth: v.dateOfBirth ?? undefined,
-          emergencyContact: v.emergencyContact || undefined,
-        } satisfies Schemas['UpdateMemberRequest']),
-        // D68, newer than docs/openapi.json
-        ...(confirmDuplicatePhone ? { confirmDuplicatePhone: true } : {}),
-      }),
+        ...v,
+        gender: v.gender ?? undefined,
+        dateOfBirth: v.dateOfBirth ?? undefined,
+        emergencyContact: v.emergencyContact || undefined,
+        // Staff confirmed a phone another member uses (#7, D68)
+        confirmDuplicatePhone: confirmDuplicatePhone || undefined,
+      } satisfies Schemas['UpdateMemberRequest']),
     onSuccess: () => {
       void message.success(t('staff.edit.saved'), 2.5);
       invalidateStaff(client);

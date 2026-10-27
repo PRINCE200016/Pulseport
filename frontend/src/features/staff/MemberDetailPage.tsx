@@ -20,7 +20,7 @@ import { FreezeBanner, FreezeHistory } from './FreezeSheet';
 import { MemberTraining } from './MemberTraining';
 import { MemberPlans } from './FitPlansPage';
 import { usePlanFeatures } from '../../components/plans/features';
-import { paid, ReceiptButton, usePaymentText } from '../../components/receipt/ReceiptButton';
+import { ReceiptButton, usePaymentText } from '../../components/receipt/ReceiptButton';
 import './staff.css';
 
 const TABS = ['overview', 'membership', 'activity'] as const;
@@ -284,21 +284,21 @@ const MembershipTab = ({ member: m }: { member: MemberDetail }) => {
                   {t('staff.membership.period', { from: formatDate(ms.startDate), to: formatDate(ms.endDate) })}
                   {ms.amount != null && ` · ${formatCurrency(ms.amount)}`}
                 </p>
-                {ms.amount != null && <p className="pp-staff-card__meta">{t('staff.membership.paidBy', { payment: paymentText(paid(ms)) })}</p>}
+                {ms.amount != null && <p className="pp-staff-card__meta">{t('staff.membership.paidBy', { payment: paymentText(ms) })}</p>}
                 {ms.notes && <p className="pp-staff-card__meta">{ms.notes}</p>}
                 {ms.status === 'CANCELLED' && (
                   <p className="pp-staff-card__meta">
                     {t('staff.membership.cancelledOn', { date: formatDate(ms.cancelledAt), reason: ms.cancelReason })}
                   </p>
                 )}
-                {(ms.status === 'ACTIVE' || paid(ms).receiptNo != null) && (
+                {(ms.status === 'ACTIVE' || ms.receiptNo != null) && (
                   <div className="pp-staff-card__actions">
                     {ms.status === 'ACTIVE' && (
                       <Button type="text" danger onClick={() => setCancelling(ms)}>
                         {t('staff.membership.cancel')}
                       </Button>
                     )}
-                    {paid(ms).receiptNo != null && <ReceiptButton scope="manage" membershipId={ms.id!} receiptNo={paid(ms).receiptNo!} />}
+                    {ms.receiptNo != null && <ReceiptButton scope="manage" membershipId={ms.id!} receiptNo={ms.receiptNo!} />}
                   </div>
                 )}
               </li>

@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { App, Button } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { http } from '../../api/http';
+import { http, type Schemas } from '../../api/http';
 import { toApiError } from '../../api/errors';
 import { ResponsiveSheet } from '../../components/ui/controls';
 import { PageSkeleton } from '../../components/ui/Page';
@@ -20,13 +20,7 @@ import { RenewSheet } from './RenewSheet';
 import './staff.css';
 
 /** GET .../memberships/renew-same/preview (D66): what a same-plan renewal would do now. */
-export interface RenewSamePreview {
-  planId: number;
-  planName: string;
-  price: number;
-  startDate: string;
-  endDate: string;
-}
+export type RenewSamePreview = Schemas['RenewSamePreviewDto'];
 
 const schema = z.object({
   amount: z.number().min(0).max(99999999.99).nullable().optional(),

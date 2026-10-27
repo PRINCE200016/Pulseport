@@ -8,7 +8,7 @@ import { BenefitList } from '../../../components/plans/PlanBenefits';
 import { formatDay, formatNumber } from '../../../utils/format';
 import { meKeys, type MembershipDto, type MyMembershipDto } from '../api';
 import { MembershipStateTag } from '../components/MembershipAlert';
-import { paid, ReceiptButton, usePaymentText } from '../../../components/receipt/ReceiptButton';
+import { ReceiptButton, usePaymentText } from '../../../components/receipt/ReceiptButton';
 import '../member.css';
 
 const Period = ({ m }: { m: MembershipDto }) => {
@@ -95,17 +95,17 @@ export const MembershipPage = () => {
             </Section>
           )}
 
-          {[data.current, data.upcoming].some((m) => m && paid(m).receiptNo != null) && (
+          {[data.current, data.upcoming].some((m) => m && m.receiptNo != null) && (
             <Section title={t('member.membership.receipts')}>
               <ul className="pp-history">
                 {[data.current, data.upcoming].map((m) =>
-                  m && paid(m).receiptNo != null ? (
+                  m && m.receiptNo != null ? (
                     <li key={m.id} className="pp-history__row">
                       <span className="pp-history__text">
                         <span className="pp-history__plan">{m.planName}</span>
-                        <span className="pp-muted">{paymentText(paid(m))}</span>
+                        <span className="pp-muted">{paymentText(m)}</span>
                       </span>
-                      <ReceiptButton scope="me" membershipId={m.id!} receiptNo={paid(m).receiptNo!} />
+                      <ReceiptButton scope="me" membershipId={m.id!} receiptNo={m.receiptNo!} />
                     </li>
                   ) : null,
                 )}
@@ -126,10 +126,10 @@ export const MembershipPage = () => {
                       {m.status === 'CANCELLED' && m.cancelReason && (
                         <span className="pp-muted">{t('member.membership.reason', { reason: m.cancelReason })}</span>
                       )}
-                      {paid(m).receiptNo != null && <span className="pp-muted">{paymentText(paid(m))}</span>}
+                      {m.receiptNo != null && <span className="pp-muted">{paymentText(m)}</span>}
                     </span>
                     {m.status && <StatusTag status={m.status} />}
-                    {paid(m).receiptNo != null && <ReceiptButton scope="me" membershipId={m.id!} receiptNo={paid(m).receiptNo!} />}
+                    {m.receiptNo != null && <ReceiptButton scope="me" membershipId={m.id!} receiptNo={m.receiptNo!} />}
                   </li>
                 ))}
               </ul>

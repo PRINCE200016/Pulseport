@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { Button } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { toApiError } from '../../api/errors';
+import type { Schemas } from '../../api/http';
 import { useStaff } from './api';
 import './staff.css';
 
@@ -10,10 +11,7 @@ import './staff.css';
  * phoneMatch and the import check's matches. A Branch Admin gets only their branch's members;
  * the others show as inOtherBranch.
  */
-export interface PhoneMatch {
-  members: { id: number; memberCode?: string | null; fullName?: string | null; branchId?: number | null; status?: string | null }[];
-  inOtherBranch: boolean;
-}
+export type PhoneMatch = Schemas['PhoneMatchDto'];
 
 /** The match of a save refused with 409 PHONE_IN_USE, else null. Families share phones, so it is a warning. */
 export const phoneConflict = (error: unknown): PhoneMatch | null => {
@@ -29,7 +27,7 @@ export const PhoneMatchList = ({ match, prefix = 'usedBy' }: { match: PhoneMatch
   const { base } = useStaff();
   return (
     <ul className="pp-phone-match">
-      {match.members.map((m) => (
+      {(match.members ?? []).map((m) => (
         <li key={m.id}>
           {t(`staff.phoneInUse.${prefix}`)}{' '}
           <Link to={`${base}/members/${m.id}`}>{m.fullName}</Link>

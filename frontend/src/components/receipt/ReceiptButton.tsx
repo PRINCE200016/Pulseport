@@ -100,10 +100,6 @@ export const ReceiptButton = ({ scope, membershipId, receiptNo }: { scope: Scope
   );
 };
 
-/** A membership's payment fields (D70), newer than docs/openapi.json. */
-export type PaidFields = { paymentMode?: string | null; receiptNo?: string | null };
-export const paid = (m: object) => m as PaidFields;
-
 /** "Cash · R00042", or "—" for payments recorded before receipts (#4). */
 export const usePaymentText = () => {
   const { t } = useTranslation();
