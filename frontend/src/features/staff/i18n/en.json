@@ -278,8 +278,8 @@
       "emailHint": "Used to sign in. It cannot be changed later.",
       "branchRequired": "Choose a branch.",
       "branchFirst": "Choose a branch first.",
-      "planGroup": "First membership (optional)",
-      "planHint": "Leave empty to add a membership later.",
+      "planGroup": "First membership",
+      "planHint": "Every member starts with a membership; the end date follows the plan.",
       "submit": "Add member",
       "done": "{{name}} added. Member code {{code}}."
     },
@@ -887,6 +887,15 @@
       "all_other": "See all {{count}} results",
       "count_one": "{{count}} member found",
       "count_other": "{{count}} members found"
+    },
+    "payment": {
+      "amountHint": "Filled from the plan price; change it if the member paid a different amount"
+    },
+    "noPlans": {
+      "title": "No membership plan yet",
+      "owner": "Create a membership plan for this branch first; members are always added with a plan.",
+      "branch": "There is no membership plan for this branch yet. Ask the gym owner to create one.",
+      "create": "Create a plan"
     }
   }
 }

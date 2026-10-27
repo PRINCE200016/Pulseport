@@ -64,7 +64,7 @@ beforeAll(() => {
 afterEach(() => vi.restoreAllMocks());
 
 describe('approvals', () => {
-  it('approves with the chosen plan and start date, then the card leaves', async () => {
+  it('approves with the chosen plan, start date and the plan price as amount, then the card leaves (#3)', async () => {
     let approved = false;
     let body: Record<string, unknown> | null = null;
     useServer((config) => {
@@ -96,11 +96,26 @@ describe('approvals', () => {
     fireEvent.click(await screen.findByText(/Monthly · 30/, {}, LONG));
     fireEvent.click(within(sheet).getByRole('button', { name: 'Approve member' }));
 
-    await waitFor(() => expect(body).toEqual({ planId: 31, startDate: isoToday() }), LONG);
+    await waitFor(() => expect(body).toEqual({ planId: 31, startDate: isoToday(), amount: 1500 }), LONG);
     await waitFor(() => expect(screen.queryByRole('article', { name: 'Rahul Sharma' })).not.toBeInTheDocument(), LONG);
     // The chosen plan made the form dirty; after approving the sheet still closes without asking
     await waitFor(() => expect(router.state.location.pathname).toBe('/branch/approvals'), LONG);
     expect(screen.queryAllByText('Leave without saving?')).toHaveLength(0);
+  });
+
+  it('with no membership plan the owner is sent to create one, and approving is not possible (#3)', async () => {
+    useServer((config) => {
+      if (config.url === '/manage/approvals')
+        return { data: page([{ id: 118, fullName: 'Rahul Sharma', phone: '9876543210', email: 'rahul@example.com', branchId: 11, branchName: 'Koramangala', registeredAt: new Date().toISOString() }]) };
+      if (config.url === '/manage/membership-plans') return { data: page([]) };
+      if (config.url === '/owner/branches') return { data: page([{ id: 11, name: 'Koramangala', status: 'ACTIVE' }]) };
+      return undefined;
+    });
+    renderStaff('GYM_OWNER', '/owner/approvals/118/approve');
+    const sheet = await screen.findByRole('dialog', {}, LONG);
+    expect(await within(sheet).findByText('No membership plan yet', {}, LONG)).toBeInTheDocument();
+    expect(within(sheet).getByRole('link', { name: 'Create a plan' })).toHaveAttribute('href', '/owner/plans/new');
+    expect(within(sheet).getByRole('button', { name: 'Approve member' })).toBeDisabled();
   });
 });
 
@@ -229,6 +244,15 @@ describe('renewals', () => {
 
 describe('add member (add-on)', () => {
   const plans = page([{ id: 31, name: 'Monthly', durationDays: 30, price: 1500, active: true }]);
+  const choosePlan = async (sheet: HTMLElement) => {
+    fireEvent.mouseDown(await within(sheet).findByRole('combobox', { name: 'Membership plan' }, LONG));
+    fireEvent.click(await screen.findByText(/Monthly · 30/, {}, LONG));
+  };
+  const fill = (sheet: HTMLElement) => {
+    fireEvent.change(within(sheet).getByLabelText('Full name'), { target: { value: 'Ravi Kumar' } });
+    fireEvent.change(within(sheet).getByLabelText('Phone'), { target: { value: '9876543210' } });
+    fireEvent.change(within(sheet).getByLabelText('Email'), { target: { value: 'ravi@example.com' } });
+  };
 
   it('owners choose a branch; the branch is required', async () => {
     useServer((config) => {
@@ -261,14 +285,17 @@ describe('add member (add-on)', () => {
     renderStaff('BRANCH_ADMIN', '/branch/members/new');
     const sheet = await screen.findByRole('dialog', {}, LONG);
     expect(within(sheet).queryByLabelText('Branch')).not.toBeInTheDocument();
-    fireEvent.change(within(sheet).getByLabelText('Full name'), { target: { value: 'Ravi Kumar' } });
-    fireEvent.change(within(sheet).getByLabelText('Phone'), { target: { value: '9876543210' } });
-    fireEvent.change(within(sheet).getByLabelText('Email'), { target: { value: 'ravi@example.com' } });
+    fill(sheet);
+    await choosePlan(sheet);
     fireEvent.click(within(sheet).getByRole('button', { name: 'Add member' }));
 
     expect(await within(sheet).findByText('Email is already registered', {}, LONG)).toBeInTheDocument();
-    expect(body).toMatchObject({ fullName: 'Ravi Kumar', phone: '9876543210', email: 'ravi@example.com' });
-    expect(body).not.toHaveProperty('membership');
+    expect(body).toMatchObject({
+      fullName: 'Ravi Kumar',
+      phone: '9876543210',
+      email: 'ravi@example.com',
+      membership: { planId: 31, startDate: isoToday(), amount: 1500 },
+    });
     expect(body).not.toHaveProperty('branchId');
   });
 
@@ -281,12 +308,50 @@ describe('add member (add-on)', () => {
     });
     const { router } = renderStaff('BRANCH_ADMIN', '/branch/members/new');
     const sheet = await screen.findByRole('dialog', {}, LONG);
-    fireEvent.change(within(sheet).getByLabelText('Full name'), { target: { value: 'Ravi Kumar' } });
-    fireEvent.change(within(sheet).getByLabelText('Phone'), { target: { value: '9876543210' } });
-    fireEvent.change(within(sheet).getByLabelText('Email'), { target: { value: 'ravi@example.com' } });
+    fill(sheet);
+    await choosePlan(sheet);
     fireEvent.click(within(sheet).getByRole('button', { name: 'Add member' }));
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/branch/members/55'), LONG);
     expect(screen.queryAllByText('Leave without saving?')).toHaveLength(0);
+  });
+
+  it('requires a plan, and maps the server membership errors onto the fields (#3, D65)', async () => {
+    let posted = 0;
+    useServer((config) => {
+      if (config.url === '/manage/members' && config.method === 'get') return { data: page([]) };
+      if (config.url === '/manage/membership-plans') return { data: plans };
+      if (config.url === '/manage/members' && config.method === 'post') {
+        posted += 1;
+        return {
+          status: 400,
+          data: { success: false, errorCode: 'VALIDATION_ERROR', message: 'Invalid', fieldErrors: [{ field: 'membership.startDate', message: 'Start date is too far back' }] },
+        };
+      }
+      return undefined;
+    });
+    renderStaff('BRANCH_ADMIN', '/branch/members/new');
+    const sheet = await screen.findByRole('dialog', {}, LONG);
+    fill(sheet);
+    fireEvent.click(within(sheet).getByRole('button', { name: 'Add member' }));
+    expect(await within(sheet).findByText('Choose a membership plan.', {}, LONG)).toBeInTheDocument();
+    expect(posted).toBe(0);
+
+    await choosePlan(sheet);
+    fireEvent.click(within(sheet).getByRole('button', { name: 'Add member' }));
+    expect(await within(sheet).findByText('Start date is too far back', {}, LONG)).toBeInTheDocument();
+  });
+
+  it('explains what to do when the branch has no plan yet, and cannot save', async () => {
+    useServer((config) => {
+      if (config.url === '/manage/members' && config.method === 'get') return { data: page([]) };
+      if (config.url === '/manage/membership-plans') return { data: page([]) };
+      return undefined;
+    });
+    renderStaff('BRANCH_ADMIN', '/branch/members/new');
+    const sheet = await screen.findByRole('dialog', {}, LONG);
+    expect(await within(sheet).findByText('No membership plan yet', {}, LONG)).toBeInTheDocument();
+    expect(within(sheet).getByText(/Ask the gym owner to create one/)).toBeInTheDocument();
+    expect(within(sheet).getByRole('button', { name: 'Add member' })).toBeDisabled();
   });
 });

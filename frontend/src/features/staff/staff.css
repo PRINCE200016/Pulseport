@@ -312,3 +312,8 @@ a.pp-staff-card__title { text-decoration: none; }
 .pp-finder__name { font-weight: 600; overflow-wrap: anywhere; }
 .pp-finder__meta { font-size: 13px; color: var(--pp-text-secondary); overflow-wrap: anywhere; }
 .pp-finder__empty { margin: 4px 8px; }
+
+/* No membership plan yet (#3): explains the next step instead of a dead end */
+.pp-no-plans { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 16px; }
+.pp-no-plans__title { margin: 0; font-weight: 600; }
+.pp-no-plans .pp-muted { margin: 0; }

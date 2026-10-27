@@ -15,6 +15,7 @@ import { isoToday } from '../../utils/format';
 import { addDays, invalidateStaff, useOwnerBranches, usePlans, useStaff, type MemberDetail } from './api';
 import { usePlanLimitModal } from './components';
 import { endDateFor, planOptions, ReadOnlyEnd } from './RenewSheet';
+import { NoPlansCard, PaymentFields, usePlanPricePrefill } from './MembershipFields';
 import './staff.css';
 
 const makeSchema = (t: TFunction, isOwner: boolean) =>
@@ -27,14 +28,17 @@ const makeSchema = (t: TFunction, isOwner: boolean) =>
     branchId: isOwner
       ? z.number({ required_error: t('staff.add.branchRequired'), invalid_type_error: t('staff.add.branchRequired') })
       : z.number().nullable().optional(),
-    planId: z.number().nullable().optional(),
+    // Every member starts with a membership (#3, D65)
+    planId: z.number({ required_error: t('staff.form.planRequired'), invalid_type_error: t('staff.form.planRequired') }),
     startDate: z.string().nullable().optional(),
+    amount: z.number().min(0).max(99999999.99).nullable().optional(),
   });
 type AddValues = z.infer<ReturnType<typeof makeSchema>>;
 
 /**
  * .../members/new: staff add one member (ACTIVE at once; the member sets a password from the
- * email). Owners choose the branch; a Branch Admin always adds to their own. Optional first plan.
+ * email). Owners choose the branch; a Branch Admin always adds to their own. The first membership
+ * (plan, start, amount) is required, so no member is left without one (#3, D65).
  */
 export const AddMemberSheet = () => {
   const { t } = useTranslation();
@@ -52,7 +56,7 @@ export const AddMemberSheet = () => {
   const close = () => navigate(`${base}/members${search}`);
 
   const schema = useMemo(() => makeSchema(t, isOwner), [t, isOwner]);
-  const { control, handleSubmit, setError, formState } = useForm<AddValues>({
+  const { control, handleSubmit, setError, setValue, formState } = useForm<AddValues>({
     resolver: zodResolver(schema),
     defaultValues: {
       fullName: fromEnquiry?.name ?? '',
@@ -61,14 +65,17 @@ export const AddMemberSheet = () => {
       gender: null,
       dateOfBirth: null,
       branchId: isOwner ? (fromEnquiry?.branchId ?? null) : null,
-      planId: null,
+      planId: undefined,
       startDate: today,
+      amount: null,
     },
   });
   const [branchId, planId, startDate] = useWatch({ control, name: ['branchId', 'planId', 'startDate'] });
   // A Branch Admin's plan list is already scoped to their branch
   const plans = usePlans(branchId ?? undefined, !isOwner || branchId != null);
   const end = endDateFor(startDate || today, plans.data?.items.find((p) => p.id === planId));
+  usePlanPricePrefill(plans.data?.items, planId, setValue, !!formState.dirtyFields.amount);
+  const noPlans = plans.isSuccess && !plans.data.items.length;
 
   const save = useMutation({
     mutationFn: (v: AddValues) =>
@@ -79,7 +86,7 @@ export const AddMemberSheet = () => {
         gender: v.gender ?? undefined,
         dateOfBirth: v.dateOfBirth ?? undefined,
         branchId: v.branchId ?? undefined,
-        membership: v.planId ? { planId: v.planId, startDate: v.startDate || undefined } : undefined,
+        membership: { planId: v.planId, startDate: v.startDate || undefined, amount: v.amount ?? undefined },
       } satisfies Schemas['CreateMemberRequest']),
     onSuccess: (member) => {
       if (fromEnquiry) {
@@ -92,7 +99,10 @@ export const AddMemberSheet = () => {
       invalidateStaff(client);
     },
     onError: (error) => {
-      const apiError = applyServerErrors(error, setError, { toastOther: false });
+      const apiError = applyServerErrors(error, setError, {
+        toastOther: false,
+        fieldMap: { membership: 'planId', 'membership.planId': 'planId', 'membership.startDate': 'startDate', 'membership.amount': 'amount' },
+      });
       if (apiError.code === 'PLAN_LIMIT_REACHED') return void planLimit(apiError.message);
       if (!apiError.fieldErrors.length) void message.error(apiError.message ?? t('errors.generic'), 5);
     },
@@ -110,7 +120,7 @@ export const AddMemberSheet = () => {
       onClose={close}
       dirty={formState.isDirty && !save.isSuccess}
       footer={
-        <Button type="primary" size="large" loading={save.isPending} onClick={submit}>
+        <Button type="primary" size="large" loading={save.isPending} disabled={noPlans} onClick={submit}>
           {t('staff.add.submit')}
         </Button>
       }
@@ -139,26 +149,25 @@ export const AddMemberSheet = () => {
         />
         <DateField control={control} name="dateOfBirth" label={t('staff.member.dob')} required={false} maxDate={today} />
         <Section title={t('staff.add.planGroup')}>
-          <div className="pp-form-stack">
-            <SelectField
-              control={control}
-              name="planId"
-              label={t('staff.plan.label')}
-              required={false}
-              allowClear
-              options={planOptions(plans.data?.items, t)}
-              loading={plans.isLoading}
-              disabled={isOwner && branchId == null}
-              placeholder={t('staff.plan.placeholder')}
-              hint={isOwner && branchId == null ? t('staff.add.branchFirst') : t('staff.add.planHint')}
-            />
-            {planId != null && (
-              <>
-                <DateField control={control} name="startDate" label={t('staff.approvals.start')} minDate={addDays(today, -30)} maxDate={addDays(today, 400)} />
-                <ReadOnlyEnd end={end} />
-              </>
-            )}
-          </div>
+          {noPlans ? (
+            <NoPlansCard />
+          ) : (
+            <div className="pp-form-stack">
+              <SelectField
+                control={control}
+                name="planId"
+                label={t('staff.plan.label')}
+                options={planOptions(plans.data?.items, t)}
+                loading={plans.isLoading}
+                disabled={isOwner && branchId == null}
+                placeholder={t('staff.plan.placeholder')}
+                hint={isOwner && branchId == null ? t('staff.add.branchFirst') : t('staff.add.planHint')}
+              />
+              <DateField control={control} name="startDate" label={t('staff.approvals.start')} minDate={addDays(today, -30)} maxDate={addDays(today, 400)} />
+              <ReadOnlyEnd end={end} />
+              <PaymentFields control={control} />
+            </div>
+          )}
         </Section>
       </form>
     </ResponsiveSheet>
