@@ -64,6 +64,67 @@ beforeAll(() => {
 afterEach(() => vi.restoreAllMocks());
 
 describe('approvals', () => {
+  it('notes a phone that other members already use, without blocking approval (#7, D68)', async () => {
+    useServer((config) => {
+      if (config.url === '/manage/approvals') {
+        return {
+          data: page([
+            {
+              id: 119, fullName: 'Sunita Sharma', phone: '9876543210', email: 'sunita@example.com', branchId: 11, branchName: 'Koramangala',
+              registeredAt: new Date().toISOString(),
+              phoneMatch: { members: [{ id: 42, memberCode: 'GYM0007-M0042', fullName: 'Rahul Sharma', branchId: 11, status: 'ACTIVE' }], inOtherBranch: false },
+            },
+            { id: 120, fullName: 'Amit Verma', phone: '9876500000', email: 'amit@example.com', branchId: 11, registeredAt: new Date().toISOString(), phoneMatch: null },
+          ]),
+        };
+      }
+      return undefined;
+    });
+    renderStaff('BRANCH_ADMIN', '/branch/approvals');
+
+    const card = await screen.findByRole('article', { name: 'Sunita Sharma' }, LONG);
+    const note = within(card).getByRole('note');
+    expect(note).toHaveTextContent('Phone also used by Rahul Sharma (GYM0007-M0042)');
+    expect(within(note).getByRole('link', { name: 'Rahul Sharma' })).toHaveAttribute('href', '/branch/members/42');
+    expect(within(card).getByRole('button', { name: 'Approve member' })).toBeEnabled();
+    expect(within(screen.getByRole('article', { name: 'Amit Verma' })).queryByRole('note')).not.toBeInTheDocument();
+  });
+
+  it('warns on edit when the new phone belongs to another member and saves anyway (#7, D68)', async () => {
+    const bodies: Record<string, unknown>[] = [];
+    useServer((config) => {
+      if (config.url === '/manage/members/43' && config.method === 'get') {
+        return { data: { id: 43, fullName: 'Priya Sharma', phone: '9000000009', email: 'priya@example.com', branchId: 11, status: 'ACTIVE' } };
+      }
+      if (config.url === '/manage/members/43' && config.method === 'put') {
+        const sent = JSON.parse(config.data as string) as Record<string, unknown>;
+        bodies.push(sent);
+        if (!sent.confirmDuplicatePhone) {
+          return {
+            status: 409,
+            data: {
+              success: false, errorCode: 'PHONE_IN_USE', message: 'This phone number already belongs to a member of this gym. Add anyway?',
+              fieldErrors: [{ field: 'phone', message: 'Already used by another member of this gym' }],
+              data: { members: [], inOtherBranch: true },
+            },
+          };
+        }
+        return { data: { id: 43, fullName: 'Priya Sharma', phone: '9876543210' } };
+      }
+      return undefined;
+    });
+    renderStaff('BRANCH_ADMIN', '/branch/members/43/edit');
+    const sheet = await screen.findByRole('dialog', {}, LONG);
+    fireEvent.change(await within(sheet).findByLabelText('Phone', {}, LONG), { target: { value: '9876543210' } });
+    fireEvent.click(within(sheet).getByRole('button', { name: 'Save member' }));
+
+    const notice = await within(sheet).findByRole('alert', {}, LONG);
+    expect(within(notice).getByText('Also used in another branch of this gym')).toBeInTheDocument();
+    fireEvent.click(await within(notice).findByRole('button', { name: 'Save anyway' }));
+    await waitFor(() => expect(bodies).toHaveLength(2));
+    expect(bodies[1]).toMatchObject({ phone: '9876543210', confirmDuplicatePhone: true });
+  });
+
   it('approves with the chosen plan, start date and the plan price as amount, then the card leaves (#3)', async () => {
     let approved = false;
     let body: Record<string, unknown> | null = null;
@@ -174,6 +235,9 @@ describe('bulk import', () => {
   it('shows the counts and the rejected-rows download', async () => {
     let uploaded: unknown = null;
     useServer((config) => {
+      if (config.url === '/manage/members/import/check') {
+        return { data: { branchId: 11, totalRows: 8, importable: 2, rejected: 6, memberSlotsLeft: null, errors: [], phoneWarnings: [] } };
+      }
       if (config.url === '/manage/members/import' && config.method === 'post') {
         uploaded = config.data;
         return {
@@ -192,12 +256,47 @@ describe('bulk import', () => {
 
     const input = container.querySelector('input[type="file"]') as HTMLInputElement;
     fireEvent.change(input, { target: { files: [new File(['x'], 'members.xlsx')] } });
+    fireEvent.click(await screen.findByRole('button', { name: 'Check file' }));
+    expect(await screen.findByText('2 of 8 rows can be imported', {}, LONG)).toBeInTheDocument();
     fireEvent.click(await screen.findByRole('button', { name: 'Import members' }));
 
     expect(await screen.findByText('2 imported, 6 rejected', {}, LONG)).toBeInTheDocument();
     expect(uploaded).toBeInstanceOf(FormData);
     expect(screen.getByText('Phone must be a 10-digit Indian mobile number')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Download rejected rows/ })).toBeInTheDocument();
+  });
+
+  it('checks the file first and imports shared phones only when ticked (#7, D68)', async () => {
+    const imports: unknown[] = [];
+    useServer((config) => {
+      if (config.url === '/manage/members/import/check') {
+        return {
+          data: {
+            branchId: 11, totalRows: 3, importable: 1, rejected: 0, memberSlotsLeft: null, errors: [],
+            phoneWarnings: [
+              { row: 3, email: 'kid@example.com', phone: '9000000001', sameAsRow: 2, match: null },
+              { row: 4, email: 'wife@example.com', phone: '9000000002', sameAsRow: null, match: { members: [{ id: 42, memberCode: 'GYM0007-M0042', fullName: 'Rahul Sharma' }], inOtherBranch: false } },
+            ],
+          },
+        };
+      }
+      if (config.url === '/manage/members/import' && config.method === 'post') {
+        imports.push(config.params);
+        return { data: { imported: 3, rejected: 0, errors: [] } };
+      }
+      return undefined;
+    });
+    const { container } = renderStaff('BRANCH_ADMIN', '/branch/import');
+    await screen.findByText('Upload file', {}, LONG);
+    fireEvent.change(container.querySelector('input[type="file"]')!, { target: { files: [new File(['x'], 'members.xlsx')] } });
+    fireEvent.click(await screen.findByRole('button', { name: 'Check file' }));
+
+    expect(await screen.findByText('2 rows have a phone number other members already use:', {}, LONG)).toBeInTheDocument();
+    expect(screen.getByText('Same phone as row 2')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Rahul Sharma' })).toHaveAttribute('href', '/branch/members/42');
+    fireEvent.click(screen.getByRole('checkbox', { name: /Import these too/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Import members' }));
+    await waitFor(() => expect(imports).toEqual([{ allowDuplicatePhones: true }]));
   });
 
   it('rejects a file that is not .xlsx before uploading', async () => {
@@ -314,6 +413,48 @@ describe('add member (add-on)', () => {
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/branch/members/55'), LONG);
     expect(screen.queryAllByText('Leave without saving?')).toHaveLength(0);
+  });
+
+  it('warns when the phone belongs to another member and saves anyway on confirm (#7, D68)', async () => {
+    const bodies: Record<string, unknown>[] = [];
+    useServer((config) => {
+      if (config.url === '/manage/members' && config.method === 'get') return { data: page([]) };
+      if (config.url === '/manage/membership-plans') return { data: plans };
+      if (config.url === '/manage/members' && config.method === 'post') {
+        const sent = JSON.parse(config.data as string) as Record<string, unknown>;
+        bodies.push(sent);
+        if (!sent.confirmDuplicatePhone) {
+          return {
+            status: 409,
+            data: {
+              success: false,
+              errorCode: 'PHONE_IN_USE',
+              message: 'This phone number already belongs to a member of this gym. Add anyway?',
+              fieldErrors: [{ field: 'phone', message: 'Already used by another member of this gym' }],
+              data: { members: [{ id: 42, memberCode: 'GYM0007-M0042', fullName: 'Rahul Sharma', branchId: 11, status: 'ACTIVE' }], inOtherBranch: true },
+            },
+          };
+        }
+        return { status: 201, data: { id: 56, fullName: 'Ravi Kumar', memberCode: 'GYM0007-M0056' } };
+      }
+      return undefined;
+    });
+    renderStaff('BRANCH_ADMIN', '/branch/members/new');
+    const sheet = await screen.findByRole('dialog', {}, LONG);
+    fill(sheet);
+    await choosePlan(sheet);
+    fireEvent.click(within(sheet).getByRole('button', { name: 'Add member' }));
+
+    const notice = await within(sheet).findByRole('alert', {}, LONG);
+    expect(within(notice).getByText('This phone number is already in use')).toBeInTheDocument();
+    expect(within(notice).getByRole('link', { name: 'Rahul Sharma' })).toHaveAttribute('href', '/branch/members/42');
+    expect(within(notice).getByText('(GYM0007-M0042)')).toBeInTheDocument();
+    expect(within(notice).getByText('Also used in another branch of this gym')).toBeInTheDocument();
+    fireEvent.click(await within(notice).findByRole('button', { name: 'Save anyway' }));
+
+    await waitFor(() => expect(bodies).toHaveLength(2));
+    expect(bodies[0]).not.toHaveProperty('confirmDuplicatePhone');
+    expect(bodies[1]).toMatchObject({ phone: '9876543210', confirmDuplicatePhone: true });
   });
 
   it('requires a plan, and maps the server membership errors onto the fields (#3, D65)', async () => {

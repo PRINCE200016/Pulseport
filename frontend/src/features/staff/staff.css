@@ -323,3 +323,12 @@ a.pp-staff-card__title { text-decoration: none; }
 .pp-renew-same > div { display: flex; justify-content: space-between; gap: 12px; }
 .pp-renew-same dt { color: var(--pp-text-secondary); }
 .pp-renew-same dd { margin: 0; font-weight: 600; text-align: right; overflow-wrap: anywhere; }
+
+/* Phone used by other members (#7): a warning, saving stays possible */
+.pp-phone-in-use { display: grid; gap: 8px; justify-items: start; padding: 12px 16px; border-radius: var(--pp-radius-md); background: var(--pp-warning-soft); border-left: 3px solid var(--pp-warning); color: var(--pp-text); }
+.pp-phone-in-use p { margin: 0; }
+.pp-phone-in-use__title { font-weight: 600; }
+.pp-phone-in-use--compact { padding: 8px 12px; font-size: 14px; }
+.pp-phone-match { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; overflow-wrap: anywhere; }
+.pp-import-check { display: grid; gap: 8px; margin-bottom: 12px; }
+.pp-import-check p { margin: 0; }

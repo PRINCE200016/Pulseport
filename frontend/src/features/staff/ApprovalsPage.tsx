@@ -13,6 +13,7 @@ import { useUrlState } from '../../hooks/useUrlState';
 import { useAuthStore } from '../../store/authStore';
 import { formatRelative, toDate } from '../../utils/format';
 import { invalidateStaff, staffKeys, useStaff, type PendingMember } from './api';
+import { PhoneMatchList, type PhoneMatch } from './PhoneInUse';
 import { BranchScope, PhoneLink } from './components';
 import './staff.css';
 
@@ -143,6 +144,8 @@ const ApprovalCard = ({ item, showBranch, search, onReject }: { item: PendingMem
   const facts = [item.gender ? t(`staff.gender.${item.gender}`) : null, age != null ? t('staff.approvals.age', { count: age }) : null]
     .filter(Boolean)
     .join(' · ');
+  // phoneMatch (D68) is newer than docs/openapi.json
+  const phoneMatch = (item as PendingMember & { phoneMatch?: PhoneMatch | null }).phoneMatch ?? null;
   return (
     <article className="pp-surface pp-staff-card" aria-label={item.fullName}>
       <div className="pp-staff-card__top">
@@ -154,6 +157,12 @@ const ApprovalCard = ({ item, showBranch, search, onReject }: { item: PendingMem
       <p className="pp-staff-card__meta">
         <PhoneLink phone={item.phone} />
       </p>
+      {/* D68: a phone other members use is a warning only; self-registration is never blocked */}
+      {phoneMatch && (
+        <div className="pp-phone-in-use pp-phone-in-use--compact" role="note">
+          <PhoneMatchList match={phoneMatch} prefix="alsoUsedBy" />
+        </div>
+      )}
       <p className="pp-staff-card__meta pp-staff-truncate" title={item.email}>
         {item.email}
       </p>

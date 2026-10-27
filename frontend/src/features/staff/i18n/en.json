@@ -264,7 +264,19 @@
       "rejectedRows": "Rejected rows",
       "row": "Row {{row}}",
       "downloadRejected": "Download rejected rows",
-      "errorFileHint": "Available for 1 hour."
+      "errorFileHint": "Available for 1 hour.",
+      "check": "Check file",
+      "checking": "Checking…",
+      "checkTitle": "Check before importing",
+      "checkCounts": "{{importable}} of {{total}} rows can be imported",
+      "checkRejected_one": "{{count}} row has a problem and will be skipped:",
+      "checkRejected_other": "{{count}} rows have problems and will be skipped:",
+      "slotsLeft": "Your plan has room for {{count}} more members; rows after that are skipped.",
+      "phoneWarnings_one": "{{count}} row has a phone number another member already uses:",
+      "phoneWarnings_other": "{{count}} rows have a phone number other members already use:",
+      "sameAsRow": "Same phone as row {{row}}",
+      "importShared": "Import these too (families often share a phone)",
+      "importNow": "Import members"
     },
     "qr": {
       "title": "QR poster",
@@ -910,6 +922,14 @@
       "owner": "Create a membership plan for this branch first; members are always added with a plan.",
       "branch": "There is no membership plan for this branch yet. Ask the gym owner to create one.",
       "create": "Create a plan"
+    },
+    "phoneInUse": {
+      "title": "This phone number is already in use",
+      "usedBy": "Already used by",
+      "alsoUsedBy": "Phone also used by",
+      "otherBranch": "Also used in another branch of this gym",
+      "body": "Families often share a phone. Save anyway if this is right.",
+      "saveAnyway": "Save anyway"
     }
   }
 }

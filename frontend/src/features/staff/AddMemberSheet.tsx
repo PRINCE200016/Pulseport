@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -16,6 +16,7 @@ import { addDays, invalidateStaff, useOwnerBranches, usePlans, useStaff, type Me
 import { usePlanLimitModal } from './components';
 import { endDateFor, planOptions, ReadOnlyEnd } from './RenewSheet';
 import { NoPlansCard, PaymentFields, usePlanPricePrefill } from './MembershipFields';
+import { phoneConflict, PhoneInUseNotice, type PhoneMatch } from './PhoneInUse';
 import './staff.css';
 
 const makeSchema = (t: TFunction, isOwner: boolean) =>
@@ -70,7 +71,9 @@ export const AddMemberSheet = () => {
       amount: null,
     },
   });
-  const [branchId, planId, startDate] = useWatch({ control, name: ['branchId', 'planId', 'startDate'] });
+  const [branchId, planId, startDate, phone] = useWatch({ control, name: ['branchId', 'planId', 'startDate', 'phone'] });
+  // The phone another member uses (#7): shown until the phone changes or staff save anyway
+  const [conflict, setConflict] = useState<{ match: PhoneMatch; phone: string } | null>(null);
   // A Branch Admin's plan list is already scoped to their branch
   const plans = usePlans(branchId ?? undefined, !isOwner || branchId != null);
   const end = endDateFor(startDate || today, plans.data?.items.find((p) => p.id === planId));
@@ -78,16 +81,20 @@ export const AddMemberSheet = () => {
   const noPlans = plans.isSuccess && !plans.data.items.length;
 
   const save = useMutation({
-    mutationFn: (v: AddValues) =>
+    mutationFn: (v: AddValues & { confirmDuplicatePhone?: boolean }) =>
       http.post<MemberDetail>('/manage/members', {
-        fullName: v.fullName.trim(),
-        phone: v.phone.trim(),
-        email: v.email.trim(),
-        gender: v.gender ?? undefined,
-        dateOfBirth: v.dateOfBirth ?? undefined,
-        branchId: v.branchId ?? undefined,
-        membership: { planId: v.planId, startDate: v.startDate || undefined, amount: v.amount ?? undefined },
-      } satisfies Schemas['CreateMemberRequest']),
+        ...({
+          fullName: v.fullName.trim(),
+          phone: v.phone.trim(),
+          email: v.email.trim(),
+          gender: v.gender ?? undefined,
+          dateOfBirth: v.dateOfBirth ?? undefined,
+          branchId: v.branchId ?? undefined,
+          membership: { planId: v.planId, startDate: v.startDate || undefined, amount: v.amount ?? undefined },
+        } satisfies Schemas['CreateMemberRequest']),
+        // D68, newer than docs/openapi.json
+        ...(v.confirmDuplicatePhone ? { confirmDuplicatePhone: true } : {}),
+      }),
     onSuccess: (member) => {
       if (fromEnquiry) {
         void http
@@ -98,7 +105,9 @@ export const AddMemberSheet = () => {
       void message.success(t('staff.add.done', { name: member.fullName, code: member.memberCode }), 2.5);
       invalidateStaff(client);
     },
-    onError: (error) => {
+    onError: (error, v) => {
+      const match = phoneConflict(error);
+      if (match) return setConflict({ match, phone: v.phone.trim() });
       const apiError = applyServerErrors(error, setError, {
         toastOther: false,
         fieldMap: { membership: 'planId', 'membership.planId': 'planId', 'membership.startDate': 'startDate', 'membership.amount': 'amount' },
@@ -112,6 +121,7 @@ export const AddMemberSheet = () => {
     if (save.data) navigate(`${base}/members/${save.data.id}`);
   }, [save.data]);
   const submit = handleSubmit((v) => save.mutate(v));
+  const saveAnyway = handleSubmit((v) => save.mutate({ ...v, confirmDuplicatePhone: true }));
   const activeBranches = (branches.data?.items ?? []).filter((b) => b.status === 'ACTIVE');
 
   return (
@@ -139,6 +149,7 @@ export const AddMemberSheet = () => {
         )}
         <TextField control={control} name="fullName" label={t('staff.edit.name')} autoComplete="off" maxLength={120} />
         <TextField control={control} name="phone" label={t('staff.members.phone')} type="tel" inputMode="numeric" autoComplete="off" spellCheck={false} maxLength={10} />
+        {conflict && conflict.phone === phone?.trim() && <PhoneInUseNotice match={conflict.match} onConfirm={saveAnyway} loading={save.isPending && !!save.variables?.confirmDuplicatePhone} />}
         <TextField control={control} name="email" label={t('staff.add.email')} hint={t('staff.add.emailHint')} type="email" inputMode="email" autoComplete="off" spellCheck={false} />
         <SelectField
           control={control}
