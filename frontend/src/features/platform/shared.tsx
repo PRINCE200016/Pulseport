@@ -1,10 +1,9 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useBlocker } from 'react-router-dom';
-import { App, Button, DatePicker, Select, Switch } from 'antd';
+import { App, Button, Select, Switch } from 'antd';
 import { MoreOutlined } from '@ant-design/icons';
 import { Controller, type Control, type FieldPath, type FieldValues } from 'react-hook-form';
 import { useQuery } from '@tanstack/react-query';
-import dayjs from 'dayjs';
 import { useTranslation } from 'react-i18next';
 import { Sheet } from '../../components/Sheet';
 import { FieldShell } from '../../components/form/form';
@@ -12,6 +11,7 @@ import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 import { formatCurrency, formatDateTime, formatNumber, NBSP } from '../../utils/format';
 import { api, keys, type GymDetail, type GymStatus, type Plan } from './api';
 import './platform.css';
+import { DateInput } from '../../components/form/DateInput';
 
 /** Key/value list for detail sections. Empty values render "-". */
 export const Kv = ({ items }: { items: [string, ReactNode][] }) => (
@@ -216,13 +216,5 @@ export const GymPicker = ({ value, onChange, label }: { value: string; onChange:
 };
 
 export const DateFilter = ({ value, onChange, label }: { value: string; onChange: (v: string) => void; label: string }) => (
-  <DatePicker
-    className="pp-filter-select"
-    value={value ? dayjs(value) : null}
-    onChange={(d) => onChange(d ? d.format('YYYY-MM-DD') : '')}
-    format="DD MMM YYYY"
-    inputReadOnly
-    aria-label={label}
-    placeholder={label}
-  />
+  <DateInput className="pp-filter-select" value={value || null} onChange={(d) => onChange(d ?? '')} ariaLabel={label} />
 );

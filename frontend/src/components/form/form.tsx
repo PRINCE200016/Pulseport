@@ -6,8 +6,8 @@ import {
   type FieldValues,
   type UseFormSetError,
 } from 'react-hook-form';
-import { Checkbox, DatePicker, Input, InputNumber, Segmented, Select } from 'antd';
-import dayjs from 'dayjs';
+import { Checkbox, Input, InputNumber, Segmented, Select } from 'antd';
+import { BirthDateSelects, DateInput } from './DateInput';
 import i18n from '../../i18n/i18n';
 import { toApiError, type ApiError } from '../../api/errors';
 import { toast } from '../../app/navigation';
@@ -260,7 +260,10 @@ export const SegmentedField = <T extends FieldValues>({
   />
 );
 
-/** Value is an ISO date string ("YYYY-MM-DD"), the form the API uses. */
+/**
+ * Value is an ISO date string ("YYYY-MM-DD"), the form the API uses. On phones it is the phone's own
+ * date picker, which never runs off the screen (Bug A); larger screens keep the calendar popup.
+ */
 export const DateField = <T extends FieldValues>({
   control,
   name,
@@ -277,21 +280,32 @@ export const DateField = <T extends FieldValues>({
     render={({ field, fieldState }) => (
       <FieldShell label={label} hint={hint} error={fieldState.error?.message} required={required}>
         {({ inputId, describedBy, invalid }) => (
-          <DatePicker
+          <DateInput
             id={inputId}
-            className="pp-date-input"
-            value={field.value ? dayjs(field.value) : null}
-            onChange={(value) => field.onChange(value ? value.format('YYYY-MM-DD') : null)}
+            value={field.value}
+            onChange={field.onChange}
             onBlur={field.onBlur}
-            format="DD MMM YYYY"
-            inputReadOnly
             disabled={disabled}
-            minDate={minDate ? dayjs(minDate) : undefined}
-            maxDate={maxDate ? dayjs(maxDate) : undefined}
-            status={invalid ? 'error' : undefined}
-            aria-invalid={invalid}
-            aria-describedby={describedBy}
+            min={minDate}
+            max={maxDate}
+            invalid={invalid}
+            describedBy={describedBy}
           />
+        )}
+      </FieldShell>
+    )}
+  />
+);
+
+/** Date of birth as Day / Month / Year (Bug A); the value is "YYYY-MM-DD" or null. */
+export const BirthDateField = <T extends FieldValues>({ control, name, label, hint, required, disabled }: BaseFieldProps<T>) => (
+  <Controller
+    control={control}
+    name={name}
+    render={({ field, fieldState }) => (
+      <FieldShell label={label} hint={hint} error={fieldState.error?.message} required={required}>
+        {({ inputId, describedBy, invalid }) => (
+          <BirthDateSelects id={inputId} value={field.value} onChange={field.onChange} invalid={invalid} describedBy={describedBy} disabled={disabled} />
         )}
       </FieldShell>
     )}

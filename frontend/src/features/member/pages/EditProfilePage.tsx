@@ -12,8 +12,8 @@ import { toast } from '../../../app/navigation';
 import { PageHeader, PageSkeleton } from '../../../components/ui/Page';
 import { QueryError } from '../../../components/ui/state';
 import { StickyActionBar } from '../../../components/ui/controls';
-import { applyServerErrors, DateField, FieldShell, NumberField, SegmentedField, SelectField, TextField } from '../../../components/form/form';
-import { isoToday } from '../../../utils/format';
+import { applyServerErrors, BirthDateField, FieldShell, NumberField, SegmentedField, SelectField, TextField } from '../../../components/form/form';
+
 import { meKeys, useProfile, type MeProfileDto } from '../api';
 import { SaveButton } from '../components/SaveButton';
 import { useLeaveGuard } from '../hooks';
@@ -101,7 +101,7 @@ const EditForm = ({ profile }: { profile: MeProfileDto }) => {
           { value: 'OTHER', label: t('member.gender.OTHER') },
         ]}
       />
-      <DateField control={form.control} name="dateOfBirth" label={t('member.edit.dob')} required={false} maxDate={isoToday()} />
+      <BirthDateField control={form.control} name="dateOfBirth" label={t('member.edit.dob')} required={false} />
       <NumberField control={form.control} name="heightCm" label={t('member.edit.height')} required={false} min={50} max={260} step={0.5} decimal suffix="cm" />
       <SelectField
         control={form.control}

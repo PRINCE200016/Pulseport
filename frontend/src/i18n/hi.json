@@ -283,7 +283,10 @@
     "invalidEmail": "सही ईमेल पता लिखें।",
     "invalidPhone": "10 अंकों का मोबाइल नंबर लिखें।",
     "passwordLength": "8-72 अक्षर इस्तेमाल करें।",
-    "passwordsDiffer": "दोनों पासवर्ड एक जैसे नहीं हैं।"
+    "passwordsDiffer": "दोनों पासवर्ड एक जैसे नहीं हैं।",
+    "day": "दिन",
+    "month": "महीना",
+    "year": "साल"
   },
   "pulsy": {
     "title": "Pulsy",

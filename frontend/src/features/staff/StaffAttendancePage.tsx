@@ -4,7 +4,7 @@ import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import dayjs from 'dayjs';
-import { App, Button, DatePicker, Dropdown, Segmented } from 'antd';
+import { App, Button, Dropdown, Segmented } from 'antd';
 import { DownOutlined, PlusOutlined } from '@ant-design/icons';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -22,6 +22,7 @@ import { formatCurrency, formatDay, formatNumber, isoToday } from '../../utils/f
 import { useOwnerBranches, useStaff } from './api';
 import { BranchScope } from './components';
 import './staff.css';
+import { DateInput } from '../../components/form/DateInput';
 
 export type StaffMember = Schemas['StaffMemberDto'];
 type StaffDay = Schemas['StaffDayDto'];
@@ -182,16 +183,7 @@ const MonthPicker = ({ id, month, onChange }: { id: string; month: string; onCha
       <label className="pp-field__label" htmlFor={id}>
         {t('staff.staffAttendance.month')}
       </label>
-      <DatePicker
-        id={id}
-        picker="month"
-        value={dayjs(`${month}-01`)}
-        allowClear={false}
-        inputReadOnly
-        maxDate={dayjs()}
-        format="MMM YYYY"
-        onChange={(v) => v && onChange(v.format('YYYY-MM'))}
-      />
+      <DateInput id={id} picker="month" value={month} allowClear={false} max={dayjs().format('YYYY-MM')} onChange={(v) => v && onChange(v)} />
     </div>
   );
 };

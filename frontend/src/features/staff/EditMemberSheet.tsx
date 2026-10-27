@@ -8,8 +8,8 @@ import { useTranslation } from 'react-i18next';
 import { http, type Schemas } from '../../api/http';
 import { ResponsiveSheet } from '../../components/ui/controls';
 import { PageSkeleton } from '../../components/ui/Page';
-import { applyServerErrors, DateField, SelectField, TextField } from '../../components/form/form';
-import { isoToday } from '../../utils/format';
+import { applyServerErrors, BirthDateField, SelectField, TextField } from '../../components/form/form';
+
 import { invalidateStaff, useMember, useStaff, type MemberDetail } from './api';
 import './staff.css';
 
@@ -93,7 +93,7 @@ const EditForm = ({ member, onClose }: { member: MemberDetail; onClose: () => vo
           required={false}
           options={(['MALE', 'FEMALE', 'OTHER'] as const).map((g) => ({ value: g, label: t(`staff.gender.${g}`) }))}
         />
-        <DateField control={control} name="dateOfBirth" label={t('staff.member.dob')} required={false} maxDate={isoToday()} />
+        <BirthDateField control={control} name="dateOfBirth" label={t('staff.member.dob')} required={false} />
         <TextField
           control={control}
           name="emergencyContact"

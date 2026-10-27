@@ -4,7 +4,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import dayjs from 'dayjs';
-import { App, Button, DatePicker, Segmented } from 'antd';
+import { App, Button, Segmented } from 'antd';
 import { PlusOutlined } from '@ant-design/icons';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -21,6 +21,7 @@ import { formatCurrency, formatNumber } from '../../utils/format';
 import { useOwnerBranches, useStaff } from './api';
 import { BranchScope } from './components';
 import './staff.css';
+import { DateInput } from '../../components/form/DateInput';
 
 export type Trainer = Schemas['TrainerDto'];
 export type PtPackage = Schemas['PtPackageDto'];
@@ -162,16 +163,7 @@ const TrainerSummary = ({ branchId }: { branchId: string }) => {
         <label className="pp-field__label" htmlFor="pp-training-month">
           {t('staff.training.month')}
         </label>
-        <DatePicker
-          id="pp-training-month"
-          picker="month"
-          value={dayjs(`${month}-01`)}
-          allowClear={false}
-          inputReadOnly
-          maxDate={dayjs()}
-          format="MMM YYYY"
-          onChange={(v) => v && setMonth(v.format('YYYY-MM'))}
-        />
+        <DateInput id="pp-training-month" picker="month" value={month} allowClear={false} max={dayjs().format('YYYY-MM')} onChange={(v) => v && setMonth(v)} />
       </div>
       {query.isLoading ? (
         <PageSkeleton variant="dashboard" />

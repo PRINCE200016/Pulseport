@@ -10,7 +10,7 @@ import { useTranslation } from 'react-i18next';
 import { http, type Schemas } from '../../api/http';
 import { ResponsiveSheet } from '../../components/ui/controls';
 import { Section } from '../../components/ui/Page';
-import { applyServerErrors, DateField, SelectField, TextField } from '../../components/form/form';
+import { applyServerErrors, BirthDateField, DateField, SelectField, TextField } from '../../components/form/form';
 import { isoToday } from '../../utils/format';
 import { addDays, invalidateStaff, useOwnerBranches, usePlans, useStaff, type MemberDetail } from './api';
 import { usePlanLimitModal } from './components';
@@ -147,7 +147,7 @@ export const AddMemberSheet = () => {
           required={false}
           options={(['MALE', 'FEMALE', 'OTHER'] as const).map((g) => ({ value: g, label: t(`staff.gender.${g}`) }))}
         />
-        <DateField control={control} name="dateOfBirth" label={t('staff.member.dob')} required={false} maxDate={today} />
+        <BirthDateField control={control} name="dateOfBirth" label={t('staff.member.dob')} required={false} />
         <Section title={t('staff.add.planGroup')}>
           {noPlans ? (
             <NoPlansCard />
