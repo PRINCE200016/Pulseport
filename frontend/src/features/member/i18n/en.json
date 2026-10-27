@@ -567,6 +567,26 @@
       "title": "Your membership has ended",
       "body": "Contact your gym to renew. Your history stays safe.",
       "see": "See membership"
+    },
+    "syncCheck": {
+      "run": "Check what syncs",
+      "failed": "Could not check Health Connect. Try again.",
+      "allowed": "Allowed",
+      "notAllowed": "Not allowed",
+      "found_one": "Found on {{count}} of the last {{days}} days",
+      "found_other": "Found on {{count}} of the last {{days}} days",
+      "readFailed": "Your phone could not be read because one permission is missing. Allow all of them to sync.",
+      "allow": "Allow",
+      "noData": "Nothing in Health Connect for: {{types}}. Turn on Health Connect sync in the app that records it (Samsung Health, Fitbit, Zepp, Mi Fitness…).",
+      "allGood": "Everything is allowed and arriving from Health Connect.",
+      "short": {
+        "steps": "steps",
+        "sleep": "sleep",
+        "heartRate": "resting heart rate",
+        "calories": "active calories",
+        "exercise": "exercise",
+        "weight": "weight"
+      }
     }
   }
 }

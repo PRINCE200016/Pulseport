@@ -601,3 +601,12 @@
 .pp-renew-nudge__offer { margin: 0; font-weight: 600; }
 .pp-renew-nudge__actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .pp-renew-nudge__actions .pp-button-link { display: inline-flex; align-items: center; gap: 6px; min-height: var(--pp-touch); }
+
+/* Check what syncs (D74): one row per data type */
+.pp-sync-check { display: grid; gap: 8px; justify-items: start; margin-top: 12px; }
+.pp-sync-check__result { display: grid; gap: 8px; justify-items: start; width: 100%; }
+.pp-sync-check__result p { margin: 0; }
+.pp-sync-check__rows { margin: 0; padding: 0; list-style: none; width: 100%; display: grid; gap: 6px; }
+.pp-sync-check__row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; font-size: 14px; }
+.pp-sync-check__state { color: var(--pp-warning); }
+.pp-sync-check__state--ok { color: var(--pp-success); }

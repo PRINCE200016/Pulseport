@@ -9,6 +9,7 @@ import { Section } from '../../../components/ui/Page';
 import { formatRelative } from '../../../utils/format';
 import { healthSyncKey, syncFromPhone, useHealthSyncStatus } from '../../../native/healthSync';
 import { isNativeApp, PulseHealth } from '../../../native/pulseHealth';
+import { SyncCheck } from './SyncCheck';
 
 type DeviceDto = Schemas['HealthSyncDeviceDto'];
 
@@ -115,6 +116,7 @@ export const PhoneSyncSection = ({ consent }: { consent: boolean }) => {
             </Button>
           )}
         </div>
+        {native && s.enabled && <SyncCheck />}
       </div>
       <Modal
         open={explain}
