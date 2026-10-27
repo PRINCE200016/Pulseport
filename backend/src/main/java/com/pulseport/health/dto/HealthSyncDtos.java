@@ -51,9 +51,18 @@ public final class HealthSyncDtos {
             @NotNull OffsetDateTime start,
             @NotNull OffsetDateTime end) {}
 
+    /**
+     * keptManual (D74): the days and fields where the phone had a different value but the member's own
+     * entry was kept (the phone never overwrites what the member typed); empty when none. Not stored.
+     */
     @Schema(name = "HealthSyncResultDto")
     public record SyncResult(int daysApplied, int daysSkipped, int stepsUpdated, int sleepUpdated, int weightsUpdated,
-                             int workoutsAdded, Instant lastSyncAt) {}
+                             int workoutsAdded, Instant lastSyncAt, List<KeptManual> keptManual) {}
+
+    public enum KeptField { STEPS, SLEEP, WEIGHT }
+
+    @Schema(name = "HealthSyncKeptManual")
+    public record KeptManual(LocalDate date, KeptField field) {}
 
     /** available: the gym's plan has HEALTH_SYNC; enabled: a phone is set up to sync. */
     @Schema(name = "HealthSyncStatusDto")

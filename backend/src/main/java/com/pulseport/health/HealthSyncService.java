@@ -7,6 +7,8 @@ import com.pulseport.common.ErrorCode;
 import com.pulseport.gym.PlanFeatureGuard;
 import com.pulseport.health.dto.HealthSyncDtos.DeviceDto;
 import com.pulseport.health.dto.HealthSyncDtos.DeviceRequest;
+import com.pulseport.health.dto.HealthSyncDtos.KeptField;
+import com.pulseport.health.dto.HealthSyncDtos.KeptManual;
 import com.pulseport.health.dto.HealthSyncDtos.StatusDto;
 import com.pulseport.health.dto.HealthSyncDtos.SyncDay;
 import com.pulseport.health.dto.HealthSyncDtos.SyncExercise;
@@ -31,6 +33,7 @@ import java.time.LocalDate;
 import java.util.Base64;
 import java.util.Comparator;
 import java.util.HexFormat;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -150,7 +153,7 @@ public class HealthSyncService {
             }
             counts.applied++;
             applyDay(member, day, counts);
-            if (day.weightKg() != null && applyWeight(member, day.date(), day.weightKg())) {
+            if (day.weightKg() != null && applyWeight(member, day.date(), day.weightKg(), counts)) {
                 counts.weights++;
                 if (earliestWeight == null) earliestWeight = day.date();
             }
@@ -169,7 +172,8 @@ public class HealthSyncService {
         streakEngine.refresh(member, today);
         Instant now = Instant.now(clock);
         device.setLastSyncAt(now);
-        return new SyncResult(counts.applied, counts.skipped, counts.steps, counts.sleep, counts.weights, counts.workouts, now);
+        return new SyncResult(counts.applied, counts.skipped, counts.steps, counts.sleep, counts.weights, counts.workouts, now,
+                List.copyOf(counts.keptManual));
     }
 
     private void applyDay(User member, SyncDay day, Counts counts) {
@@ -182,11 +186,18 @@ public class HealthSyncService {
                     .logDate(day.date()).source(LogSource.MOBILE_APP).createdAt(Instant.now(clock)).build();
         }
         boolean changed = false;
+        if (day.steps() != null && !fillable(log.getSteps(), log.getStepsSource()) && !Objects.equals(log.getSteps(), day.steps())) {
+            counts.kept(day.date(), KeptField.STEPS);
+        }
         if (day.steps() != null && fillable(log.getSteps(), log.getStepsSource()) && !Objects.equals(log.getSteps(), day.steps())) {
             log.setSteps(day.steps());
             log.setStepsSource(LogSource.MOBILE_APP);
             counts.steps++;
             changed = true;
+        }
+        if (hasSleep && !fillable(log.getSleepMinutes(), log.getSleepSource())
+                && (day.sleepMinutes() == null || !Objects.equals(log.getSleepMinutes(), day.sleepMinutes()))) {
+            counts.kept(day.date(), KeptField.SLEEP);
         }
         if (hasSleep && fillable(log.getSleepMinutes(), log.getSleepSource())) {
             Instant start = day.sleepStart() == null ? null : day.sleepStart().toInstant();
@@ -226,9 +237,12 @@ public class HealthSyncService {
     }
 
     /** @return true when the phone's weight was stored */
-    private boolean applyWeight(User member, LocalDate date, BigDecimal kg) {
+    private boolean applyWeight(User member, LocalDate date, BigDecimal kg, Counts counts) {
         BigDecimal value = kg.setScale(1, java.math.RoundingMode.HALF_UP);
         WeightLog weight = weightRepository.findByMemberIdAndLogDate(member.getId(), date).orElse(null);
+        if (weight != null && weight.getSource() != LogSource.MOBILE_APP && weight.getWeightKg().compareTo(value) != 0) {
+            counts.kept(date, KeptField.WEIGHT);
+        }
         if (weight != null && (weight.getSource() != LogSource.MOBILE_APP || weight.getWeightKg().compareTo(value) == 0)) return false;
         if (weight == null) {
             weight = WeightLog.builder().gymId(member.getGymId()).branchId(member.getBranchId()).memberId(member.getId())
@@ -295,5 +309,10 @@ public class HealthSyncService {
         int sleep;
         int weights;
         int workouts;
+        final List<KeptManual> keptManual = new ArrayList<>();
+
+        void kept(LocalDate date, KeptField field) {
+            keptManual.add(new KeptManual(date, field));
+        }
     }
 }

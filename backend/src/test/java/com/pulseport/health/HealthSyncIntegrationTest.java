@@ -118,7 +118,13 @@ class HealthSyncIntegrationTest extends IntegrationTestSupport {
         mockMvc.perform(put("/api/v1/me/logs/daily/{date}", today).header("Authorization", token)
                 .contentType(MediaType.APPLICATION_JSON).content("{\"steps\": 5000, \"waterGlasses\": 6}")).andExpect(status().isOk());
         deviceSync(device, day(today, "\"steps\": 9000, \"sleepMinutes\": 400")).andExpect(jsonPath("$.data.stepsUpdated").value(0))
-                .andExpect(jsonPath("$.data.sleepUpdated").value(1));
+                .andExpect(jsonPath("$.data.sleepUpdated").value(1))
+                // D74: the kept typed steps are reported, the filled sleep is not
+                .andExpect(jsonPath("$.data.keptManual.length()").value(1))
+                .andExpect(jsonPath("$.data.keptManual[0].date").value(today.toString()))
+                .andExpect(jsonPath("$.data.keptManual[0].field").value("STEPS"));
+        // The same value as typed is no conflict
+        deviceSync(device, day(today, "\"steps\": 5000")).andExpect(jsonPath("$.data.keptManual").isEmpty());
         DailyHealthLog log = dailyRepository.findByMemberIdAndLogDate(member.getId(), today).orElseThrow();
         assertThat(log.getSteps()).isEqualTo(5000);
         assertThat(log.getWaterGlasses()).isEqualTo((short) 6);
@@ -131,7 +137,8 @@ class HealthSyncIntegrationTest extends IntegrationTestSupport {
         // A typed weight is kept
         mockMvc.perform(post("/api/v1/me/weights").header("Authorization", token).contentType(MediaType.APPLICATION_JSON)
                 .content("{\"date\": \"%s\", \"weightKg\": 70.0}".formatted(today))).andExpect(status().isOk());
-        deviceSync(device, day(today, "\"weightKg\": 75")).andExpect(jsonPath("$.data.weightsUpdated").value(0));
+        deviceSync(device, day(today, "\"weightKg\": 75")).andExpect(jsonPath("$.data.weightsUpdated").value(0))
+                .andExpect(jsonPath("$.data.keptManual[0].field").value("WEIGHT"));
     }
 
     @Test
