@@ -40,6 +40,7 @@ describe('RouteError', () => {
     fireEvent.click(screen.getByText('Technical details'));
     expect(screen.getByText(/TypeError: n is not a function/)).toBeInTheDocument();
     expect(screen.getByText(/Screen: \/app\/x/)).toBeInTheDocument();
+    expect(screen.getByText(/Build: \w+/)).toBeInTheDocument();
   });
 
   it('catches a cleanup that is not a function when the screen unmounts', async () => {

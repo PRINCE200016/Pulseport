@@ -9,6 +9,12 @@ const CHUNK_ERROR = /Failed to fetch dynamically imported module|Importing a mod
 const RELOAD_KEY = 'pp-chunk-reload-at';
 const RELOAD_GAP_MS = 30_000;
 
+/** The commit and the main bundle this page runs: an old bundle here means a stale cache. */
+const buildInfo = () => {
+  const bundle = document.querySelector<HTMLScriptElement>('script[type="module"][src*="/assets/index-"]')?.src.split('/').pop();
+  return `Build: ${__BUILD_ID__}${bundle ? ` (${bundle})` : ''}`;
+};
+
 const describe = (error: unknown) => {
   if (isRouteErrorResponse(error)) return { message: `${error.status} ${error.statusText}`, stack: '' };
   if (error instanceof Error) return { message: `${error.name}: ${error.message}`, stack: error.stack ?? '' };
@@ -49,6 +55,7 @@ export const RouteError = () => {
     message,
     stack.split('\n').slice(1, 9).join('\n'),
     `Screen: ${path}${location.search}`,
+    buildInfo(),
     `Browser: ${navigator.userAgent}`,
     `Time: ${new Date().toISOString()}`,
   ]
