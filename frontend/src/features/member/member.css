@@ -610,3 +610,16 @@
 .pp-sync-check__row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; font-size: 14px; }
 .pp-sync-check__state { color: var(--pp-warning); }
 .pp-sync-check__state--ok { color: var(--pp-success); }
+
+/* App permissions setup (D75) */
+.pp-setup-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+.pp-setup-card { display: grid; gap: 8px; justify-items: start; }
+.pp-setup-card p { margin: 0; }
+.pp-setup-card__head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; width: 100%; }
+.pp-setup-card__icon { font-size: 20px; color: var(--pp-primary); }
+.pp-setup-card__title { margin: 0; font-size: 16px; font-weight: 600; flex: 1 1 auto; min-width: 0; }
+.pp-setup-card__steps { color: var(--pp-text); }
+.pp-setup-actions { display: flex; gap: 8px; margin-top: 16px; }
+.pp-setup-actions > .ant-btn { flex: 1; }
+.pp-setup-banner { display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 16px; border-radius: var(--pp-radius-lg); background: var(--pp-info-soft); border-left: 3px solid var(--pp-info); }
+.pp-setup-banner__link { flex: 1; min-width: 0; color: var(--pp-text); font-weight: 600; min-height: var(--pp-touch); display: flex; align-items: center; }

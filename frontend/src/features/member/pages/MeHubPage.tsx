@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Button } from 'antd';
 import {
   BellOutlined,
+  ControlOutlined,
   CopyOutlined,
   KeyOutlined,
   LogoutOutlined,
@@ -90,6 +91,7 @@ export const MeHubPage = () => {
           detail={unread > 0 ? t('member.me.unread', { count: unread }) : undefined}
         />
         <Row to="/app/me/settings" icon={<SettingOutlined />} label={t('member.me.settings')} />
+        <Row to="/app/setup" icon={<ControlOutlined />} label={t('member.setup.hubRow')} />
         <Row to="/app/me/password" icon={<KeyOutlined />} label={t('account.changePassword')} />
         <Row
           to="/app/me/data"

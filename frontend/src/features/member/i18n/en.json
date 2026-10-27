@@ -587,6 +587,41 @@
         "exercise": "exercise",
         "weight": "weight"
       }
+    },
+    "setup": {
+      "title": "Set up the app",
+      "intro": "Allow these once on this phone so every feature works. You can change them later.",
+      "nothing": "Nothing to set up on this device.",
+      "notNow": "Not now",
+      "continue": "Continue",
+      "allow": "Allow",
+      "hubRow": "App permissions",
+      "state": {
+        "allowed": "Allowed",
+        "notAllowed": "Not allowed",
+        "blocked": "Blocked",
+        "oldApp": "Not in this version"
+      },
+      "health": {
+        "title": "Health data",
+        "why": "Reads your steps, sleep and workouts from Health Connect so you do not have to type them."
+      },
+      "location": {
+        "title": "Location",
+        "why": "Your branch checks that you are at the gym when you punch in. Your location is checked once and never saved."
+      },
+      "blocked": {
+        "browser": "Location is blocked for this site. Tap the icon next to the address, open Site settings, set Location to Allow, then come back.",
+        "phone": "Open your phone Settings › Apps › SYNO › Permissions, allow it, then come back."
+      },
+      "oldApp": "This app version cannot use location. Punch in with the check-in QR at the desk (Scan QR), or update the app.",
+      "banner": "Finish setup for {{what}}",
+      "for": {
+        "health": "health sync",
+        "location": "punch-in"
+      },
+      "and": " and ",
+      "closeBanner": "Close"
     }
   }
 }

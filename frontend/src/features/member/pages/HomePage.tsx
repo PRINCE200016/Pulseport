@@ -16,6 +16,7 @@ import { StreakTrace } from '../components/StreakTrace';
 import { MetricChip, TodayPulse } from '../components/TodayPulse';
 import { MembershipAlert, type RenewNudge } from '../components/MembershipAlert';
 import { PunchCard } from '../components/PunchCard';
+import { SetupBanner } from '../setup/SetupBanner';
 import { FeatureTiles, MembershipEndedCard } from '../components/FeatureTiles';
 import { ConsentCard } from '../components/Consent';
 import { GlassIcon } from '../components/inputs';
@@ -98,6 +99,8 @@ export const HomePage = () => {
           <p className="pp-home__date">{formatDay(data.date)}</p>
         </header>
       </HeroBanner>
+
+      <SetupBanner />
 
       <PunchCard />
 
