@@ -20,6 +20,8 @@ import com.pulseport.member.dto.MeProfileDto;
 import com.pulseport.member.dto.MyMembershipDto;
 import com.pulseport.member.dto.MySettingsRequest;
 import com.pulseport.member.dto.UpdateMyProfileRequest;
+import com.pulseport.branding.GymPage;
+import com.pulseport.branding.GymPageRepository;
 import com.pulseport.membership.FreezeService;
 import com.pulseport.membership.MemberCoverage;
 import com.pulseport.membership.MemberMembership;
@@ -62,6 +64,7 @@ public class MeService {
     private final AccountStateCache accountStateCache;
     private final NotificationService notificationService;
     private final BuddyMessageService buddyMessages;
+    private final GymPageRepository gymPageRepository;
     private final Clock clock;
 
     @Transactional(readOnly = true)
@@ -171,16 +174,29 @@ public class MeService {
         MemberCoverage coverage = MemberCoverage.of(memberships, today);
         String planName = coverage.current() == null ? null
                 : membershipService.planNames(List.of(coverage.current().getPlanId())).get(coverage.current().getPlanId());
+        // Renew on the same plan (D66/D71): the latest non-cancelled membership's plan, if still offered
+        MembershipPlan renewPlan = memberships.stream().filter(m -> m.getStatus() != MembershipStatus.CANCELLED).findFirst()
+                .map(m -> membershipService.plan(m.getPlanId()))
+                .filter(p -> Boolean.TRUE.equals(p.getActive())).orElse(null);
         HomeDto.Membership membershipDto = new HomeDto.Membership(coverage.state(), coverage.paidUntil(),
                 coverage.current() == null ? null : ChronoUnit.DAYS.between(today, coverage.paidUntil()), planName,
-                coverage.state() != MembershipState.ACTIVE);
+                coverage.state() != MembershipState.ACTIVE, renewPlan == null ? null : renewPlan.getName(),
+                renewPlan == null ? null : renewPlan.getPrice());
 
         LocalDate lastLogged = dailyRepository.findLastLogDate(member.getId());
         int streak = StreakEngine.currentAsOf(profile.getCurrentStreak(), lastLogged, today);
         return new HomeDto(member.getId(), member.getFullName(), member.getUserCode(), gymName(member), branchName(member), today,
                 todayDto, goals(profile), Boolean.TRUE.equals(profile.getHealthDataConsent()), membershipDto,
                 (int) notificationService.unreadCount(member.getId()), streak,
-                buddyMessages.home(member, profile, today, log, workouts.size(), streak, lastLogged));
+                buddyMessages.home(member, profile, today, log, workouts.size(), streak, lastLogged), contact(member));
+    }
+
+    private HomeDto.Contact contact(User member) {
+        String branchPhone = member.getBranchId() == null ? null
+                : branchRepository.findById(member.getBranchId()).map(Branch::getPhone).orElse(null);
+        String phone = branchPhone != null ? branchPhone : gymRepository.findById(member.getGymId()).map(Gym::getPhone).orElse(null);
+        String whatsapp = gymPageRepository.findById(member.getGymId()).map(GymPage::getWhatsapp).orElse(null);
+        return new HomeDto.Contact(phone, whatsapp);
     }
 
     private MeProfileDto profileDto(User member, MemberProfile p) {
