@@ -43,3 +43,15 @@ CREATE TABLE workout_completions (
     CONSTRAINT uq_workout_completions_day UNIQUE (member_id, done_date)
 );
 CREATE INDEX idx_workout_completions_plan ON workout_completions (member_plan_id, done_date);
+
+-- D80: staff ID sign-in. Each Branch Admin has a unique staff ID made from the branch code
+-- (GYM0001-B02-M1); existing ones are numbered per branch in creation order. Email becomes optional
+-- for Branch Admins only (members and owners still need one; enforced by the request DTOs).
+ALTER TABLE users ADD COLUMN staff_code VARCHAR(30);
+UPDATE users u SET staff_code = b.branch_code || '-M' || x.rn
+FROM (SELECT id, ROW_NUMBER() OVER (PARTITION BY branch_id ORDER BY id) AS rn FROM users WHERE role = 'BRANCH_ADMIN') x,
+     branches b
+WHERE u.id = x.id AND b.id = u.branch_id AND b.branch_code IS NOT NULL;
+CREATE UNIQUE INDEX uq_users_staff_code ON users (staff_code);
+ALTER TABLE users ALTER COLUMN email DROP NOT NULL;
+ALTER TABLE users ADD CONSTRAINT chk_users_email_required CHECK (email IS NOT NULL OR role = 'BRANCH_ADMIN');

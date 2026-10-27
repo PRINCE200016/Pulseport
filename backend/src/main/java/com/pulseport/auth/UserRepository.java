@@ -20,6 +20,13 @@ public interface UserRepository extends JpaRepository<User, Long>, JpaSpecificat
 
     boolean existsByEmailIgnoreCase(String email);
 
+    /** Staff IDs are stored upper case (D80). */
+    Optional<User> findByStaffCode(String staffCode);
+
+    /** Staff IDs already used with this prefix, e.g. GYM0001-B02-M (D80; native: no tenant filters). */
+    @Query(value = "SELECT staff_code FROM users WHERE staff_code LIKE :prefix", nativeQuery = true)
+    java.util.List<String> findStaffCodesLike(@Param("prefix") String prefix);
+
     boolean existsByRole(Role role);
 
     Optional<User> findByReferralCode(String referralCode);

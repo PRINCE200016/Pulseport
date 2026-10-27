@@ -47,8 +47,13 @@ public class User {
     @Column(name = "full_name", nullable = false, length = 120)
     private String fullName;
 
-    @Column(name = "email", nullable = false, length = 160)
+    /** Null only for a Branch Admin created without one (D80). */
+    @Column(name = "email", length = 160)
     private String email;
+
+    /** Branch Admin staff ID for sign-in, e.g. GYM0001-B02-M1 (D80); null for other roles. */
+    @Column(name = "staff_code", unique = true, length = 30)
+    private String staffCode;
 
     @Column(name = "phone", length = 20)
     private String phone;

@@ -50,7 +50,7 @@ public class NotificationService {
         int inserted = notificationRepository.insertIfAbsent(recipient.getGymId(), recipient.getBranchId(), recipient.getId(),
                 type.name(), title, message, refKey, (withEmail ? Notification.Channel.BOTH : Notification.Channel.IN_APP).name(),
                 Instant.now(clock));
-        if (inserted == 1 && withEmail) {
+        if (inserted == 1 && withEmail && recipient.getEmail() != null) {
             String email = recipient.getEmail();
             afterCommit(() -> emailService.sendNotification(email, title, message));
         }

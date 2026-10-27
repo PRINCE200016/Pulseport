@@ -89,11 +89,11 @@ public class BranchAdminService {
 
     @Transactional
     @Audited(action = "BRANCH_ADMIN_CREATED", targetType = "USER", targetId = "#result.id()", gymId = "#result.gymId()",
-            details = "{branchId: #result.branchId(), email: #result.email()}")
+            details = "{branchId: #result.branchId(), email: #result.email(), staffCode: #result.staffCode()}")
     public BranchAdminDto create(CreateBranchAdminRequest request) {
         Branch branch = activeBranch(request.branchId());
-        String email = request.email().trim().toLowerCase();
-        if (userRepository.existsByEmailIgnoreCase(email)) {
+        String email = request.email() == null || request.email().isBlank() ? null : request.email().trim().toLowerCase();
+        if (email != null && userRepository.existsByEmailIgnoreCase(email)) {
             throw duplicateEmail();
         }
         String temporaryPassword = TemporaryPasswords.generate();
@@ -103,6 +103,7 @@ public class BranchAdminService {
                 .branchId(branch.getId())
                 .fullName(request.fullName().trim())
                 .email(email)
+                .staffCode(nextStaffCode(branch))
                 .phone(OwnerGymService.blankToNull(request.phone()))
                 .passwordHash(passwordEncoder.encode(temporaryPassword))
                 .status("ACTIVE")
@@ -117,7 +118,7 @@ public class BranchAdminService {
             throw duplicateEmail();
         }
         publishCredentials(admin, branch, temporaryPassword, false);
-        return BranchAdminDto.from(admin, branch);
+        return BranchAdminDto.withPassword(admin, branch, temporaryPassword);
     }
 
     @Transactional
@@ -173,7 +174,7 @@ public class BranchAdminService {
         signOutEverywhere(saved);
         Branch branch = branchRepository.findById(saved.getBranchId()).orElse(null);
         publishCredentials(saved, branch, temporaryPassword, true);
-        return BranchAdminDto.from(saved, branch);
+        return BranchAdminDto.withPassword(saved, branch, temporaryPassword);
     }
 
     private User scopedAdmin(Long id) {
@@ -200,7 +201,21 @@ public class BranchAdminService {
         accountStateCache.evictUser(user.getId());
     }
 
+    /**
+     * The next staff ID of the branch (D80): its code, -M and the next free number. Numbers are never
+     * reused, and an admin who moves branch keeps their ID. Branches without a code fall back to B + id.
+     */
+    private String nextStaffCode(Branch branch) {
+        String prefix = (branch.getBranchCode() != null ? branch.getBranchCode() : "B" + branch.getId()).toUpperCase() + "-M";
+        int next = userRepository.findStaffCodesLike(prefix + "%").stream()
+                .map(c -> c.substring(prefix.length()))
+                .filter(n -> n.matches("\\d{1,6}"))
+                .mapToInt(Integer::parseInt).max().orElse(0) + 1;
+        return prefix + next;
+    }
+
     private void publishCredentials(User admin, Branch branch, String temporaryPassword, boolean reset) {
+        if (admin.getEmail() == null) return;
         String gymName = gymRepository.findById(admin.getGymId()).map(Gym::getName).orElse("your gym");
         events.publishEvent(new BranchAdminCredentialsEvents.CredentialsIssued(admin.getEmail(), admin.getFullName(),
                 gymName, branch != null ? branch.getName() : "", temporaryPassword, reset));

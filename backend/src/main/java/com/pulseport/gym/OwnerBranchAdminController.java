@@ -49,10 +49,12 @@ public class OwnerBranchAdminController {
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("hasRole('GYM_OWNER')")
     @Operation(summary = "Add a Branch Admin",
-            description = "Creates the account for an active branch of the caller's gym and emails a temporary password; "
-                    + "the admin must change it at first sign-in. 409 DUPLICATE if the email is already registered.")
+            description = "Creates the account for an active branch of the caller's gym with a staff ID (D80) and a temporary "
+                    + "password, returned once as temporaryPassword and also emailed when an email is given (email is optional); "
+                    + "the admin signs in with the staff ID, email or phone and must change it at first sign-in. 409 DUPLICATE "
+                    + "if the email is already registered.")
     public ApiResponse<BranchAdminDto> create(@Valid @RequestBody CreateBranchAdminRequest request) {
-        return ApiResponse.success(branchAdminService.create(request), "Branch Admin created. Sign-in details were emailed.");
+        return ApiResponse.success(branchAdminService.create(request), "Branch Admin created. Share the staff ID and password now.");
     }
 
     @GetMapping("/{id}")
@@ -81,8 +83,9 @@ public class OwnerBranchAdminController {
     @PostMapping("/{id}/reset-password")
     @PreAuthorize("hasRole('GYM_OWNER')")
     @Operation(summary = "Reset a Branch Admin's password",
-            description = "Emails a new temporary password, requires a change at the next sign-in and signs the admin out everywhere.")
+            description = "A new temporary password, returned once as temporaryPassword (D80) and emailed when the admin has an "
+                    + "email; requires a change at the next sign-in and signs the admin out everywhere. Audited.")
     public ApiResponse<BranchAdminDto> resetPassword(@PathVariable Long id) {
-        return ApiResponse.success(branchAdminService.resetPassword(id), "Password reset. New sign-in details were emailed.");
+        return ApiResponse.success(branchAdminService.resetPassword(id), "Password reset. Share the new password now; it is not shown again.");
     }
 }

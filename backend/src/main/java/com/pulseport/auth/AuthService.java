@@ -196,6 +196,12 @@ public class AuthService {
             return byEmail;
         }
 
+        // A Branch Admin's staff ID (D80)
+        Optional<User> byStaffCode = userRepository.findByStaffCode(identifier.trim().toUpperCase(java.util.Locale.ROOT));
+        if (byStaffCode.isPresent()) {
+            return byStaffCode;
+        }
+
         // Otherwise check phone numbers
         List<User> usersByPhone = userRepository.findAllByPhone(PhoneNumbers.normalize(identifier));
         if (usersByPhone.size() > 1) {
