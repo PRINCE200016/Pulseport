@@ -73,7 +73,9 @@ public class OwnerBranchController {
     @Operation(summary = "Set the branch location for directions",
             description = "D52. latitude and longitude together (e.g. from the owner's phone at the gym) and/or a Google "
                     + "Maps link; without coordinates, those written in the link are used. All empty clears the location. "
-                    + "The gym welcome page's Directions button navigates to it.")
+                    + "The gym welcome page's Directions button navigates to it. D69: geofenceEnabled and geofenceRadiusM (50 to "
+                    + "1000 m) set the punch-in area, kept when null; turning it on without coordinates is 422 BRANCH_LOCATION_MISSING, "
+                    + "and clearing the location turns it off.")
     public ApiResponse<BranchDto> updateLocation(@PathVariable Long id, @Valid @RequestBody BranchLocationRequest request) {
         return ApiResponse.success(branchService.updateLocation(id, request), "Branch location updated");
     }

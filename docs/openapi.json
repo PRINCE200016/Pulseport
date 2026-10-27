@@ -21,6 +21,10 @@
       "description": "Unauthenticated endpoints opened from QR codes and the landing page"
     },
     {
+      "name": "Receipts",
+      "description": "Payment receipts of memberships (not GST invoices)"
+    },
+    {
       "name": "Health sync",
       "description": "Steps, sleep, heart rate, calories, workouts and weight from the Android app (M7.12, feature HEALTH_SYNC)"
     },
@@ -1653,7 +1657,7 @@
           "Owner - branches"
         ],
         "summary": "Set the branch location for directions",
-        "description": "D52. latitude and longitude together (e.g. from the owner's phone at the gym) and/or a Google Maps link; without coordinates, those written in the link are used. All empty clears the location. The gym welcome page's Directions button navigates to it.",
+        "description": "D52. latitude and longitude together (e.g. from the owner's phone at the gym) and/or a Google Maps link; without coordinates, those written in the link are used. All empty clears the location. The gym welcome page's Directions button navigates to it. D69: geofenceEnabled and geofenceRadiusM (50 to 1000 m) set the punch-in area, kept when null; turning it on without coordinates is 422 BRANCH_LOCATION_MISSING, and clearing the location turns it off.",
         "operationId": "updateLocation",
         "parameters": [
           {
@@ -2887,7 +2891,7 @@
           "Manage - members"
         ],
         "summary": "Update basic member details",
-        "description": "Full name, phone, gender, date of birth and emergency contact. The sign-in email cannot change.",
+        "description": "Full name, phone, gender, date of birth and emergency contact. The sign-in email cannot change. A new phone another member of this gym has is 409 PHONE_IN_USE until repeated with confirmDuplicatePhone true (D68).",
         "operationId": "update_11",
         "parameters": [
           {
@@ -5271,6 +5275,84 @@
         ]
       }
     },
+    "/api/v1/me/memberships/{id}/receipt-link": {
+      "post": {
+        "tags": [
+          "Receipts"
+        ],
+        "summary": "Signed link to my receipt PDF",
+        "description": "D70. As the staff link, own memberships only.",
+        "operationId": "memberLink",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "en",
+              "pattern": "^(en|hi)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseLink"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/api/v1/me/health-sync": {
       "get": {
         "tags": [
@@ -5978,8 +6060,17 @@
           "Attendance"
         ],
         "summary": "Punch in",
-        "description": "M7.13: a visit at the member's current branch with method APP. 403 FEATURE_NOT_IN_PLAN without SELF_CHECK_IN; 403 FORBIDDEN when the branch does not record visits or the membership is not current; 422 INVALID_STATUS_TRANSITION when frozen, while a visit is open (\"You are already punched in\") or once the member has visited today at any branch (\"You have already visited today\", D62: one visit a day).",
+        "description": "M7.13: a visit at the member's current branch with method APP. 403 FEATURE_NOT_IN_PLAN without SELF_CHECK_IN; 403 FORBIDDEN when the branch does not record visits or the membership is not current; 422 INVALID_STATUS_TRANSITION when frozen, while a visit is open (\"You are already punched in\") or once the member has visited today at any branch (\"You have already visited today\", D62: one visit a day). D69: when the branch has a punch-in area (geofenceRequired in /me/attendance/current), send {latitude, longitude, accuracyM}: 422 LOCATION_REQUIRED without a location or with accuracy worse than 100 m, 422 LOCATION_TOO_FAR outside the radius; the app then offers the QR scan. The location is never stored.",
         "operationId": "punchIn",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PunchInRequest"
+              }
+            }
+          }
+        },
         "responses": {
           "201": {
             "description": "Created",
@@ -6501,6 +6592,84 @@
         ]
       }
     },
+    "/api/v1/manage/memberships/{id}/receipt-link": {
+      "post": {
+        "tags": [
+          "Receipts"
+        ],
+        "summary": "Signed link to the receipt PDF",
+        "description": "D70. data {url, expiresAt}: the url opens the PDF without a bearer token for 5 minutes (browser, app viewer, WhatsApp share). Same scope and 404s as the PDF.",
+        "operationId": "staffLink",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "en",
+              "pattern": "^(en|hi)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseLink"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/api/v1/manage/members": {
       "get": {
         "tags": [
@@ -6614,7 +6783,7 @@
           "Manage - members"
         ],
         "summary": "Add a member",
-        "description": "Creates an ACTIVE member with a member code in an active branch (Gym Owner: branchId required; Branch Admin: own branch, another branch is 404) and emails a set-password link. Optional first membership follows the assign rules. 409 DUPLICATE on email (any account) or phone (a member of this gym); 422 PLAN_LIMIT_REACHED when the gym's member limit is reached.",
+        "description": "Creates an ACTIVE member with a member code in an active branch (Gym Owner: branchId required; Branch Admin: own branch, another branch is 404) and emails a set-password link. The first membership is required (D65) and follows the assign rules. 409 DUPLICATE on email (any account); 409 PHONE_IN_USE when another member of this gym has the phone, with data {members, inOtherBranch}: repeat with confirmDuplicatePhone true (D68); 422 PLAN_LIMIT_REACHED when the gym's member limit is reached.",
         "operationId": "create_9",
         "requestBody": {
           "content": {
@@ -7253,14 +7422,186 @@
         ]
       }
     },
+    "/api/v1/manage/members/{id}/memberships/renew-same": {
+      "post": {
+        "tags": [
+          "Manage - members"
+        ],
+        "summary": "Renew on the same plan",
+        "description": "D66: the plan of the member's latest non-cancelled membership, from the day after the paid-up coverage ends (today if lapsed), at the plan's current price unless amount is given. 422 INVALID_STATUS_TRANSITION when there is no earlier membership or its plan is no longer offered; otherwise the assign rules apply.",
+        "operationId": "renewSame",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RenewSameRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseMembershipDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/api/v1/manage/members/import": {
       "post": {
         "tags": [
           "Manage - member import"
         ],
         "summary": "Import members",
-        "description": "Multipart field 'file' (.xlsx, at most 2 MB and 1000 member rows). Gym Owner: branchId is required; Branch Admin: always their own branch. Valid rows become ACTIVE members with codes and memberships and receive a set-password email; rejected rows are listed and downloadable as an error file for one hour.",
+        "description": "Multipart field 'file' (.xlsx, at most 2 MB and 1000 member rows). Gym Owner: branchId is required; Branch Admin: always their own branch. Valid rows become ACTIVE members with codes and memberships and receive a set-password email; rejected rows are listed and downloadable as an error file for one hour. A phone another member of the gym or an earlier row uses is rejected unless allowDuplicatePhones=true (D68).",
         "operationId": "importMembers",
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "allowDuplicatePhones",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                },
+                "required": [
+                  "file"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseImportResultDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/manage/members/import/check": {
+      "post": {
+        "tags": [
+          "Manage - member import"
+        ],
+        "summary": "Check an import file (dry run)",
+        "description": "D68: the same file and branchId as the import; nothing is saved. Returns the rows the import would reject and, per row, phones another member of the gym (as far as the caller may see them) or an earlier row already uses. Import them with allowDuplicatePhones=true.",
+        "operationId": "check",
         "parameters": [
           {
             "name": "branchId",
@@ -7296,7 +7637,7 @@
             "content": {
               "*/*": {
                 "schema": {
-                  "$ref": "#/components/schemas/ApiResponseImportResultDto"
+                  "$ref": "#/components/schemas/ApiResponseImportCheckDto"
                 }
               }
             }
@@ -10934,6 +11275,50 @@
         "security": []
       }
     },
+    "/api/v1/public/receipts/{token}": {
+      "get": {
+        "tags": [
+          "Receipts"
+        ],
+        "summary": "Receipt PDF by signed link",
+        "description": "D70. No sign-in. 404 for an expired, altered or unknown link. Not cached.",
+        "operationId": "byLink",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "string",
+                  "format": "byte"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
     "/api/v1/platform/settings/registration-qr": {
       "get": {
         "tags": [
@@ -12655,6 +13040,85 @@
         ]
       }
     },
+    "/api/v1/me/memberships/{id}/receipt": {
+      "get": {
+        "tags": [
+          "Receipts"
+        ],
+        "summary": "Receipt PDF of my membership payment",
+        "description": "D70. Own memberships only (else 404).",
+        "operationId": "memberPdf",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "en",
+              "pattern": "^(en|hi)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "string",
+                  "format": "byte"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/api/v1/me/membership": {
       "get": {
         "tags": [
@@ -14121,6 +14585,85 @@
         ]
       }
     },
+    "/api/v1/manage/memberships/{id}/receipt": {
+      "get": {
+        "tags": [
+          "Receipts"
+        ],
+        "summary": "Receipt PDF of a membership payment",
+        "description": "D70. lang en (default) or hi. 404 out of scope, or when the membership has no recorded payment.",
+        "operationId": "staffPdf",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "en",
+              "pattern": "^(en|hi)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "string",
+                  "format": "byte"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/api/v1/manage/membership-plans": {
       "get": {
         "tags": [
@@ -14231,6 +14774,74 @@
               "*/*": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiResponseListFreezeDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/manage/members/{id}/memberships/renew-same/preview": {
+      "get": {
+        "tags": [
+          "Manage - members"
+        ],
+        "summary": "Preview a renewal on the same plan",
+        "description": "D66: what POST .../renew-same would do now (plan, current price, start and end date), without saving. Same errors as the renewal: 404 out of scope, 422 no earlier membership / plan no longer offered / member not ACTIVE, 400 (fieldErrors planId) when the plan is only valid at another branch.",
+        "operationId": "renewSamePreview",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseRenewSamePreviewDto"
                 }
               }
             }
@@ -17306,6 +17917,13 @@
           },
           "mapUrl": {
             "type": "string"
+          },
+          "geofenceEnabled": {
+            "type": "boolean"
+          },
+          "geofenceRadiusM": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -17327,6 +17945,15 @@
             "maxLength": 500,
             "minLength": 0,
             "pattern": "^$|https://(maps\\.app\\.goo\\.gl/|goo\\.gl/maps/|(www\\.)?google\\.(com|co\\.in)/maps|maps\\.google\\.(com|co\\.in)/)[^ <>\"]*"
+          },
+          "geofenceEnabled": {
+            "type": "boolean"
+          },
+          "geofenceRadiusM": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 1000,
+            "minimum": 50
           }
         }
       },
@@ -18403,6 +19030,9 @@
           "emergencyContact": {
             "type": "string",
             "pattern": "^\\+?[0-9]{7,14}$"
+          },
+          "confirmDuplicatePhone": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -18630,6 +19260,19 @@
             "format": "date-time"
           },
           "cancelReason": {
+            "type": "string"
+          },
+          "paymentMode": {
+            "type": "string",
+            "enum": [
+              "CASH",
+              "UPI",
+              "CARD",
+              "BANK",
+              "OTHER"
+            ]
+          },
+          "receiptNo": {
             "type": "string"
           }
         }
@@ -20108,6 +20751,44 @@
           }
         }
       },
+      "ApiResponseLink": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "#/components/schemas/Link"
+          },
+          "message": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "fieldErrors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldErrorItem"
+            }
+          },
+          "requestId": {
+            "type": "string"
+          }
+        }
+      },
+      "Link": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
       "HealthSyncDay": {
         "type": "object",
         "properties": {
@@ -20242,6 +20923,23 @@
           }
         }
       },
+      "HealthSyncKeptManual": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "field": {
+            "type": "string",
+            "enum": [
+              "STEPS",
+              "SLEEP",
+              "WEIGHT"
+            ]
+          }
+        }
+      },
       "HealthSyncResultDto": {
         "type": "object",
         "properties": {
@@ -20272,6 +20970,12 @@
           "lastSyncAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "keptManual": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HealthSyncKeptManual"
+            }
           }
         }
       },
@@ -20717,6 +21421,27 @@
           }
         }
       },
+      "PunchInRequest": {
+        "type": "object",
+        "properties": {
+          "latitude": {
+            "type": "number",
+            "format": "double",
+            "maximum": 90,
+            "minimum": -90
+          },
+          "longitude": {
+            "type": "number",
+            "format": "double",
+            "maximum": 180,
+            "minimum": -180
+          },
+          "accuracyM": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
       "WhatsappSendRequest": {
         "type": "object",
         "properties": {
@@ -20820,6 +21545,16 @@
             "type": "string",
             "maxLength": 500,
             "minLength": 0
+          },
+          "paymentMode": {
+            "type": "string",
+            "enum": [
+              "CASH",
+              "UPI",
+              "CARD",
+              "BANK",
+              "OTHER"
+            ]
           }
         },
         "required": [
@@ -20863,11 +21598,15 @@
           },
           "membership": {
             "$ref": "#/components/schemas/AssignMembershipRequest"
+          },
+          "confirmDuplicatePhone": {
+            "type": "boolean"
           }
         },
         "required": [
           "email",
           "fullName",
+          "membership",
           "phone"
         ]
       },
@@ -21150,6 +21889,30 @@
           }
         }
       },
+      "RenewSameRequest": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "number",
+            "minimum": 0
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 0
+          },
+          "paymentMode": {
+            "type": "string",
+            "enum": [
+              "CASH",
+              "UPI",
+              "CARD",
+              "BANK",
+              "OTHER"
+            ]
+          }
+        }
+      },
       "ApiResponseImportResultDto": {
         "type": "object",
         "properties": {
@@ -21222,6 +21985,127 @@
           },
           "reason": {
             "type": "string"
+          }
+        }
+      },
+      "ApiResponseImportCheckDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "#/components/schemas/ImportCheckDto"
+          },
+          "message": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "fieldErrors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldErrorItem"
+            }
+          },
+          "requestId": {
+            "type": "string"
+          }
+        }
+      },
+      "ImportCheckDto": {
+        "type": "object",
+        "properties": {
+          "branchId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "totalRows": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "importable": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "rejected": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "memberSlotsLeft": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RowError"
+            }
+          },
+          "phoneWarnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PhoneWarning"
+            }
+          }
+        }
+      },
+      "Member": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "memberCode": {
+            "type": "string"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "branchId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "status": {
+            "type": "string"
+          }
+        }
+      },
+      "PhoneMatchDto": {
+        "type": "object",
+        "properties": {
+          "members": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Member"
+            }
+          },
+          "inOtherBranch": {
+            "type": "boolean"
+          }
+        }
+      },
+      "PhoneWarning": {
+        "type": "object",
+        "properties": {
+          "row": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "email": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "sameAsRow": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "match": {
+            "$ref": "#/components/schemas/PhoneMatchDto"
           }
         }
       },
@@ -22290,7 +23174,8 @@
               "ACCOUNT_DELETION_REQUESTED",
               "ACCOUNT_DELETION_REJECTED",
               "CLASS_SPOT_CONFIRMED",
-              "REFERRAL_REWARD"
+              "REFERRAL_REWARD",
+              "CLASS_BOOKING_CANCELLED"
             ]
           },
           "title": {
@@ -22604,6 +23489,16 @@
             "type": "string",
             "maxLength": 500,
             "minLength": 0
+          },
+          "paymentMode": {
+            "type": "string",
+            "enum": [
+              "CASH",
+              "UPI",
+              "CARD",
+              "BANK",
+              "OTHER"
+            ]
           }
         },
         "required": [
@@ -25181,6 +26076,17 @@
           }
         }
       },
+      "HomeContact": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string"
+          },
+          "whatsapp": {
+            "type": "string"
+          }
+        }
+      },
       "HomeDto": {
         "type": "object",
         "properties": {
@@ -25226,6 +26132,9 @@
           },
           "buddyMessage": {
             "type": "string"
+          },
+          "contact": {
+            "$ref": "#/components/schemas/HomeContact"
           }
         }
       },
@@ -25253,6 +26162,12 @@
           },
           "alert": {
             "type": "boolean"
+          },
+          "renewPlanName": {
+            "type": "string"
+          },
+          "renewPrice": {
+            "type": "number"
           }
         }
       },
@@ -25742,6 +26657,9 @@
           "autoOutMinutes": {
             "type": "integer",
             "format": "int32"
+          },
+          "geofenceRequired": {
+            "type": "boolean"
           }
         }
       },
@@ -26604,6 +27522,55 @@
           },
           "requestId": {
             "type": "string"
+          }
+        }
+      },
+      "ApiResponseRenewSamePreviewDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "#/components/schemas/RenewSamePreviewDto"
+          },
+          "message": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "fieldErrors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldErrorItem"
+            }
+          },
+          "requestId": {
+            "type": "string"
+          }
+        }
+      },
+      "RenewSamePreviewDto": {
+        "type": "object",
+        "properties": {
+          "planId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "planName": {
+            "type": "string"
+          },
+          "price": {
+            "type": "number"
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date"
           }
         }
       },
@@ -27568,6 +28535,9 @@
           "registeredAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "phoneMatch": {
+            "$ref": "#/components/schemas/PhoneMatchDto"
           }
         }
       },

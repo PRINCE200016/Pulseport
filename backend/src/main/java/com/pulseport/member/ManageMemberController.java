@@ -71,9 +71,10 @@ public class ManageMemberController {
     @PreAuthorize("hasAnyRole('GYM_OWNER', 'BRANCH_ADMIN')")
     @Operation(summary = "Add a member",
             description = "Creates an ACTIVE member with a member code in an active branch (Gym Owner: branchId required; "
-                    + "Branch Admin: own branch, another branch is 404) and emails a set-password link. Optional first "
-                    + "membership follows the assign rules. 409 DUPLICATE on email (any account) or phone (a member of this "
-                    + "gym); 422 PLAN_LIMIT_REACHED when the gym's member limit is reached.")
+                    + "Branch Admin: own branch, another branch is 404) and emails a set-password link. The first "
+                    + "membership is required (D65) and follows the assign rules. 409 DUPLICATE on email (any account); 409 "
+                    + "PHONE_IN_USE when another member of this gym has the phone, with data {members, inOtherBranch}: repeat "
+                    + "with confirmDuplicatePhone true (D68); 422 PLAN_LIMIT_REACHED when the gym's member limit is reached.")
     public ApiResponse<MemberDetailDto> create(@Valid @RequestBody CreateMemberRequest request) {
         return ApiResponse.success(memberCreationService.create(request), "Member added");
     }
@@ -88,7 +89,8 @@ public class ManageMemberController {
     @PutMapping("/{id}")
     @PreAuthorize("hasAnyRole('GYM_OWNER', 'BRANCH_ADMIN')")
     @Operation(summary = "Update basic member details",
-            description = "Full name, phone, gender, date of birth and emergency contact. The sign-in email cannot change.")
+            description = "Full name, phone, gender, date of birth and emergency contact. The sign-in email cannot change. "
+                    + "A new phone another member of this gym has is 409 PHONE_IN_USE until repeated with confirmDuplicatePhone true (D68).")
     public ApiResponse<MemberDetailDto> update(@PathVariable Long id, @Valid @RequestBody UpdateMemberRequest request) {
         return ApiResponse.success(memberManagementService.update(id, request), "Member updated");
     }
