@@ -77,6 +77,26 @@ describe('member Home', () => {
     expect(screen.getByText('6,200')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /6 h 50 m sleep/ })).toHaveAttribute('href', '/app/log#sleep');
     expect(screen.getByText(/Your membership ends in 3 days/)).toBeInTheDocument();
+    // No renewal price or gym contact sent: no nudge buttons (#10)
+    expect(screen.queryByRole('link', { name: /Call the gym/ })).not.toBeInTheDocument();
+  });
+
+  it('nudges a renewal in the last week with the price, Call and WhatsApp (#10, D71)', async () => {
+    writeFlag('session', 'pp-pulse-filled', home.date);
+    const nudged = {
+      ...home,
+      membership: { ...home.membership, renewPlanName: 'Monthly', renewPrice: 1500 },
+      contact: { phone: '9876543210', whatsapp: '9876500000' },
+    };
+    useServer((config) => (config.url === '/me/home' ? ok(nudged) : { status: 404 }));
+    renderRoutes('/app', [{ path: '/app', element: <HomePage /> }]);
+
+    expect(await screen.findByText('Renew Monthly for ₹1,500')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Call the gym/ })).toHaveAttribute('href', 'tel:+919876543210');
+    const whatsapp = screen.getByRole('link', { name: /WhatsApp/ });
+    expect(whatsapp.getAttribute('href')).toBe(
+      `https://wa.me/919876500000?text=${encodeURIComponent("Hi, I'd like to renew my Monthly membership.")}`,
+    );
   });
 });
 

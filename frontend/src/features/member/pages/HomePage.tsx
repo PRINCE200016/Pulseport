@@ -14,7 +14,7 @@ import { buddyNameOf, DEFAULT_GOALS, meKeys, useAnnouncements, useHome, useProfi
 import { BuddyCard } from '../components/Buddy';
 import { StreakTrace } from '../components/StreakTrace';
 import { MetricChip, TodayPulse } from '../components/TodayPulse';
-import { MembershipAlert } from '../components/MembershipAlert';
+import { MembershipAlert, type RenewNudge } from '../components/MembershipAlert';
 import { PunchCard } from '../components/PunchCard';
 import { FeatureTiles, MembershipEndedCard } from '../components/FeatureTiles';
 import { ConsentCard } from '../components/Consent';
@@ -42,6 +42,20 @@ const useGoalHitSheet = (date: string | undefined, hits: string[]) => {
     }
   }, [date, key]);
   return { open, close: () => setOpen(false) };
+};
+
+/** renewPlanName / renewPrice and contact on GET /me/home (D71) are newer than docs/openapi.json. */
+const renewNudge = (home: object): RenewNudge => {
+  const h = home as {
+    membership?: { renewPlanName?: string | null; renewPrice?: number | null } | null;
+    contact?: { phone?: string | null; whatsapp?: string | null } | null;
+  };
+  return {
+    renewPlanName: h.membership?.renewPlanName ?? null,
+    renewPrice: h.membership?.renewPrice ?? null,
+    phone: h.contact?.phone ?? null,
+    whatsapp: h.contact?.whatsapp ?? null,
+  };
 };
 
 /** Member Home (Design.md 8.5): one call, the Today Pulse ring as the one bold element. */
@@ -92,7 +106,12 @@ export const HomePage = () => {
         <MembershipEndedCard />
       ) : (
         data.membership.alert && (
-          <MembershipAlert state={data.membership.state} daysLeft={data.membership.daysLeft} paidUntil={data.membership.paidUntil} />
+          <MembershipAlert
+            state={data.membership.state}
+            daysLeft={data.membership.daysLeft}
+            paidUntil={data.membership.paidUntil}
+            nudge={renewNudge(data)}
+          />
         )
       )}
 

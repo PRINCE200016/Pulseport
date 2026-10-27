@@ -595,3 +595,9 @@
 .pp-punch__problem { display: grid; gap: 4px; padding: 12px 16px; border-radius: var(--pp-radius-md); background: var(--pp-warning-soft); border-left: 3px solid var(--pp-warning); color: var(--pp-text); }
 .pp-punch__problem p { margin: 0; }
 .pp-punch__qr { font-weight: 600; }
+
+/* Renewal nudge (#10): the price to renew and the gym's Call / WhatsApp */
+.pp-membership-alert { display: grid; gap: 8px; }
+.pp-renew-nudge__offer { margin: 0; font-weight: 600; }
+.pp-renew-nudge__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.pp-renew-nudge__actions .pp-button-link { display: inline-flex; align-items: center; gap: 6px; min-height: var(--pp-touch); }

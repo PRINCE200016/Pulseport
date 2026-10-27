@@ -19,7 +19,11 @@
       "expiring_one": "Your membership ends in {{count}} day ({{date}}). Renew at reception.",
       "expiring_other": "Your membership ends in {{count}} days ({{date}}). Renew at reception.",
       "endsToday": "Your membership ends today. Renew at reception.",
-      "expired": "Your membership has ended. Renew at reception to keep tracking with your gym."
+      "expired": "Your membership has ended. Renew at reception to keep tracking with your gym.",
+      "renewFor": "Renew {{plan}} for {{price}}",
+      "call": "Call the gym",
+      "whatsapp": "WhatsApp",
+      "whatsappText": "Hi, I'd like to renew my {{plan}} membership."
     },
     "membershipState": {
       "ACTIVE": "Active",
