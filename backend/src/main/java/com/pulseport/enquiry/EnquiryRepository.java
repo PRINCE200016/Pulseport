@@ -37,6 +37,11 @@ public interface EnquiryRepository extends JpaRepository<Enquiry, Long> {
     @Query(value = "SELECT * FROM enquiries WHERE trial_code = :code", nativeQuery = true)
     java.util.Optional<Enquiry> findByTrialCodeNative(@Param("code") String code);
 
+    /** Open enquiries (NEW, FOLLOW_UP, TRIAL) of the gym with this phone, any branch (D79). Native: no tenant context. */
+    @Query(value = "SELECT * FROM enquiries WHERE gym_id = :gymId AND phone = :phone AND status IN ('NEW', 'FOLLOW_UP', 'TRIAL') ORDER BY id",
+            nativeQuery = true)
+    List<Enquiry> findOpenByPhone(@Param("gymId") Long gymId, @Param("phone") String phone);
+
     /** Trial passes that ended between {@code from} and {@code to}, still in TRIAL, all gyms (D76 reminder job). */
     @Query(value = "SELECT * FROM enquiries WHERE status = 'TRIAL' AND trial_end BETWEEN :from AND :to ORDER BY id", nativeQuery = true)
     List<Enquiry> findTrialsEndedBetween(@Param("from") LocalDate from, @Param("to") LocalDate to);

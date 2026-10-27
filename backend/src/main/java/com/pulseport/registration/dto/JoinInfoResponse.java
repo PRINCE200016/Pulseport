@@ -13,4 +13,5 @@ import com.pulseport.branding.dto.PublicGymPageDto;
  *                               never advertised
  */
 public record JoinInfoResponse(String gymName, String branchName, String branchCity,
-                               boolean acceptingRegistrations, String unavailableReason, PublicGymPageDto page) {}
+                               boolean acceptingRegistrations, String unavailableReason, PublicGymPageDto page,
+                               boolean acceptingEnquiries) {}

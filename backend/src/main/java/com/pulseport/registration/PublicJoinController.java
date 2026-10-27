@@ -1,5 +1,6 @@
 package com.pulseport.registration;
 
+import com.pulseport.enquiry.OnlineEnquiryService;
 import com.pulseport.common.ApiResponse;
 import com.pulseport.registration.dto.JoinInfoResponse;
 import com.pulseport.registration.dto.MemberJoinRequest;
@@ -25,6 +26,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class PublicJoinController {
 
     private final MemberJoinService memberJoinService;
+    private final OnlineEnquiryService onlineEnquiryService;
 
     @GetMapping("/{branchQrToken}")
     @PreAuthorize("permitAll()")
@@ -45,5 +47,17 @@ public class PublicJoinController {
     public ApiResponse<MemberJoinResponse> join(@PathVariable String branchQrToken, @Valid @RequestBody MemberJoinRequest request) {
         return ApiResponse.success(memberJoinService.join(branchQrToken, request),
                 "Registration received. You can log in once the gym approves it.");
+    }
+
+    @PostMapping("/{branchQrToken}/enquiry")
+    @PreAuthorize("permitAll()")
+    @Operation(summary = "Send an enquiry from the gym page",
+            description = "D79. No sign-in. Creates a NEW enquiry (source WEBSITE) at this branch with a follow-up today and "
+                    + "tells the branch staff; a phone with an open enquiry in the gym gets a note on it instead. website is a "
+                    + "honeypot and must stay empty. 404 when the page takes no enquiries (acceptingEnquiries false). "
+                    + "Limited to 5 per hour per IP.")
+    public ApiResponse<Void> enquiry(@PathVariable String branchQrToken, @Valid @RequestBody OnlineEnquiryService.Request request) {
+        onlineEnquiryService.submit(branchQrToken, request);
+        return ApiResponse.success(null, "Thank you! The gym will contact you soon.");
     }
 }

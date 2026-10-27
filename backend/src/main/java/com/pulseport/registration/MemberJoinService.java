@@ -55,6 +55,7 @@ public class MemberJoinService {
     private final ReferralService referralService;
     private final org.springframework.context.ApplicationEventPublisher events;
     private final Clock clock;
+    private final com.pulseport.enquiry.OnlineEnquiryService onlineEnquiryService;
 
     @Transactional(readOnly = true)
     public JoinInfoResponse info(String token) {
@@ -63,7 +64,7 @@ public class MemberJoinService {
         String reason = branch.getStatus() != BranchStatus.ACTIVE ? "BRANCH_INACTIVE"
                 : !OPEN.contains(gym.getStatus()) ? "GYM_UNAVAILABLE" : null;
         return new JoinInfoResponse(gym.getName(), branch.getName(), branch.getCity(), reason == null, reason,
-                reason == null ? gymPageService.publicPage(gym, branch) : null);
+                reason == null ? gymPageService.publicPage(gym, branch) : null, onlineEnquiryService.accepting(branch, gym));
     }
 
     @Transactional
