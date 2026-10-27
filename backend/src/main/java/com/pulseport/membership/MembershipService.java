@@ -98,9 +98,7 @@ public class MembershipService {
         }
         MembershipPlan plan = membershipPlanService.requireAssignable(request.planId(), member.getBranchId());
         LocalDate today = today();
-        LocalDate start = request.startDate() != null ? request.startDate()
-                : memberMembershipRepository.findLastEndDate(memberId, MembershipStatus.ACTIVE)
-                        .filter(end -> !end.isBefore(today)).map(end -> end.plusDays(1)).orElse(today);
+        LocalDate start = request.startDate() != null ? request.startDate() : defaultStart(memberId, today);
         if (start.isBefore(today.minusDays(MAX_DAYS_BACK)) || start.isAfter(today.plusDays(MAX_DAYS_AHEAD))) {
             throw fieldError("startDate", "Start date must be within 30 days before and 400 days after today");
         }
@@ -127,6 +125,12 @@ public class MembershipService {
         // Referral days earned while the member had no membership go on this one (M7.8)
         referralService.applyEarned(memberId);
         return toDto(saved, plan.getName(), today);
+    }
+
+    /** Where a renewal starts by default: the day after the paid-up coverage ends, or today if it lapsed. */
+    public LocalDate defaultStart(Long memberId, LocalDate today) {
+        return memberMembershipRepository.findLastEndDate(memberId, MembershipStatus.ACTIVE)
+                .filter(end -> !end.isBefore(today)).map(end -> end.plusDays(1)).orElse(today);
     }
 
     @Transactional

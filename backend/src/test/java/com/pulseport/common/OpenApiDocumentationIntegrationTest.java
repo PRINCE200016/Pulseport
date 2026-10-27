@@ -156,6 +156,8 @@ class OpenApiDocumentationIntegrationTest extends IntegrationTestSupport {
             "DELETE /api/v1/me/health-sync/device",
             "POST /api/v1/device/health-sync",
             "POST /api/v1/manage/members/{id}/memberships",
+            "POST /api/v1/manage/members/{id}/memberships/renew-same",
+            "GET /api/v1/manage/members/{id}/memberships/renew-same/preview",
             "PATCH /api/v1/manage/memberships/{id}/cancel",
             "GET /api/v1/manage/renewals-due",
             // M2.5

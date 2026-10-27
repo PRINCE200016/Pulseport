@@ -9,10 +9,12 @@ import com.pulseport.member.dto.MemberStatusRequest;
 import com.pulseport.member.dto.UpdateMemberRequest;
 import com.pulseport.health.StaffHealthService;
 import com.pulseport.health.dto.MemberHealthDto;
+import com.pulseport.membership.MembershipRenewalService;
 import com.pulseport.membership.MembershipService;
 import com.pulseport.membership.MembershipState;
 import com.pulseport.membership.dto.AssignMembershipRequest;
 import com.pulseport.membership.dto.MembershipDto;
+import com.pulseport.membership.dto.RenewSameRequest;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -46,6 +48,7 @@ public class ManageMemberController {
     private final MemberManagementService memberManagementService;
     private final MemberCreationService memberCreationService;
     private final MembershipService membershipService;
+    private final MembershipRenewalService membershipRenewalService;
     private final StaffHealthService staffHealthService;
 
     @GetMapping
@@ -126,5 +129,26 @@ public class ManageMemberController {
                     + "An explicit startDate must not overlap an active membership.")
     public ApiResponse<MembershipDto> assign(@PathVariable Long id, @Valid @RequestBody AssignMembershipRequest request) {
         return ApiResponse.success(membershipService.assign(id, request), "Membership saved");
+    }
+
+    @GetMapping("/{id}/memberships/renew-same/preview")
+    @PreAuthorize("hasAnyRole('GYM_OWNER', 'BRANCH_ADMIN')")
+    @Operation(summary = "Preview a renewal on the same plan",
+            description = "D66: what POST .../renew-same would do now (plan, current price, start and end date), without saving. "
+                    + "Same errors as the renewal: 404 out of scope, 422 no earlier membership / plan no longer offered / member "
+                    + "not ACTIVE, 400 (fieldErrors planId) when the plan is only valid at another branch.")
+    public ApiResponse<MembershipRenewalService.Preview> renewSamePreview(@PathVariable Long id) {
+        return ApiResponse.success(membershipRenewalService.preview(id));
+    }
+
+    @PostMapping("/{id}/memberships/renew-same")
+    @ResponseStatus(HttpStatus.CREATED)
+    @PreAuthorize("hasAnyRole('GYM_OWNER', 'BRANCH_ADMIN')")
+    @Operation(summary = "Renew on the same plan",
+            description = "D66: the plan of the member's latest non-cancelled membership, from the day after the paid-up coverage "
+                    + "ends (today if lapsed), at the plan's current price unless amount is given. 422 INVALID_STATUS_TRANSITION "
+                    + "when there is no earlier membership or its plan is no longer offered; otherwise the assign rules apply.")
+    public ApiResponse<MembershipDto> renewSame(@PathVariable Long id, @Valid @RequestBody(required = false) RenewSameRequest request) {
+        return ApiResponse.success(membershipRenewalService.renewSame(id, request), "Membership renewed");
     }
 }
