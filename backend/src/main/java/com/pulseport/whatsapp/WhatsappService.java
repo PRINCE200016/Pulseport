@@ -1,5 +1,7 @@
 package com.pulseport.whatsapp;
 
+import com.pulseport.attendance.AttendanceService;
+import com.pulseport.attendance.dto.PunchDtos;
 import com.pulseport.audit.Audited;
 import com.pulseport.auth.User;
 import com.pulseport.auth.UserRepository;
@@ -82,6 +84,7 @@ public class WhatsappService {
     private final GymRepository gymRepository;
     private final PlanFeatureGuard planFeatureGuard;
     private final TenantGuard tenantGuard;
+    private final AttendanceService attendanceService;
     private final Clock clock;
 
     // ---- Lists ------------------------------------------------------------------------------
@@ -100,6 +103,7 @@ public class WhatsappService {
             case BIRTHDAY -> birthdays(scope, page, today);
             case INACTIVE -> inactive(days(days, DEFAULT_INACTIVE_DAYS), scope, page);
             case FOLLOW_UP -> followUps(scope, page);
+            case NOT_COMING -> notComing(days, scope, page, today);
         };
         return withMessages(kind, drafts, language, ctx);
     }
@@ -119,6 +123,7 @@ public class WhatsappService {
         counts.put(WhatsappKind.INACTIVE, inactiveMemberService.list(DEFAULT_INACTIVE_DAYS, scope, one).getTotalItems());
         boolean enquiries = planFeatureGuard.has(TenantContext.getGymId(), PlanFeature.ENQUIRIES);
         counts.put(WhatsappKind.FOLLOW_UP, enquiries ? enquiryService.list(EnquiryService.View.DUE, scope, null, one).getTotalItems() : 0L);
+        counts.put(WhatsappKind.NOT_COMING, (long) attendanceService.notComing(null, scope).size());
         return new SummaryDto(counts, enquiries);
     }
 
@@ -166,6 +171,17 @@ public class WhatsappService {
         Map<Long, User> users = users(rows.getItems().stream().map(InactiveMemberDto::id).toList());
         return map(rows, r -> new Draft(r.id(), r.fullName(), r.phone(), r.branchId(), r.branchName(), null, r.lastActiveDate(),
                 r.daysInactive(), "a" + r.lastActiveDate(), uiLanguage(users.get(r.id()))));
+    }
+
+    /** The attendance not-coming list (D77), at most 200 rows, paged here. One nudge per member per day (refKey). */
+    private PageResponse<Draft> notComing(Integer days, Long scope, Pageable page, LocalDate today) {
+        List<PunchDtos.NotComingMember> all = attendanceService.notComing(days, scope);
+        int from = Math.min(page.getPageNumber() * page.getPageSize(), all.size());
+        List<PunchDtos.NotComingMember> slice = all.subList(from, Math.min(from + page.getPageSize(), all.size()));
+        List<Draft> rows = slice.stream().map(r -> new Draft(r.memberId(), r.fullName(), r.phone(), r.branchId(), r.branchName(), null,
+                r.lastVisit(), r.daysSince(), "d" + today, r.uiLanguage())).toList();
+        int pages = (int) Math.ceil(all.size() / (double) page.getPageSize());
+        return new PageResponse<>(rows, page.getPageNumber(), page.getPageSize(), all.size(), pages);
     }
 
     private PageResponse<Draft> followUps(Long scope, Pageable page) {

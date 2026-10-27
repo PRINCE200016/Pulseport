@@ -46,8 +46,11 @@ public final class PunchDtos {
     public record AttendanceSummary(LocalDate date, long activeMembers, long cameToday, long insideNow, long notYetToday,
                                     long notComing7Days) {}
 
-    /** GET /manage/attendance/not-coming row. lastVisit is a date in the gym's time zone; both are null if never visited. */
+    /**
+     * GET /manage/attendance/not-coming row. lastVisit is a date in the gym's time zone; both are null if never visited.
+     * uiLanguage (en or hi) picks the WhatsApp nudge language (D77: the NOT_COMING WhatsApp list has the message ready).
+     */
     @Schema(name = "NotComingMemberDto")
     public record NotComingMember(Long memberId, String memberCode, String fullName, String phone, Long branchId, String branchName,
-                                  LocalDate lastVisit, Long daysSince) {}
+                                  LocalDate lastVisit, Long daysSince, String uiLanguage) {}
 }

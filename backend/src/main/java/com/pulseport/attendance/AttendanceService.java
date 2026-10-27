@@ -398,12 +398,15 @@ public class AttendanceService {
                 today.minusDays(window - 1L).atStartOfDay(zone).toInstant(), NOT_COMING_LIMIT);
         Map<Long, String> branches = branchRepository.findAllById(rows.stream().map(r -> ((Number) r[4]).longValue()).distinct().toList())
                 .stream().collect(Collectors.toMap(Branch::getId, Branch::getName));
+        Map<Long, String> languages = userRepository.findAllById(rows.stream().map(r -> ((Number) r[0]).longValue()).toList()).stream()
+                .collect(Collectors.toMap(User::getId, u -> u.getUiLanguage() == null ? "en" : u.getUiLanguage()));
         return rows.stream().map(r -> {
             Instant last = r[5] == null ? null : r[5] instanceof Timestamp ts ? ts.toInstant() : (Instant) r[5];
             LocalDate lastDay = last == null ? null : last.atZone(zone).toLocalDate();
             long branch = ((Number) r[4]).longValue();
             return new PunchDtos.NotComingMember(((Number) r[0]).longValue(), (String) r[1], (String) r[2], (String) r[3], branch,
-                    branches.get(branch), lastDay, lastDay == null ? null : ChronoUnit.DAYS.between(lastDay, today));
+                    branches.get(branch), lastDay, lastDay == null ? null : ChronoUnit.DAYS.between(lastDay, today),
+                    languages.get(((Number) r[0]).longValue()));
         }).toList();
     }
 

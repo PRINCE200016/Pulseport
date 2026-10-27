@@ -11,5 +11,7 @@ public enum WhatsappKind {
     /** No log or check-in for a while */
     INACTIVE,
     /** Enquiry follow-up due today or overdue (needs the ENQUIRIES feature) */
-    FOLLOW_UP
+    FOLLOW_UP,
+    /** Not checked in for a few days although covered (the attendance KPI list, D77); one nudge a day */
+    NOT_COMING
 }

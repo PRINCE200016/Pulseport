@@ -21,3 +21,11 @@ ALTER TABLE notifications ADD CONSTRAINT notifications_type_check CHECK (type IN
     'ACCOUNT_DELETION_REQUESTED', 'ACCOUNT_DELETION_REJECTED', 'CLASS_SPOT_CONFIRMED', 'REFERRAL_REWARD',
     'CLASS_BOOKING_CANCELLED', 'TRIAL_ENDED', 'ENQUIRY_ONLINE'
 ));
+
+-- D77: the not-coming KPI list as a WhatsApp list; a nudge is recorded once per member per day.
+ALTER TABLE whatsapp_templates DROP CONSTRAINT chk_whatsapp_templates_kind;
+ALTER TABLE whatsapp_templates ADD CONSTRAINT chk_whatsapp_templates_kind
+    CHECK (kind IN ('RENEWAL_DUE', 'EXPIRED', 'BIRTHDAY', 'INACTIVE', 'FOLLOW_UP', 'NOT_COMING'));
+ALTER TABLE whatsapp_sends DROP CONSTRAINT chk_whatsapp_sends_kind;
+ALTER TABLE whatsapp_sends ADD CONSTRAINT chk_whatsapp_sends_kind
+    CHECK (kind IN ('RENEWAL_DUE', 'EXPIRED', 'BIRTHDAY', 'INACTIVE', 'FOLLOW_UP', 'NOT_COMING'));

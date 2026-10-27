@@ -210,7 +210,7 @@ class WhatsappIntegrationTest extends IntegrationTestSupport {
 
         list(admin1, "RENEWAL_DUE").andExpect(jsonPath("$.data.items[0].message", containsString("Hey Rahul, Monthly ends")));
         mockMvc.perform(get(URL + "/templates").header("Authorization", admin1))
-                .andExpect(jsonPath("$.data.templates", hasSize(10)))
+                .andExpect(jsonPath("$.data.templates", hasSize(12)))
                 .andExpect(jsonPath("$.data.placeholders", hasItem("name")));
 
         mockMvc.perform(put(path).header("Authorization", owner).contentType(MediaType.APPLICATION_JSON).content("{\"body\": \"  \"}"))

@@ -43,6 +43,9 @@ public final class WhatsappTemplates {
         put(WhatsappKind.FOLLOW_UP,
                 "Hi {name}, this is {gym} ({branch}). Thank you for your interest! Would you like to visit for a free trial this week?",
                 "नमस्ते {name}, यह {gym} ({branch}) से संदेश है। रुचि दिखाने के लिए धन्यवाद! क्या आप इस हफ़्ते फ्री ट्रायल के लिए आना चाहेंगे?");
+        put(WhatsappKind.NOT_COMING,
+                "Hi {name}, we haven't seen you at {gym} since {date}. Your next workout is waiting. See you today?",
+                "नमस्ते {name}, {gym} में {date} के बाद आपको नहीं देखा। आपका अगला वर्कआउट इंतज़ार कर रहा है। आज मिलते हैं?");
     }
 
     private WhatsappTemplates() {}
