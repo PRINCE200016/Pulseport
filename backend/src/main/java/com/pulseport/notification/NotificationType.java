@@ -21,5 +21,7 @@ public enum NotificationType {
     /** A waitlisted member got a class spot (M7.6). */
     CLASS_SPOT_CONFIRMED,
     /** A referred friend was approved and the referrer earned bonus days (M7.8). */
-    REFERRAL_REWARD
+    REFERRAL_REWARD,
+    /** Class bookings inside a freeze were cancelled (Round 1 #5, D67). */
+    CLASS_BOOKING_CANCELLED
 }

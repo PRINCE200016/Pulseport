@@ -13,6 +13,7 @@ import com.pulseport.membership.dto.FreezeDtos.FreezeRequest;
 import com.pulseport.platform.PlanFeature;
 import com.pulseport.security.TenantContext;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -47,6 +48,7 @@ public class FreezeService {
     private final ScopedMembers scopedMembers;
     private final UserRepository userRepository;
     private final PlanFeatureGuard planFeatureGuard;
+    private final ApplicationEventPublisher events;
     private final Clock clock;
 
     @Transactional
@@ -88,6 +90,8 @@ public class FreezeService {
         MembershipFreeze saved = freezeRepository.save(MembershipFreeze.builder().gymId(member.getGymId())
                 .branchId(target.getBranchId()).memberId(memberId).membershipId(target.getId()).startDate(start).endDate(end)
                 .days(days).reason(request.reason().trim()).createdBy(TenantContext.getUserId()).createdAt(Instant.now(clock)).build());
+        // D67: class bookings in the window are cancelled and PT packages move, in this transaction
+        events.publishEvent(new MembershipFreezeEvents.Frozen(saved.getId(), saved.getGymId(), memberId, start, end, days));
         return toDto(saved, today, target.getEndDate());
     }
 
@@ -115,6 +119,7 @@ public class FreezeService {
         shift(active, target, -unused);
         freeze.setDaysReturned(unused);
         freeze.setEndedEarlyOn(today.isAfter(freeze.getStartDate()) ? today : freeze.getStartDate());
+        events.publishEvent(new MembershipFreezeEvents.Unfrozen(freeze.getId(), freeze.getGymId(), memberId, firstFree, unused));
         return toDto(freeze, today, target.getEndDate());
     }
 

@@ -24,6 +24,7 @@ import com.pulseport.membership.FreezeService;
 import com.pulseport.membership.MemberCoverage;
 import com.pulseport.membership.MemberMembership;
 import com.pulseport.membership.MemberMembershipRepository;
+import com.pulseport.membership.MembershipFreezeEvents;
 import com.pulseport.membership.MembershipPlanRepository;
 import com.pulseport.notification.NotificationService;
 import com.pulseport.notification.NotificationType;
@@ -34,6 +35,7 @@ import com.pulseport.security.TenantGuard;
 import com.pulseport.training.Trainer;
 import com.pulseport.training.TrainerRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -237,6 +239,36 @@ public class ClassService {
                     .ifPresent(next -> promote(next, c));
         }
         return toDto(b, c, member, 0);
+    }
+
+    /**
+     * A freeze was saved (Round 1 #5, D67): the member's bookings for classes inside the freeze are
+     * cancelled whatever the cancel cut-off, each freed spot goes to the first on the waitlist, and
+     * the member gets one notification. Runs in the freeze transaction.
+     */
+    @EventListener
+    public void onFrozen(MembershipFreezeEvents.Frozen frozen) {
+        List<ClassBooking> open = bookingRepository.findOpenOfMember(frozen.gymId(), frozen.memberId(), frozen.startDate(),
+                frozen.endDate());
+        if (open.isEmpty()) return;
+        Instant now = Instant.now(clock);
+        for (ClassBooking b : open) {
+            GymClass c = classRepository.lockOfGym(frozen.gymId(), b.getClassId()).orElseThrow();
+            boolean hadSpot = b.getStatus() == ClassBooking.Status.BOOKED;
+            b.setStatus(ClassBooking.Status.CANCELLED);
+            b.setCancelledAt(now);
+            bookingRepository.saveAndFlush(b);
+            if (hadSpot) {
+                bookingRepository.findWaitlist(frozen.gymId(), c.getId(), b.getClassDate()).stream().findFirst()
+                        .ifPresent(next -> promote(next, c));
+            }
+        }
+        int count = open.size();
+        userRepository.findById(frozen.memberId()).ifPresent(m -> notificationService.notify(m, NotificationType.CLASS_BOOKING_CANCELLED,
+                count == 1 ? "Class booking cancelled" : "Class bookings cancelled",
+                "Your membership is frozen from %s to %s, so %d class booking%s in that time %s cancelled. Book again after the freeze."
+                        .formatted(frozen.startDate(), frozen.endDate(), count, count == 1 ? "" : "s", count == 1 ? "was" : "were"),
+                "CLASS_FREEZE:" + frozen.freezeId(), false));
     }
 
     // ── helpers ────────────────────────────────────────────────────────────────────

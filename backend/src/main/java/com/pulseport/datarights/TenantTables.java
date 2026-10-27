@@ -57,6 +57,8 @@ public final class TenantTables {
             // Staff attendance (M7.9): days first; staff_members reference trainers and users
             new TenantTable("staff_attendance", "id"),
             new TenantTable("staff_members", "id"),
+            // Freeze PT shifts (Round 1 #5): reference freezes and sold PT packages
+            new TenantTable("membership_freeze_pt_shifts", "id"),
             // Personal training (M7.5): sessions, then sold packages, before memberships, users and branches
             new TenantTable("pt_sessions", "id"),
             new TenantTable("member_pt_packages", "id"),

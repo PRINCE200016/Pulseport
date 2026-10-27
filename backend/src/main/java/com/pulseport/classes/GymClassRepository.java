@@ -17,6 +17,10 @@ public interface GymClassRepository extends JpaRepository<GymClass, Long> {
     @Query("SELECT c FROM GymClass c WHERE c.id = :id")
     Optional<GymClass> lockById(@Param("id") Long id);
 
+    /** Locks a class of the gym whatever the caller's branch filter (freeze effects, D67). */
+    @Query(value = "SELECT * FROM gym_classes WHERE id = :id AND gym_id = :gymId FOR UPDATE", nativeQuery = true)
+    Optional<GymClass> lockOfGym(@Param("gymId") Long gymId, @Param("id") Long id);
+
     @Query("SELECT c FROM GymClass c WHERE (:branchId IS NULL OR c.branchId = :branchId) ORDER BY c.dayOfWeek, c.startTime, c.name")
     List<GymClass> findForStaff(@Param("branchId") Long branchId);
 

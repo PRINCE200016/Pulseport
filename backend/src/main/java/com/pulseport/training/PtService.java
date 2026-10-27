@@ -13,6 +13,7 @@ import com.pulseport.gym.GymRepository;
 import com.pulseport.gym.PlanFeatureGuard;
 import com.pulseport.member.CurrentMember;
 import com.pulseport.member.ScopedMembers;
+import com.pulseport.membership.FreezeService;
 import com.pulseport.membership.MembershipService;
 import com.pulseport.platform.PlanFeature;
 import com.pulseport.security.Role;
@@ -65,6 +66,7 @@ public class PtService {
     private final ScopedMembers scopedMembers;
     private final CurrentMember currentMember;
     private final MembershipService membershipService;
+    private final FreezeService freezeService;
     private final PlanFeatureGuard planFeatureGuard;
     private final TenantGuard tenantGuard;
     private final Clock clock;
@@ -170,6 +172,10 @@ public class PtService {
         if (date.isAfter(today) || date.isBefore(pkg.getStartDate()) || date.isAfter(pkg.getEndDate())) {
             throw invalid("date", "The session date must be within the package dates and not in the future");
         }
+        // D67: no PT sessions while the membership is frozen
+        freezeService.frozenOn(pkg.getMemberId(), date).ifPresent(f -> {
+            throw new BusinessException(ErrorCode.INVALID_STATUS_TRANSITION, "The membership is frozen on that date");
+        });
         Trainer trainer = request.trainerId() == null ? null : activeTrainer(request.trainerId());
         sessionRepository.save(PtSession.builder().gymId(pkg.getGymId()).branchId(pkg.getBranchId()).memberPackageId(pkg.getId())
                 .memberId(pkg.getMemberId()).trainerId(trainer != null ? trainer.getId() : pkg.getTrainerId()).sessionDate(date)
