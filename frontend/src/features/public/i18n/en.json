@@ -221,6 +221,19 @@
       },
       "start": "Register your gym"
     },
-    "heroTagline": "Run every branch of your gym from one place."
+    "heroTagline": "Run every branch of your gym from one place.",
+    "trial": {
+      "link": "Trial pass? Check in without an account",
+      "title": "Trial pass check-in",
+      "intro": "Enter the trial code the gym gave you and your phone number.",
+      "code": "Trial code",
+      "phone": "Phone",
+      "submit": "Check in",
+      "member": "I am a member: log in",
+      "welcome": "Welcome, {{name}}!",
+      "already": "{{name}}, you are already checked in today.",
+      "where": "{{gym}}, {{branch}} · {{time}}",
+      "until": "Your trial runs until {{date}}."
+    }
   }
 }

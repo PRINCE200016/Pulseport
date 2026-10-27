@@ -507,7 +507,9 @@
       "notePlaceholder": "कॉल या विज़िट में क्या हुआ?",
       "addNote": "नोट जोड़ें",
       "noteAdded": "नोट जोड़ा गया",
-      "followUpsDue": "बाकी फ़ॉलो-अप"
+      "followUpsDue": "बाकी फ़ॉलो-अप",
+      "trialVisits": "ट्रायल विज़िट",
+      "noTrialVisits": "अभी कोई विज़िट नहीं।"
     },
     "freeze": {
       "action": "मेंबरशिप फ़्रीज़ करें",

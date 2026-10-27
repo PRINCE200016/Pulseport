@@ -26,7 +26,8 @@ import { Stagger } from '../../components/motion/motion';
 import './account-screens.css';
 
 type Notification = Schemas['NotificationDto'];
-type NotificationType = NonNullable<Notification['type']>;
+// TRIAL_ENDED (D76) is newer than the generated API types
+type NotificationType = NonNullable<Notification['type']> | 'TRIAL_ENDED';
 
 const ICONS: Partial<Record<NotificationType, ReactNode>> = {
   GYM_APPROVED: <CheckCircleOutlined />,
@@ -42,10 +43,11 @@ const ICONS: Partial<Record<NotificationType, ReactNode>> = {
   ACCOUNT_DELETION_REJECTED: <CloseCircleOutlined />,
   CLASS_SPOT_CONFIRMED: <CalendarOutlined />,
   CLASS_BOOKING_CANCELLED: <CloseCircleOutlined />,
+  TRIAL_ENDED: <UserAddOutlined />,
 };
 
 /** Types with their own title in the app's language; the rest show the server's title. */
-const TITLED: NotificationType[] = ['CLASS_BOOKING_CANCELLED'];
+const TITLED: NotificationType[] = ['CLASS_BOOKING_CANCELLED', 'TRIAL_ENDED'];
 
 /** The screen a notification opens, per role (Design.md 8.6). Null: the row only expands. */
 export const destinationFor = (type: NotificationType | undefined, role: UserRole): string | null => {
@@ -54,6 +56,8 @@ export const destinationFor = (type: NotificationType | undefined, role: UserRol
   switch (type) {
     case 'NEW_REGISTRATION':
       return staff ? `${home}/approvals` : null;
+    case 'TRIAL_ENDED':
+      return staff ? `${home}/enquiries` : null;
     case 'MEMBERSHIP_EXPIRY':
       return staff ? `${home}/renewals` : role === 'MEMBER' ? '/app/me/membership' : null;
     case 'MEMBERSHIP_EXPIRED':
@@ -162,7 +166,7 @@ const NotificationRow = ({ notification: n, role, onRead }: { notification: Noti
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [expanded, setExpanded] = useState(false);
-  const type = n.type;
+  const type = n.type as NotificationType | undefined;
   const to = destinationFor(type, role);
   const markRead = useMutation({
     mutationFn: () => http.patch<Notification>(`/notifications/${n.id}/read`),

@@ -19,6 +19,8 @@ export const LoginPage = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [params] = useSearchParams();
+  // Sent here by the branch check-in QR (/app/check-in/:token): a trial guest has no account (#6)
+  const trialToken = /^\/app\/check-in\/([^/?#]+)/.exec(params.get('next') ?? '')?.[1] ?? null;
   const user = useAuthStore((s) => s.user);
   const mustChange = useAuthStore((s) => s.mustChangePassword);
   const [alert, setAlert] = useState<string | null>(null);
@@ -85,6 +87,11 @@ export const LoginPage = () => {
         <Link to="/forgot-password" className="pp-auth__link">
           {t('public.login.forgot')}
         </Link>
+        {trialToken && (
+          <Link to={`/check-in/${trialToken}/trial`} className="pp-auth__link pp-auth__link--strong">
+            {t('public.trial.link')}
+          </Link>
+        )}
       </form>
     </div>
   );

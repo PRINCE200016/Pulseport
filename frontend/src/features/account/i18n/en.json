@@ -16,7 +16,8 @@
       "showMore": "Show more",
       "showLess": "Show less",
       "type": {
-        "CLASS_BOOKING_CANCELLED": "Class bookings cancelled for your freeze"
+        "CLASS_BOOKING_CANCELLED": "Class bookings cancelled for your freeze",
+        "TRIAL_ENDED": "Trial ended: convert to member or follow up"
       }
     }
   }

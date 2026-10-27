@@ -28,7 +28,7 @@ import { FeatureGate } from '../../components/plans/features';
 import { applyServerErrors, DateField, SelectField, TextAreaField, TextField } from '../../components/form/form';
 import { useUrlState } from '../../hooks/useUrlState';
 import { useDebouncedValue } from '../../hooks/useDebouncedValue';
-import { formatDay, isoToday } from '../../utils/format';
+import { formatDateTime, formatDay, isoToday } from '../../utils/format';
 import { whatsappLink } from '../../utils/whatsapp';
 import { addDays, staffKeys, useOwnerBranches, useStaff, type Enquiry, type EnquiryDetail, type EnquirySummary } from './api';
 import { BranchScope } from './components';
@@ -429,6 +429,7 @@ export const EnquiryDetailSheet = () => {
               </Button>
             </section>
           )}
+          {e.trialCode && <TrialVisits enquiryId={e.id!} />}
 
           <div className="pp-enquiry-detail__actions">
             {open && (
@@ -517,5 +518,29 @@ export const EnquiryDetailSheet = () => {
         onCancel={() => setLosing(false)}
       />
     </ResponsiveSheet>
+  );
+};
+
+/** The trial guest's check-ins, newest first (#6, D76). */
+const TrialVisits = ({ enquiryId }: { enquiryId: number }) => {
+  const { t } = useTranslation();
+  const visits = useQuery({
+    queryKey: ['staff', 'enquiries', enquiryId, 'trial-visits'],
+    queryFn: () => http.get<{ date?: string; checkInAt?: string }[]>(`/manage/enquiries/${enquiryId}/trial-visits`),
+  });
+  if (!visits.data) return null;
+  return (
+    <section className="pp-trial-visits" aria-label={t('staff.enquiries.trialVisits')}>
+      <h3 className="pp-trial-visits__title">{t('staff.enquiries.trialVisits')}</h3>
+      {visits.data.length ? (
+        <ul>
+          {visits.data.map((v) => (
+            <li key={v.checkInAt ?? v.date}>{formatDateTime(v.checkInAt)}</li>
+          ))}
+        </ul>
+      ) : (
+        <p className="pp-muted">{t('staff.enquiries.noTrialVisits')}</p>
+      )}
+    </section>
   );
 };

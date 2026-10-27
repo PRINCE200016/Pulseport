@@ -8,6 +8,7 @@ const ForgotPasswordPage = lazy(() => import('./ForgotPasswordPage').then((m) =>
 const SetPasswordPage = lazy(() => import('./SetPasswordPage').then((m) => ({ default: m.SetPasswordPage })));
 const ForcedChangePasswordPage = lazy(() => import('./ChangePasswordForm').then((m) => ({ default: m.ForcedChangePasswordPage })));
 const RegisterGymPage = lazy(() => import('./RegisterGymPage').then((m) => ({ default: m.RegisterGymPage })));
+const TrialCheckInPage = lazy(() => import('./TrialCheckInPage').then((m) => ({ default: m.TrialCheckInPage })));
 
 const page = (element: ReactNode) => <Suspense fallback={<PageSkeleton variant="form" />}>{element}</Suspense>;
 
@@ -19,4 +20,5 @@ export const publicRoutes: RouteObject[] = [
   { path: '/set-password', element: page(<SetPasswordPage />) },
   { path: '/change-password', element: page(<ForcedChangePasswordPage />) },
   { path: '/register-gym/:token', element: page(<RegisterGymPage />) },
+  { path: '/check-in/:token/trial', element: page(<TrialCheckInPage />) },
 ];

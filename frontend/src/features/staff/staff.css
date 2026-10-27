@@ -345,3 +345,9 @@ a.pp-staff-card__title { text-decoration: none; }
 .pp-import-cell--bad { background: var(--pp-danger-soft); }
 .pp-import-cell--bad .pp-import-cell__value { color: var(--pp-danger); font-weight: 600; }
 .pp-import-cell__why { color: var(--pp-danger); font-size: 13px; }
+
+/* Trial guest visits on the enquiry (#6) */
+.pp-trial-visits { display: grid; gap: 4px; }
+.pp-trial-visits__title { margin: 0; font-size: 15px; font-weight: 600; }
+.pp-trial-visits ul { margin: 0; padding-inline-start: 20px; font-variant-numeric: tabular-nums; }
+.pp-trial-visits p { margin: 0; }

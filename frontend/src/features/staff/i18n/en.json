@@ -507,7 +507,9 @@
       "notePlaceholder": "What happened on the call or visit?",
       "addNote": "Add note",
       "noteAdded": "Note added",
-      "followUpsDue": "Follow-ups due"
+      "followUpsDue": "Follow-ups due",
+      "trialVisits": "Trial visits",
+      "noTrialVisits": "No visits yet."
     },
     "freeze": {
       "action": "Freeze membership",
