@@ -60,4 +60,16 @@ describe('staff workout and diet plans (M7.7)', () => {
     expect(assigned[0]).toMatchObject({ templateId: 2 });
     expect(assigned[0].startDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
+
+  it('shows how often the member ticked the workout done (#11, D78)', async () => {
+    useServer((config) => {
+      if (config.url === '/manage/members/42') return { data: { id: 42, fullName: 'Rahul Sharma', status: 'ACTIVE', branchId: 11, gymId: 1 } };
+      if (config.url === '/manage/members/42/plans') return { data: [{ id: 7, kind: 'WORKOUT', name: 'Beginner split', startDate: '2026-10-01', assignedByName: 'Neha' }] };
+      if (config.url === '/manage/members/42/plans/workout/completion')
+        return { data: { hasPlan: true, done7: 5, planned7: 7, done30: 18, planned30: 30, doneDates: ['2026-10-27'] } };
+      if (config.url === '/manage/members/42/memberships') return { data: [] };
+    }, ['WORKOUT_PLANS']);
+    renderStaff('BRANCH_ADMIN', '/branch/members/42?tab=membership');
+    expect(await screen.findByText('Workouts done: 5 of 7 this week · 18 of 30 in 30 days', {}, { timeout: 15_000 })).toBeInTheDocument();
+  });
 });

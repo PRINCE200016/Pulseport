@@ -459,7 +459,11 @@
       "empty": "No plan yet",
       "emptyHint": "Ask your trainer for a workout or diet plan.",
       "since": "Since {{date}}",
-      "by": "by {{name}}"
+      "by": "by {{name}}",
+      "markDone": "Today's workout done",
+      "doneToday": "Workout done today",
+      "undo": "Undo",
+      "doneToast": "Nice work! Your trainer can see it."
     },
     "invite": {
       "title": "Invite friends",

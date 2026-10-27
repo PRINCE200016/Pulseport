@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, screen } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { App as AntdApp } from 'antd';
 import { Route } from 'react-router-dom';
 import { type InternalAxiosRequestConfig } from 'axios';
 import { apiClient } from '../../api/axios';
@@ -52,5 +53,20 @@ describe('member plan (M7.7)', () => {
     serve(() => []);
     renderAt('/app/plan', <Route path="/app/plan" element={<PlanPage />} />);
     expect(await screen.findByText('No plan yet')).toBeInTheDocument();
+  });
+
+  it("ticks today's workout done and can undo it (#11, D78)", async () => {
+    const calls: string[] = [];
+    apiClient.defaults.adapter = vi.fn(async (config: InternalAxiosRequestConfig) => {
+      if (config.url === '/me/plans/workout/done') calls.push(config.method!);
+      const data = config.url === '/me/plans' ? [{ ...workout, doneToday: false }] : { date: '2026-10-28', dayIndex: 1 };
+      return { status: 200, statusText: '', headers: {}, config, data: { success: true, data } };
+    });
+    renderAt('/app/plan', <Route path="/app/plan" element={<AntdApp><PlanPage /></AntdApp>} />);
+    fireEvent.click(await screen.findByRole('button', { name: /Today's workout done/ }));
+    expect(await screen.findByText('Workout done today')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    expect(await screen.findByRole('button', { name: /Today's workout done/ })).toBeInTheDocument();
+    await waitFor(() => expect(calls).toEqual(['put', 'delete']));
   });
 });

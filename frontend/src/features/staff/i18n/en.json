@@ -694,7 +694,8 @@
       "since": "Since {{date}}",
       "end": "End plan",
       "endConfirm": "End this plan for the member?",
-      "ended": "Plan ended"
+      "ended": "Plan ended",
+      "completion": "Workouts done: {{done7}} of {{planned7}} this week · {{done30}} of {{planned30}} in 30 days"
     },
     "whatsapp": {
       "title": "WhatsApp reminders",
