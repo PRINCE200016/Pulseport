@@ -64,4 +64,31 @@ describe('personal training (M7.5)', () => {
     await waitFor(() => expect(sent).not.toBeNull());
     expect(sent).toMatchObject({ packageId: 5, amount: 9000, startDate: today });
   });
+
+  it('shows the freeze on PT and does not log a session on a frozen day (#5)', async () => {
+    useServer((config) => {
+      if (config.url === '/manage/members/42') {
+        return { data: { ...member, freeze: { id: 1, state: 'RUNNING', startDate: addDays(today, -2), endDate: addDays(today, 5) } } };
+      }
+      if (config.url === '/manage/members/42/pt-packages') return { data: [sold] };
+      if (config.url === '/manage/members/42/memberships') return { data: [] };
+    }, ['PERSONAL_TRAINING']);
+    renderStaff('GYM_OWNER', '/owner/members/42?tab=membership');
+    expect(await screen.findByText(/package dates have moved by the frozen days/, {}, { timeout: 15_000 })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Log session' })).toBeDisabled();
+  });
+
+  it('shows the server message when a session falls on a frozen day (#5)', async () => {
+    useServer((config) => {
+      if (config.url === '/manage/members/42') return { data: member };
+      if (config.url === '/manage/members/42/pt-packages') return { data: [sold] };
+      if (config.url === '/manage/members/42/memberships') return { data: [] };
+      if (config.url === '/manage/member-pt-packages/9/sessions') {
+        return { status: 422, data: { success: false, errorCode: 'INVALID_STATUS_TRANSITION', message: 'The membership is frozen on that date' } };
+      }
+    }, ['PERSONAL_TRAINING']);
+    renderStaff('GYM_OWNER', '/owner/members/42?tab=membership');
+    fireEvent.click(await screen.findByRole('button', { name: 'Log session' }, { timeout: 15_000 }));
+    expect(await screen.findByText('The membership is frozen on that date')).toBeInTheDocument();
+  });
 });

@@ -50,7 +50,7 @@ export const MembershipPage = () => {
             </p>
           )}
 
-          <MyTraining />
+          <MyTraining frozen={!!data.frozenUntil} />
 
           {data.current && (
             <Section title={t('member.membership.current')}>
@@ -124,7 +124,7 @@ export const MembershipPage = () => {
 export default MembershipPage;
 
 /** Personal training packages with sessions left (M7.5); hidden when there are none. */
-const MyTraining = () => {
+const MyTraining = ({ frozen }: { frozen: boolean }) => {
   const { t } = useTranslation();
   const query = useQuery({ queryKey: ['me', 'pt-packages'], queryFn: () => http.get<Schemas['MemberPtPackageDto'][]>('/me/pt-packages') });
   const active = (query.data ?? []).filter((p) => p.status === 'ACTIVE' && !p.expired);
@@ -142,6 +142,7 @@ const MyTraining = () => {
           </li>
         ))}
       </ul>
+      {frozen && <p className="pp-muted">{t('member.membership.trainingFrozen')}</p>}
     </Section>
   );
 };

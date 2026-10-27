@@ -7,6 +7,7 @@ import { QueryError } from '../../../components/ui/state';
 import { StatusTag } from '../../../components/StatusTag';
 import { toApiError } from '../../../api/errors';
 import { formatDay } from '../../../utils/format';
+import { meKeys, type MyMembershipDto } from '../api';
 import { byDate, hhmm } from '../../staff/ClassesPage';
 import '../member.css';
 
@@ -19,6 +20,10 @@ const ClassesPage = () => {
   const { message } = App.useApp();
   const client = useQueryClient();
   const query = useQuery({ queryKey: ['me', 'classes'], queryFn: () => http.get<Occurrence[]>('/me/classes') });
+  // Bookings inside a freeze are refused (D67), so those days offer no Book button
+  const membership = useQuery({ queryKey: meKeys.membership, queryFn: () => http.get<MyMembershipDto>('/me/membership') });
+  const { frozenFrom, frozenUntil } = membership.data ?? {};
+  const frozenOn = (date?: string) => !!(date && frozenFrom && frozenUntil && date >= frozenFrom && date <= frozenUntil);
   const refresh = () => void client.invalidateQueries({ queryKey: ['me', 'classes'] });
   const fail = (error: unknown) => void message.error(toApiError(error).message ?? t('errors.generic'), 5);
   const book = useMutation({
@@ -51,6 +56,7 @@ const ClassesPage = () => {
             <ul className="pp-class-list">
               {g.items.map((o) => {
                 const full = (o.booked ?? 0) >= (o.capacity ?? 0);
+                const frozen = !o.myBookingId && frozenOn(o.date);
                 return (
                   <li key={`${o.classId}-${o.date}`} className="pp-member-card pp-class-card">
                     <div className="pp-class-card__time pp-stat">{hhmm(o.startTime)}</div>
@@ -60,7 +66,11 @@ const ClassesPage = () => {
                         {[o.trainerName, o.branchName, t('member.classes.minutes', { count: o.durationMinutes })].filter(Boolean).join(' · ')}
                       </p>
                       <p className="pp-class-card__spots">
-                        {o.myStatus ? <StatusTag status={`CLASS_${o.myStatus}`} /> : full ? t('member.classes.full') : t('member.classes.spots', { count: (o.capacity ?? 0) - (o.booked ?? 0) })}
+                        {o.myStatus ? (
+                          <StatusTag status={`CLASS_${o.myStatus}`} />
+                        ) : frozen ? (
+                          t('member.classes.frozenUntil', { date: formatDay(frozenUntil) })
+                        ) : full ? t('member.classes.full') : t('member.classes.spots', { count: (o.capacity ?? 0) - (o.booked ?? 0) })}
                       </p>
                     </div>
                     <div className="pp-class-card__action">
@@ -73,6 +83,7 @@ const ClassesPage = () => {
                       ) : (
                         <Button
                           type={full ? 'default' : 'primary'}
+                          disabled={frozen}
                           loading={book.isPending && book.variables === o}
                           onClick={() => book.mutate(o)}
                         >

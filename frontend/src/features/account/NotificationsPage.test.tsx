@@ -31,6 +31,17 @@ describe('NotificationsPage', () => {
     expect(server.mock.calls.some(([c]) => c.method === 'patch' && c.url === '/notifications/7001/read')).toBe(true);
   });
 
+  it('titles bookings cancelled by a freeze in the app language (#5)', async () => {
+    useServer((config) => {
+      if (config.url === '/notifications') return page([notification(7002, 'CLASS_BOOKING_CANCELLED')]);
+      if (config.url === '/notifications/unread-count') return ok({ count: 1 });
+      return ok(notification(7002, 'CLASS_BOOKING_CANCELLED', true));
+    });
+    renderRoute('/branch/notifications', '/branch/notifications', <NotificationsPage />);
+    expect(await screen.findByRole('button', { name: /Class bookings cancelled for your freeze/ }, { timeout: 15_000 })).toBeInTheDocument();
+    expect(screen.queryByText('Title 7002')).not.toBeInTheDocument();
+  });
+
   it('asks the API for unread only when the filter is in the URL', async () => {
     const server = useServer((config) => (config.url === '/notifications' ? page([]) : ok({ count: 0 })));
     renderRoute('/app/notifications?show=unread', '/app/notifications', <NotificationsPage />);
@@ -66,5 +77,6 @@ describe('NotificationsPage', () => {
     expect(destinationFor('GYM_STATUS_CHANGED', 'GYM_OWNER')).toBe('/owner/subscription');
     expect(destinationFor('NEW_REGISTRATION', 'MEMBER')).toBeNull();
     expect(destinationFor('GYM_APPROVED', 'PLATFORM_ADMIN')).toBeNull();
+    expect(destinationFor('CLASS_BOOKING_CANCELLED', 'MEMBER')).toBe('/app/classes');
   });
 });

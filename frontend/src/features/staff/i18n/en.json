@@ -579,7 +579,9 @@
       "start": "Starts on",
       "amount": "Amount",
       "amountHint": "Collected at the gym. Change it for a discount.",
-      "until": "Valid until {{date}}"
+      "until": "Valid until {{date}}",
+      "freezeHint": "Membership frozen {{from}} to {{to}}: package dates have moved by the frozen days, and no session can be logged on those days.",
+      "frozenToday": "The membership is frozen today"
     },
     "classes": {
       "title": "Classes",

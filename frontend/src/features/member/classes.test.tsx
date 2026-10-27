@@ -7,7 +7,8 @@ import { apiClient } from '../../api/axios';
 import { renderAt, signIn } from '../../test/render';
 import '../../i18n/strings/member';
 import ClassesPage from './pages/ClassesPage';
-import { isoToday } from '../../utils/format';
+import { formatDay, isoToday } from '../../utils/format';
+import { addDays } from '../staff/api';
 
 vi.setConfig({ testTimeout: 45_000 });
 
@@ -48,5 +49,20 @@ describe('member classes (M7.6)', () => {
     const posts = adapter.mock.calls.filter(([c]) => c.method === 'post').map(([c]) => c.url);
     expect(posts).toEqual(['/me/classes/1/book', '/me/classes/2/book', '/me/class-bookings/77/cancel']);
     expect(JSON.parse(adapter.mock.calls.find(([c]) => c.url === '/me/classes/1/book')![0].data as string)).toEqual({ date: today });
+  });
+
+  it('offers no booking on frozen days and books again after the freeze (#5)', async () => {
+    const frozenUntil = addDays(today, 2);
+    const after = { ...zumba, classId: 4, name: 'Pilates', date: addDays(today, 3) };
+    serve((c) => {
+      if (c.url === '/me/classes') return [zumba, after];
+      if (c.url === '/me/membership') return { frozenFrom: addDays(today, -1), frozenUntil };
+    });
+    renderAt('/app/classes', <Route path="/app/classes" element={<AntdApp><ClassesPage /></AntdApp>} />);
+    const zumbaCard = (await screen.findByText('Zumba', {}, { timeout: 15_000 })).closest('li')!;
+    expect(await within(zumbaCard).findByText(`Membership frozen until ${formatDay(frozenUntil)}`)).toBeInTheDocument();
+    expect(within(zumbaCard).getByRole('button', { name: 'Book' })).toBeDisabled();
+    const pilatesCard = screen.getByText('Pilates').closest('li')!;
+    expect(within(pilatesCard).getByRole('button', { name: 'Book' })).toBeEnabled();
   });
 });

@@ -14,7 +14,10 @@
       "emptyUnread": "No unread notifications.",
       "unreadLabel": "Unread",
       "showMore": "Show more",
-      "showLess": "Show less"
+      "showLess": "Show less",
+      "type": {
+        "CLASS_BOOKING_CANCELLED": "Class bookings cancelled for your freeze"
+      }
     }
   }
 }

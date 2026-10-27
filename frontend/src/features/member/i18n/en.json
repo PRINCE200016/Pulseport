@@ -253,7 +253,8 @@
       "training": "Personal training",
       "trainingUntil": "until {{date}}",
       "sessionsLeft_one": "{{count}} session left",
-      "sessionsLeft_other": "{{count}} sessions left"
+      "sessionsLeft_other": "{{count}} sessions left",
+      "trainingFrozen": "Your training packages have moved by the frozen days too."
     },
     "settings": {
       "title": "Settings",
@@ -442,7 +443,8 @@
       "booked": "Booked. See you there!",
       "waitlisted": "You are #{{n}} on the waitlist. We will tell you if a place opens up.",
       "cancelled": "Booking cancelled",
-      "rule": "You can cancel a booking until 2 hours before the class. If a class is full, join the waitlist; you get the place automatically when someone cancels."
+      "rule": "You can cancel a booking until 2 hours before the class. If a class is full, join the waitlist; you get the place automatically when someone cancels.",
+      "frozenUntil": "Membership frozen until {{date}}"
     },
     "plan": {
       "title": "My plan",

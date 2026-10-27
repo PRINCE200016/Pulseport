@@ -14,7 +14,10 @@
       "emptyUnread": "कोई बिना पढ़ी सूचना नहीं है।",
       "unreadLabel": "बिना पढ़ी",
       "showMore": "और दिखाएँ",
-      "showLess": "कम दिखाएँ"
+      "showLess": "कम दिखाएँ",
+      "type": {
+        "CLASS_BOOKING_CANCELLED": "फ़्रीज़ की वजह से क्लास बुकिंग रद्द हुई"
+      }
     }
   }
 }
