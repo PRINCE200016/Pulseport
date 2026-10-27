@@ -99,6 +99,9 @@ app:
   cors:
     frontend-origin: ${FRONTEND_ORIGIN:http://localhost:5173}
   public-base-url: ${PUBLIC_BASE_URL:http://localhost:5173}
+  # Where signed receipt links point (D70). Set to the backend URL so the Android app opens them in the
+  # browser (a link on the app's own host stays in its WebView). Default: the public site.
+  api-public-url: ${API_PUBLIC_URL:${app.public-base-url}}
   # Rate limits and overload protection (D7, D24). Defaults suit the single free instance.
   rate-limit:
     # Proxies in front of the app that append to X-Forwarded-For: Render only = 1, Vercel + Render = 2

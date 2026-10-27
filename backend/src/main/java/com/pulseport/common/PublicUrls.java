@@ -11,9 +11,16 @@ import org.springframework.stereotype.Component;
 public class PublicUrls {
 
     private final String base;
+    private final String apiBase;
 
-    public PublicUrls(@Value("${app.public-base-url}") String publicBaseUrl) {
-        this.base = publicBaseUrl.endsWith("/") ? publicBaseUrl.substring(0, publicBaseUrl.length() - 1) : publicBaseUrl;
+    public PublicUrls(@Value("${app.public-base-url}") String publicBaseUrl,
+                      @Value("${app.api-public-url:${app.public-base-url}}") String apiPublicUrl) {
+        this.base = trimSlash(publicBaseUrl);
+        this.apiBase = trimSlash(apiPublicUrl);
+    }
+
+    private static String trimSlash(String url) {
+        return url.endsWith("/") ? url.substring(0, url.length() - 1) : url;
     }
 
     /** Platform gym registration page (fixed QR, BR-01). */
@@ -31,9 +38,12 @@ public class PublicUrls {
         return base + "/app/check-in/" + checkinToken;
     }
 
-    /** A receipt PDF by signed link (D70); /api/v1 on the public site is rewritten to the backend. */
+    /**
+     * A receipt PDF by signed link (D70), on app.api-public-url (env API_PUBLIC_URL): the backend host, so
+     * the Android app hands it to the browser; by default the public site, which rewrites /api/v1 to the backend.
+     */
     public String receipt(String token) {
-        return base + "/api/v1/public/receipts/" + token;
+        return apiBase + "/api/v1/public/receipts/" + token;
     }
 
     /** Page that sets a password from a single-use link (imported members, staff). */

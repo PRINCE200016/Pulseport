@@ -176,6 +176,7 @@ The address in `MAIL_FROM` must be a sender Brevo has verified, otherwise Brevo 
    | `PLATFORM_ADMIN_INITIAL_PASSWORD` | Strong temporary password; must be changed at first login. Startup fails if no admin exists and this is missing. |
    | `FRONTEND_ORIGIN`                 | Frontend URL for CORS, e.g. `https://pulseport-rho.vercel.app` (use `http://localhost:5173` until the frontend is deployed) |
    | `PUBLIC_BASE_URL`                 | Public frontend URL used in QR codes and links (same as above) |
+   | `API_PUBLIC_URL`                  | Optional (D70). Backend URL for signed receipt links, e.g. `https://pulseport-api-staging.onrender.com`, so the Android app opens receipts in the browser or PDF viewer. Default `PUBLIC_BASE_URL` |
    | `MAIL_PROVIDER`                   | `BREVO` (the prod profile refuses anything else) |
    | `BREVO_API_KEY`                   | Key from section 3.3 |
    | `MAIL_FROM`                       | Verified sender address from section 3.2 |
