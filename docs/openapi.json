@@ -125,6 +125,10 @@
       "description": "Pause a member's membership for travel or injury (M7.4, feature FREEZE)"
     },
     {
+      "name": "Public - trial check-in",
+      "description": "Trial pass holders check in by the branch QR (D76)"
+    },
+    {
       "name": "Platform - renewals",
       "description": "Gyms whose subscription ends soon"
     },
@@ -2206,6 +2210,118 @@
         ]
       }
     },
+    "/api/v1/me/plans/workout/done": {
+      "put": {
+        "tags": [
+          "Workout and diet plans"
+        ],
+        "summary": "Tick today's workout as done",
+        "description": "D78: one a day; again changes nothing. 422 INVALID_STATUS_TRANSITION without a workout plan or before it starts; 403 FEATURE_NOT_IN_PLAN without WORKOUT_PLANS.",
+        "operationId": "markDone",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseWorkoutDoneDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Workout and diet plans"
+        ],
+        "summary": "Undo today's workout tick",
+        "description": "D78: only today's tick can be undone.",
+        "operationId": "undoDone",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/api/v1/me/logs/daily/{date}": {
       "put": {
         "tags": [
@@ -2425,7 +2541,8 @@
                 "EXPIRED",
                 "BIRTHDAY",
                 "INACTIVE",
-                "FOLLOW_UP"
+                "FOLLOW_UP",
+                "NOT_COMING"
               ]
             }
           },
@@ -3346,6 +3463,59 @@
         "security": []
       }
     },
+    "/api/v1/public/join/{branchQrToken}/enquiry": {
+      "post": {
+        "tags": [
+          "Public registration"
+        ],
+        "summary": "Send an enquiry from the gym page",
+        "description": "D79. No sign-in. Creates a NEW enquiry (source WEBSITE) at this branch with a follow-up today and tells the branch staff; a phone with an open enquiry in the gym gets a note on it instead. website is a honeypot and must stay empty. 404 when the page takes no enquiries (acceptingEnquiries false). Limited to 5 per hour per IP.",
+        "operationId": "enquiry",
+        "parameters": [
+          {
+            "name": "branchQrToken",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OnlineEnquiryRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
     "/api/v1/public/gym-registration/{token}": {
       "get": {
         "tags": [
@@ -3422,6 +3592,59 @@
               "*/*": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiResponseGymRegistrationResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/api/v1/public/check-in/{checkinToken}/trial": {
+      "post": {
+        "tags": [
+          "Public - trial check-in"
+        ],
+        "summary": "Check in with a trial pass",
+        "description": "D76. No sign-in: the branch check-in QR token, the trial code and the guest phone (any written form). alreadyCheckedIn true for a repeat scan the same day. 404 for an unknown code or wrong phone; 403 for another branch or a branch not recording visits; 422 INVALID_STATUS_TRANSITION before or after the trial days. 429 after 30 tries an hour per IP.",
+        "operationId": "checkIn",
+        "parameters": [
+          {
+            "name": "checkinToken",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrialCheckInRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseTrialCheckInResult"
                 }
               }
             }
@@ -4937,7 +5160,7 @@
           "Owner - branch admins"
         ],
         "summary": "Add a Branch Admin",
-        "description": "Creates the account for an active branch of the caller's gym and emails a temporary password; the admin must change it at first sign-in. 409 DUPLICATE if the email is already registered.",
+        "description": "Creates the account for an active branch of the caller's gym with a staff ID (D80) and a temporary password, returned once as temporaryPassword and also emailed when an email is given (email is optional); the admin signs in with the staff ID, email or phone and must change it at first sign-in. 409 DUPLICATE if the email is already registered.",
         "operationId": "create_7",
         "requestBody": {
           "content": {
@@ -5004,7 +5227,7 @@
           "Owner - branch admins"
         ],
         "summary": "Reset a Branch Admin's password",
-        "description": "Emails a new temporary password, requires a change at the next sign-in and signs the admin out everywhere.",
+        "description": "A new temporary password, returned once as temporaryPassword (D80) and emailed when the admin has an email; requires a change at the next sign-in and signs the admin out everywhere. Audited.",
         "operationId": "resetPassword",
         "parameters": [
           {
@@ -6395,7 +6618,7 @@
         ],
         "summary": "Check a staff member in now",
         "description": "422 INVALID_STATUS_TRANSITION when today is already recorded or the record is inactive. A Branch Admin cannot check themselves in (403). Needs STAFF_ATTENDANCE on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).",
-        "operationId": "checkIn",
+        "operationId": "checkIn_1",
         "parameters": [
           {
             "name": "id",
@@ -8219,7 +8442,7 @@
         ],
         "summary": "Check a member in by member code",
         "description": "Branch Admin: at their own branch (another branchId is 404), members of that branch. Gym Owner: branchId required, any member of the gym. 403 FORBIDDEN when the branch has attendance switched off; 404 for an unknown or out-of-scope code; 422 INVALID_STATUS_TRANSITION for an inactive or frozen member; 409 DUPLICATE while the member has an open visit (no check-out, checked in less than 180 minutes ago, M7.13).",
-        "operationId": "checkIn_1",
+        "operationId": "checkIn_2",
         "requestBody": {
           "content": {
             "application/json": {
@@ -14006,7 +14229,8 @@
                 "EXPIRED",
                 "BIRTHDAY",
                 "INACTIVE",
-                "FOLLOW_UP"
+                "FOLLOW_UP",
+                "NOT_COMING"
               ]
             }
           },
@@ -14748,6 +14972,74 @@
         ]
       }
     },
+    "/api/v1/manage/members/{memberId}/plans/workout/completion": {
+      "get": {
+        "tags": [
+          "Workout and diet plans"
+        ],
+        "summary": "Workout plan completion",
+        "description": "D78: ticked days out of plan days in the last 7 and 30 days, and the ticked dates.",
+        "operationId": "completion",
+        "parameters": [
+          {
+            "name": "memberId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseWorkoutCompletionDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/api/v1/manage/members/{memberId}/freezes": {
       "get": {
         "tags": [
@@ -15140,6 +15432,74 @@
               "*/*": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiResponsePageResponseInactiveMemberDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/manage/enquiries/{id}/trial-visits": {
+      "get": {
+        "tags": [
+          "Enquiries"
+        ],
+        "summary": "Trial visits",
+        "description": "D76: the days the guest checked in with the trial pass, newest first. Needs the ENQUIRIES feature on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).",
+        "operationId": "trialVisits",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListTrialVisitDto"
                 }
               }
             }
@@ -18048,6 +18408,12 @@
           "createdAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "staffCode": {
+            "type": "string"
+          },
+          "temporaryPassword": {
+            "type": "string"
           }
         }
       },
@@ -18390,6 +18756,45 @@
           "phone"
         ]
       },
+      "ApiResponseWorkoutDoneDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "#/components/schemas/WorkoutDoneDto"
+          },
+          "message": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "fieldErrors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldErrorItem"
+            }
+          },
+          "requestId": {
+            "type": "string"
+          }
+        }
+      },
+      "WorkoutDoneDto": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "dayIndex": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "DailyLogRequest": {
         "type": "object",
         "properties": {
@@ -18589,7 +18994,8 @@
               "EXPIRED",
               "BIRTHDAY",
               "INACTIVE",
-              "FOLLOW_UP"
+              "FOLLOW_UP",
+              "NOT_COMING"
             ]
           },
           "language": {
@@ -19851,6 +20257,64 @@
           }
         }
       },
+      "OnlineEnquiryRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 2
+          },
+          "phone": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[6-9]\\d{9}$"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 255,
+            "minLength": 0
+          },
+          "interest": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 0
+          },
+          "website": {
+            "type": "string",
+            "description": "Honeypot: leave empty; hidden from people"
+          }
+        },
+        "required": [
+          "name",
+          "phone"
+        ]
+      },
+      "ApiResponseVoid": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "data": {},
+          "message": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "fieldErrors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldErrorItem"
+            }
+          },
+          "requestId": {
+            "type": "string"
+          }
+        }
+      },
       "BranchDetails": {
         "type": "object",
         "properties": {
@@ -20010,6 +20474,76 @@
               "DELETION_SCHEDULED",
               "DELETED"
             ]
+          }
+        }
+      },
+      "TrialCheckInRequest": {
+        "type": "object",
+        "properties": {
+          "trialCode": {
+            "type": "string",
+            "maxLength": 12,
+            "minLength": 0
+          },
+          "phone": {
+            "type": "string",
+            "maxLength": 20,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "phone",
+          "trialCode"
+        ]
+      },
+      "ApiResponseTrialCheckInResult": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "#/components/schemas/TrialCheckInResult"
+          },
+          "message": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "fieldErrors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldErrorItem"
+            }
+          },
+          "requestId": {
+            "type": "string"
+          }
+        }
+      },
+      "TrialCheckInResult": {
+        "type": "object",
+        "properties": {
+          "alreadyCheckedIn": {
+            "type": "boolean"
+          },
+          "gymName": {
+            "type": "string"
+          },
+          "branchName": {
+            "type": "string"
+          },
+          "guestName": {
+            "type": "string"
+          },
+          "checkInAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "trialEnd": {
+            "type": "string",
+            "format": "date"
           }
         }
       },
@@ -20664,7 +21198,6 @@
         },
         "required": [
           "branchId",
-          "email",
           "fullName"
         ]
       },
@@ -21452,7 +21985,8 @@
               "EXPIRED",
               "BIRTHDAY",
               "INACTIVE",
-              "FOLLOW_UP"
+              "FOLLOW_UP",
+              "NOT_COMING"
             ]
           },
           "targetId": {
@@ -21507,7 +22041,8 @@
               "EXPIRED",
               "BIRTHDAY",
               "INACTIVE",
-              "FOLLOW_UP"
+              "FOLLOW_UP",
+              "NOT_COMING"
             ]
           },
           "targetId": {
@@ -21836,6 +22371,9 @@
           },
           "assignedByName": {
             "type": "string"
+          },
+          "doneToday": {
+            "type": "boolean"
           }
         }
       },
@@ -21985,6 +22523,18 @@
           },
           "reason": {
             "type": "string"
+          },
+          "values": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "fieldErrors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldErrorItem"
+            }
           }
         }
       },
@@ -22010,6 +22560,17 @@
             }
           },
           "requestId": {
+            "type": "string"
+          }
+        }
+      },
+      "Column": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "label": {
             "type": "string"
           }
         }
@@ -22048,6 +22609,15 @@
             "items": {
               "$ref": "#/components/schemas/PhoneWarning"
             }
+          },
+          "columns": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Column"
+            }
+          },
+          "errorFileId": {
+            "type": "string"
           }
         }
       },
@@ -22490,30 +23060,6 @@
           "password",
           "token"
         ]
-      },
-      "ApiResponseVoid": {
-        "type": "object",
-        "properties": {
-          "success": {
-            "type": "boolean"
-          },
-          "data": {},
-          "message": {
-            "type": "string"
-          },
-          "errorCode": {
-            "type": "string"
-          },
-          "fieldErrors": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/FieldErrorItem"
-            }
-          },
-          "requestId": {
-            "type": "string"
-          }
-        }
       },
       "ResetPasswordRequest": {
         "type": "object",
@@ -23175,7 +23721,9 @@
               "ACCOUNT_DELETION_REJECTED",
               "CLASS_SPOT_CONFIRMED",
               "REFERRAL_REWARD",
-              "CLASS_BOOKING_CANCELLED"
+              "CLASS_BOOKING_CANCELLED",
+              "TRIAL_ENDED",
+              "ENQUIRY_ONLINE"
             ]
           },
           "title": {
@@ -23764,6 +24312,9 @@
           },
           "page": {
             "$ref": "#/components/schemas/PublicGymPageDto"
+          },
+          "acceptingEnquiries": {
+            "type": "boolean"
           }
         }
       },
@@ -26863,7 +27414,8 @@
               "EXPIRED",
               "BIRTHDAY",
               "INACTIVE",
-              "FOLLOW_UP"
+              "FOLLOW_UP",
+              "NOT_COMING"
             ]
           },
           "targetId": {
@@ -27467,6 +28019,63 @@
           }
         }
       },
+      "ApiResponseWorkoutCompletionDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "#/components/schemas/WorkoutCompletionDto"
+          },
+          "message": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "fieldErrors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldErrorItem"
+            }
+          },
+          "requestId": {
+            "type": "string"
+          }
+        }
+      },
+      "WorkoutCompletionDto": {
+        "type": "object",
+        "properties": {
+          "hasPlan": {
+            "type": "boolean"
+          },
+          "done7": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "planned7": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "done30": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "planned30": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "doneDates": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        }
+      },
       "ApiResponseListFreezeDto": {
         "type": "object",
         "properties": {
@@ -27853,6 +28462,48 @@
             "items": {
               "$ref": "#/components/schemas/EnquiryNoteDto"
             }
+          }
+        }
+      },
+      "ApiResponseListTrialVisitDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TrialVisitDto"
+            }
+          },
+          "message": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "fieldErrors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldErrorItem"
+            }
+          },
+          "requestId": {
+            "type": "string"
+          }
+        }
+      },
+      "TrialVisitDto": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "checkInAt": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       },
@@ -28346,6 +28997,9 @@
           "daysSince": {
             "type": "integer",
             "format": "int64"
+          },
+          "uiLanguage": {
+            "type": "string"
           }
         }
       },
