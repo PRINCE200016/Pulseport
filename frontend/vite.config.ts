@@ -56,7 +56,8 @@ export default defineConfig({
       registerType: 'prompt',
       injectRegister: false,
       // A new worker takes over at once; the service worker gets no source map (it would be served next to it)
-      workbox: { sourcemap: false, skipWaiting: true, clientsClaim: true },
+      // public/push-sw.js adds the web push handlers (#16)
+      workbox: { sourcemap: false, skipWaiting: true, clientsClaim: true, importScripts: ['/push-sw.js'] },
       includeAssets: ['favicon.ico', 'favicon.svg', 'icons/*.png'],
       manifest: {
         name: 'SYNO',
