@@ -42,10 +42,12 @@ const ICONS: Partial<Record<NotificationType, ReactNode>> = {
   ACCOUNT_DELETION_REJECTED: <CloseCircleOutlined />,
   CLASS_SPOT_CONFIRMED: <CalendarOutlined />,
   CLASS_BOOKING_CANCELLED: <CloseCircleOutlined />,
+  TRIAL_ENDED: <UserAddOutlined />,
+  ENQUIRY_ONLINE: <UserAddOutlined />,
 };
 
 /** Types with their own title in the app's language; the rest show the server's title. */
-const TITLED: NotificationType[] = ['CLASS_BOOKING_CANCELLED'];
+const TITLED: NotificationType[] = ['CLASS_BOOKING_CANCELLED', 'TRIAL_ENDED', 'ENQUIRY_ONLINE'];
 
 /** The screen a notification opens, per role (Design.md 8.6). Null: the row only expands. */
 export const destinationFor = (type: NotificationType | undefined, role: UserRole): string | null => {
@@ -54,6 +56,9 @@ export const destinationFor = (type: NotificationType | undefined, role: UserRol
   switch (type) {
     case 'NEW_REGISTRATION':
       return staff ? `${home}/approvals` : null;
+    case 'TRIAL_ENDED':
+    case 'ENQUIRY_ONLINE':
+      return staff ? `${home}/enquiries` : null;
     case 'MEMBERSHIP_EXPIRY':
       return staff ? `${home}/renewals` : role === 'MEMBER' ? '/app/me/membership' : null;
     case 'MEMBERSHIP_EXPIRED':

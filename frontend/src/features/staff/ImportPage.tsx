@@ -18,7 +18,10 @@ import './staff.css';
 
 const MAX_BYTES = 2 * 1024 * 1024;
 
-/** POST /manage/members/import/check (#7, D68): the import's outcome without saving anything. */
+/**
+ * POST /manage/members/import/check (#7, D68): the import's outcome without saving anything. #14
+ * (D82) adds the template columns, each rejected row's cells and bad cells, and a rows-to-fix file.
+ */
 export type ImportCheck = Schemas['ImportCheckDto'];
 
 const fileSize = (bytes: number) =>
@@ -193,17 +196,22 @@ const ImportCheckView = ({ check, allowShared, onAllowShared }: { check: ImportC
       {(check.rejected ?? 0) > 0 && (
         <>
           <p className="pp-muted">{t('staff.import.checkRejected', { count: check.rejected })}</p>
-          <ul className="pp-staff-rows" aria-label={t('staff.import.rejectedRows')}>
-            {(check.errors ?? []).slice(0, 10).map((r) => (
-              <li key={`${r.row}-${r.reason}`}>
-                <span>
-                  {t('staff.import.row', { row: r.row })}
-                  {r.email && <span className="pp-muted pp-staff-truncate"> · {r.email}</span>}
-                </span>
-                <span className="pp-muted">{r.reason}</span>
-              </li>
+          <ul className="pp-import-rows" aria-label={t('staff.import.rejectedRows')}>
+            {(check.errors ?? []).slice(0, 20).map((r) => (
+              <RejectedRow key={`${r.row}-${r.reason}`} row={r} columns={check.columns ?? []} />
             ))}
           </ul>
+          {check.errorFileId && (
+            <>
+              <DownloadButton
+                url={`/manage/members/import/errors/${check.errorFileId}`}
+                fileName="syno-import-rows-to-fix.xlsx"
+                label={t('staff.import.downloadToFix')}
+                block
+              />
+              <p className="pp-field__hint">{t('staff.import.fixHint')}</p>
+            </>
+          )}
         </>
       )}
       {warnings.length > 0 && (
@@ -227,6 +235,43 @@ const ImportCheckView = ({ check, allowShared, onAllowShared }: { check: ImportC
         </div>
       )}
     </FadeIn>
+  );
+};
+
+/**
+ * One rejected row (#14, D82): its cells with the bad ones in red and their own reason; a problem
+ * with the whole row (member limit, repeated in the file) shows the row's reason instead.
+ */
+const RejectedRow = ({ row, columns }: { row: Schemas['RowError']; columns: Schemas['Column'][] }) => {
+  const { t } = useTranslation();
+  const bad = new Map((row.fieldErrors ?? []).map((f) => [f.field ?? '', f.message ?? '']));
+  const values = row.values ?? null;
+  return (
+    <li className="pp-import-row">
+      <p className="pp-import-row__head">
+        {t('staff.import.row', { row: row.row })}
+        {!bad.size && row.reason && <span className="pp-import-row__reason"> · {row.reason}</span>}
+      </p>
+      {values && columns.length > 0 ? (
+        <dl className="pp-import-cells">
+          {columns.map((c) => {
+            const key = c.key ?? '';
+            const why = bad.get(key);
+            return (
+              <div key={key} className={`pp-import-cell${why ? ' pp-import-cell--bad' : ''}`}>
+                <dt>{c.label}</dt>
+                <dd>
+                  <span className="pp-import-cell__value">{values[key] || '—'}</span>
+                  {why && <span className="pp-import-cell__why">{why}</span>}
+                </dd>
+              </div>
+            );
+          })}
+        </dl>
+      ) : (
+        bad.size === 0 && row.email && <p className="pp-muted pp-staff-truncate">{row.email}</p>
+      )}
+    </li>
   );
 };
 

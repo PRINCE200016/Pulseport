@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { App, Button } from 'antd';
-import { WhatsAppOutlined } from '@ant-design/icons';
+import { App, Button, Tag } from 'antd';
+import { CheckCircleFilled, WhatsAppOutlined } from '@ant-design/icons';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { http } from '../../api/http';
+import { http, type Page, type Schemas } from '../../api/http';
 import { toApiError } from '../../api/errors';
 import { minutesSince, type AttendanceSummary, type NotComingMember, type PunchVisit } from '../../api/attendance';
 import { PageSkeleton, StatCard, StatGrid } from '../../components/ui/Page';
@@ -14,6 +14,8 @@ import { formatDay, formatMinutes, formatNumber, toDate } from '../../utils/form
 import { whatsappLink } from '../../utils/whatsapp';
 import { PhoneLink } from './components';
 import { useStaff } from './api';
+import { usePlanFeatures } from '../../components/plans/features';
+import { NOT_COMING_LIST_DAYS } from './WhatsappPage';
 import './staff.css';
 
 /** Days without a visit that count as "not coming" (user decision). */
@@ -153,6 +155,14 @@ export const NotComing = ({ branchId }: { branchId: string }) => {
     queryKey: attendanceKeys.notComing(branchId),
     queryFn: () => http.get<NotComingMember[]>('/manage/attendance/not-coming', { days: NOT_COMING_DAYS, branchId }),
   });
+  // With the gym's WhatsApp tools: the ready message in the member's language, and a record of the send (#8)
+  const features = usePlanFeatures();
+  const reminders = useQuery({
+    queryKey: notComingRemindersKey(branchId),
+    queryFn: () => http.get<Page<ReminderRow>>('/manage/whatsapp/lists/NOT_COMING', { days: NOT_COMING_LIST_DAYS, branchId, size: 100 }),
+    enabled: features.has('WHATSAPP_TOOLS'),
+  });
+  const reminderFor = new Map((reminders.data?.items ?? []).map((r) => [r.targetId, r]));
   if (query.isLoading) return <PageSkeleton variant="list" />;
   if (query.error) return <QueryError error={query.error} onRetry={() => void query.refetch()} />;
   const rows = query.data ?? [];
@@ -182,21 +192,66 @@ export const NotComing = ({ branchId }: { branchId: string }) => {
               {m.phone && (
                 <div className="pp-staff-card__actions">
                   <PhoneLink phone={m.phone} name={m.fullName} icon />
-                  <a
-                    className="pp-icon-btn pp-pressable pp-whatsapp"
-                    href={whatsappLink(m.phone, t('staff.attendance.missYou', { name: m.fullName?.split(' ')[0] ?? '' }))}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={t('staff.enquiries.whatsapp', { name: m.fullName })}
-                  >
-                    <WhatsAppOutlined aria-hidden="true" />
-                  </a>
+                  {reminderFor.get(m.memberId) ? (
+                    <NudgeLink row={reminderFor.get(m.memberId)!} branchId={branchId} />
+                  ) : (
+                    <a
+                      className="pp-icon-btn pp-pressable pp-whatsapp"
+                      href={whatsappLink(m.phone, t('staff.attendance.missYou', { name: m.fullName?.split(' ')[0] ?? '' }))}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={t('staff.enquiries.whatsapp', { name: m.fullName })}
+                    >
+                      <WhatsAppOutlined aria-hidden="true" />
+                    </a>
+                  )}
                 </div>
               )}
             </li>
           ))}
         </ul>
       )}
+    </>
+  );
+};
+
+type ReminderRow = Schemas['WhatsappReminderRow'];
+const notComingRemindersKey = (branchId: string) => ['staff', 'whatsapp', 'list', 'NOT_COMING', branchId, 'kpi'] as const;
+
+/**
+ * One tap from the "not coming" list (#8, D77): WhatsApp opens with the gym's message in the
+ * member's language, and the send is recorded once a day so the list shows it was done.
+ */
+const NudgeLink = ({ row, branchId }: { row: ReminderRow; branchId: string }) => {
+  const { t } = useTranslation();
+  const { message } = App.useApp();
+  const client = useQueryClient();
+  const send = useMutation({
+    mutationFn: () => http.post<Schemas['WhatsappSend']>('/manage/whatsapp/sends', { kind: 'NOT_COMING', targetId: row.targetId, refKey: row.refKey }),
+    onSuccess: (sent) =>
+      client.setQueryData<Page<ReminderRow>>(notComingRemindersKey(branchId), (page) =>
+        page && { ...page, items: page.items.map((r) => (r.targetId === row.targetId ? { ...r, sentAt: sent.sentAt, sentByName: sent.sentByName } : r)) },
+      ),
+    // WhatsApp opened anyway; only the "sent" mark is missing
+    onError: (error) => void message.warning(toApiError(error).message || t('staff.whatsapp.notRecorded')),
+  });
+  return (
+    <>
+      {row.sentAt && (
+        <Tag className="pp-wa-sent" icon={<CheckCircleFilled aria-hidden="true" />}>
+          {t('staff.whatsapp.sent')}
+        </Tag>
+      )}
+      <a
+        className="pp-icon-btn pp-pressable pp-whatsapp"
+        href={whatsappLink(row.phone ?? '', row.message ?? '')}
+        target="_blank"
+        rel="noopener noreferrer"
+        onClick={() => send.mutate()}
+        aria-label={t(row.sentAt ? 'staff.whatsapp.sendAgainTo' : 'staff.whatsapp.sendTo', { name: row.name })}
+      >
+        <WhatsAppOutlined aria-hidden="true" />
+      </a>
     </>
   );
 };

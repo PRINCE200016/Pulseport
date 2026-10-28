@@ -24,6 +24,7 @@ import {
 import { isoToday } from '../../../utils/format';
 import { SaveButton } from '../components/SaveButton';
 import { GymWelcome } from '../../../components/welcome/GymWelcome';
+import { JoinEnquiry } from '../components/JoinEnquiry';
 import '../member.css';
 import '../../../i18n/strings/member';
 
@@ -136,6 +137,7 @@ export const JoinPage = () => {
         gymName={gym}
         branchName={[info.data.branchName, info.data.branchCity].filter(Boolean).join(', ')}
         page={info.data.page}
+        enquiry={info.data.acceptingEnquiries ? <JoinEnquiry branchQrToken={branchQrToken} /> : undefined}
         joinAction={
           <StickyActionBar>
             <SaveButton

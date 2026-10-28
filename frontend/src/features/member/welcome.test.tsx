@@ -183,3 +183,38 @@ describe('branch QR welcome page', () => {
     expect(screen.queryByRole('article')).not.toBeInTheDocument();
   });
 });
+
+describe('Want to join? (#18, D79)', () => {
+  it('sends an enquiry from the gym page, with the hidden honeypot left empty', async () => {
+    const user = userEvent.setup();
+    let sent: Record<string, unknown> | null = null;
+    apiClient.defaults.adapter = vi.fn(async (config: InternalAxiosRequestConfig) => {
+      if (config.url === '/public/join/tok/enquiry') {
+        sent = JSON.parse(config.data as string);
+        return { status: 200, data: { success: true, data: null, message: 'Thank you!' }, headers: {}, config, statusText: '' };
+      }
+      return {
+        status: 200,
+        data: { success: true, data: { gymName: 'Iron Temple', branchName: 'Kothrud', acceptingRegistrations: true, acceptingEnquiries: true, page } },
+        headers: {},
+        config,
+        statusText: '',
+      };
+    });
+    renderJoin();
+    const form = (await screen.findByRole('heading', { name: 'Want to join?' })).closest('section')!;
+    await user.type(within(form).getByLabelText('Your name'), 'Kiran Rao');
+    await user.type(within(form).getByLabelText('Phone'), '+91 98765 43210');
+    await user.click(within(form).getByRole('button', { name: 'Ask the gym to call me' }));
+
+    expect(await within(form).findByText('Thank you! The gym will contact you soon.')).toBeInTheDocument();
+    expect(sent).toEqual({ name: 'Kiran Rao', phone: '+91 98765 43210', website: '' });
+  });
+
+  it('is not shown when the branch does not accept enquiries', async () => {
+    useServer({ gymName: 'Iron Temple', branchName: 'Kothrud', acceptingRegistrations: true, acceptingEnquiries: false, page });
+    renderJoin();
+    expect(await screen.findAllByText(/Iron Temple/)).not.toHaveLength(0);
+    expect(screen.queryByRole('heading', { name: 'Want to join?' })).not.toBeInTheDocument();
+  });
+});

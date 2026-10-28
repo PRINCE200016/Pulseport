@@ -332,3 +332,22 @@ a.pp-staff-card__title { text-decoration: none; }
 .pp-phone-match { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; overflow-wrap: anywhere; }
 .pp-import-check { display: grid; gap: 8px; margin-bottom: 12px; }
 .pp-import-check p { margin: 0; }
+
+/* Import check: rejected rows with the bad cells marked (#14) */
+.pp-import-rows { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.pp-import-row { padding: 12px; border-radius: var(--pp-radius-md); border: 1px solid var(--pp-border); background: var(--pp-surface); }
+.pp-import-row__head { margin: 0 0 6px; font-weight: 600; }
+.pp-import-row__reason { font-weight: 400; color: var(--pp-danger); }
+.pp-import-cells { margin: 0; display: grid; gap: 4px; }
+.pp-import-cell { display: grid; grid-template-columns: minmax(80px, 35%) 1fr; gap: 8px; padding: 4px 6px; border-radius: 6px; font-size: 14px; }
+.pp-import-cell dt { color: var(--pp-text-secondary); }
+.pp-import-cell dd { margin: 0; min-width: 0; overflow-wrap: anywhere; display: grid; }
+.pp-import-cell--bad { background: var(--pp-danger-soft); }
+.pp-import-cell--bad .pp-import-cell__value { color: var(--pp-danger); font-weight: 600; }
+.pp-import-cell__why { color: var(--pp-danger); font-size: 13px; }
+
+/* Trial guest visits on the enquiry (#6) */
+.pp-trial-visits { display: grid; gap: 4px; }
+.pp-trial-visits__title { margin: 0; font-size: 15px; font-weight: 600; }
+.pp-trial-visits ul { margin: 0; padding-inline-start: 20px; font-variant-numeric: tabular-nums; }
+.pp-trial-visits p { margin: 0; }

@@ -333,3 +333,10 @@ fieldset.pp-form-group > legend + * { clear: both; }
 .pp-plan .pp-plan-description { margin-top: -4px; }
 .pp-plan__features { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid var(--pp-border); }
 .pp-plan__features-title { font-size: 13px; font-weight: 600; color: var(--pp-text-secondary); }
+
+/* Trial guest check-in (#6) */
+.pp-auth__link--strong { font-weight: 600; }
+.pp-trial-done { display: grid; justify-items: center; gap: 8px; text-align: center; padding: 16px 0; }
+.pp-trial-done p { margin: 0; }
+.pp-trial-done__icon { font-size: 48px; color: var(--pp-success); }
+.pp-trial-done__title { font-size: 20px; font-weight: 600; }

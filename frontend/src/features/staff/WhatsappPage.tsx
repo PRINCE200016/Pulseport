@@ -25,7 +25,9 @@ type Summary = Schemas['WhatsappSummary'];
 type Template = Schemas['WhatsappTemplate'];
 type Templates = Schemas['WhatsappTemplates'];
 
-export const KINDS = ['RENEWAL_DUE', 'EXPIRED', 'BIRTHDAY', 'INACTIVE', 'FOLLOW_UP'] as const;
+export const KINDS = ['RENEWAL_DUE', 'EXPIRED', 'BIRTHDAY', 'INACTIVE', 'NOT_COMING', 'FOLLOW_UP'] as const;
+/** Days without a visit for the NOT_COMING list (#8), as on the attendance KPI. */
+export const NOT_COMING_LIST_DAYS = 7;
 export type Kind = (typeof KINDS)[number];
 const LANGUAGES = ['AUTO', 'ENGLISH', 'HINDI'] as const;
 type Language = (typeof LANGUAGES)[number];
@@ -51,6 +53,11 @@ export const rowFacts = (t: TFunction, row: Row): string =>
     row.kind === 'EXPIRED' && row.date ? t('staff.whatsapp.endedOn', { date: formatDay(row.date), count: row.days ?? 0 }) : null,
     row.kind === 'BIRTHDAY' ? t('staff.whatsapp.birthdayToday') : null,
     row.kind === 'INACTIVE' && row.date ? t('staff.whatsapp.lastActive', { date: formatDay(row.date), count: row.days ?? 0 }) : null,
+    row.kind === 'NOT_COMING'
+      ? row.date
+        ? t('staff.whatsapp.lastVisit', { date: formatDay(row.date), count: row.days ?? 0 })
+        : t('staff.whatsapp.neverCame')
+      : null,
     row.kind === 'FOLLOW_UP' && row.date ? t('staff.whatsapp.followUp', { date: formatDay(row.date) }) : null,
   ]
     .filter(Boolean)
@@ -82,6 +89,7 @@ const Reminders = () => {
     queryFn: () =>
       http.get<Page<Row>>(`/manage/whatsapp/lists/${kind}`, {
         branchId,
+        days: kind === 'NOT_COMING' ? NOT_COMING_LIST_DAYS : undefined,
         language: language === 'AUTO' ? undefined : language,
         size: 100,
       }),

@@ -75,4 +75,29 @@ describe('attendance KPIs and lists (M7.13)', () => {
     expect(within(rahul).getByRole('link', { name: /WhatsApp Rahul Sharma/ })).toHaveAttribute('href', expect.stringContaining('https://wa.me/919876543210'));
     expect(within(screen.getByRole('listitem', { name: 'Neha Patil' })).getByText('Never came')).toBeInTheDocument();
   });
+
+  it('nudges on WhatsApp with the gym message in the member language and records it (#8, D77)', async () => {
+    const sends: unknown[] = [];
+    useServer((c) => {
+      if (c.url === '/manage/attendance/not-coming')
+        return { data: [{ memberId: 42, memberCode: 'GYM0001-M0042', fullName: 'Rahul Sharma', phone: '9876543210', lastVisit: '2026-10-10', daysSince: 14, uiLanguage: 'hi' }] };
+      if (c.url === '/manage/whatsapp/lists/NOT_COMING') {
+        expect(c.params).toMatchObject({ days: 7 });
+        return {
+          data: page([{ kind: 'NOT_COMING', targetId: 42, name: 'Rahul Sharma', phone: '9876543210', language: 'HINDI', message: 'राहुल, हम आपको याद कर रहे हैं!', refKey: 'd2026-10-28' }]),
+        };
+      }
+      if (c.url === '/manage/whatsapp/sends') {
+        sends.push(JSON.parse(c.data as string));
+        return { data: { sentAt: new Date().toISOString(), sentByName: 'Neha' } };
+      }
+    }, ['WHATSAPP_TOOLS']);
+    renderStaff('BRANCH_ADMIN', '/branch/attendance?tab=not-coming');
+    const rahul = await screen.findByRole('listitem', { name: 'Rahul Sharma' }, { timeout: 15_000 });
+    const nudge = await within(rahul).findByRole('link', { name: 'Send a WhatsApp message to Rahul Sharma' }, { timeout: 15_000 });
+    expect(nudge).toHaveAttribute('href', expect.stringContaining(encodeURIComponent('हम आपको याद कर रहे हैं')));
+    fireEvent.click(nudge);
+    await waitFor(() => expect(sends).toEqual([{ kind: 'NOT_COMING', targetId: 42, refKey: 'd2026-10-28' }]));
+    expect(await within(rahul).findByText('Sent')).toBeInTheDocument();
+  });
 });

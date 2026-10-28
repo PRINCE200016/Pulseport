@@ -95,6 +95,8 @@ interface GymWelcomeProps {
   page: PublicGymPage;
   /** The sticky Join button; omitted in the owner's preview. */
   joinAction?: ReactNode;
+  /** "Want to join?" enquiry form (#18), on the public page while the branch accepts enquiries. */
+  enquiry?: ReactNode;
   /** Owner preview: links are shown but the SYNO footer link does not navigate away. */
   preview?: boolean;
 }
@@ -103,7 +105,7 @@ interface GymWelcomeProps {
  * The gym welcome page a branch QR opens (Design.md 8.9, add-on W1): only what the owner published,
  * phone-first, premium but calm. Shared by the public join route and the owner's live preview.
  */
-export const GymWelcome = ({ gymName, branchName, page, joinAction, preview = false }: GymWelcomeProps) => {
+export const GymWelcome = ({ gymName, branchName, page, joinAction, enquiry, preview = false }: GymWelcomeProps) => {
   const { t } = useTranslation();
   const photos = page.photos ?? [];
   const [cover, ...gallery] = photos;
@@ -264,6 +266,8 @@ export const GymWelcome = ({ gymName, branchName, page, joinAction, preview = fa
           </ul>
         </section>
       )}
+
+      {enquiry}
 
       <aside className="pp-welcome__powered" aria-label={t('welcome.poweredLabel')}>
         <Logo size={22} />

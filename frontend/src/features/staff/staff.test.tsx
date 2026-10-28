@@ -299,6 +299,43 @@ describe('bulk import', () => {
     await waitFor(() => expect(imports).toEqual([{ allowDuplicatePhones: true }]));
   });
 
+  it('marks the bad cell of each rejected row with its reason and offers the rows to fix (#14, D82)', async () => {
+    useServer((config) => {
+      if (config.url === '/manage/members/import/check') {
+        return {
+          data: {
+            branchId: 11, totalRows: 3, importable: 1, rejected: 2, memberSlotsLeft: null, phoneWarnings: [], errorFileId: 'fix123',
+            columns: [{ key: 'fullName', label: 'Full name' }, { key: 'phone', label: 'Phone' }, { key: 'email', label: 'Email' }],
+            errors: [
+              {
+                row: 3, email: 'ravi@example.com', reason: 'Phone must be a 10-digit Indian mobile number',
+                values: { fullName: 'Ravi Kumar', phone: '98765', email: 'ravi@example.com' },
+                fieldErrors: [{ field: 'phone', message: 'Phone must be a 10-digit Indian mobile number' }],
+              },
+              { row: 4, email: 'sita@example.com', reason: 'Repeated in the file (row 2)', values: { fullName: 'Sita', phone: '9876543210', email: 'sita@example.com' }, fieldErrors: [] },
+            ],
+          },
+        };
+      }
+      return undefined;
+    });
+    const { container } = renderStaff('BRANCH_ADMIN', '/branch/import');
+    await screen.findByText('Upload file', {}, LONG);
+    fireEvent.change(container.querySelector('input[type="file"]')!, { target: { files: [new File(['x'], 'members.xlsx')] } });
+    fireEvent.click(await screen.findByRole('button', { name: 'Check file' }));
+
+    const rows = await screen.findByRole('list', { name: /rejected/i }, LONG);
+    const ravi = within(rows).getByText('Row 3').closest('li')!;
+    const phone = within(ravi).getByText('98765').closest('.pp-import-cell')!;
+    expect(phone).toHaveClass('pp-import-cell--bad');
+    expect(within(phone as HTMLElement).getByText('Phone must be a 10-digit Indian mobile number')).toBeInTheDocument();
+    expect(within(ravi).getByText('Ravi Kumar').closest('.pp-import-cell')).not.toHaveClass('pp-import-cell--bad');
+    // A problem with the whole row shows the row's reason
+    expect(within(rows).getByText(/Repeated in the file \(row 2\)/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Download rows to fix/ })).toBeInTheDocument();
+    expect(screen.getByText(/choose the file again and check it again/)).toBeInTheDocument();
+  });
+
   it('rejects a file that is not .xlsx before uploading', async () => {
     useServer(() => undefined);
     const { container } = renderStaff('BRANCH_ADMIN', '/branch/import');

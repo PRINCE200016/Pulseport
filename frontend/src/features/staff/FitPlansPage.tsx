@@ -357,6 +357,7 @@ export const MemberPlans = ({ memberId }: { memberId: number }) => {
               <p className="pp-staff-card__meta">
                 {[t('staff.plans.since', { date: formatDay(p.startDate) }), p.assignedByName].filter(Boolean).join(' · ')}
               </p>
+              {p.kind === 'WORKOUT' && <WorkoutCompletion memberId={memberId} />}
               <div className="pp-staff-card__actions">
                 <Popconfirm title={t('staff.plans.endConfirm')} okText={t('staff.plans.end')} cancelText={t('common.cancel')} onConfirm={() => end.mutate(p.kind as Kind)}>
                   <Button danger>{t('staff.plans.end')}</Button>
@@ -367,6 +368,24 @@ export const MemberPlans = ({ memberId }: { memberId: number }) => {
         </ul>
       )}
     </Section>
+  );
+};
+
+/** How often the member ticked "workout done" (#11, D78): this week and the last 30 days. */
+type Completion = Schemas['WorkoutCompletionDto'];
+
+const WorkoutCompletion = ({ memberId }: { memberId: number }) => {
+  const { t } = useTranslation();
+  const query = useQuery({
+    queryKey: [...fitPlanKeys.member(String(memberId)), 'completion'],
+    queryFn: () => http.get<Completion>(`/manage/members/${memberId}/plans/workout/completion`),
+  });
+  const c = query.data;
+  if (!c?.hasPlan) return null;
+  return (
+    <p className="pp-staff-card__meta pp-workout-completion">
+      {t('staff.plans.completion', { done7: c.done7 ?? 0, planned7: c.planned7 ?? 0, done30: c.done30 ?? 0, planned30: c.planned30 ?? 0 })}
+    </p>
   );
 };
 

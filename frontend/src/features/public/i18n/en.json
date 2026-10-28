@@ -60,13 +60,13 @@
     },
     "login": {
       "title": "Log in",
-      "identifier": "Email or phone",
+      "identifier": "Email, phone or staff ID",
       "password": "Password",
       "submit": "Log in",
       "forgot": "Forgot password?",
-      "identifierRequired": "Enter your email or phone number.",
+      "identifierRequired": "Enter your email, phone number or staff ID.",
       "passwordRequired": "Enter your password.",
-      "invalidCredentials": "Email/phone or password is incorrect.",
+      "invalidCredentials": "Email, phone, staff ID or password is incorrect.",
       "phoneAmbiguous": "This phone number is used by more than one account. Log in with your email."
     },
     "changePassword": {
@@ -221,6 +221,19 @@
       },
       "start": "Register your gym"
     },
-    "heroTagline": "Run every branch of your gym from one place."
+    "heroTagline": "Run every branch of your gym from one place.",
+    "trial": {
+      "link": "Trial pass? Check in without an account",
+      "title": "Trial pass check-in",
+      "intro": "Enter the trial code the gym gave you and your phone number.",
+      "code": "Trial code",
+      "phone": "Phone",
+      "submit": "Check in",
+      "member": "I am a member: log in",
+      "welcome": "Welcome, {{name}}!",
+      "already": "{{name}}, you are already checked in today.",
+      "where": "{{gym}}, {{branch}} · {{time}}",
+      "until": "Your trial runs until {{date}}."
+    }
   }
 }

@@ -1,10 +1,11 @@
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { KeyOutlined, LogoutOutlined } from '@ant-design/icons';
+import { KeyOutlined, LogoutOutlined, QuestionCircleOutlined } from '@ant-design/icons';
 import { Sheet } from './Sheet';
 import { LanguageSwitch, ThemeSwitch } from './PreferenceSwitches';
 import { useAuthStore, homeFor } from '../store/authStore';
 import { logout } from '../api/session';
+import { resetGuide } from './guide/FirstUseGuide';
 import './account.css';
 
 interface AccountSheetProps {
@@ -24,8 +25,10 @@ export const initials = (name?: string | null) =>
 export const AccountSheet = ({ open, onClose }: AccountSheetProps) => {
   const { t } = useTranslation();
   const user = useAuthStore((s) => s.user);
+  const navigate = useNavigate();
   if (!user) return null;
   const passwordRoute = user.role === 'MEMBER' ? '/app/me/password' : `${homeFor(user.role)}/account/password`;
+  const guideRole = user.role === 'GYM_OWNER' || user.role === 'BRANCH_ADMIN' || user.role === 'MEMBER' ? user.role : null;
 
   return (
     <Sheet open={open} onClose={onClose} title={t('account.title')}>
@@ -57,6 +60,20 @@ export const AccountSheet = ({ open, onClose }: AccountSheetProps) => {
       <div className="pp-sheet-divider" />
       <ul className="pp-sheet-list">
         <li>
+          {guideRole && (
+            <button
+              type="button"
+              className="pp-sheet-row"
+              onClick={() => {
+                onClose();
+                navigate(homeFor(guideRole));
+                resetGuide(guideRole);
+              }}
+            >
+              <QuestionCircleOutlined aria-hidden="true" />
+              {t('guide.again')}
+            </button>
+          )}
           <Link to={passwordRoute} className="pp-sheet-row" onClick={onClose}>
             <KeyOutlined aria-hidden="true" />
             {t('account.changePassword')}
