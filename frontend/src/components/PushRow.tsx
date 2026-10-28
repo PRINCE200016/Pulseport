@@ -28,9 +28,9 @@ export const PushRow = () => {
           </Button>
         ) : null}
       </div>
-      {push.state === 'notAllowed' && <p className="pp-account__meta">{t('account.push.why')}</p>}
-      {push.state === 'blocked' && <p className="pp-account__meta">{t(`account.push.blocked.${where}`)}</p>}
-      {push.state === 'oldApp' && <p className="pp-account__meta">{t('account.push.oldApp')}</p>}
+      {push.state === 'notAllowed' && <p className="pp-account__push-note">{t('account.push.why')}</p>}
+      {push.state === 'blocked' && <p className="pp-account__push-note">{t(`account.push.blocked.${where}`)}</p>}
+      {push.state === 'oldApp' && <p className="pp-account__push-note">{t('account.push.oldApp')}</p>}
     </div>
   );
 };

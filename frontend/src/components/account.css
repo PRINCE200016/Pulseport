@@ -8,5 +8,5 @@
 
 /* Notifications on this device for staff (#16) */
 .pp-account__push { display: grid; gap: 4px; }
-.pp-account__push .pp-account__meta { margin: 0; }
+.pp-account__push-note { margin: 0; color: var(--pp-text-secondary); font-size: 13px; line-height: 18px; }
 .pp-account__push-label { display: inline-flex; align-items: center; gap: 8px; }

@@ -18,6 +18,8 @@ import type { ExpenseCategory } from './ExpensesPage';
 
 type Dashboard = Schemas['MoneyDashboardDto'];
 type MonthRow = NonNullable<Dashboard['trend']>[number];
+/** A loss as "−₹77,400" that never wraps after the minus on a narrow tile. */
+const keepSign = (amount: string) => amount.replace(/^-/, '\u2212\u2060');
 
 /** /owner/money (M7.10): what the gym collected, where it came from and what is due next. */
 export const MoneyPage = () => (
@@ -64,7 +66,7 @@ const Money = () => {
             <StatCard label={t('staff.money.perMember')} value={formatCurrency(d.averagePerMember)} />
             <StatCard label={t('staff.money.dues')} value={formatCurrency(d.duesAmount)} />
             <StatCard label={t('staff.money.spent')} value={formatCurrency(d.expenses)} />
-            <StatCard label={t('staff.money.profit')} value={formatCurrency(d.profit)} tone={d.profit != null && d.profit < 0 ? 'attention' : 'neutral'} />
+            <StatCard label={t('staff.money.profit')} value={keepSign(formatCurrency(d.profit))} tone={d.profit != null && d.profit < 0 ? 'attention' : 'neutral'} />
           </StatGrid>
           <p className="pp-staff-card__meta">
             {t('staff.money.split', { memberships: formatCurrency(d.memberships), pt: formatCurrency(d.pt), sales: d.sales })}

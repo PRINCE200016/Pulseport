@@ -38,7 +38,7 @@ describe('money dashboard (M7.10)', () => {
       if (config.url === '/owner/money') return { data: dashboard };
     }, ['MONEY_DASHBOARD']);
     renderStaff('GYM_OWNER', '/owner/money');
-    expect((await screen.findAllByText('-₹7,000', {}, { timeout: 30_000 })).length).toBeGreaterThan(0);
+    expect(await screen.findByText('\u2212\u2060₹7,000', {}, { timeout: 30_000 })).toBeInTheDocument();
     expect(screen.getAllByText('₹52,000').length).toBeGreaterThan(0);
     expect(screen.getByText('Spent ₹30,000 · Profit ₹2,000')).toBeInTheDocument();
     expect(screen.getByText('Rent')).toBeInTheDocument();
