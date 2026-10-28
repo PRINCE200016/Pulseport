@@ -28,3 +28,4 @@ eec7f8dc55f56b4584c01e4dd86424067bd169d8:backend/Dockerfile:generic-api-key:44
 f1adc34de928daaf3e698dcb9dc15ab3a3380417:backend/src/main/java/com/pulseport/auth/AuthService.java:generic-api-key:36
 # R1 (2026-10-17): an Unsplash photo id next to the key "auth" in HeroBanner.tsx (a public image id, not a secret; the key is now signIn)
 b0b61ab32ab6e81cd1bc7aa3c6065dea2c77c999:frontend/src/components/brand/HeroBanner.tsx:generic-api-key:9
+f5cec24143c3abbd3bd301cc4017b17c29ed0d70:backend/src/test/java/com/pulseport/push/PushIntegrationTest.java:private-key:94
