@@ -69,3 +69,5 @@ frontend/test-results/
 *.jks
 *.keystore
 keystore.properties
+# Firebase config for push (#16): kept outside the repo, named by PULSEPORT_GOOGLE_SERVICES_JSON
+google-services.json

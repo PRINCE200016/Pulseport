@@ -351,3 +351,37 @@ a.pp-staff-card__title { text-decoration: none; }
 .pp-trial-visits__title { margin: 0; font-size: 15px; font-weight: 600; }
 .pp-trial-visits ul { margin: 0; padding-inline-start: 20px; font-variant-numeric: tabular-nums; }
 .pp-trial-visits p { margin: 0; }
+
+/* Expenses (#17, D83) */
+.pp-expense-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 240px)); gap: 12px; }
+.pp-expense-filters .ant-select { width: 100%; }
+.pp-category-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.pp-category-chip {
+  min-height: 36px;
+  padding: 4px 14px;
+  border: 1px solid var(--pp-border-strong);
+  border-radius: var(--pp-radius-pill);
+  background: var(--pp-surface);
+  color: var(--pp-text);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.pp-category-chip[aria-pressed='true'],
+.pp-category-chip[aria-checked='true'] { border-color: var(--pp-primary); background: var(--pp-primary); color: var(--pp-on-primary); }
+.pp-category-chip:focus-visible { outline: 2px solid var(--pp-primary); outline-offset: 2px; }
+@media (pointer: coarse) {
+  .pp-category-chip { min-height: var(--pp-touch); }
+}
+@media (hover: hover) and (pointer: fine) {
+  .pp-category-chip[aria-pressed='false']:hover,
+  .pp-category-chip[aria-checked='false']:hover { border-color: var(--pp-primary); background: var(--pp-primary-soft); }
+}
+.pp-expense-total { margin: 0; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.pp-expense-delete { align-self: flex-start; }
+
+/* Chart legend (collected, spent, profit) */
+.pp-chart-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0 0 8px; padding: 0; list-style: none; font-size: 13px; color: var(--pp-text-secondary); }
+.pp-chart-legend li { display: inline-flex; align-items: center; gap: 6px; }
+.pp-chart-legend__mark { display: inline-block; width: 12px; height: 12px; border-radius: 3px; }
+.pp-chart-legend__mark--line { height: 3px; border-radius: 2px; }

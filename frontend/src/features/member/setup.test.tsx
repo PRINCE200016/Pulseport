@@ -129,4 +129,35 @@ describe('app permission setup (D75)', () => {
     await waitFor(() => expect(screen.queryByRole('link', { name: /Finish setup/ })).not.toBeInTheDocument());
     expect(localStorage.getItem(SETUP_BANNER_KEY)).toBe('1');
   });
+
+  it('turns on notifications from their card (#16, D85)', async () => {
+    const saved: unknown[] = [];
+    apiClient.defaults.adapter = vi.fn(async (config: InternalAxiosRequestConfig) => {
+      if (config.method === 'put') saved.push(JSON.parse(String(config.data)));
+      const data =
+        config.url === '/push/config'
+          ? { webEnabled: true, vapidPublicKey: 'BEl6Zm9v', fcmEnabled: false }
+          : config.url === '/me/attendance/current'
+            ? { punchInAllowed: true, autoOutMinutes: 180, geofenceRequired: false }
+            : null;
+      return { status: 200, statusText: '', headers: {}, config, data: { success: true, data } };
+    });
+    const sub = { endpoint: 'https://push.example/1', toJSON: () => ({ keys: { p256dh: 'p', auth: 'a' } }) };
+    let current: typeof sub | null = null;
+    const pushManager = { getSubscription: async () => current, subscribe: async () => (current = sub) };
+    Object.defineProperty(navigator, 'serviceWorker', { value: { getRegistration: async () => ({ pushManager }), ready: Promise.resolve({ pushManager }) }, configurable: true });
+    const Notification = Object.assign(function Notification() {}, { permission: 'default', requestPermission: async () => (Notification.permission = 'granted') });
+    vi.stubGlobal('Notification', Notification);
+    vi.stubGlobal('PushManager', function PushManager() {});
+    try {
+      renderAt('/app/setup', routes);
+      const card = (await screen.findByRole('heading', { name: 'Notifications' }, { timeout: 15_000 })).closest('li')!;
+      expect(within(card).getByText('Not allowed')).toBeInTheDocument();
+      fireEvent.click(within(card).getByRole('button', { name: 'Turn on notifications' }));
+      expect(await within(card).findByText('Allowed')).toBeInTheDocument();
+      expect(saved).toEqual([{ kind: 'WEB', token: 'https://push.example/1', p256dh: 'p', auth: 'a' }]);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 });

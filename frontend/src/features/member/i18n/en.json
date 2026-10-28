@@ -623,10 +623,21 @@
       "banner": "Finish setup for {{what}}",
       "for": {
         "health": "health sync",
-        "location": "punch-in"
+        "location": "punch-in",
+        "push": "notifications"
       },
       "and": " and ",
-      "closeBanner": "Close"
+      "closeBanner": "Close",
+      "push": {
+        "title": "Notifications",
+        "why": "Renewal reminders, class changes and new plans from your gym, even when the app is closed.",
+        "turnOn": "Turn on notifications",
+        "oldApp": "Update the app to get notifications. Ask your gym for the new version.",
+        "blocked": {
+          "browser": "Notifications are blocked for this site. Tap the icon next to the address, open Site settings, set Notifications to Allow, then come back.",
+          "phone": "Open your phone Settings › Apps › SYNO › Notifications, turn them on, then come back."
+        }
+      }
     }
   }
 }

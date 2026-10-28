@@ -7,4 +7,6 @@
     <string name="health_rationale_title">Health data in SYNO</string>
     <string name="health_rationale_body">SYNO reads your steps, sleep, resting heart rate, active calories, exercise sessions and weight from Health Connect to fill in your daily log at your gym. It only reads; it never writes to Health Connect. The data goes to your SYNO account at your gym, under the health-data consent you gave in the app. Values you type yourself are never replaced. You can stop syncing in the app settings or remove the permissions in Health Connect at any time.</string>
     <string name="health_rationale_close">Close</string>
+    <string name="push_channel_name">SYNO updates</string>
+    <string name="push_channel_description">Renewals, classes and messages from your gym</string>
 </resources>

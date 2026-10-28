@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { Button } from 'antd';
-import { EnvironmentOutlined, HeartOutlined } from '@ant-design/icons';
+import { BellOutlined, EnvironmentOutlined, HeartOutlined } from '@ant-design/icons';
 import { Capacitor } from '@capacitor/core';
 import { useMutation } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -8,9 +8,10 @@ import { PageHeader, PageSkeleton } from '../../../components/ui/Page';
 import { PulseHealth } from '../../../native/pulseHealth';
 import { currentLocation } from '../components/PunchCard';
 import { markSetupDone, useSetupItems, type PermissionState, type SetupItem } from './permissionSetup';
+import type { usePush } from '../../../push/push';
 import '../member.css';
 
-const ICONS = { health: <HeartOutlined />, location: <EnvironmentOutlined /> };
+const ICONS = { health: <HeartOutlined />, location: <EnvironmentOutlined />, push: <BellOutlined /> };
 const TONE: Record<PermissionState, string> = { allowed: 'success', notAllowed: 'warning', blocked: 'danger', oldApp: 'muted' };
 
 /**
@@ -36,7 +37,7 @@ const SetupPage = () => {
       ) : (
         <ul className="pp-setup-list">
           {setup.items.map((item) => (
-            <SetupCard key={item.key} item={item} onChange={() => void setup.refresh()} />
+            <SetupCard key={item.key} item={item} push={setup.push} onChange={() => void setup.refresh()} />
           ))}
         </ul>
       )}
@@ -52,12 +53,13 @@ const SetupPage = () => {
   );
 };
 
-const SetupCard = ({ item, onChange }: { item: SetupItem; onChange: () => void }) => {
+const SetupCard = ({ item, push, onChange }: { item: SetupItem; push: ReturnType<typeof usePush>; onChange: () => void }) => {
   const { t } = useTranslation();
   // The real permission prompt; a location fix taken only to ask is dropped at once
   const allow = useMutation({
     mutationFn: async () => {
       if (item.key === 'health') await PulseHealth.requestPermissions();
+      else if (item.key === 'push') await push.turnOn.mutateAsync();
       else await currentLocation();
     },
     onSettled: onChange,
@@ -78,11 +80,13 @@ const SetupCard = ({ item, onChange }: { item: SetupItem; onChange: () => void }
       <p className="pp-muted">{t(`member.setup.${item.key}.why`)}</p>
       {item.state === 'notAllowed' && (
         <Button type="primary" loading={allow.isPending} onClick={() => allow.mutate()}>
-          {t('member.setup.allow')}
+          {item.key === 'push' ? t('member.setup.push.turnOn') : t('member.setup.allow')}
         </Button>
       )}
-      {item.state === 'blocked' && <p className="pp-setup-card__steps">{t(`member.setup.blocked.${where}`)}</p>}
-      {item.state === 'oldApp' && <p className="pp-setup-card__steps">{t('member.setup.oldApp')}</p>}
+      {item.state === 'blocked' && (
+        <p className="pp-setup-card__steps">{t(item.key === 'push' ? `member.setup.push.blocked.${where}` : `member.setup.blocked.${where}`)}</p>
+      )}
+      {item.state === 'oldApp' && <p className="pp-setup-card__steps">{t(item.key === 'push' ? 'member.setup.push.oldApp' : 'member.setup.oldApp')}</p>}
     </li>
   );
 };

@@ -96,8 +96,11 @@ cd frontend
 npm ci && npm run build
 npx cap sync android
 cd android
-PULSEPORT_SIGNING_PROPERTIES=E:/PulsePort-keys/keystore.properties ./gradlew assembleRelease
+PULSEPORT_SIGNING_PROPERTIES=E:/PulsePort-keys/keystore.properties PULSEPORT_GOOGLE_SERVICES_JSON=E:/PulsePort-keys/google-services.json ./gradlew assembleRelease
 ```
+
+Leave out `PULSEPORT_GOOGLE_SERVICES_JSON` and the APK still builds and works, without push
+notifications (see [Push notifications](#push-notifications-16)).
 
 The APK is `frontend/android/app/build/outputs/apk/release/app-release.apk` (about 5 MB). Verify it
 and copy it with the version in its name before sharing:
@@ -109,8 +112,8 @@ cp app/build/outputs/apk/release/app-release.apk E:/PulsePort-release/PulsePort-
 
 ### Versions
 
-`versionCode` (a whole number Android compares; now 2) and `versionName` (what people see; now
-"1.1", the SYNO rebrand with the new icon, splash and back button) are in `frontend/android/app/build.gradle`. For each new release raise `versionCode` by one
+`versionCode` (a whole number Android compares; now 4) and `versionName` (what people see; now
+"1.3", with push notifications) are in `frontend/android/app/build.gradle`. For each new release raise `versionCode` by one
 and set `versionName` (e.g. 2 and "1.1"), then build with the **same keystore**: Android refuses an
 update with a lower or equal versionCode or a different key.
 
@@ -172,6 +175,36 @@ internal testing track first, and complete the store listing, the Data safety fo
 health and fitness data read from Health Connect and sent to PulsePort, matching the privacy policy)
 and the **Health Connect permissions declaration** (one reason per data type, a link to the
 privacy policy). Google reviews Health Connect access before the app can go to production.
+
+## Push notifications (#16)
+
+The app gets notifications through Firebase Cloud Messaging (FCM); the website uses web push
+(VAPID) instead. Firebase project: `syno-4d1c4`, Android app `com.pulseport.app`.
+
+- **The config file.** `google-services.json` (Firebase console › Project settings › Your apps ›
+  Android) is kept next to the release key in `E:/PulsePort-keys/`, never in the repo (it is in
+  `.gitignore`). Back it up with the key. `PULSEPORT_GOOGLE_SERVICES_JSON` names it at build time.
+- **How the build uses it.** `app/build.gradle` reads the file where it is and writes the values
+  Firebase needs (`google_app_id`, `gcm_defaultSenderId`, `google_api_key`, `project_id`, ...) as
+  string resources. The Google services Gradle plugin is not applied, so the file is never copied
+  into `app/`. A wrong path or a file without the `com.pulseport.app` app stops the build.
+- **Without the file** the app builds and runs; `PulsePush.isAvailable()` is false and the app hides
+  "Turn on notifications".
+- **On the phone.** Nothing is asked at start. After the user taps **Turn on notifications** (the
+  setup screen, Me › App permissions, or the staff account menu), Android 13 and newer show the
+  notification permission (`POST_NOTIFICATIONS`), the app registers with FCM and sends the token to
+  the server as kind `FCM`. Signing out deletes the token on the server.
+- **Channel and icon.** Notifications use the channel `syno_updates` ("SYNO updates", created by
+  `PulsePushPlugin`) and the one-colour status bar icon `res/drawable/ic_stat_syno.xml`. Users can
+  turn the channel off in the phone's app settings.
+- **Tapping a notification** opens its in-app link (the `url` in the message data); links to other
+  sites are ignored.
+- **Old apps.** APK 1.2 and older (versionCode below 4) have no push; the app shows "Update the app to
+  get notifications" instead of the button.
+
+To check a build: install it, sign in, tap **Turn on notifications**, allow, then send a test from
+Firebase console › Messaging (or trigger a reminder on the server). With the app closed the
+notification appears in the tray; tapping it opens the right screen.
 
 ## Health Connect notes
 

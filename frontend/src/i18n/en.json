@@ -84,6 +84,7 @@
     "referrals": "Referrals",
     "staffAttendance": "Staff attendance",
     "money": "Money",
+    "expenses": "Expenses",
     "whatsapp": "WhatsApp reminders",
     "pressBackToExit": "Press back again to exit",
     "me": "Me",
@@ -104,6 +105,7 @@
       "announcements": "News for your members",
       "fitPlans": "Workout and diet plans to give members",
       "money": "What you collected and what is due",
+      "expenses": "Rent, salaries, bills: what the gym spent",
       "reports": "Download reports",
       "branches": "Branches, QR codes and locations",
       "branchAdmins": "People who run each branch",
@@ -128,7 +130,18 @@
     "themeLight": "Light",
     "themeDark": "Dark",
     "changePassword": "Change password",
-    "logout": "Log out"
+    "logout": "Log out",
+    "push": {
+      "title": "Notifications",
+      "on": "On for this device",
+      "turnOn": "Turn on",
+      "why": "New registrations and gym updates on this device, even when SYNO is closed.",
+      "oldApp": "Update the app to get notifications.",
+      "blocked": {
+        "browser": "Blocked for this site. Tap the icon next to the address, open Site settings, set Notifications to Allow, then come back.",
+        "phone": "Blocked on this phone. Open Settings › Apps › SYNO › Notifications and turn them on."
+      }
+    }
   },
   "notifications": {
     "bell": "Notifications",

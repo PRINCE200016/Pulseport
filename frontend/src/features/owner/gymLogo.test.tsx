@@ -137,3 +137,24 @@ describe('gym logo', () => {
     expect(await screen.findByRole('button', { name: /Upload logo/ })).toBeInTheDocument();
   });
 });
+
+describe('monthly report by email (#19, D84)', () => {
+  it('shows the setting with the last report and turns it off', async () => {
+    const puts: unknown[] = [];
+    useServer((c) => {
+      if (c.url === '/owner/gym') return { data: gym() };
+      if (c.url === '/owner/monthly-report' && c.method === 'put') {
+        puts.push(JSON.parse(String(c.data)));
+        return { data: { enabled: false, lastSentFor: '2026-09' } };
+      }
+      if (c.url === '/owner/monthly-report') return { data: { enabled: true, lastSentFor: '2026-09' } };
+    });
+    renderGymProfile();
+    const toggle = await screen.findByRole('switch', { name: /Monthly report by email/ });
+    await waitFor(() => expect(toggle).toBeChecked());
+    expect(await screen.findByText(/Last sent: Sept? 2026 report/)).toBeInTheDocument();
+    fireEvent.click(toggle);
+    await waitFor(() => expect(puts).toEqual([{ enabled: false }]));
+    await waitFor(() => expect(toggle).not.toBeChecked());
+  });
+});

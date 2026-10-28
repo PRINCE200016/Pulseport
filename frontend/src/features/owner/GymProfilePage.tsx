@@ -13,6 +13,7 @@ import { StatusTag } from '../../components/StatusTag';
 import { optional, ownerApi, ownerKeys } from './api';
 import { Kv, PhoneField, useRules, useUnsavedGuard } from './shared';
 import { GymLogoSection } from './GymLogoSection';
+import { MonthlyReportSection } from './MonthlyReportSection';
 import './owner.css';
 
 type Values = { name: string; ownerName: string; email: string; phone: string; address?: string; city: string; state: string };
@@ -71,6 +72,7 @@ export const GymProfilePage = () => {
     <div className="pp-page pp-narrow">
       <PageHeader title={t('nav.gymProfile')} />
       <GymLogoSection gym={gym} />
+      <MonthlyReportSection />
       <Section>
         <Kv
           items={[

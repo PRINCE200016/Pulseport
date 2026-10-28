@@ -7,6 +7,7 @@ import { useHealthSyncStatus } from '../../../native/healthSync';
 import { isNativeApp, PulseHealth } from '../../../native/pulseHealth';
 import { punchKeys } from '../components/PunchCard';
 import { readFlag, writeFlag } from '../storage';
+import { usePush } from '../../../push/push';
 
 /** Set once the member finished or skipped the setup on this device (permissions are per device). */
 export const SETUP_DONE_KEY = 'pp-setup-done';
@@ -24,7 +25,7 @@ export const FIRST_LOCATION_BUILD = 3;
  * phone settings can change it) / oldApp (this app version cannot use it at all).
  */
 export type PermissionState = 'allowed' | 'notAllowed' | 'blocked' | 'oldApp';
-export type SetupItem = { key: 'health' | 'location'; state: PermissionState };
+export type SetupItem = { key: 'health' | 'location' | 'push'; state: PermissionState };
 
 /** The location permission as the browser or WebView reports it, without asking. */
 export const locationState = async (): Promise<PermissionState> => {
@@ -49,7 +50,8 @@ const healthState = async (): Promise<PermissionState | null> => {
 /**
  * The permissions that matter on this device (D75): health data in the Android app when Health
  * Connect is there and the gym has health sync; location only when the member's branch has a
- * punch-in area. Nothing is asked here; the setup screen asks.
+ * punch-in area; notifications (#16, D85) when this browser or app version can get them. Nothing is
+ * asked here; the setup screen asks.
  */
 export const useSetupItems = () => {
   const client = useQueryClient();
@@ -60,15 +62,18 @@ export const useSetupItems = () => {
   const healthOn = native && !!sync.data?.available;
   const health = useQuery({ queryKey: ['setup', 'health'], queryFn: healthState, enabled: healthOn, retry: false });
   const location = useQuery({ queryKey: ['setup', 'location'], queryFn: locationState, enabled: geofence, retry: false });
+  const push = usePush();
 
   const items: SetupItem[] = [];
   if (healthOn && health.data) items.push({ key: 'health', state: health.data });
   if (geofence && location.data) items.push({ key: 'location', state: location.data });
+  if (push.state && push.state !== 'hidden') items.push({ key: 'push', state: push.state });
   return {
     items,
-    loading: punch.isLoading || (native && sync.isLoading) || (healthOn && health.isLoading) || (geofence && location.isLoading),
-    /** Something the member can still allow here (an old app version cannot). */
-    pending: items.some((i) => i.state === 'notAllowed' || i.state === 'blocked'),
+    loading: punch.isLoading || (native && sync.isLoading) || (healthOn && health.isLoading) || (geofence && location.isLoading) || push.loading,
+    /** Something a feature needs that the member can still allow here; notifications are optional, so no banner for them. */
+    pending: items.some((i) => i.key !== 'push' && (i.state === 'notAllowed' || i.state === 'blocked')),
     refresh: () => client.invalidateQueries({ queryKey: ['setup'] }),
+    push,
   };
 };

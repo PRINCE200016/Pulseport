@@ -334,6 +334,15 @@
       "addPhoto": "Add photo",
       "photoAdded": "Photo added",
       "photoRemoved": "Photo removed"
+    },
+    "report": {
+      "title": "Monthly report",
+      "label": "Monthly report by email",
+      "hint": "On the 1st of each month you get last month's report as a PDF: money, expenses and profit, new members, renewals and attendance, for the gym and each branch.",
+      "lastSent": "Last sent: {{month}} report",
+      "notSentYet": "Not sent yet. The first one comes on the 1st.",
+      "turnedOn": "Monthly report turned on",
+      "turnedOff": "Monthly report turned off"
     }
   }
 }

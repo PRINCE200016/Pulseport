@@ -24,6 +24,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/push/subscriptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Register this device
+         * @description kind WEB: token is the subscription endpoint (https) with p256dh and auth from its keys; kind FCM: token is the registration token. Idempotent; a token already registered moves to the caller. The newest 10 devices per user are kept. Pushed: renewal reminders, class spot confirmed and bookings cancelled, plan assigned and approvals, as {title, body, type, link} (link: the in-app path to open; for FCM also in the data map).
+         */
+        put: operations["subscribe"];
+        post?: never;
+        /**
+         * Unregister this device
+         * @description Call on sign-out. Unknown tokens and other users' tokens are ignored.
+         */
+        delete: operations["unsubscribe"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/platform/workout-types/{id}": {
         parameters: {
             query?: never;
@@ -173,6 +197,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/owner/monthly-report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Monthly report setting
+         * @description Whether the owner gets last month's report as a PDF by email on the 1st (default on), and the last month handled.
+         */
+        get: operations["get_2"];
+        /**
+         * Turn the monthly report on or off
+         * @description Audited (MONTHLY_REPORT_SETTING_CHANGED).
+         */
+        put: operations["update_5"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/owner/membership-plans/{id}": {
         parameters: {
             query?: never;
@@ -185,7 +233,7 @@ export interface paths {
          * Update a membership plan
          * @description Name, duration and price. Access type and branch cannot change; existing memberships keep their dates.
          */
-        put: operations["update_5"];
+        put: operations["update_6"];
         post?: never;
         delete?: never;
         options?: never;
@@ -204,12 +252,12 @@ export interface paths {
          * My gym profile
          * @description Always the caller's own gym.
          */
-        get: operations["get_2"];
+        get: operations["get_3"];
         /**
          * Update my gym profile
          * @description Name, owner name, contact email and phone, address, city and state. Gym code, status and timezone cannot be changed. The owner's sign-in email is not affected.
          */
-        put: operations["update_6"];
+        put: operations["update_7"];
         post?: never;
         delete?: never;
         options?: never;
@@ -252,12 +300,12 @@ export interface paths {
          * My gym welcome page
          * @description Everything the page shows: tagline, about, welcome message, facilities, opening hours, WhatsApp, Instagram, website, offer, whether prices are shown, and the photos in order. Empty until first saved.
          */
-        get: operations["get_3"];
+        get: operations["get_4"];
         /**
          * Save my gym welcome page
          * @description Replaces all text fields (blank clears one). facilities: codes from CARDIO, STRENGTH, FUNCTIONAL, PERSONAL_TRAINING, GROUP_CLASSES, YOGA, ZUMBA, NUTRITION, STEAM_SAUNA, AIR_CONDITIONED, LOCKERS, SHOWERS, PARKING, WOMEN_FRIENDLY. openingHours: empty or all seven days MON-SUN, each closed or HH:mm opens/closes with closes after opens. An offer past offerEndsOn is no longer shown. Audited (GYM_PAGE_UPDATED).
          */
-        put: operations["update_7"];
+        put: operations["update_8"];
         post?: never;
         delete?: never;
         options?: never;
@@ -285,6 +333,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/owner/expenses/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Edit an expense
+         * @description Replaces every field. Audited (EXPENSE_UPDATED). Needs MONEY_DASHBOARD on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).
+         */
+        put: operations["update_9"];
+        post?: never;
+        /**
+         * Delete an expense
+         * @description Audited (EXPENSE_DELETED). Needs MONEY_DASHBOARD on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).
+         */
+        delete: operations["delete_1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/owner/branches/{id}": {
         parameters: {
             query?: never;
@@ -296,12 +368,12 @@ export interface paths {
          * Branch detail
          * @description 404 if the branch belongs to another gym.
          */
-        get: operations["get_4"];
+        get: operations["get_5"];
         /**
          * Update a branch
          * @description Name, address, city and phone.
          */
-        put: operations["update_8"];
+        put: operations["update_10"];
         post?: never;
         delete?: never;
         options?: never;
@@ -340,12 +412,12 @@ export interface paths {
          * Branch Admin detail
          * @description 404 if the admin belongs to another gym.
          */
-        get: operations["get_5"];
+        get: operations["get_6"];
         /**
          * Update a Branch Admin
          * @description Full name, phone and branch. Moving the admin to another active branch signs them out everywhere.
          */
-        put: operations["update_9"];
+        put: operations["update_11"];
         post?: never;
         delete?: never;
         options?: never;
@@ -562,7 +634,7 @@ export interface paths {
          * Edit a plan template
          * @description Members keep the copy they were given. Needs WORKOUT_PLANS on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).
          */
-        put: operations["update_10"];
+        put: operations["update_12"];
         post?: never;
         delete?: never;
         options?: never;
@@ -581,12 +653,12 @@ export interface paths {
          * Member detail
          * @description Account, profile and coverage today. 404 outside the caller's scope.
          */
-        get: operations["get_6"];
+        get: operations["get_7"];
         /**
          * Update basic member details
          * @description Full name, phone, gender, date of birth and emergency contact. The sign-in email cannot change. A new phone another member of this gym has is 409 PHONE_IN_USE until repeated with confirmDuplicatePhone true (D68).
          */
-        put: operations["update_11"];
+        put: operations["update_13"];
         post?: never;
         delete?: never;
         options?: never;
@@ -610,7 +682,7 @@ export interface paths {
          * Edit an enquiry
          * @description Contact details, source, interest and next follow-up. Needs the ENQUIRIES feature on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).
          */
-        put: operations["update_12"];
+        put: operations["update_14"];
         post?: never;
         delete?: never;
         options?: never;
@@ -630,7 +702,7 @@ export interface paths {
          * Edit a class
          * @description Existing bookings stay. 404 outside scope. Needs CLASSES on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).
          */
-        put: operations["update_13"];
+        put: operations["update_15"];
         post?: never;
         delete?: never;
         options?: never;
@@ -990,6 +1062,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/owner/expenses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List expenses
+         * @description month as YYYY-MM (default this month), or from and to (dates, both inclusive). branchId: that branch's expenses only (another gym's is 404); gymWide=true: gym-wide expenses only. Newest first by default; sort by expenseDate, amount, category or createdAt. Needs MONEY_DASHBOARD on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).
+         */
+        get: operations["list_5"];
+        put?: never;
+        /**
+         * Record an expense
+         * @description branchId null: gym-wide. The date may not be in the future (gym time zone). Audited (EXPENSE_CREATED). Needs MONEY_DASHBOARD on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).
+         */
+        post: operations["create_6"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/owner/branches": {
         parameters: {
             query?: never;
@@ -1001,13 +1097,13 @@ export interface paths {
          * List my branches
          * @description Paginated (size up to 100). Optional filter: status=ACTIVE|INACTIVE.
          */
-        get: operations["list_5"];
+        get: operations["list_6"];
         put?: never;
         /**
          * Add a branch
          * @description Issues the branch code (D16) and a fixed member QR token. 422 PLAN_LIMIT_REACHED when the gym already has as many active branches as its plan allows.
          */
-        post: operations["create_6"];
+        post: operations["create_7"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1025,13 +1121,13 @@ export interface paths {
          * List Branch Admins
          * @description Paginated (size up to 100). Optional filters: branchId, status=ACTIVE|INACTIVE.
          */
-        get: operations["list_6"];
+        get: operations["list_7"];
         put?: never;
         /**
          * Add a Branch Admin
          * @description Creates the account for an active branch of the caller's gym with a staff ID (D80) and a temporary password, returned once as temporaryPassword and also emailed when an email is given (email is optional); the admin signs in with the staff ID, email or phone and must change it at first sign-in. 409 DUPLICATE if the email is already registered.
          */
-        post: operations["create_7"];
+        post: operations["create_8"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1415,7 +1511,7 @@ export interface paths {
          * Add a plan template
          * @description Workout: 1-14 days of 1-20 exercises (sets 1-20, reps text, rest 0-600 s). Diet: 1-10 meals of 1-15 items. Needs WORKOUT_PLANS on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).
          */
-        post: operations["create_8"];
+        post: operations["create_9"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1453,13 +1549,13 @@ export interface paths {
          * List members
          * @description Approved members (ACTIVE and INACTIVE). Filters: status, branchId (Gym Owner only; a Branch Admin always gets their own branch), membershipState=ACTIVE|EXPIRING|EXPIRED (coverage today), search (name, member code, email or phone). Sort: fullName, userCode, createdAt, approvedAt, id.
          */
-        get: operations["list_7"];
+        get: operations["list_8"];
         put?: never;
         /**
          * Add a member
          * @description Creates an ACTIVE member with a member code in an active branch (Gym Owner: branchId required; Branch Admin: own branch, another branch is 404) and emails a set-password link. The first membership is required (D65) and follows the assign rules. 409 DUPLICATE on email (any account); 409 PHONE_IN_USE when another member of this gym has the phone, with data {members, inOtherBranch}: repeat with confirmDuplicatePhone true (D68); 422 PLAN_LIMIT_REACHED when the gym's member limit is reached.
          */
-        post: operations["create_9"];
+        post: operations["create_10"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1669,13 +1765,13 @@ export interface paths {
          * List enquiries
          * @description view: DUE (open, follow-up today or earlier), OPEN (default), TRIAL, JOINED, LOST or ALL; q searches name and phone. Gym Owner may pass branchId; a Branch Admin always sees their own branch. Needs the ENQUIRIES feature on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).
          */
-        get: operations["list_8"];
+        get: operations["list_9"];
         put?: never;
         /**
          * Add an enquiry
          * @description Gym Owner: branchId is required. Branch Admin: own branch. With nextFollowUp the status starts as FOLLOW_UP. Needs the ENQUIRIES feature on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).
          */
-        post: operations["create_10"];
+        post: operations["create_11"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1739,7 +1835,7 @@ export interface paths {
          * Add a class
          * @description Day 1-7 (Monday first), start time, 15-240 minutes, capacity 1-200, optional trainer. Needs CLASSES on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).
          */
-        post: operations["create_11"];
+        post: operations["create_12"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1777,13 +1873,13 @@ export interface paths {
          * List announcements
          * @description Newest first, expired ones included (active=false). Gym Owner: all, or branchId to see one branch plus the gym-wide ones. Branch Admin: own branch plus the gym-wide ones (read-only).
          */
-        get: operations["list_9"];
+        get: operations["list_10"];
         put?: never;
         /**
          * Post an announcement
          * @description Gym Owner: branchId, or none for every branch. Branch Admin: always their own branch (another branchId is 404). expiresAt defaults to 30 days, at most 90 days ahead. Active members addressed get an in-app ANNOUNCEMENT notification.
          */
-        post: operations["create_12"];
+        post: operations["create_13"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2561,6 +2657,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/push/config": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Push configuration
+         * @description Whether Web Push and FCM are configured, and the VAPID public key for PushManager.subscribe (null when Web Push is off).
+         */
+        get: operations["config"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/public/subscription-plans": {
         parameters: {
             query?: never;
@@ -2656,7 +2772,7 @@ export interface paths {
          * Delete a gym permanently now
          * @description Hard delete without waiting for the retention period. Only from DELETION_SCHEDULED (422 INVALID_STATUS_TRANSITION otherwise); confirmName must be the gym's exact name (400 VALIDATION_ERROR). Removes every row of the gym from every table (the audit trail is kept) and the logo; the gym row stays as a DELETED tombstone without contact details. Cannot be undone. Audited (GYM_DELETED).
          */
-        delete: operations["delete_1"];
+        delete: operations["delete_2"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2753,7 +2869,7 @@ export interface paths {
          * Transfer history
          * @description Paginated (size up to 100), newest first. Optional filters: memberId, branchId (from or to). Sort: id, transferredAt.
          */
-        get: operations["list_10"];
+        get: operations["list_11"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2851,7 +2967,7 @@ export interface paths {
         };
         /**
          * Money dashboard
-         * @description month as YYYY-MM (default and at most this month); branchId narrows to one branch (another gym's is 404). Collected per day (up to today) and over the last 6 months, per branch, best-selling plans, average per active member, change against last month (to the same day while the month runs) and renewals due in the next 30 days at plan prices. Amounts are as recorded on memberships and PT packages, by the day recorded (D54). Needs MONEY_DASHBOARD on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).
+         * @description month as YYYY-MM (default and at most this month); branchId narrows to one branch (another gym's is 404). Collected per day (up to today) and over the last 6 months, per branch, best-selling plans, average per active member, change against last month (to the same day while the month runs) and renewals due in the next 30 days at plan prices. Amounts are as recorded on memberships and PT packages, by the day recorded (D54). D83: expenses and profit (collected - expenses) per month, per branch and by category; payrollSalaryDue is information only, never subtracted. Needs MONEY_DASHBOARD on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).
          */
         get: operations["dashboard_1"];
         put?: never;
@@ -2871,7 +2987,7 @@ export interface paths {
         };
         /**
          * Download the money dashboard (XLSX)
-         * @description Summary, daily, months, branches, plans and renewals-due sheets. Audited (MONEY_DASHBOARD_EXPORTED). Needs MONEY_DASHBOARD on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).
+         * @description Summary, daily, months, branches (with expenses and profit), plans, renewals-due and expenses (D83) sheets. Audited (MONEY_DASHBOARD_EXPORTED). Needs MONEY_DASHBOARD on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).
          */
         get: operations["export_2"];
         put?: never;
@@ -3357,7 +3473,7 @@ export interface paths {
          * One reminder list
          * @description Rows with the message already written from the gym's template, in the member's app language unless language is given (enquiries: English). days (1-90): renewal window, expired look-back or days inactive. sentAt and sentByName show who already opened WhatsApp for this occasion. FOLLOW_UP also needs ENQUIRIES. Needs the WHATSAPP_TOOLS feature on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).
          */
-        get: operations["list_11"];
+        get: operations["list_12"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3397,7 +3513,7 @@ export interface paths {
          * List staff with today's record
          * @description Active first. Gym Owner: all, or one branch; Branch Admin: own branch, without salaries. Needs STAFF_ATTENDANCE on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).
          */
-        get: operations["list_12"];
+        get: operations["list_13"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3457,7 +3573,7 @@ export interface paths {
          * Referrals, newest first
          * @description Branch Admins see friends who joined their branch. Needs REFERRALS on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).
          */
-        get: operations["list_13"];
+        get: operations["list_14"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3537,7 +3653,7 @@ export interface paths {
          * Membership plans (read-only)
          * @description Gym Owner: every plan of the gym (optionally only those valid at branchId). Branch Admin: the plans of their own branch and the all-branch plans, whatever branchId is passed. Optional active filter.
          */
-        get: operations["list_14"];
+        get: operations["list_15"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3677,7 +3793,7 @@ export interface paths {
          * Inactive members
          * @description ACTIVE members with no daily log and no attendance check-in for the last `days` full days and today (1 to 90, default 7), who joined before that. lastActiveDate falls back to the approval date. Gym Owner: optional branchId; Branch Admin: own branch. Sort: fullName, userCode, approvedAt, id.
          */
-        get: operations["list_15"];
+        get: operations["list_16"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3737,7 +3853,7 @@ export interface paths {
          * Account deletion requests
          * @description Newest first; status PENDING, DONE or REJECTED (default all). Scope follows the member's current branch (D5). Gym Owner: every branch, optionally one branchId. Branch Admin: own branch, whatever branchId is passed. Processed requests show the anonymised account (name 'Deleted member').
          */
-        get: operations["list_16"];
+        get: operations["list_17"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4077,7 +4193,7 @@ export interface paths {
          * Delete an announcement
          * @description 404 outside the caller's scope. A Branch Admin cannot delete a gym-wide announcement (403 FORBIDDEN).
          */
-        delete: operations["delete_2"];
+        delete: operations["delete_3"];
         options?: never;
         head?: never;
         patch?: never;
@@ -4113,6 +4229,27 @@ export interface components {
             remaining?: number;
             planEnabled?: boolean;
             consentGiven?: boolean;
+        };
+        PushSubscribeRequest: {
+            /** @enum {string} */
+            kind: "WEB" | "FCM";
+            token: string;
+            p256dh?: string;
+            auth?: string;
+        };
+        ApiResponsePushSubscriptionDto: {
+            success?: boolean;
+            data?: components["schemas"]["PushSubscriptionDto"];
+            message?: string;
+            errorCode?: string;
+            fieldErrors?: components["schemas"]["FieldErrorItem"][];
+            requestId?: string;
+        };
+        PushSubscriptionDto: {
+            /** Format: int64 */
+            id?: number;
+            /** @enum {string} */
+            kind?: "WEB" | "FCM";
         };
         WorkoutTypeRequest: {
             name: string;
@@ -4338,6 +4475,21 @@ export interface components {
             price?: number;
             active?: boolean;
         };
+        MonthlyReportSettingRequest: {
+            enabled: boolean;
+        };
+        ApiResponseMonthlyReportSettingDto: {
+            success?: boolean;
+            data?: components["schemas"]["MonthlyReportSettingDto"];
+            message?: string;
+            errorCode?: string;
+            fieldErrors?: components["schemas"]["FieldErrorItem"][];
+            requestId?: string;
+        };
+        MonthlyReportSettingDto: {
+            enabled?: boolean;
+            lastSentFor?: string;
+        };
         UpdateMembershipPlanRequest: {
             name: string;
             /** Format: int32 */
@@ -4473,6 +4625,41 @@ export interface components {
         };
         PhotoOrderRequest: {
             photoIds: number[];
+        };
+        ExpenseRequest: {
+            /** Format: date */
+            date: string;
+            /** Format: int64 */
+            branchId?: number;
+            /** @enum {string} */
+            category: "RENT" | "SALARY" | "ELECTRICITY" | "EQUIPMENT" | "MAINTENANCE" | "MARKETING" | "OTHER";
+            amount: number;
+            note?: string;
+        };
+        ApiResponseExpenseDto: {
+            success?: boolean;
+            data?: components["schemas"]["ExpenseDto"];
+            message?: string;
+            errorCode?: string;
+            fieldErrors?: components["schemas"]["FieldErrorItem"][];
+            requestId?: string;
+        };
+        ExpenseDto: {
+            /** Format: int64 */
+            id?: number;
+            /** Format: date */
+            date?: string;
+            /** Format: int64 */
+            branchId?: number;
+            branchName?: string;
+            /** @enum {string} */
+            category?: "RENT" | "SALARY" | "ELECTRICITY" | "EQUIPMENT" | "MAINTENANCE" | "MARKETING" | "OTHER";
+            amount?: number;
+            note?: string;
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: date-time */
+            updatedAt?: string;
         };
         BranchRequest: {
             name: string;
@@ -6290,7 +6477,7 @@ export interface components {
             /** Format: int64 */
             id?: number;
             /** @enum {string} */
-            type?: "GYM_APPROVED" | "GYM_REJECTED" | "GYM_SUBSCRIPTION_EXPIRY" | "GYM_STATUS_CHANGED" | "NEW_REGISTRATION" | "MEMBER_APPROVED" | "MEMBER_REJECTED" | "MEMBERSHIP_EXPIRY" | "MEMBERSHIP_EXPIRED" | "INACTIVITY_NUDGE" | "LOG_REMINDER" | "ANNOUNCEMENT" | "BADGE_EARNED" | "WEEKLY_RECAP_READY" | "ACCOUNT_DELETION_REQUESTED" | "ACCOUNT_DELETION_REJECTED" | "CLASS_SPOT_CONFIRMED" | "REFERRAL_REWARD" | "CLASS_BOOKING_CANCELLED" | "TRIAL_ENDED" | "ENQUIRY_ONLINE";
+            type?: "GYM_APPROVED" | "GYM_REJECTED" | "GYM_SUBSCRIPTION_EXPIRY" | "GYM_STATUS_CHANGED" | "NEW_REGISTRATION" | "MEMBER_APPROVED" | "MEMBER_REJECTED" | "MEMBERSHIP_EXPIRY" | "MEMBERSHIP_EXPIRED" | "INACTIVITY_NUDGE" | "LOG_REMINDER" | "ANNOUNCEMENT" | "BADGE_EARNED" | "WEEKLY_RECAP_READY" | "ACCOUNT_DELETION_REQUESTED" | "ACCOUNT_DELETION_REJECTED" | "CLASS_SPOT_CONFIRMED" | "REFERRAL_REWARD" | "CLASS_BOOKING_CANCELLED" | "TRIAL_ENDED" | "ENQUIRY_ONLINE" | "PLAN_ASSIGNED";
             title?: string;
             message?: string;
             read?: boolean;
@@ -6439,6 +6626,19 @@ export interface components {
             scope?: string;
             text?: string;
             actions?: components["schemas"]["StaffBuddyActionItem"][];
+        };
+        ApiResponsePushConfigDto: {
+            success?: boolean;
+            data?: components["schemas"]["PushConfigDto"];
+            message?: string;
+            errorCode?: string;
+            fieldErrors?: components["schemas"]["FieldErrorItem"][];
+            requestId?: string;
+        };
+        PushConfigDto: {
+            webEnabled?: boolean;
+            vapidPublicKey?: string;
+            fcmEnabled?: boolean;
         };
         ApiResponseListPublicPlanDto: {
             success?: boolean;
@@ -6976,6 +7176,8 @@ export interface components {
             memberships?: number;
             pt?: number;
             total?: number;
+            expenses?: number;
+            profit?: number;
         };
         MoneyDashboardDto: {
             month?: string;
@@ -7000,6 +7202,12 @@ export interface components {
             duesMembers?: number;
             duesAmount?: number;
             duePlans?: components["schemas"]["MoneyDuePlan"][];
+            expenses?: number;
+            profit?: number;
+            gymWideExpenses?: number;
+            expenseCategories?: components["schemas"]["MoneyExpenseCategory"][];
+            salaryExpenses?: number;
+            payrollSalaryDue?: number;
         };
         MoneyDay: {
             /** Format: date */
@@ -7017,11 +7225,18 @@ export interface components {
             price?: number;
             amount?: number;
         };
+        MoneyExpenseCategory: {
+            /** @enum {string} */
+            category?: "RENT" | "SALARY" | "ELECTRICITY" | "EQUIPMENT" | "MAINTENANCE" | "MARKETING" | "OTHER";
+            amount?: number;
+        };
         MoneyMonth: {
             month?: string;
             memberships?: number;
             pt?: number;
             total?: number;
+            expenses?: number;
+            profit?: number;
         };
         MoneyPlan: {
             /** Format: int64 */
@@ -7041,6 +7256,25 @@ export interface components {
         };
         PageResponseMembershipPlanDto: {
             items?: components["schemas"]["MembershipPlanDto"][];
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            size?: number;
+            /** Format: int64 */
+            totalItems?: number;
+            /** Format: int32 */
+            totalPages?: number;
+        };
+        ApiResponsePageResponseExpenseDto: {
+            success?: boolean;
+            data?: components["schemas"]["PageResponseExpenseDto"];
+            message?: string;
+            errorCode?: string;
+            fieldErrors?: components["schemas"]["FieldErrorItem"][];
+            requestId?: string;
+        };
+        PageResponseExpenseDto: {
+            items?: components["schemas"]["ExpenseDto"][];
             /** Format: int32 */
             page?: number;
             /** Format: int32 */
@@ -8220,6 +8454,11 @@ export interface components {
             fieldErrors?: components["schemas"]["FieldErrorItem"][];
             requestId?: string;
         };
+        PushUnsubscribeRequest: {
+            /** @enum {string} */
+            kind: "WEB" | "FCM";
+            token: string;
+        };
         DeleteGymRequest: {
             confirmName: string;
         };
@@ -8297,6 +8536,108 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseStaffBuddyUsage"];
+                };
+            };
+            /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    subscribe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PushSubscribeRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePushSubscriptionDto"];
+                };
+            };
+            /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    unsubscribe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PushUnsubscribeRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
                 };
             };
             /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
@@ -8840,7 +9181,105 @@ export interface operations {
             };
         };
     };
+    get_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMonthlyReportSettingDto"];
+                };
+            };
+            /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     update_5: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MonthlyReportSettingRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMonthlyReportSettingDto"];
+                };
+            };
+            /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    update_6: {
         parameters: {
             query?: never;
             header?: never;
@@ -8893,7 +9332,7 @@ export interface operations {
             };
         };
     };
-    get_2: {
+    get_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -8940,7 +9379,7 @@ export interface operations {
             };
         };
     };
-    update_6: {
+    update_7: {
         parameters: {
             query?: never;
             header?: never;
@@ -9092,7 +9531,7 @@ export interface operations {
             };
         };
     };
-    get_3: {
+    get_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -9139,7 +9578,7 @@ export interface operations {
             };
         };
     };
-    update_7: {
+    update_8: {
         parameters: {
             query?: never;
             header?: never;
@@ -9241,7 +9680,109 @@ export interface operations {
             };
         };
     };
-    get_4: {
+    update_9: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExpenseRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseExpenseDto"];
+                };
+            };
+            /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    delete_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_5: {
         parameters: {
             query?: never;
             header?: never;
@@ -9290,7 +9831,7 @@ export interface operations {
             };
         };
     };
-    update_8: {
+    update_10: {
         parameters: {
             query?: never;
             header?: never;
@@ -9396,7 +9937,7 @@ export interface operations {
             };
         };
     };
-    get_5: {
+    get_6: {
         parameters: {
             query?: never;
             header?: never;
@@ -9445,7 +9986,7 @@ export interface operations {
             };
         };
     };
-    update_9: {
+    update_11: {
         parameters: {
             query?: never;
             header?: never;
@@ -10205,7 +10746,7 @@ export interface operations {
             };
         };
     };
-    update_10: {
+    update_12: {
         parameters: {
             query?: never;
             header?: never;
@@ -10258,7 +10799,7 @@ export interface operations {
             };
         };
     };
-    get_6: {
+    get_7: {
         parameters: {
             query?: never;
             header?: never;
@@ -10307,7 +10848,7 @@ export interface operations {
             };
         };
     };
-    update_11: {
+    update_13: {
         parameters: {
             query?: never;
             header?: never;
@@ -10409,7 +10950,7 @@ export interface operations {
             };
         };
     };
-    update_12: {
+    update_14: {
         parameters: {
             query?: never;
             header?: never;
@@ -10462,7 +11003,7 @@ export interface operations {
             };
         };
     };
-    update_13: {
+    update_15: {
         parameters: {
             query?: never;
             header?: never;
@@ -11641,6 +12182,112 @@ export interface operations {
     list_5: {
         parameters: {
             query: {
+                month?: string;
+                from?: string;
+                to?: string;
+                branchId?: number;
+                gymWide?: boolean;
+                category?: "RENT" | "SALARY" | "ELECTRICITY" | "EQUIPMENT" | "MAINTENANCE" | "MARKETING" | "OTHER";
+                pageable: components["schemas"]["Pageable"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePageResponseExpenseDto"];
+                };
+            };
+            /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    create_6: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExpenseRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseExpenseDto"];
+                };
+            };
+            /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_6: {
+        parameters: {
+            query: {
                 status?: "ACTIVE" | "INACTIVE";
                 pageable: components["schemas"]["Pageable"];
             };
@@ -11688,7 +12335,7 @@ export interface operations {
             };
         };
     };
-    create_6: {
+    create_7: {
         parameters: {
             query?: never;
             header?: never;
@@ -11739,7 +12386,7 @@ export interface operations {
             };
         };
     };
-    list_6: {
+    list_7: {
         parameters: {
             query: {
                 branchId?: number;
@@ -11790,7 +12437,7 @@ export interface operations {
             };
         };
     };
-    create_7: {
+    create_8: {
         parameters: {
             query?: never;
             header?: never;
@@ -12987,7 +13634,7 @@ export interface operations {
             };
         };
     };
-    create_8: {
+    create_9: {
         parameters: {
             query?: never;
             header?: never;
@@ -13089,7 +13736,7 @@ export interface operations {
             };
         };
     };
-    list_7: {
+    list_8: {
         parameters: {
             query: {
                 status?: "ACTIVE" | "INACTIVE";
@@ -13142,7 +13789,7 @@ export interface operations {
             };
         };
     };
-    create_9: {
+    create_10: {
         parameters: {
             query?: never;
             header?: never;
@@ -13820,7 +14467,7 @@ export interface operations {
             };
         };
     };
-    list_8: {
+    list_9: {
         parameters: {
             query: {
                 view?: "DUE" | "OPEN" | "TRIAL" | "JOINED" | "LOST" | "ALL";
@@ -13872,7 +14519,7 @@ export interface operations {
             };
         };
     };
-    create_10: {
+    create_11: {
         parameters: {
             query?: never;
             header?: never;
@@ -14078,7 +14725,7 @@ export interface operations {
             };
         };
     };
-    create_11: {
+    create_12: {
         parameters: {
             query?: never;
             header?: never;
@@ -14180,7 +14827,7 @@ export interface operations {
             };
         };
     };
-    list_9: {
+    list_10: {
         parameters: {
             query: {
                 branchId?: number;
@@ -14230,7 +14877,7 @@ export interface operations {
             };
         };
     };
-    create_12: {
+    create_13: {
         parameters: {
             query?: never;
             header?: never;
@@ -16301,6 +16948,53 @@ export interface operations {
             };
         };
     };
+    config: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePushConfigDto"];
+                };
+            };
+            /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     subscriptionPlans: {
         parameters: {
             query?: never;
@@ -16509,7 +17203,7 @@ export interface operations {
             };
         };
     };
-    delete_1: {
+    delete_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -16765,7 +17459,7 @@ export interface operations {
             };
         };
     };
-    list_10: {
+    list_11: {
         parameters: {
             query: {
                 memberId?: number;
@@ -18273,7 +18967,7 @@ export interface operations {
             };
         };
     };
-    list_11: {
+    list_12: {
         parameters: {
             query: {
                 branchId?: number;
@@ -18377,7 +19071,7 @@ export interface operations {
             };
         };
     };
-    list_12: {
+    list_13: {
         parameters: {
             query?: {
                 branchId?: number;
@@ -18528,7 +19222,7 @@ export interface operations {
             };
         };
     };
-    list_13: {
+    list_14: {
         parameters: {
             query: {
                 pageable: components["schemas"]["Pageable"];
@@ -18722,7 +19416,7 @@ export interface operations {
             };
         };
     };
-    list_14: {
+    list_15: {
         parameters: {
             query: {
                 branchId?: number;
@@ -19068,7 +19762,7 @@ export interface operations {
             };
         };
     };
-    list_15: {
+    list_16: {
         parameters: {
             query: {
                 days?: number;
@@ -19217,7 +19911,7 @@ export interface operations {
             };
         };
     };
-    list_16: {
+    list_17: {
         parameters: {
             query: {
                 status?: "PENDING" | "DONE" | "REJECTED";
@@ -20041,7 +20735,7 @@ export interface operations {
             };
         };
     };
-    delete_2: {
+    delete_3: {
         parameters: {
             query?: never;
             header?: never;
