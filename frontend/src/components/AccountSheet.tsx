@@ -6,6 +6,7 @@ import { LanguageSwitch, ThemeSwitch } from './PreferenceSwitches';
 import { useAuthStore, homeFor } from '../store/authStore';
 import { logout } from '../api/session';
 import { resetGuide } from './guide/FirstUseGuide';
+import { PushRow } from './PushRow';
 import './account.css';
 
 interface AccountSheetProps {
@@ -55,6 +56,8 @@ export const AccountSheet = ({ open, onClose }: AccountSheetProps) => {
           <span>{t('account.theme')}</span>
           <ThemeSwitch />
         </div>
+        {/* Members turn them on from Me › App permissions (the setup screen) */}
+        {(user.role === 'GYM_OWNER' || user.role === 'BRANCH_ADMIN') && <PushRow />}
       </div>
 
       <div className="pp-sheet-divider" />

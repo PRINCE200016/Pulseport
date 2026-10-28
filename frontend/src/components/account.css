@@ -5,3 +5,8 @@
 .pp-account__meta { color: var(--pp-text-secondary); font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pp-account__prefs { display: flex; flex-direction: column; gap: 12px; padding: 8px 0; }
 .pp-account__pref { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+
+/* Notifications on this device for staff (#16) */
+.pp-account__push { display: grid; gap: 4px; }
+.pp-account__push .pp-account__meta { margin: 0; }
+.pp-account__push-label { display: inline-flex; align-items: center; gap: 8px; }
