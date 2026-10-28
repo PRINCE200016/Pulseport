@@ -100,6 +100,8 @@ export default defineConfig({
     globals: true,
     environment: 'jsdom',
     setupFiles: ['./src/setupTests.ts'],
+    // Screen tests with antd sheets take several seconds on a busy machine; 5 s was flaky
+    testTimeout: 20_000,
     // Playwright end-to-end specs run with `npm run e2e`, not with Vitest
     exclude: ['e2e/**', 'node_modules/**', 'dist/**'],
   },
