@@ -1,7 +1,7 @@
 /*
  * Web push (#16): imported into the generated service worker (workbox importScripts in
  * vite.config.ts). Shows the notification the server sent and opens its in-app link on click.
- * The payload is JSON: { title, body, url, tag }. Only same-origin paths are opened.
+ * The payload is JSON: { title, body, type, link } (D85). Only same-origin paths are opened.
  */
 const PUSH_ICON = '/icons/icon-192.png';
 
@@ -27,8 +27,7 @@ self.addEventListener('push', (event) => {
       body: data.body || '',
       icon: PUSH_ICON,
       badge: PUSH_ICON,
-      tag: data.tag || undefined,
-      data: { url: safePath(data.url) },
+      data: { url: safePath(data.link || data.url) },
     }),
   );
 });

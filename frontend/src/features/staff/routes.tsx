@@ -42,6 +42,8 @@ const StaffAttendancePage = page(() => import('./StaffAttendancePage'), 'StaffAt
 const StaffMemberSheet = page(() => import('./StaffAttendancePage'), 'StaffMemberSheet');
 const StaffDaysSheet = page(() => import('./StaffAttendancePage'), 'StaffDaysSheet');
 const MoneyPage = page(() => import('./MoneyPage'), 'MoneyPage');
+const ExpensesPage = page(() => import('./ExpensesPage'), 'ExpensesPage');
+const ExpenseSheet = page(() => import('./ExpensesPage'), 'ExpenseSheet');
 const EnquirySheet = page(() => import('./EnquiriesPage'), 'EnquirySheet');
 const EnquiryDetailSheet = page(() => import('./EnquiriesPage'), 'EnquiryDetailSheet');
 const WhatsappPage = page(() => import('./WhatsappPage'), 'WhatsappPage');
@@ -137,7 +139,19 @@ export const staffRoutes = (role: Exclude<StaffRole, 'PLATFORM_ADMIN'>): RouteOb
             : []),
         ],
       },
-      ...(role === 'GYM_OWNER' ? [{ path: 'money', element: <MoneyPage /> }] : []),
+      ...(role === 'GYM_OWNER'
+        ? [
+            { path: 'money', element: <MoneyPage /> },
+            {
+              path: 'expenses',
+              element: <ExpensesPage />,
+              children: [
+                { path: 'new', element: <ExpenseSheet /> },
+                { path: ':id', element: <ExpenseSheet /> },
+              ],
+            },
+          ]
+        : []),
       {
         path: 'whatsapp',
         element: <WhatsappPage />,

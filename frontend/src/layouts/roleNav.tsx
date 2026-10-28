@@ -19,6 +19,7 @@ import {
   NotificationOutlined,
   PictureOutlined,
   ProfileOutlined,
+  WalletOutlined,
   QrcodeOutlined,
   ReloadOutlined,
   ScheduleOutlined,
@@ -97,6 +98,7 @@ export const ROLE_NAV: Record<StaffRole, NavItem[]> = {
     { to: '/owner/fit-plans', labelKey: 'nav.fitPlans', icon: <ProfileOutlined />, group: 'grow', descKey: 'nav.desc.fitPlans' },
     // Money and insights
     { to: '/owner/money', labelKey: 'nav.money', icon: <DollarOutlined />, group: 'money', descKey: 'nav.desc.money', groupStart: true },
+    { to: '/owner/expenses', labelKey: 'nav.expenses', icon: <WalletOutlined />, group: 'money', descKey: 'nav.desc.expenses' },
     { to: '/owner/reports', labelKey: 'nav.reports', icon: <BarChartOutlined />, group: 'money', descKey: 'nav.desc.reports' },
     { to: '/owner/pulsy', labelKey: 'nav.pulsy', icon: <CommentOutlined />, group: 'money', descKey: 'nav.desc.pulsy' },
     // Setup

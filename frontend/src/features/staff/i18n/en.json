@@ -895,7 +895,16 @@
       "duePlanLine_one": "{{count}} member × {{price}}",
       "duePlanLine_other": "{{count}} members × {{price}}",
       "rule": "Amounts are what staff recorded on memberships and PT packages, on the day they were recorded. Cancelled ones are left out. While the month is running it is compared with last month up to the same day.",
-      "download": "Download Excel"
+      "download": "Download Excel",
+      "spent": "Spent",
+      "profit": "Profit",
+      "spentTitle": "Where the money went",
+      "noExpenses": "No expenses recorded this month.",
+      "payroll": "Payroll shows {{due}} salary due this month; {{recorded}} is recorded as salary expenses. Only recorded expenses count in the profit.",
+      "manageExpenses": "Add or change expenses",
+      "branchProfit": "Spent {{spent}} · Profit {{profit}}",
+      "profitRule": "Profit is what was collected minus the expenses recorded for the month. Whole-gym expenses count in the gym total, not in a branch.",
+      "profitSummary": "Collected, spent and profit in each of the last {{count}} months."
     },
     "punch": {
       "kpiLabel": "Attendance today",
@@ -942,6 +951,43 @@
       "otherBranch": "Also used in another branch of this gym",
       "body": "Families often share a phone. Save anyway if this is right.",
       "saveAnyway": "Save anyway"
+    },
+    "expenses": {
+      "title": "Expenses",
+      "subtitle": "Rent, salaries, bills and other spending, so the money page can show profit.",
+      "add": "Add expense",
+      "editTitle": "Edit expense",
+      "save": "Save expense",
+      "added": "Expense added",
+      "saved": "Expense saved",
+      "deleted": "Expense deleted",
+      "delete": "Delete expense",
+      "deleteTitle": "Delete this expense?",
+      "deleteBody": "{{amount}} on {{date}} will be removed and the profit changes with it.",
+      "date": "Date",
+      "category": "Category",
+      "chooseCategory": "Choose a category",
+      "where": "Branch",
+      "whereHint": "Choose \"Whole gym\" for costs shared by every branch.",
+      "allBranches": "All expenses",
+      "gymWide": "Whole gym",
+      "amount": "Amount",
+      "amountRule": "Enter an amount above ₹0 with at most 2 decimals",
+      "note": "Note",
+      "noFuture": "The date cannot be in the future",
+      "total": "Spent in {{month}}: {{amount}}",
+      "empty": "No expenses this month",
+      "emptyHint": "Add rent, salaries and bills to see the profit on the money page.",
+      "emptyFiltered": "No expenses match these filters",
+      "categories": {
+        "RENT": "Rent",
+        "SALARY": "Salary",
+        "ELECTRICITY": "Electricity",
+        "EQUIPMENT": "Equipment",
+        "MAINTENANCE": "Maintenance",
+        "MARKETING": "Marketing",
+        "OTHER": "Other"
+      }
     }
   }
 }
