@@ -63,7 +63,6 @@ export const HomePage = () => {
   const hint = useHomeInstallHint();
   // The first-use guide waits until the permission setup is done or not needed (D75, D81)
   const setup = useSetupItems();
-  const guideReady = !setup.loading && (setupDone() || !setup.items.length);
   const buddyName = buddyNameOf(useProfile().data);
 
   const data = home.data;
@@ -78,6 +77,8 @@ export const HomePage = () => {
     water >= goals.waterGoal && 'water',
   ].filter(Boolean) as string[];
   const goalSheet = useGoalHitSheet(today?.logged ? data?.date : undefined, today?.logged ? hits : []);
+  // ... and until the goal celebration is closed, so the two never stack
+  const guideReady = !setup.loading && (setupDone() || !setup.items.length) && !goalSheet.open;
 
   if (home.isLoading) return <PageSkeleton variant="memberHome" />;
   if (home.error || !data) return <QueryError error={home.error} onRetry={() => void home.refetch()} />;
