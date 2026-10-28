@@ -6,7 +6,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useTranslation } from 'react-i18next';
-import { http } from '../../api/http';
+import { http, type Schemas } from '../../api/http';
 import { toApiError } from '../../api/errors';
 import { applyServerErrors, FormAlert, TextField } from '../../components/form/form';
 import { formatDateTime, formatDay } from '../../utils/format';
@@ -14,14 +14,7 @@ import { AuthHeading } from './shared';
 import './public-screens.css';
 
 /** POST /public/check-in/{token}/trial (#6, D76). */
-export interface TrialCheckIn {
-  alreadyCheckedIn?: boolean;
-  gymName?: string;
-  branchName?: string;
-  guestName?: string;
-  checkInAt?: string;
-  trialEnd?: string;
-}
+export type TrialCheckIn = Schemas['TrialCheckInResult'];
 
 const schema = z.object({ trialCode: z.string().trim().min(1), phone: z.string().trim().min(10).max(16) });
 type Values = z.infer<typeof schema>;

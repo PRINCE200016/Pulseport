@@ -372,7 +372,7 @@ export const MemberPlans = ({ memberId }: { memberId: number }) => {
 };
 
 /** How often the member ticked "workout done" (#11, D78): this week and the last 30 days. */
-type Completion = { hasPlan?: boolean; done7?: number; planned7?: number; done30?: number; planned30?: number; doneDates?: string[] };
+type Completion = Schemas['WorkoutCompletionDto'];
 
 const WorkoutCompletion = ({ memberId }: { memberId: number }) => {
   const { t } = useTranslation();

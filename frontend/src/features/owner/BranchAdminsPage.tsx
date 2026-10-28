@@ -268,7 +268,7 @@ export const BranchAdminDetail = () => {
     mutationFn: () => ownerApi.resetAdminPassword(id),
     onSuccess: (admin) => {
       // The password is shown once and not kept in the cache
-      onSaved({ ...admin, temporaryPassword: null });
+      onSaved({ ...admin, temporaryPassword: undefined });
       void message.success(t('owner.admins.resetDone'));
       setCredentials(admin);
     },

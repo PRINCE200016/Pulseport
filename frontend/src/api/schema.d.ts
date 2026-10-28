@@ -421,6 +421,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/plans/workout/done": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Tick today's workout as done
+         * @description D78: one a day; again changes nothing. 422 INVALID_STATUS_TRANSITION without a workout plan or before it starts; 403 FEATURE_NOT_IN_PLAN without WORKOUT_PLANS.
+         */
+        put: operations["markDone"];
+        post?: never;
+        /**
+         * Undo today's workout tick
+         * @description D78: only today's tick can be undone.
+         */
+        delete: operations["undoDone"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/logs/daily/{date}": {
         parameters: {
             query?: never;
@@ -658,6 +682,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/public/join/{branchQrToken}/enquiry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send an enquiry from the gym page
+         * @description D79. No sign-in. Creates a NEW enquiry (source WEBSITE) at this branch with a follow-up today and tells the branch staff; a phone with an open enquiry in the gym gets a note on it instead. website is a honeypot and must stay empty. 404 when the page takes no enquiries (acceptingEnquiries false). Limited to 5 per hour per IP.
+         */
+        post: operations["enquiry"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/public/gym-registration/{token}": {
         parameters: {
             query?: never;
@@ -676,6 +720,26 @@ export interface paths {
          * @description Everything is created with status PENDING until the Platform Admin approves. Rate limited to 5 registrations per hour per IP.
          */
         post: operations["registerGym"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/check-in/{checkinToken}/trial": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check in with a trial pass
+         * @description D76. No sign-in: the branch check-in QR token, the trial code and the guest phone (any written form). alreadyCheckedIn true for a repeat scan the same day. 404 for an unknown code or wrong phone; 403 for another branch or a branch not recording visits; 422 INVALID_STATUS_TRANSITION before or after the trial days. 429 after 30 tries an hour per IP.
+         */
+        post: operations["checkIn"];
         delete?: never;
         options?: never;
         head?: never;
@@ -965,7 +1029,7 @@ export interface paths {
         put?: never;
         /**
          * Add a Branch Admin
-         * @description Creates the account for an active branch of the caller's gym and emails a temporary password; the admin must change it at first sign-in. 409 DUPLICATE if the email is already registered.
+         * @description Creates the account for an active branch of the caller's gym with a staff ID (D80) and a temporary password, returned once as temporaryPassword and also emailed when an email is given (email is optional); the admin signs in with the staff ID, email or phone and must change it at first sign-in. 409 DUPLICATE if the email is already registered.
          */
         post: operations["create_7"];
         delete?: never;
@@ -985,7 +1049,7 @@ export interface paths {
         put?: never;
         /**
          * Reset a Branch Admin's password
-         * @description Emails a new temporary password, requires a change at the next sign-in and signs the admin out everywhere.
+         * @description A new temporary password, returned once as temporaryPassword (D80) and emailed when the admin has an email; requires a change at the next sign-in and signs the admin out everywhere. Audited.
          */
         post: operations["resetPassword"];
         delete?: never;
@@ -1327,7 +1391,7 @@ export interface paths {
          * Check a staff member in now
          * @description 422 INVALID_STATUS_TRANSITION when today is already recorded or the record is inactive. A Branch Admin cannot check themselves in (403). Needs STAFF_ATTENDANCE on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).
          */
-        post: operations["checkIn"];
+        post: operations["checkIn_1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1695,7 +1759,7 @@ export interface paths {
          * Check a member in by member code
          * @description Branch Admin: at their own branch (another branchId is 404), members of that branch. Gym Owner: branchId required, any member of the gym. 403 FORBIDDEN when the branch has attendance switched off; 404 for an unknown or out-of-scope code; 422 INVALID_STATUS_TRANSITION for an inactive or frozen member; 409 DUPLICATE while the member has an open visit (no check-out, checked in less than 180 minutes ago, M7.13).
          */
-        post: operations["checkIn_1"];
+        post: operations["checkIn_2"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3482,6 +3546,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/manage/members/{memberId}/plans/workout/completion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Workout plan completion
+         * @description D78: ticked days out of plan days in the last 7 and 30 days, and the ticked dates.
+         */
+        get: operations["completion"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/manage/members/{memberId}/freezes": {
         parameters: {
             query?: never;
@@ -3594,6 +3678,26 @@ export interface paths {
          * @description ACTIVE members with no daily log and no attendance check-in for the last `days` full days and today (1 to 90, default 7), who joined before that. lastActiveDate falls back to the approval date. Gym Owner: optional branchId; Branch Admin: own branch. Sort: fullName, userCode, approvedAt, id.
          */
         get: operations["list_15"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/manage/enquiries/{id}/trial-visits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Trial visits
+         * @description D76: the days the guest checked in with the trial pass, newest first. Needs the ENQUIRIES feature on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).
+         */
+        get: operations["trialVisits"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4446,6 +4550,8 @@ export interface components {
             lastLoginAt?: string;
             /** Format: date-time */
             createdAt?: string;
+            staffCode?: string;
+            temporaryPassword?: string;
         };
         WorkoutUpdateRequest: {
             /** Format: int64 */
@@ -4559,6 +4665,20 @@ export interface components {
             fitnessGoal?: "WEIGHT_LOSS" | "MUSCLE_GAIN" | "FITNESS";
             emergencyContact?: string;
         };
+        ApiResponseWorkoutDoneDto: {
+            success?: boolean;
+            data?: components["schemas"]["WorkoutDoneDto"];
+            message?: string;
+            errorCode?: string;
+            fieldErrors?: components["schemas"]["FieldErrorItem"][];
+            requestId?: string;
+        };
+        WorkoutDoneDto: {
+            /** Format: date */
+            date?: string;
+            /** Format: int32 */
+            dayIndex?: number;
+        };
         DailyLogRequest: {
             /** Format: int32 */
             steps?: number;
@@ -4630,7 +4750,7 @@ export interface components {
         };
         WhatsappTemplate: {
             /** @enum {string} */
-            kind?: "RENEWAL_DUE" | "EXPIRED" | "BIRTHDAY" | "INACTIVE" | "FOLLOW_UP";
+            kind?: "RENEWAL_DUE" | "EXPIRED" | "BIRTHDAY" | "INACTIVE" | "FOLLOW_UP" | "NOT_COMING";
             /** @enum {string} */
             language?: "ENGLISH" | "HINDI";
             body?: string;
@@ -5045,6 +5165,23 @@ export interface components {
             gymName?: string;
             branchName?: string;
         };
+        OnlineEnquiryRequest: {
+            name: string;
+            phone: string;
+            /** Format: email */
+            email?: string;
+            interest?: string;
+            /** @description Honeypot: leave empty; hidden from people */
+            website?: string;
+        };
+        ApiResponseVoid: {
+            success?: boolean;
+            data?: unknown;
+            message?: string;
+            errorCode?: string;
+            fieldErrors?: components["schemas"]["FieldErrorItem"][];
+            requestId?: string;
+        };
         BranchDetails: {
             name: string;
             address?: string;
@@ -5082,6 +5219,28 @@ export interface components {
             gymName?: string;
             /** @enum {string} */
             status?: "PENDING" | "ACTIVE" | "REJECTED" | "GRACE" | "ON_HOLD" | "BLOCKED" | "DELETION_SCHEDULED" | "DELETED";
+        };
+        TrialCheckInRequest: {
+            trialCode: string;
+            phone: string;
+        };
+        ApiResponseTrialCheckInResult: {
+            success?: boolean;
+            data?: components["schemas"]["TrialCheckInResult"];
+            message?: string;
+            errorCode?: string;
+            fieldErrors?: components["schemas"]["FieldErrorItem"][];
+            requestId?: string;
+        };
+        TrialCheckInResult: {
+            alreadyCheckedIn?: boolean;
+            gymName?: string;
+            branchName?: string;
+            guestName?: string;
+            /** Format: date-time */
+            checkInAt?: string;
+            /** Format: date */
+            trialEnd?: string;
         };
         ApiResponseTestEmailResultDto: {
             success?: boolean;
@@ -5298,7 +5457,7 @@ export interface components {
         CreateBranchAdminRequest: {
             fullName: string;
             /** Format: email */
-            email: string;
+            email?: string;
             phone?: string;
             /** Format: int64 */
             branchId: number;
@@ -5571,7 +5730,7 @@ export interface components {
         };
         WhatsappSendRequest: {
             /** @enum {string} */
-            kind: "RENEWAL_DUE" | "EXPIRED" | "BIRTHDAY" | "INACTIVE" | "FOLLOW_UP";
+            kind: "RENEWAL_DUE" | "EXPIRED" | "BIRTHDAY" | "INACTIVE" | "FOLLOW_UP" | "NOT_COMING";
             /** Format: int64 */
             targetId: number;
             refKey: string;
@@ -5586,7 +5745,7 @@ export interface components {
         };
         WhatsappSend: {
             /** @enum {string} */
-            kind?: "RENEWAL_DUE" | "EXPIRED" | "BIRTHDAY" | "INACTIVE" | "FOLLOW_UP";
+            kind?: "RENEWAL_DUE" | "EXPIRED" | "BIRTHDAY" | "INACTIVE" | "FOLLOW_UP" | "NOT_COMING";
             /** Format: int64 */
             targetId?: number;
             refKey?: string;
@@ -5704,6 +5863,7 @@ export interface components {
             /** Format: int32 */
             todayDay?: number;
             assignedByName?: string;
+            doneToday?: boolean;
         };
         FreezeRequest: {
             /** Format: date */
@@ -5753,6 +5913,10 @@ export interface components {
             row?: number;
             email?: string;
             reason?: string;
+            values?: {
+                [key: string]: string;
+            };
+            fieldErrors?: components["schemas"]["FieldErrorItem"][];
         };
         ApiResponseImportCheckDto: {
             success?: boolean;
@@ -5761,6 +5925,10 @@ export interface components {
             errorCode?: string;
             fieldErrors?: components["schemas"]["FieldErrorItem"][];
             requestId?: string;
+        };
+        Column: {
+            key?: string;
+            label?: string;
         };
         ImportCheckDto: {
             /** Format: int64 */
@@ -5775,6 +5943,8 @@ export interface components {
             memberSlotsLeft?: number;
             errors?: components["schemas"]["RowError"][];
             phoneWarnings?: components["schemas"]["PhoneWarning"][];
+            columns?: components["schemas"]["Column"][];
+            errorFileId?: string;
         };
         Member: {
             /** Format: int64 */
@@ -5922,14 +6092,6 @@ export interface components {
         SetPasswordRequest: {
             token: string;
             password: string;
-        };
-        ApiResponseVoid: {
-            success?: boolean;
-            data?: unknown;
-            message?: string;
-            errorCode?: string;
-            fieldErrors?: components["schemas"]["FieldErrorItem"][];
-            requestId?: string;
         };
         ResetPasswordRequest: {
             /** Format: email */
@@ -6128,7 +6290,7 @@ export interface components {
             /** Format: int64 */
             id?: number;
             /** @enum {string} */
-            type?: "GYM_APPROVED" | "GYM_REJECTED" | "GYM_SUBSCRIPTION_EXPIRY" | "GYM_STATUS_CHANGED" | "NEW_REGISTRATION" | "MEMBER_APPROVED" | "MEMBER_REJECTED" | "MEMBERSHIP_EXPIRY" | "MEMBERSHIP_EXPIRED" | "INACTIVITY_NUDGE" | "LOG_REMINDER" | "ANNOUNCEMENT" | "BADGE_EARNED" | "WEEKLY_RECAP_READY" | "ACCOUNT_DELETION_REQUESTED" | "ACCOUNT_DELETION_REJECTED" | "CLASS_SPOT_CONFIRMED" | "REFERRAL_REWARD" | "CLASS_BOOKING_CANCELLED";
+            type?: "GYM_APPROVED" | "GYM_REJECTED" | "GYM_SUBSCRIPTION_EXPIRY" | "GYM_STATUS_CHANGED" | "NEW_REGISTRATION" | "MEMBER_APPROVED" | "MEMBER_REJECTED" | "MEMBERSHIP_EXPIRY" | "MEMBERSHIP_EXPIRED" | "INACTIVITY_NUDGE" | "LOG_REMINDER" | "ANNOUNCEMENT" | "BADGE_EARNED" | "WEEKLY_RECAP_READY" | "ACCOUNT_DELETION_REQUESTED" | "ACCOUNT_DELETION_REJECTED" | "CLASS_SPOT_CONFIRMED" | "REFERRAL_REWARD" | "CLASS_BOOKING_CANCELLED" | "TRIAL_ENDED" | "ENQUIRY_ONLINE";
             title?: string;
             message?: string;
             read?: boolean;
@@ -6319,6 +6481,7 @@ export interface components {
             acceptingRegistrations?: boolean;
             unavailableReason?: string;
             page?: components["schemas"]["PublicGymPageDto"];
+            acceptingEnquiries?: boolean;
         };
         PublicGymOffer: {
             title?: string;
@@ -7417,7 +7580,7 @@ export interface components {
         };
         WhatsappReminderRow: {
             /** @enum {string} */
-            kind?: "RENEWAL_DUE" | "EXPIRED" | "BIRTHDAY" | "INACTIVE" | "FOLLOW_UP";
+            kind?: "RENEWAL_DUE" | "EXPIRED" | "BIRTHDAY" | "INACTIVE" | "FOLLOW_UP" | "NOT_COMING";
             /** Format: int64 */
             targetId?: number;
             name?: string;
@@ -7630,6 +7793,26 @@ export interface components {
             /** Format: int32 */
             totalPages?: number;
         };
+        ApiResponseWorkoutCompletionDto: {
+            success?: boolean;
+            data?: components["schemas"]["WorkoutCompletionDto"];
+            message?: string;
+            errorCode?: string;
+            fieldErrors?: components["schemas"]["FieldErrorItem"][];
+            requestId?: string;
+        };
+        WorkoutCompletionDto: {
+            hasPlan?: boolean;
+            /** Format: int32 */
+            done7?: number;
+            /** Format: int32 */
+            planned7?: number;
+            /** Format: int32 */
+            done30?: number;
+            /** Format: int32 */
+            planned30?: number;
+            doneDates?: string[];
+        };
         ApiResponseListFreezeDto: {
             success?: boolean;
             data?: components["schemas"]["FreezeDto"][];
@@ -7763,6 +7946,20 @@ export interface components {
         EnquiryDetailDto: {
             enquiry?: components["schemas"]["EnquiryDto"];
             notes?: components["schemas"]["EnquiryNoteDto"][];
+        };
+        ApiResponseListTrialVisitDto: {
+            success?: boolean;
+            data?: components["schemas"]["TrialVisitDto"][];
+            message?: string;
+            errorCode?: string;
+            fieldErrors?: components["schemas"]["FieldErrorItem"][];
+            requestId?: string;
+        };
+        TrialVisitDto: {
+            /** Format: date */
+            date?: string;
+            /** Format: date-time */
+            checkInAt?: string;
         };
         ApiResponseEnquirySummaryDto: {
             success?: boolean;
@@ -7945,6 +8142,7 @@ export interface components {
             lastVisit?: string;
             /** Format: int64 */
             daysSince?: number;
+            uiLanguage?: string;
         };
         ApiResponseListAttendanceDto: {
             success?: boolean;
@@ -9551,6 +9749,100 @@ export interface operations {
             };
         };
     };
+    markDone: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseWorkoutDoneDto"];
+                };
+            };
+            /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    undoDone: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     saveDay: {
         parameters: {
             query?: never;
@@ -9707,7 +9999,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                kind: "RENEWAL_DUE" | "EXPIRED" | "BIRTHDAY" | "INACTIVE" | "FOLLOW_UP";
+                kind: "RENEWAL_DUE" | "EXPIRED" | "BIRTHDAY" | "INACTIVE" | "FOLLOW_UP" | "NOT_COMING";
                 language: "ENGLISH" | "HINDI";
             };
             cookie?: never;
@@ -10340,6 +10632,41 @@ export interface operations {
             };
         };
     };
+    enquiry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                branchQrToken: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OnlineEnquiryRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     validateGymRegistrationLink: {
         parameters: {
             query?: never;
@@ -10393,6 +10720,41 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseGymRegistrationResponse"];
+                };
+            };
+            /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    checkIn: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                checkinToken: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TrialCheckInRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTrialCheckInResult"];
                 };
             };
             /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
@@ -12527,7 +12889,7 @@ export interface operations {
             };
         };
     };
-    checkIn: {
+    checkIn_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -13767,7 +14129,7 @@ export interface operations {
             };
         };
     };
-    checkIn_1: {
+    checkIn_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -17921,7 +18283,7 @@ export interface operations {
             };
             header?: never;
             path: {
-                kind: "RENEWAL_DUE" | "EXPIRED" | "BIRTHDAY" | "INACTIVE" | "FOLLOW_UP";
+                kind: "RENEWAL_DUE" | "EXPIRED" | "BIRTHDAY" | "INACTIVE" | "FOLLOW_UP" | "NOT_COMING";
             };
             cookie?: never;
         };
@@ -18411,6 +18773,55 @@ export interface operations {
             };
         };
     };
+    completion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                memberId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseWorkoutCompletionDto"];
+                };
+            };
+            /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     history_1: {
         parameters: {
             query?: never;
@@ -18677,6 +19088,55 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponsePageResponseInactiveMemberDto"];
+                };
+            };
+            /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    trialVisits: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListTrialVisitDto"];
                 };
             };
             /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */

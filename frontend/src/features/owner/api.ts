@@ -1,8 +1,7 @@
 import { http, type Page, type Schemas } from '../../api/http';
 
 export type Branch = Schemas['BranchDto'];
-// staffCode / temporaryPassword (D80) are newer than the generated API types
-export type BranchAdmin = Schemas['BranchAdminDto'] & { staffCode?: string | null; temporaryPassword?: string | null };
+export type BranchAdmin = Schemas['BranchAdminDto'];
 export type MembershipPlan = Schemas['MembershipPlanDto'];
 export type GymProfile = Schemas['GymProfileDto'];
 export type Period = Schemas['Period'];

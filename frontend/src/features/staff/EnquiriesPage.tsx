@@ -18,7 +18,7 @@ import {
 } from '@ant-design/icons';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { http, type Page } from '../../api/http';
+import { http, type Page, type Schemas } from '../../api/http';
 import { EmptyState, PageHeader, PageSkeleton } from '../../components/ui/Page';
 import { QueryError, useIsCompact } from '../../components/ui/data';
 import { ReasonModal, ResponsiveSheet, StickyActionBar } from '../../components/ui/controls';
@@ -526,7 +526,7 @@ const TrialVisits = ({ enquiryId }: { enquiryId: number }) => {
   const { t } = useTranslation();
   const visits = useQuery({
     queryKey: ['staff', 'enquiries', enquiryId, 'trial-visits'],
-    queryFn: () => http.get<{ date?: string; checkInAt?: string }[]>(`/manage/enquiries/${enquiryId}/trial-visits`),
+    queryFn: () => http.get<Schemas['TrialVisitDto'][]>(`/manage/enquiries/${enquiryId}/trial-visits`),
   });
   if (!visits.data) return null;
   return (

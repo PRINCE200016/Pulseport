@@ -137,8 +137,7 @@ export const JoinPage = () => {
         gymName={gym}
         branchName={[info.data.branchName, info.data.branchCity].filter(Boolean).join(', ')}
         page={info.data.page}
-        // acceptingEnquiries (D79) is newer than the generated API types
-        enquiry={(info.data as { acceptingEnquiries?: boolean }).acceptingEnquiries ? <JoinEnquiry branchQrToken={branchQrToken} /> : undefined}
+        enquiry={info.data.acceptingEnquiries ? <JoinEnquiry branchQrToken={branchQrToken} /> : undefined}
         joinAction={
           <StickyActionBar>
             <SaveButton

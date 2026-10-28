@@ -53,8 +53,7 @@ export const rowFacts = (t: TFunction, row: Row): string =>
     row.kind === 'EXPIRED' && row.date ? t('staff.whatsapp.endedOn', { date: formatDay(row.date), count: row.days ?? 0 }) : null,
     row.kind === 'BIRTHDAY' ? t('staff.whatsapp.birthdayToday') : null,
     row.kind === 'INACTIVE' && row.date ? t('staff.whatsapp.lastActive', { date: formatDay(row.date), count: row.days ?? 0 }) : null,
-    // NOT_COMING (D77) is newer than the generated API types
-    (row.kind as string) === 'NOT_COMING'
+    row.kind === 'NOT_COMING'
       ? row.date
         ? t('staff.whatsapp.lastVisit', { date: formatDay(row.date), count: row.days ?? 0 })
         : t('staff.whatsapp.neverCame')

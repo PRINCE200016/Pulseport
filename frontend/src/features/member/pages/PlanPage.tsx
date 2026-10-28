@@ -11,8 +11,7 @@ import { DietView, WorkoutView } from '../../../components/plans/FitPlanView';
 import { formatDay } from '../../../utils/format';
 import '../member.css';
 
-// doneToday (D78) is newer than the generated API types
-type MemberPlan = Schemas['MemberPlanDto'] & { doneToday?: boolean | null };
+type MemberPlan = Schemas['MemberPlanDto'];
 
 /** /app/plan (M7.7): the workout and diet plans the gym gave the member; today's workout day opens first. */
 const PlanPage = () => {

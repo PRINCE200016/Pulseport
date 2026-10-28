@@ -22,14 +22,7 @@ const MAX_BYTES = 2 * 1024 * 1024;
  * POST /manage/members/import/check (#7, D68): the import's outcome without saving anything. #14
  * (D82) adds the template columns, each rejected row's cells and bad cells, and a rows-to-fix file.
  */
-export type ImportCheck = Schemas['ImportCheckDto'] & {
-  columns?: { key: string; label: string }[] | null;
-  errorFileId?: string | null;
-  errors?: (Schemas['RowError'] & {
-    values?: Record<string, string | null> | null;
-    fieldErrors?: { field: string; message: string }[] | null;
-  })[];
-};
+export type ImportCheck = Schemas['ImportCheckDto'];
 
 const fileSize = (bytes: number) =>
   bytes < 1024 * 1024 ? `${formatNumber(Math.ceil(bytes / 1024))} KB` : `${formatNumber(bytes / 1024 / 1024, { maximumFractionDigits: 1 })} MB`;
@@ -249,9 +242,9 @@ const ImportCheckView = ({ check, allowShared, onAllowShared }: { check: ImportC
  * One rejected row (#14, D82): its cells with the bad ones in red and their own reason; a problem
  * with the whole row (member limit, repeated in the file) shows the row's reason instead.
  */
-const RejectedRow = ({ row, columns }: { row: NonNullable<ImportCheck['errors']>[number]; columns: { key: string; label: string }[] }) => {
+const RejectedRow = ({ row, columns }: { row: Schemas['RowError']; columns: Schemas['Column'][] }) => {
   const { t } = useTranslation();
-  const bad = new Map((row.fieldErrors ?? []).map((f) => [f.field, f.message]));
+  const bad = new Map((row.fieldErrors ?? []).map((f) => [f.field ?? '', f.message ?? '']));
   const values = row.values ?? null;
   return (
     <li className="pp-import-row">
@@ -262,12 +255,13 @@ const RejectedRow = ({ row, columns }: { row: NonNullable<ImportCheck['errors']>
       {values && columns.length > 0 ? (
         <dl className="pp-import-cells">
           {columns.map((c) => {
-            const why = bad.get(c.key);
+            const key = c.key ?? '';
+            const why = bad.get(key);
             return (
-              <div key={c.key} className={`pp-import-cell${why ? ' pp-import-cell--bad' : ''}`}>
+              <div key={key} className={`pp-import-cell${why ? ' pp-import-cell--bad' : ''}`}>
                 <dt>{c.label}</dt>
                 <dd>
-                  <span className="pp-import-cell__value">{values[c.key] || '—'}</span>
+                  <span className="pp-import-cell__value">{values[key] || '—'}</span>
                   {why && <span className="pp-import-cell__why">{why}</span>}
                 </dd>
               </div>
