@@ -187,6 +187,12 @@ class DuplicatePhoneIntegrationTest extends IntegrationTestSupport {
                 .andExpect(jsonPath("$.data.importable").value(4))
                 .andExpect(jsonPath("$.data.rejected").value(1))
                 .andExpect(jsonPath("$.data.errors[0].row").value(6))
+                // D82: columns, the row values and the bad cell, and the error workbook
+                .andExpect(jsonPath("$.data.columns[1].key").value("phone"))
+                .andExpect(jsonPath("$.data.columns[1].label").value("Phone"))
+                .andExpect(jsonPath("$.data.errors[0].values.phone").value("12345"))
+                .andExpect(jsonPath("$.data.errors[0].fieldErrors[0].field").value("phone"))
+                .andExpect(jsonPath("$.data.errorFileId").isNotEmpty())
                 .andExpect(jsonPath("$.data.phoneWarnings", hasSize(2)))
                 .andExpect(jsonPath("$.data.phoneWarnings[0].row").value(2))
                 .andExpect(jsonPath("$.data.phoneWarnings[0].phone").value(used))

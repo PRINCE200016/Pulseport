@@ -20,6 +20,16 @@ public final class ImportColumns {
             MEMBERSHIP_START, MEMBERSHIP_END, AMOUNT_PAID, NOTES);
     public static final List<String> REQUIRED = List.of(FULL_NAME, PHONE, EMAIL, MEMBERSHIP_PLAN, MEMBERSHIP_START);
 
+    private static final List<String> LABELS = List.of("Full name", "Phone", "Email", "Gender", "Date of birth", "Membership plan",
+            "Membership start", "Membership end", "Amount paid", "Notes");
+
+    /** The columns with their labels, in template order (D82). */
+    public static List<com.pulseport.member.dto.ImportCheckDto.Column> columns() {
+        java.util.ArrayList<com.pulseport.member.dto.ImportCheckDto.Column> out = new java.util.ArrayList<>();
+        for (int i = 0; i < ALL.size(); i++) out.add(new com.pulseport.member.dto.ImportCheckDto.Column(ALL.get(i), LABELS.get(i)));
+        return List.copyOf(out);
+    }
+
     /** Rule shown on the instructions sheet of the template, per column. */
     public static final List<String> RULES = List.of(
             "Required. 2 to 120 characters",

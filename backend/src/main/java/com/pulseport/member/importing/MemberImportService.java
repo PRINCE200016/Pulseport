@@ -116,7 +116,11 @@ public class MemberImportService {
                      LocalDate dateOfBirth, MembershipPlan plan, LocalDate start, LocalDate end, BigDecimal amount, String notes) {}
 
     /** A rejected row with its original values. */
-    record Rejected(int row, Map<String, String> raw, String reason) {}
+    record Rejected(int row, Map<String, String> raw, String reason, String field) {
+        Rejected(int row, Map<String, String> raw, String reason) {
+            this(row, raw, reason, null);
+        }
+    }
 
     /** A file read and checked against the file itself and the database; nothing saved. */
     private record Analysis(Map<String, Integer> columns, int totalRows, List<Candidate> candidates, List<Rejected> rejected,
@@ -197,8 +201,9 @@ public class MemberImportService {
         OptionalLong slots = gymPlanLimits.remainingMemberSlots(gym);
         List<Rejected> rejected = new ArrayList<>(analysis.rejected());
         rejected.sort((a, b) -> Integer.compare(a.row(), b.row()));
+        String errorFileId = rejected.isEmpty() ? null : errorFiles.put(gym.getId(), errorFile(analysis.columns(), rejected));
         return new ImportCheckDto(branch.getId(), analysis.totalRows(), analysis.candidates().size(), rejected.size(),
-                slots.isPresent() ? slots.getAsLong() : null, preview(rejected), warnings);
+                slots.isPresent() ? slots.getAsLong() : null, preview(rejected), warnings, ImportColumns.columns(), errorFileId);
     }
 
     private Branch importBranch(Long requestedBranchId) {
@@ -237,7 +242,7 @@ public class MemberImportService {
                 }
                 valid.add(candidate);
             } catch (RowException e) {
-                rejected.add(new Rejected(rowNumber, raw, e.getMessage()));
+                rejected.add(new Rejected(rowNumber, raw, e.getMessage(), e.field));
             }
         }
 
@@ -264,7 +269,15 @@ public class MemberImportService {
 
     private static List<ImportResultDto.RowError> preview(List<Rejected> rejected) {
         return rejected.stream().limit(PREVIEW_ERRORS)
-                .map(r -> new ImportResultDto.RowError(r.row(), r.raw().get(ImportColumns.EMAIL), r.reason())).toList();
+                .map(r -> new ImportResultDto.RowError(r.row(), r.raw().get(ImportColumns.EMAIL), r.reason(), values(r.raw()),
+                        r.field() == null ? List.of() : List.of(new ApiResponse.FieldErrorItem(r.field(), r.reason())))).toList();
+    }
+
+    /** The row's cells as read, by column key, in template order (D82). */
+    private static Map<String, String> values(Map<String, String> raw) {
+        Map<String, String> values = new LinkedHashMap<>();
+        for (String column : ImportColumns.ALL) values.put(column, raw.get(column));
+        return values;
     }
 
     /** The template: the import columns, and an instructions sheet with the rule of each column. */
@@ -354,15 +367,15 @@ public class MemberImportService {
     private Candidate validate(int row, Map<String, String> raw, Map<String, MembershipPlan> plans, LocalDate today) {
         String fullName = required(raw, ImportColumns.FULL_NAME, "full name");
         if (fullName.length() < 2 || fullName.length() > 120) {
-            throw new RowException("Full name must be 2 to 120 characters");
+            throw new RowException(ImportColumns.FULL_NAME, "Full name must be 2 to 120 characters");
         }
         String phone = PhoneNumbers.normalize(required(raw, ImportColumns.PHONE, "phone"));
         if (!MOBILE.matcher(phone).matches()) {
-            throw new RowException("Phone must be a 10-digit Indian mobile number");
+            throw new RowException(ImportColumns.PHONE, "Phone must be a 10-digit Indian mobile number");
         }
         String email = required(raw, ImportColumns.EMAIL, "email").toLowerCase(Locale.ROOT);
         if (email.length() > 160 || !EMAIL.matcher(email).matches()) {
-            throw new RowException("Invalid email");
+            throw new RowException(ImportColumns.EMAIL, "Invalid email");
         }
         Gender gender = null;
         String genderText = optional(raw, ImportColumns.GENDER);
@@ -370,30 +383,30 @@ public class MemberImportService {
             try {
                 gender = Gender.valueOf(genderText.toUpperCase(Locale.ROOT));
             } catch (IllegalArgumentException e) {
-                throw new RowException("Gender must be MALE, FEMALE or OTHER");
+                throw new RowException(ImportColumns.GENDER, "Gender must be MALE, FEMALE or OTHER");
             }
         }
         LocalDate dateOfBirth = date(raw, ImportColumns.DATE_OF_BIRTH, "date of birth");
         if (dateOfBirth != null && !dateOfBirth.isBefore(today)) {
-            throw new RowException("Date of birth must be in the past");
+            throw new RowException(ImportColumns.DATE_OF_BIRTH, "Date of birth must be in the past");
         }
         String planName = required(raw, ImportColumns.MEMBERSHIP_PLAN, "membership plan");
         MembershipPlan plan = plans.get(planName.toLowerCase(Locale.ROOT));
         if (plan == null) {
-            throw new RowException("Membership plan '" + planName + "' not found among the active plans of this branch");
+            throw new RowException(ImportColumns.MEMBERSHIP_PLAN, "Membership plan '" + planName + "' not found among the active plans of this branch");
         }
         LocalDate start = date(raw, ImportColumns.MEMBERSHIP_START, "membership start");
         if (start == null) {
-            throw new RowException("Membership start is required");
+            throw new RowException(ImportColumns.MEMBERSHIP_START, "Membership start is required");
         }
         if (start.isBefore(today.minusYears(MAX_YEARS_BACK)) || start.isAfter(today.plusDays(MAX_DAYS_AHEAD))) {
-            throw new RowException("Membership start must be within the last 5 years and at most 400 days ahead");
+            throw new RowException(ImportColumns.MEMBERSHIP_START, "Membership start must be within the last 5 years and at most 400 days ahead");
         }
         LocalDate end = date(raw, ImportColumns.MEMBERSHIP_END, "membership end");
         if (end == null) {
             end = start.plusDays(plan.getDurationDays() - 1L);
         } else if (end.isBefore(start)) {
-            throw new RowException("Membership end must not be before its start");
+            throw new RowException(ImportColumns.MEMBERSHIP_END, "Membership end must not be before its start");
         }
         BigDecimal amount = null;
         String amountText = optional(raw, ImportColumns.AMOUNT_PAID);
@@ -401,15 +414,15 @@ public class MemberImportService {
             try {
                 amount = new BigDecimal(amountText.replace(",", ""));
             } catch (NumberFormatException e) {
-                throw new RowException("Amount paid must be a number");
+                throw new RowException(ImportColumns.AMOUNT_PAID, "Amount paid must be a number");
             }
             if (amount.signum() < 0 || amount.scale() > 2 || amount.precision() - amount.scale() > 8) {
-                throw new RowException("Amount paid must be 0 or more, with at most 8 digits and 2 decimals");
+                throw new RowException(ImportColumns.AMOUNT_PAID, "Amount paid must be 0 or more, with at most 8 digits and 2 decimals");
             }
         }
         String notes = optional(raw, ImportColumns.NOTES);
         if (notes != null && notes.length() > 500) {
-            throw new RowException("Notes must be at most 500 characters");
+            throw new RowException(ImportColumns.NOTES, "Notes must be at most 500 characters");
         }
         return new Candidate(row, raw, fullName, phone, email, gender, dateOfBirth, plan, start, end, amount, notes);
     }
@@ -534,7 +547,7 @@ public class MemberImportService {
     private static String required(Map<String, String> raw, String column, String label) {
         String value = optional(raw, column);
         if (value == null) {
-            throw new RowException(Character.toUpperCase(label.charAt(0)) + label.substring(1) + " is required");
+            throw new RowException(column, Character.toUpperCase(label.charAt(0)) + label.substring(1) + " is required");
         }
         return value;
     }
@@ -552,7 +565,7 @@ public class MemberImportService {
         try {
             return LocalDate.parse(value);
         } catch (DateTimeParseException e) {
-            throw new RowException(Character.toUpperCase(label.charAt(0)) + label.substring(1) + " must be a date in YYYY-MM-DD format");
+            throw new RowException(column, Character.toUpperCase(label.charAt(0)) + label.substring(1) + " must be a date in YYYY-MM-DD format");
         }
     }
 
@@ -562,8 +575,16 @@ public class MemberImportService {
 
     /** A row-level validation failure; the row is rejected, the import continues. */
     static final class RowException extends RuntimeException {
+        /** The column at fault, or null for a row-level problem (D82). */
+        final String field;
+
         RowException(String message) {
+            this(null, message);
+        }
+
+        RowException(String field, String message) {
             super(message, null, false, false);
+            this.field = field;
         }
     }
 }
