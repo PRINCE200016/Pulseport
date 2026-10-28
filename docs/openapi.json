@@ -109,6 +109,10 @@
       "description": "Cancelling memberships and memberships ending soon"
     },
     {
+      "name": "Owner - monthly report",
+      "description": "The monthly report email to the Gym Owner (D84)"
+    },
+    {
       "name": "Platform - gym subscriptions",
       "description": "Subscription history and offline renewals"
     },
@@ -127,6 +131,10 @@
     {
       "name": "Public - trial check-in",
       "description": "Trial pass holders check in by the branch QR (D76)"
+    },
+    {
+      "name": "Owner - expenses",
+      "description": "Expenses for the profit view of the money dashboard (D83, feature MONEY_DASHBOARD)"
     },
     {
       "name": "Platform - renewals",
@@ -197,6 +205,10 @@
       "description": "Excel and PDF report downloads for the Gym Owner (spec 9.6)"
     },
     {
+      "name": "Push notifications",
+      "description": "Browser (Web Push) and Android app (FCM) devices of the signed-in user (D85)"
+    },
+    {
       "name": "Referrals",
       "description": "Member referral codes and bonus-day rewards (M7.8, feature REFERRALS)"
     },
@@ -243,6 +255,138 @@
               "*/*": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiResponseStaffBuddyUsage"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/push/subscriptions": {
+      "put": {
+        "tags": [
+          "Push notifications"
+        ],
+        "summary": "Register this device",
+        "description": "kind WEB: token is the subscription endpoint (https) with p256dh and auth from its keys; kind FCM: token is the registration token. Idempotent; a token already registered moves to the caller. The newest 10 devices per user are kept. Pushed: renewal reminders, class spot confirmed and bookings cancelled, plan assigned and approvals, as {title, body, type, link} (link: the in-app path to open; for FCM also in the data map).",
+        "operationId": "subscribe",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PushSubscribeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponsePushSubscriptionDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Push notifications"
+        ],
+        "summary": "Unregister this device",
+        "description": "Call on sign-out. Unknown tokens and other users' tokens are ignored.",
+        "operationId": "unsubscribe",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PushUnsubscribeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseVoid"
                 }
               }
             }
@@ -995,6 +1139,128 @@
         ]
       }
     },
+    "/api/v1/owner/monthly-report": {
+      "get": {
+        "tags": [
+          "Owner - monthly report"
+        ],
+        "summary": "Monthly report setting",
+        "description": "Whether the owner gets last month's report as a PDF by email on the 1st (default on), and the last month handled.",
+        "operationId": "get_2",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseMonthlyReportSettingDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "Owner - monthly report"
+        ],
+        "summary": "Turn the monthly report on or off",
+        "description": "Audited (MONTHLY_REPORT_SETTING_CHANGED).",
+        "operationId": "update_5",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MonthlyReportSettingRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseMonthlyReportSettingDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/api/v1/owner/membership-plans/{id}": {
       "put": {
         "tags": [
@@ -1002,7 +1268,7 @@
         ],
         "summary": "Update a membership plan",
         "description": "Name, duration and price. Access type and branch cannot change; existing memberships keep their dates.",
-        "operationId": "update_5",
+        "operationId": "update_6",
         "parameters": [
           {
             "name": "id",
@@ -1080,7 +1346,7 @@
         ],
         "summary": "My gym profile",
         "description": "Always the caller's own gym.",
-        "operationId": "get_2",
+        "operationId": "get_3",
         "responses": {
           "200": {
             "description": "OK",
@@ -1135,7 +1401,7 @@
         ],
         "summary": "Update my gym profile",
         "description": "Name, owner name, contact email and phone, address, city and state. Gym code, status and timezone cannot be changed. The owner's sign-in email is not affected.",
-        "operationId": "update_6",
+        "operationId": "update_7",
         "requestBody": {
           "content": {
             "application/json": {
@@ -1329,7 +1595,7 @@
         ],
         "summary": "My gym welcome page",
         "description": "Everything the page shows: tagline, about, welcome message, facilities, opening hours, WhatsApp, Instagram, website, offer, whether prices are shown, and the photos in order. Empty until first saved.",
-        "operationId": "get_3",
+        "operationId": "get_4",
         "responses": {
           "200": {
             "description": "OK",
@@ -1384,7 +1650,7 @@
         ],
         "summary": "Save my gym welcome page",
         "description": "Replaces all text fields (blank clears one). facilities: codes from CARDIO, STRENGTH, FUNCTIONAL, PERSONAL_TRAINING, GROUP_CLASSES, YOGA, ZUMBA, NUTRITION, STEAM_SAUNA, AIR_CONDITIONED, LOCKERS, SHOWERS, PARKING, WOMEN_FRIENDLY. openingHours: empty or all seven days MON-SUN, each closed or HH:mm opens/closes with closes after opens. An offer past offerEndsOn is no longer shown. Audited (GYM_PAGE_UPDATED).",
-        "operationId": "update_7",
+        "operationId": "update_8",
         "requestBody": {
           "content": {
             "application/json": {
@@ -1511,6 +1777,150 @@
         ]
       }
     },
+    "/api/v1/owner/expenses/{id}": {
+      "put": {
+        "tags": [
+          "Owner - expenses"
+        ],
+        "summary": "Edit an expense",
+        "description": "Replaces every field. Audited (EXPENSE_UPDATED). Needs MONEY_DASHBOARD on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).",
+        "operationId": "update_9",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExpenseRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseExpenseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Owner - expenses"
+        ],
+        "summary": "Delete an expense",
+        "description": "Audited (EXPENSE_DELETED). Needs MONEY_DASHBOARD on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).",
+        "operationId": "delete_1",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/api/v1/owner/branches/{id}": {
       "get": {
         "tags": [
@@ -1518,7 +1928,7 @@
         ],
         "summary": "Branch detail",
         "description": "404 if the branch belongs to another gym.",
-        "operationId": "get_4",
+        "operationId": "get_5",
         "parameters": [
           {
             "name": "id",
@@ -1584,7 +1994,7 @@
         ],
         "summary": "Update a branch",
         "description": "Name, address, city and phone.",
-        "operationId": "update_8",
+        "operationId": "update_10",
         "parameters": [
           {
             "name": "id",
@@ -1740,7 +2150,7 @@
         ],
         "summary": "Branch Admin detail",
         "description": "404 if the admin belongs to another gym.",
-        "operationId": "get_5",
+        "operationId": "get_6",
         "parameters": [
           {
             "name": "id",
@@ -1806,7 +2216,7 @@
         ],
         "summary": "Update a Branch Admin",
         "description": "Full name, phone and branch. Moving the admin to another active branch signs them out everywhere.",
-        "operationId": "update_9",
+        "operationId": "update_11",
         "parameters": [
           {
             "name": "id",
@@ -2865,7 +3275,7 @@
         ],
         "summary": "Edit a plan template",
         "description": "Members keep the copy they were given. Needs WORKOUT_PLANS on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).",
-        "operationId": "update_10",
+        "operationId": "update_12",
         "parameters": [
           {
             "name": "id",
@@ -2943,7 +3353,7 @@
         ],
         "summary": "Member detail",
         "description": "Account, profile and coverage today. 404 outside the caller's scope.",
-        "operationId": "get_6",
+        "operationId": "get_7",
         "parameters": [
           {
             "name": "id",
@@ -3009,7 +3419,7 @@
         ],
         "summary": "Update basic member details",
         "description": "Full name, phone, gender, date of birth and emergency contact. The sign-in email cannot change. A new phone another member of this gym has is 409 PHONE_IN_USE until repeated with confirmDuplicatePhone true (D68).",
-        "operationId": "update_11",
+        "operationId": "update_13",
         "parameters": [
           {
             "name": "id",
@@ -3153,7 +3563,7 @@
         ],
         "summary": "Edit an enquiry",
         "description": "Contact details, source, interest and next follow-up. Needs the ENQUIRIES feature on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).",
-        "operationId": "update_12",
+        "operationId": "update_14",
         "parameters": [
           {
             "name": "id",
@@ -3231,7 +3641,7 @@
         ],
         "summary": "Edit a class",
         "description": "Existing bookings stay. 404 outside scope. Needs CLASSES on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).",
-        "operationId": "update_13",
+        "operationId": "update_15",
         "parameters": [
           {
             "name": "id",
@@ -4924,6 +5334,199 @@
         ]
       }
     },
+    "/api/v1/owner/expenses": {
+      "get": {
+        "tags": [
+          "Owner - expenses"
+        ],
+        "summary": "List expenses",
+        "description": "month as YYYY-MM (default this month), or from and to (dates, both inclusive). branchId: that branch's expenses only (another gym's is 404); gymWide=true: gym-wide expenses only. Newest first by default; sort by expenseDate, amount, category or createdAt. Needs MONEY_DASHBOARD on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).",
+        "operationId": "list_5",
+        "parameters": [
+          {
+            "name": "month",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "branchId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "gymWide",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "RENT",
+                "SALARY",
+                "ELECTRICITY",
+                "EQUIPMENT",
+                "MAINTENANCE",
+                "MARKETING",
+                "OTHER"
+              ]
+            }
+          },
+          {
+            "name": "pageable",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Pageable"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponsePageResponseExpenseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Owner - expenses"
+        ],
+        "summary": "Record an expense",
+        "description": "branchId null: gym-wide. The date may not be in the future (gym time zone). Audited (EXPENSE_CREATED). Needs MONEY_DASHBOARD on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).",
+        "operationId": "create_6",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExpenseRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseExpenseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/api/v1/owner/branches": {
       "get": {
         "tags": [
@@ -4931,7 +5534,7 @@
         ],
         "summary": "List my branches",
         "description": "Paginated (size up to 100). Optional filter: status=ACTIVE|INACTIVE.",
-        "operationId": "list_5",
+        "operationId": "list_6",
         "parameters": [
           {
             "name": "status",
@@ -5008,7 +5611,7 @@
         ],
         "summary": "Add a branch",
         "description": "Issues the branch code (D16) and a fixed member QR token. 422 PLAN_LIMIT_REACHED when the gym already has as many active branches as its plan allows.",
-        "operationId": "create_6",
+        "operationId": "create_7",
         "requestBody": {
           "content": {
             "application/json": {
@@ -5075,7 +5678,7 @@
         ],
         "summary": "List Branch Admins",
         "description": "Paginated (size up to 100). Optional filters: branchId, status=ACTIVE|INACTIVE.",
-        "operationId": "list_6",
+        "operationId": "list_7",
         "parameters": [
           {
             "name": "branchId",
@@ -5161,7 +5764,7 @@
         ],
         "summary": "Add a Branch Admin",
         "description": "Creates the account for an active branch of the caller's gym with a staff ID (D80) and a temporary password, returned once as temporaryPassword and also emailed when an email is given (email is optional); the admin signs in with the staff ID, email or phone and must change it at first sign-in. 409 DUPLICATE if the email is already registered.",
-        "operationId": "create_7",
+        "operationId": "create_8",
         "requestBody": {
           "content": {
             "application/json": {
@@ -6755,7 +7358,7 @@
         ],
         "summary": "Add a plan template",
         "description": "Workout: 1-14 days of 1-20 exercises (sets 1-20, reps text, rest 0-600 s). Diet: 1-10 meals of 1-15 items. Needs WORKOUT_PLANS on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).",
-        "operationId": "create_8",
+        "operationId": "create_9",
         "requestBody": {
           "content": {
             "application/json": {
@@ -6900,7 +7503,7 @@
         ],
         "summary": "List members",
         "description": "Approved members (ACTIVE and INACTIVE). Filters: status, branchId (Gym Owner only; a Branch Admin always gets their own branch), membershipState=ACTIVE|EXPIRING|EXPIRED (coverage today), search (name, member code, email or phone). Sort: fullName, userCode, createdAt, approvedAt, id.",
-        "operationId": "list_7",
+        "operationId": "list_8",
         "parameters": [
           {
             "name": "status",
@@ -7007,7 +7610,7 @@
         ],
         "summary": "Add a member",
         "description": "Creates an ACTIVE member with a member code in an active branch (Gym Owner: branchId required; Branch Admin: own branch, another branch is 404) and emails a set-password link. The first membership is required (D65) and follows the assign rules. 409 DUPLICATE on email (any account); 409 PHONE_IN_USE when another member of this gym has the phone, with data {members, inOtherBranch}: repeat with confirmDuplicatePhone true (D68); 422 PLAN_LIMIT_REACHED when the gym's member limit is reached.",
-        "operationId": "create_9",
+        "operationId": "create_10",
         "requestBody": {
           "content": {
             "application/json": {
@@ -7988,7 +8591,7 @@
         ],
         "summary": "List enquiries",
         "description": "view: DUE (open, follow-up today or earlier), OPEN (default), TRIAL, JOINED, LOST or ALL; q searches name and phone. Gym Owner may pass branchId; a Branch Admin always sees their own branch. Needs the ENQUIRIES feature on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).",
-        "operationId": "list_8",
+        "operationId": "list_9",
         "parameters": [
           {
             "name": "view",
@@ -8086,7 +8689,7 @@
         ],
         "summary": "Add an enquiry",
         "description": "Gym Owner: branchId is required. Branch Admin: own branch. With nextFollowUp the status starts as FOLLOW_UP. Needs the ENQUIRIES feature on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).",
-        "operationId": "create_10",
+        "operationId": "create_11",
         "requestBody": {
           "content": {
             "application/json": {
@@ -8375,7 +8978,7 @@
         ],
         "summary": "Add a class",
         "description": "Day 1-7 (Monday first), start time, 15-240 minutes, capacity 1-200, optional trainer. Needs CLASSES on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).",
-        "operationId": "create_11",
+        "operationId": "create_12",
         "requestBody": {
           "content": {
             "application/json": {
@@ -8509,7 +9112,7 @@
         ],
         "summary": "List announcements",
         "description": "Newest first, expired ones included (active=false). Gym Owner: all, or branchId to see one branch plus the gym-wide ones. Branch Admin: own branch plus the gym-wide ones (read-only).",
-        "operationId": "list_9",
+        "operationId": "list_10",
         "parameters": [
           {
             "name": "branchId",
@@ -8583,7 +9186,7 @@
         ],
         "summary": "Post an announcement",
         "description": "Gym Owner: branchId, or none for every branch. Branch Admin: always their own branch (another branchId is 404). expiresAt defaults to 30 days, at most 90 days ahead. Active members addressed get an in-app ANNOUNCEMENT notification.",
-        "operationId": "create_12",
+        "operationId": "create_13",
         "requestBody": {
           "content": {
             "application/json": {
@@ -11466,6 +12069,63 @@
         ]
       }
     },
+    "/api/v1/push/config": {
+      "get": {
+        "tags": [
+          "Push notifications"
+        ],
+        "summary": "Push configuration",
+        "description": "Whether Web Push and FCM are configured, and the VAPID public key for PushManager.subscribe (null when Web Push is off).",
+        "operationId": "config",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponsePushConfigDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/api/v1/public/subscription-plans": {
       "get": {
         "tags": [
@@ -11761,7 +12421,7 @@
         ],
         "summary": "Delete a gym permanently now",
         "description": "Hard delete without waiting for the retention period. Only from DELETION_SCHEDULED (422 INVALID_STATUS_TRANSITION otherwise); confirmName must be the gym's exact name (400 VALIDATION_ERROR). Removes every row of the gym from every table (the audit trail is kept) and the logo; the gym row stays as a DELETED tombstone without contact details. Cannot be undone. Audited (GYM_DELETED).",
-        "operationId": "delete_1",
+        "operationId": "delete_2",
         "parameters": [
           {
             "name": "gymId",
@@ -12156,7 +12816,7 @@
         ],
         "summary": "Transfer history",
         "description": "Paginated (size up to 100), newest first. Optional filters: memberId, branchId (from or to). Sort: id, transferredAt.",
-        "operationId": "list_10",
+        "operationId": "list_11",
         "parameters": [
           {
             "name": "memberId",
@@ -12562,7 +13222,7 @@
           "Owner - money"
         ],
         "summary": "Money dashboard",
-        "description": "month as YYYY-MM (default and at most this month); branchId narrows to one branch (another gym's is 404). Collected per day (up to today) and over the last 6 months, per branch, best-selling plans, average per active member, change against last month (to the same day while the month runs) and renewals due in the next 30 days at plan prices. Amounts are as recorded on memberships and PT packages, by the day recorded (D54). Needs MONEY_DASHBOARD on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).",
+        "description": "month as YYYY-MM (default and at most this month); branchId narrows to one branch (another gym's is 404). Collected per day (up to today) and over the last 6 months, per branch, best-selling plans, average per active member, change against last month (to the same day while the month runs) and renewals due in the next 30 days at plan prices. Amounts are as recorded on memberships and PT packages, by the day recorded (D54). D83: expenses and profit (collected - expenses) per month, per branch and by category; payrollSalaryDue is information only, never subtracted. Needs MONEY_DASHBOARD on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).",
         "operationId": "dashboard_1",
         "parameters": [
           {
@@ -12638,7 +13298,7 @@
           "Owner - money"
         ],
         "summary": "Download the money dashboard (XLSX)",
-        "description": "Summary, daily, months, branches, plans and renewals-due sheets. Audited (MONEY_DASHBOARD_EXPORTED). Needs MONEY_DASHBOARD on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).",
+        "description": "Summary, daily, months, branches (with expenses and profit), plans, renewals-due and expenses (D83) sheets. Audited (MONEY_DASHBOARD_EXPORTED). Needs MONEY_DASHBOARD on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).",
         "operationId": "export_2",
         "parameters": [
           {
@@ -14216,7 +14876,7 @@
         ],
         "summary": "One reminder list",
         "description": "Rows with the message already written from the gym's template, in the member's app language unless language is given (enquiries: English). days (1-90): renewal window, expired look-back or days inactive. sentAt and sentByName show who already opened WhatsApp for this occasion. FOLLOW_UP also needs ENQUIRIES. Needs the WHATSAPP_TOOLS feature on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).",
-        "operationId": "list_11",
+        "operationId": "list_12",
         "parameters": [
           {
             "name": "kind",
@@ -14405,7 +15065,7 @@
         ],
         "summary": "List staff with today's record",
         "description": "Active first. Gym Owner: all, or one branch; Branch Admin: own branch, without salaries. Needs STAFF_ATTENDANCE on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).",
-        "operationId": "list_12",
+        "operationId": "list_13",
         "parameters": [
           {
             "name": "branchId",
@@ -14635,7 +15295,7 @@
         ],
         "summary": "Referrals, newest first",
         "description": "Branch Admins see friends who joined their branch. Needs REFERRALS on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).",
-        "operationId": "list_13",
+        "operationId": "list_14",
         "parameters": [
           {
             "name": "pageable",
@@ -14895,7 +15555,7 @@
         ],
         "summary": "Membership plans (read-only)",
         "description": "Gym Owner: every plan of the gym (optionally only those valid at branchId). Branch Admin: the plans of their own branch and the all-branch plans, whatever branchId is passed. Optional active filter.",
-        "operationId": "list_14",
+        "operationId": "list_15",
         "parameters": [
           {
             "name": "branchId",
@@ -15395,7 +16055,7 @@
         ],
         "summary": "Inactive members",
         "description": "ACTIVE members with no daily log and no attendance check-in for the last `days` full days and today (1 to 90, default 7), who joined before that. lastActiveDate falls back to the approval date. Gym Owner: optional branchId; Branch Admin: own branch. Sort: fullName, userCode, approvedAt, id.",
-        "operationId": "list_15",
+        "operationId": "list_16",
         "parameters": [
           {
             "name": "days",
@@ -15617,7 +16277,7 @@
         ],
         "summary": "Account deletion requests",
         "description": "Newest first; status PENDING, DONE or REJECTED (default all). Scope follows the member's current branch (D5). Gym Owner: every branch, optionally one branchId. Branch Admin: own branch, whatever branchId is passed. Processed requests show the anonymised account (name 'Deleted member').",
-        "operationId": "list_16",
+        "operationId": "list_17",
         "parameters": [
           {
             "name": "status",
@@ -16827,7 +17487,7 @@
         ],
         "summary": "Delete an announcement",
         "description": "404 outside the caller's scope. A Branch Admin cannot delete a gym-wide announcement (403 FORBIDDEN).",
-        "operationId": "delete_2",
+        "operationId": "delete_3",
         "parameters": [
           {
             "name": "id",
@@ -16963,6 +17623,79 @@
           },
           "consentGiven": {
             "type": "boolean"
+          }
+        }
+      },
+      "PushSubscribeRequest": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "WEB",
+              "FCM"
+            ]
+          },
+          "token": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 0
+          },
+          "p256dh": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 0
+          },
+          "auth": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "kind",
+          "token"
+        ]
+      },
+      "ApiResponsePushSubscriptionDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "#/components/schemas/PushSubscriptionDto"
+          },
+          "message": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "fieldErrors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldErrorItem"
+            }
+          },
+          "requestId": {
+            "type": "string"
+          }
+        }
+      },
+      "PushSubscriptionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "WEB",
+              "FCM"
+            ]
           }
         }
       },
@@ -17703,6 +18436,54 @@
           }
         }
       },
+      "MonthlyReportSettingRequest": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "enabled"
+        ]
+      },
+      "ApiResponseMonthlyReportSettingDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "#/components/schemas/MonthlyReportSettingDto"
+          },
+          "message": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "fieldErrors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldErrorItem"
+            }
+          },
+          "requestId": {
+            "type": "string"
+          }
+        }
+      },
+      "MonthlyReportSettingDto": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "lastSentFor": {
+            "type": "string"
+          }
+        }
+      },
       "UpdateMembershipPlanRequest": {
         "type": "object",
         "properties": {
@@ -18174,6 +18955,118 @@
         "required": [
           "photoIds"
         ]
+      },
+      "ExpenseRequest": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "branchId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "RENT",
+              "SALARY",
+              "ELECTRICITY",
+              "EQUIPMENT",
+              "MAINTENANCE",
+              "MARKETING",
+              "OTHER"
+            ]
+          },
+          "amount": {
+            "type": "number",
+            "maximum": 99999999.99,
+            "minimum": 0.01
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "amount",
+          "category",
+          "date"
+        ]
+      },
+      "ApiResponseExpenseDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "#/components/schemas/ExpenseDto"
+          },
+          "message": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "fieldErrors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldErrorItem"
+            }
+          },
+          "requestId": {
+            "type": "string"
+          }
+        }
+      },
+      "ExpenseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "branchId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "branchName": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "RENT",
+              "SALARY",
+              "ELECTRICITY",
+              "EQUIPMENT",
+              "MAINTENANCE",
+              "MARKETING",
+              "OTHER"
+            ]
+          },
+          "amount": {
+            "type": "number"
+          },
+          "note": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
       },
       "BranchRequest": {
         "type": "object",
@@ -23723,7 +24616,8 @@
               "REFERRAL_REWARD",
               "CLASS_BOOKING_CANCELLED",
               "TRIAL_ENDED",
-              "ENQUIRY_ONLINE"
+              "ENQUIRY_ONLINE",
+              "PLAN_ASSIGNED"
             ]
           },
           "title": {
@@ -24169,6 +25063,46 @@
             "items": {
               "$ref": "#/components/schemas/StaffBuddyActionItem"
             }
+          }
+        }
+      },
+      "ApiResponsePushConfigDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "#/components/schemas/PushConfigDto"
+          },
+          "message": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "fieldErrors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldErrorItem"
+            }
+          },
+          "requestId": {
+            "type": "string"
+          }
+        }
+      },
+      "PushConfigDto": {
+        "type": "object",
+        "properties": {
+          "webEnabled": {
+            "type": "boolean"
+          },
+          "vapidPublicKey": {
+            "type": "string"
+          },
+          "fcmEnabled": {
+            "type": "boolean"
           }
         }
       },
@@ -25700,6 +26634,12 @@
           },
           "total": {
             "type": "number"
+          },
+          "expenses": {
+            "type": "number"
+          },
+          "profit": {
+            "type": "number"
           }
         }
       },
@@ -25778,6 +26718,27 @@
             "items": {
               "$ref": "#/components/schemas/MoneyDuePlan"
             }
+          },
+          "expenses": {
+            "type": "number"
+          },
+          "profit": {
+            "type": "number"
+          },
+          "gymWideExpenses": {
+            "type": "number"
+          },
+          "expenseCategories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MoneyExpenseCategory"
+            }
+          },
+          "salaryExpenses": {
+            "type": "number"
+          },
+          "payrollSalaryDue": {
+            "type": "number"
           }
         }
       },
@@ -25821,6 +26782,26 @@
           }
         }
       },
+      "MoneyExpenseCategory": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string",
+            "enum": [
+              "RENT",
+              "SALARY",
+              "ELECTRICITY",
+              "EQUIPMENT",
+              "MAINTENANCE",
+              "MARKETING",
+              "OTHER"
+            ]
+          },
+          "amount": {
+            "type": "number"
+          }
+        }
+      },
       "MoneyMonth": {
         "type": "object",
         "properties": {
@@ -25834,6 +26815,12 @@
             "type": "number"
           },
           "total": {
+            "type": "number"
+          },
+          "expenses": {
+            "type": "number"
+          },
+          "profit": {
             "type": "number"
           }
         }
@@ -25890,6 +26877,59 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/MembershipPlanDto"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "size": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalItems": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "ApiResponsePageResponseExpenseDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "#/components/schemas/PageResponseExpenseDto"
+          },
+          "message": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "fieldErrors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldErrorItem"
+            }
+          },
+          "requestId": {
+            "type": "string"
+          }
+        }
+      },
+      "PageResponseExpenseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExpenseDto"
             }
           },
           "page": {
@@ -29220,6 +30260,27 @@
             "type": "string"
           }
         }
+      },
+      "PushUnsubscribeRequest": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "WEB",
+              "FCM"
+            ]
+          },
+          "token": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "kind",
+          "token"
+        ]
       },
       "DeleteGymRequest": {
         "type": "object",
