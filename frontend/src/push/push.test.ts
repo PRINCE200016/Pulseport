@@ -70,7 +70,7 @@ describe('web push (#16, D85)', () => {
     expect(await pushState(WEB)).toBe('hidden'); // jsdom has no PushManager
     browser('default', null);
     expect(await pushState({ ...WEB, webEnabled: false })).toBe('hidden');
-    expect(await pushState({ ...WEB, vapidPublicKey: null })).toBe('hidden');
+    expect(await pushState({ ...WEB, vapidPublicKey: undefined })).toBe('hidden');
   });
 
   it('tells allowed, not allowed and blocked apart', async () => {

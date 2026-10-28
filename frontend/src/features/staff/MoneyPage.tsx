@@ -14,12 +14,10 @@ import { formatCompactCurrency, formatCurrency, formatMonth, formatNumber } from
 import { BranchScope, TrendChart } from './components';
 import './staff.css';
 import { DateInput } from '../../components/form/DateInput';
-import type { ExpenseCategory, MoneyExpenses } from './ExpensesPage';
+import type { ExpenseCategory } from './ExpensesPage';
 
-// Expenses and profit (D83) are newer than the generated API types
-type MonthRow = NonNullable<Schemas['MoneyDashboardDto']['trend']>[number] & { expenses?: number; profit?: number };
-type BranchRow = NonNullable<Schemas['MoneyDashboardDto']['branches']>[number] & { expenses?: number; profit?: number };
-type Dashboard = Omit<Schemas['MoneyDashboardDto'], 'trend' | 'branches'> & MoneyExpenses & { trend?: MonthRow[]; branches?: BranchRow[] };
+type Dashboard = Schemas['MoneyDashboardDto'];
+type MonthRow = NonNullable<Dashboard['trend']>[number];
 
 /** /owner/money (M7.10): what the gym collected, where it came from and what is due next. */
 export const MoneyPage = () => (

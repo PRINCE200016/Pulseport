@@ -3,15 +3,15 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { App as CapacitorApp } from '@capacitor/app';
 import { Capacitor, type PluginListenerHandle } from '@capacitor/core';
 import { PushNotifications } from '@capacitor/push-notifications';
-import { http } from '../api/http';
+import { http, type Schemas } from '../api/http';
 import { navigateTo } from '../app/navigation';
 import { useAuthStore } from '../store/authStore';
 import { FIRST_PUSH_BUILD, PulsePush } from '../native/pulsePush';
 import { readFlag, writeFlag } from '../features/member/storage';
 
-/** GET /push/config (D85); newer than the generated API types. */
-export type PushConfig = { webEnabled?: boolean; vapidPublicKey?: string | null; fcmEnabled?: boolean };
-type Subscription = { kind: 'WEB' | 'FCM'; token: string; p256dh?: string; auth?: string };
+/** GET /push/config (D85). */
+export type PushConfig = Schemas['PushConfigDto'];
+type Subscription = Schemas['PushSubscribeRequest'];
 
 /**
  * Notifications on this device (#16, D85): hidden (the server or this browser/app cannot do push),

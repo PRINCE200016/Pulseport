@@ -1,13 +1,13 @@
 import { App, Switch } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { http } from '../../api/http';
+import { http, type Schemas } from '../../api/http';
 import { toApiError } from '../../api/errors';
 import { Section } from '../../components/ui/Page';
 import { formatMonth } from '../../utils/format';
 
-/** GET/PUT /owner/monthly-report (#19, D84); newer than the generated API types. */
-export type MonthlyReport = { enabled?: boolean; lastSentFor?: string | null };
+/** GET/PUT /owner/monthly-report (#19, D84). */
+export type MonthlyReport = Schemas['MonthlyReportSettingDto'];
 const KEY = ['owner', 'monthly-report'] as const;
 
 /**

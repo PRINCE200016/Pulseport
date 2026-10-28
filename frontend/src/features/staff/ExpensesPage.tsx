@@ -22,29 +22,10 @@ import { useSheetClose } from '../owner/shared';
 import { useOwnerBranches } from './api';
 import './staff.css';
 
-// Expenses (D83) are newer than the generated API types
-export type ExpenseCategory = 'RENT' | 'SALARY' | 'ELECTRICITY' | 'EQUIPMENT' | 'MAINTENANCE' | 'MARKETING' | 'OTHER';
-export type Expense = {
-  id?: number;
-  date?: string;
-  branchId?: number | null;
-  branchName?: string | null;
-  category?: ExpenseCategory;
-  amount?: number;
-  note?: string | null;
-  createdAt?: string;
-  updatedAt?: string;
-};
-type ExpenseRequest = { date: string; branchId?: number; category: ExpenseCategory; amount: number; note?: string };
-export type MoneyExpenses = {
-  expenses?: number;
-  profit?: number;
-  gymWideExpenses?: number | null;
-  expenseCategories?: { category?: ExpenseCategory; amount?: number }[];
-  salaryExpenses?: number;
-  payrollSalaryDue?: number | null;
-};
-type Dashboard = Schemas['MoneyDashboardDto'] & MoneyExpenses;
+export type Expense = Schemas['ExpenseDto'];
+export type ExpenseCategory = Schemas['ExpenseRequest']['category'];
+type ExpenseRequest = Schemas['ExpenseRequest'];
+type Dashboard = Schemas['MoneyDashboardDto'];
 
 export const EXPENSE_CATEGORIES: ExpenseCategory[] = ['RENT', 'SALARY', 'ELECTRICITY', 'EQUIPMENT', 'MAINTENANCE', 'MARKETING', 'OTHER'];
 const LIST = '/owner/expenses';
