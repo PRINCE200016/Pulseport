@@ -60,13 +60,13 @@
     },
     "login": {
       "title": "लॉग इन करें",
-      "identifier": "ईमेल या फ़ोन",
+      "identifier": "ईमेल, फ़ोन या स्टाफ़ ID",
       "password": "पासवर्ड",
       "submit": "लॉग इन करें",
       "forgot": "पासवर्ड भूल गए?",
-      "identifierRequired": "अपना ईमेल या फ़ोन नंबर डालें।",
+      "identifierRequired": "अपना ईमेल, फ़ोन नंबर या स्टाफ़ ID डालें।",
       "passwordRequired": "अपना पासवर्ड डालें।",
-      "invalidCredentials": "ईमेल/फ़ोन या पासवर्ड ग़लत है।",
+      "invalidCredentials": "ईमेल, फ़ोन, स्टाफ़ ID या पासवर्ड गलत है।",
       "phoneAmbiguous": "यह फ़ोन नंबर एक से ज़्यादा अकाउंट में है। अपने ईमेल से लॉग इन करें।"
     },
     "changePassword": {

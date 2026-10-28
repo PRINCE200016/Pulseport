@@ -16,6 +16,7 @@ import { useUrlState } from '../../hooks/useUrlState';
 import { formatDate, formatRelative } from '../../utils/format';
 import { optional, ownerApi, ownerKeys, type BranchAdmin } from './api';
 import { Kv, PhoneField, useOwnerErrors, useRules, useSheetClose } from './shared';
+import { StaffCredentials } from './StaffCredentials';
 import './owner.css';
 
 const LIST = '/owner/branch-admins';
@@ -121,7 +122,8 @@ export const BranchAdminsList = () => {
               </span>
             ),
           },
-          { title: t('owner.admins.email'), dataIndex: 'email', render: (email: string) => <span className="pp-truncate" title={email}>{email}</span> },
+          { title: t('owner.admins.staffId'), dataIndex: 'staffCode', render: (code: string | null) => code ?? '—' },
+          { title: t('owner.admins.email'), dataIndex: 'email', render: (email: string | null) => (email ? <span className="pp-truncate" title={email}>{email}</span> : '—') },
           { title: t('owner.common.branch'), dataIndex: 'branchName' },
           { title: t('owner.admins.lastLoginColumn'), dataIndex: 'lastLoginAt', render: (_: unknown, row) => <LastLogin admin={row} /> },
           { title: t('owner.common.status'), dataIndex: 'status', render: (s: string) => <StatusTag status={s} /> },
@@ -131,7 +133,7 @@ export const BranchAdminsList = () => {
             to={String(row.id)}
             title={row.fullName}
             status={<StatusTag status={row.status ?? ''} />}
-            meta={row.branchName}
+            meta={[row.branchName, row.staffCode].filter(Boolean).join(' · ')}
             keyValue={
               <span className="pp-inline-meta">
                 <LastLogin admin={row} />
@@ -160,20 +162,23 @@ export const BranchAdminCreateSheet = () => {
     () =>
       z.object({
         fullName: r.required(120, 2),
-        email: r.email,
+        // Optional (D80): admins sign in with their staff ID
+        email: r.email.or(z.literal('')),
         phone: r.optionalPhone,
         branchId: z.number({ required_error: t('owner.admins.branchRequired'), invalid_type_error: t('owner.admins.branchRequired') }),
       }),
     [r.t],
   );
   const form = useForm<CreateValues>({ resolver: zodResolver(schema), defaultValues: { fullName: '', email: '', phone: '' } });
+  const [created, setCreated] = useState<BranchAdmin | null>(null);
   const create = useMutation({
-    // No password field: the backend emails a temporary one and never returns it (Design.md 6.4)
-    mutationFn: (v: CreateValues) => ownerApi.createAdmin({ fullName: v.fullName.trim(), email: v.email.trim(), phone: optional(v.phone), branchId: v.branchId! }),
+    // The temporary password comes back once in this answer (D80) and is shown once
+    mutationFn: (v: CreateValues) =>
+      ownerApi.createAdmin({ fullName: v.fullName.trim(), email: optional(v.email) as string, phone: optional(v.phone), branchId: v.branchId! }),
     onSuccess: (admin) => {
       void queryClient.invalidateQueries({ queryKey: ownerKeys.admins });
       void message.success(t('owner.admins.created', { name: admin.fullName }));
-      sheet.closeAfterSave();
+      setCreated(admin);
     },
     onError: (error) => applyServerErrors(error, form.setError),
   });
@@ -202,6 +207,7 @@ export const BranchAdminCreateSheet = () => {
           name="email"
           label={t('owner.admins.email')}
           hint={t('owner.admins.emailHint')}
+          required={false}
           type="email"
           inputMode="email"
           autoComplete="off"
@@ -220,6 +226,13 @@ export const BranchAdminCreateSheet = () => {
         />
         <button type="submit" hidden />
       </form>
+      <StaffCredentials
+        admin={created}
+        onClose={() => {
+          setCreated(null);
+          sheet.closeAfterSave();
+        }}
+      />
     </ResponsiveSheet>
   );
 };
@@ -233,6 +246,7 @@ export const BranchAdminDetail = () => {
   const query = useQuery({ queryKey: ownerKeys.admin(id), queryFn: () => ownerApi.admin(id) });
   const { handle } = useOwnerErrors(() => void query.refetch());
   const [confirm, setConfirm] = useState<'reset' | 'disable' | null>(null);
+  const [credentials, setCredentials] = useState<BranchAdmin | null>(null);
 
   const onSaved = (admin: BranchAdmin) => {
     queryClient.setQueryData(ownerKeys.admin(id), admin);
@@ -253,8 +267,10 @@ export const BranchAdminDetail = () => {
   const reset = useMutation({
     mutationFn: () => ownerApi.resetAdminPassword(id),
     onSuccess: (admin) => {
-      onSaved(admin);
+      // The password is shown once and not kept in the cache
+      onSaved({ ...admin, temporaryPassword: null });
       void message.success(t('owner.admins.resetDone'));
+      setCredentials(admin);
     },
     onError: (error) => {
       setConfirm(null);
@@ -287,7 +303,8 @@ export const BranchAdminDetail = () => {
       <Section title={t('owner.admins.profile')} id="pp-admin-profile">
         <Kv
           items={[
-            [t('owner.admins.email'), admin.email],
+            [t('owner.admins.staffId'), admin.staffCode ?? '—'],
+            [t('owner.admins.email'), admin.email ?? '—'],
             [t('owner.admins.phone'), admin.phone ? <a href={`tel:+91${admin.phone}`}>{admin.phone}</a> : '-'],
             [t('owner.common.branch'), admin.branchName ? `${admin.branchName} (${admin.branchCode})` : '-'],
             [t('owner.admins.lastLoginColumn'), <LastLogin key="l" admin={admin} />],
@@ -338,6 +355,7 @@ export const BranchAdminDetail = () => {
         onCancel={() => setConfirm(null)}
       />
       <Outlet />
+      <StaffCredentials admin={credentials} onClose={() => setCredentials(null)} />
     </div>
   );
 };

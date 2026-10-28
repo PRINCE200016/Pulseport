@@ -9,7 +9,7 @@ const owner = { id: 41, fullName: 'Rahul Sharma', role: 'GYM_OWNER', gymId: 7, s
 
 const logIn = async (path = '/login') => {
   renderRoute(path, '/login', <LoginPage />);
-  fireEvent.change(screen.getByLabelText('Email or phone'), { target: { value: 'rahul.sharma@irontemple.in' } });
+  fireEvent.change(screen.getByLabelText('Email, phone or staff ID'), { target: { value: 'rahul.sharma@irontemple.in' } });
   fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'Str0ngPass!' } });
   fireEvent.click(screen.getByRole('button', { name: 'Log in' }));
 };
@@ -44,7 +44,7 @@ describe('LoginPage', () => {
   });
 
   it.each([
-    [fail(401, 'INVALID_CREDENTIALS'), 'Email/phone or password is incorrect.'],
+    [fail(401, 'INVALID_CREDENTIALS'), 'Email, phone, staff ID or password is incorrect.'],
     [fail(400, 'PHONE_LOGIN_AMBIGUOUS'), 'This phone number is used by more than one account. Log in with your email.'],
     [fail(429, 'RATE_LIMITED', {}, { 'retry-after': '540' }), 'Too many attempts. Try again in 9 minutes.'],
   ])('shows %#: the inline error', async (reply, text) => {
@@ -65,7 +65,7 @@ describe('LoginPage', () => {
     const server = useServer(() => ok());
     renderRoute('/login', '/login', <LoginPage />);
     fireEvent.click(screen.getByRole('button', { name: 'Log in' }));
-    expect(await screen.findByText('Enter your email or phone number.')).toBeInTheDocument();
+    expect(await screen.findByText('Enter your email, phone number or staff ID.')).toBeInTheDocument();
     expect(screen.getByText('Enter your password.')).toBeInTheDocument();
     expect(server).not.toHaveBeenCalled();
   });

@@ -166,29 +166,49 @@ describe('membership plan form', () => {
 });
 
 describe('branch admin create', () => {
-  it('never sends or shows a password and says the details were emailed', async () => {
+  it('creates an admin without email and shows the staff ID and password once (D80)', async () => {
     const adapter = useServer((config) => {
       if (is(config, 'get', '/owner/branch-admins')) return page([]);
       if (is(config, 'get', '/owner/branches')) return page([branch]);
       if (is(config, 'post', '/owner/branch-admins'))
-        // even if a password ever leaked into the response, the screen must not render it
-        return ok({ id: 52, fullName: 'Priya Nair', email: 'priya.nair@irontemple.in', branchName: 'Koramangala', status: 'ACTIVE', mustChangePassword: true, temporaryPassword: 'Xy7#kLm2pQ9z' }, 201);
+        return ok({ id: 52, fullName: 'Priya Nair', email: null, staffCode: 'GYM0001-B02-M1', temporaryPassword: 'Xy7#kLm2pQ9z', branchName: 'Koramangala', status: 'ACTIVE', mustChangePassword: true }, 201);
     });
     const router = renderOwner('/owner/branch-admins/new');
     const form = await sheet();
     expect(within(form).queryByLabelText(/password/i)).not.toBeInTheDocument();
 
     type('Full name', 'Priya Nair', form);
-    type('Sign-in email', 'priya.nair@irontemple.in', form);
     fireEvent.mouseDown(within(form).getByRole('combobox', { name: 'Branch' }));
     fireEvent.click(await screen.findByTitle('Koramangala'));
     fireEvent.click(within(form).getByRole('button', { name: 'Add branch admin' }));
 
-    expect(await screen.findByText('Priya Nair was added. Sign-in details were emailed.')).toBeInTheDocument();
+    // Both dialogs share the test id, so the once-only one is found by its text
+    const dialog = (await screen.findByText(/Shown only once/, {}, { timeout: 15_000 })).closest('[role=dialog]') as HTMLElement;
+    expect(within(dialog).getByText('GYM0001-B02-M1')).toBeInTheDocument();
+    expect(within(dialog).getByText('Xy7#kLm2pQ9z')).toBeInTheDocument();
+    expect(within(dialog).getByText(/Shown only once/)).toBeInTheDocument();
+    const post = adapter.mock.calls.find(([c]) => c.method === 'post')![0];
+    expect(JSON.parse(post.data as string)).toEqual({ fullName: 'Priya Nair', branchId: 11 });
+
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Done' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/owner/branch-admins'));
     expect(screen.queryByText('Xy7#kLm2pQ9z')).not.toBeInTheDocument();
-    const post = adapter.mock.calls.find(([c]) => c.method === 'post')![0];
-    expect(JSON.parse(post.data as string)).toEqual({ fullName: 'Priya Nair', email: 'priya.nair@irontemple.in', branchId: 11 });
+  }, 40000);
+
+  it('resets the password and shows the new one once; the staff ID and a missing email are listed (D80)', async () => {
+    const admin = { id: 52, fullName: 'Priya Nair', email: null, staffCode: 'GYM0001-B02-M1', branchName: 'Koramangala', branchCode: 'B02', status: 'ACTIVE', mustChangePassword: false };
+    useServer((config) => {
+      if (is(config, 'get', '/owner/branch-admins/52')) return ok(admin);
+      if (is(config, 'post', '/owner/branch-admins/52/reset-password')) return ok({ ...admin, mustChangePassword: true, temporaryPassword: 'Nw4$pass8Kq' });
+    });
+    renderOwner('/owner/branch-admins/52');
+    expect(await screen.findByText('GYM0001-B02-M1')).toBeInTheDocument();
+    fireEvent.click(await screen.findByRole('button', { name: 'Reset password' }));
+    const confirm = await screen.findByRole('dialog');
+    fireEvent.click(within(confirm).getByRole('button', { name: 'Reset password' }));
+    // Both dialogs share the test id, so the once-only one is found by its text
+    const dialog = (await screen.findByText(/Shown only once/, {}, { timeout: 15_000 })).closest('[role=dialog]') as HTMLElement;
+    expect(within(dialog).getByText('Nw4$pass8Kq')).toBeInTheDocument();
   }, 40000);
 });
 

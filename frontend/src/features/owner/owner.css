@@ -297,3 +297,9 @@
 }
 /* Punch-in area switch (D69) */
 .pp-location-fence { display: flex; align-items: center; gap: 12px; min-height: var(--pp-touch); cursor: pointer; }
+
+/* Staff ID and temporary password, shown once (D80) */
+.pp-credentials { display: grid; gap: 8px; margin: 12px 0 0; padding: 12px 16px; border-radius: var(--pp-radius-md); background: var(--pp-muted-soft); }
+.pp-credentials > div { display: grid; gap: 2px; }
+.pp-credentials dt { color: var(--pp-text-secondary); font-size: 13px; }
+.pp-credentials dd { margin: 0; font-size: 18px; font-weight: 600; letter-spacing: 0.02em; overflow-wrap: anywhere; user-select: all; }
