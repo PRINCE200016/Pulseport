@@ -282,6 +282,33 @@ public class EmailService {
                 """.formatted(title, message), false));
     }
 
+    /** The owner's monthly report (D84) with its PDF; English or Hindi per the owner's language. */
+    @Async("mailTaskExecutor")
+    public void sendMonthlyReport(String toEmail, String ownerName, String gymName, String monthLabel, String lang, String fileName,
+                                  byte[] pdf) {
+        boolean hi = "hi".equals(lang);
+        String subject = hi ? "SYNO - " + gymName + " की मासिक रिपोर्ट: " + monthLabel : "SYNO - " + gymName + " monthly report: " + monthLabel;
+        String text = hi ? """
+                नमस्ते %s,
+
+                %s के लिए %s की मासिक रिपोर्ट संलग्न है: वसूली, खर्च, नए सदस्य, रिन्यूअल और हाज़िरी।
+
+                यह ईमेल सेटिंग्स में बंद कर सकते हैं।
+
+                - SYNO टीम
+                """.formatted(ownerName, monthLabel, gymName) : """
+                Hello %s,
+
+                The monthly report of %s for %s is attached: money collected, expenses, new members, renewals and attendance.
+
+                You can turn this email off in Settings.
+
+                - SYNO Team
+                """.formatted(ownerName, gymName, monthLabel);
+        deliver(new EmailMessage(toEmail, subject, text, false, null,
+                List.of(new EmailMessage.EmailAttachment(fileName, "application/pdf", pdf))));
+    }
+
     /** A PDF attachment, or none when it cannot be built: the email still goes out (W3). */
     private List<EmailMessage.EmailAttachment> pdf(String fileName, Supplier<byte[]> build) {
         try {

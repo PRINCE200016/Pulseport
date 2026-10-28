@@ -95,4 +95,13 @@ public class Gym {
     @Builder.Default
     @Column(name = "referral_reward_days", nullable = false)
     private Integer referralRewardDays = 0;
+
+    /** The owner gets the monthly report email (D84); on by default. */
+    @Builder.Default
+    @Column(name = "monthly_report_enabled", nullable = false)
+    private Boolean monthlyReportEnabled = true;
+
+    /** The last month (YYYY-MM) the monthly report was handled for, so it goes out once (D84). */
+    @Column(name = "monthly_report_sent_for", length = 7)
+    private String monthlyReportSentFor;
 }

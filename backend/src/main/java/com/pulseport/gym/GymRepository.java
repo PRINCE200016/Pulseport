@@ -39,6 +39,11 @@ public interface GymRepository extends JpaRepository<Gym, Long>, JpaSpecificatio
             + "ORDER BY last_login ASC NULLS FIRST, g.id LIMIT :limit", nativeQuery = true)
     List<Object[]> findInactiveSince(@Param("since") java.time.Instant since, @Param("limit") int limit);
 
+    /** ACTIVE gyms with the monthly report on whose last handled month is not {@code month} (D84). */
+    @Query("SELECT g FROM Gym g WHERE g.status = com.pulseport.gym.GymStatus.ACTIVE AND g.monthlyReportEnabled = true "
+            + "AND (g.monthlyReportSentFor IS NULL OR g.monthlyReportSentFor <> :month) ORDER BY g.id")
+    List<Gym> findMonthlyReportCandidates(@Param("month") String month);
+
     /**
      * Gyms in {@code status} that have subscriptions but no ACTIVE one ending on or after
      * {@code today}: their paid coverage is over (daily job, ACTIVE to GRACE).

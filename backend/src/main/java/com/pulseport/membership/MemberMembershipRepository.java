@@ -44,6 +44,18 @@ public interface MemberMembershipRepository extends JpaRepository<MemberMembersh
     long countLapsed(@Param("from") LocalDate from, @Param("to") LocalDate to, @Param("today") LocalDate today,
                      @Param("branchId") Long branchId);
 
+    /** Members whose non-cancelled membership ended in [from, to]: renewals due (the monthly report, D84). */
+    @Query("SELECT COUNT(DISTINCT m.memberId) FROM MemberMembership m "
+            + "WHERE m.status <> com.pulseport.membership.MembershipStatus.CANCELLED AND m.endDate BETWEEN :from AND :to")
+    long countMembersEndedBetween(@Param("from") LocalDate from, @Param("to") LocalDate to);
+
+    /** Of those, members with a later non-cancelled membership: renewals done (D84). */
+    @Query("SELECT COUNT(DISTINCT m.memberId) FROM MemberMembership m "
+            + "WHERE m.status <> com.pulseport.membership.MembershipStatus.CANCELLED AND m.endDate BETWEEN :from AND :to "
+            + "AND EXISTS (SELECT n.id FROM MemberMembership n WHERE n.memberId = m.memberId "
+            + "AND n.status <> com.pulseport.membership.MembershipStatus.CANCELLED AND n.startDate > m.endDate)")
+    long countMembersRenewedBetween(@Param("from") LocalDate from, @Param("to") LocalDate to);
+
     /**
      * [count, sum of recorded amounts] of non-cancelled memberships starting in [from, to], by the
      * branch that sold them (branch summary, M6.1). Amounts are what staff recorded; null if none.

@@ -77,6 +77,11 @@ public interface AttendanceRepository extends JpaRepository<Attendance, Long> {
     long countMembersCheckedIn(@Param("gymId") Long gymId, @Param("branchId") Long branchId, @Param("from") Instant from,
                                @Param("to") Instant to);
 
+    /** [branch_id, visits, distinct members] per branch for check-ins in [from, to) (the monthly report, D84). */
+    @Query(value = "SELECT a.branch_id, COUNT(*), COUNT(DISTINCT a.member_id) FROM attendance a WHERE a.gym_id = :gymId "
+            + "AND a.check_in_at >= :from AND a.check_in_at < :to GROUP BY a.branch_id", nativeQuery = true)
+    List<Object[]> countVisitsByBranch(@Param("gymId") Long gymId, @Param("from") Instant from, @Param("to") Instant to);
+
     @Query(value = "SELECT COUNT(*) FROM attendance a WHERE a.gym_id = :gymId "
             + "AND (CAST(:branchId AS BIGINT) IS NULL OR a.branch_id = CAST(:branchId AS BIGINT)) "
             + "AND a.check_out_at IS NULL AND a.check_in_at > :since", nativeQuery = true)

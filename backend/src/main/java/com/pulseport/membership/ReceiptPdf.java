@@ -126,7 +126,7 @@ public class ReceiptPdf {
     }
 
     /** Indian grouping (₹1,50,000.00): Java's en-IN number format groups by thousands only. */
-    static String rupees(BigDecimal amount) {
+    public static String rupees(BigDecimal amount) {
         if (amount == null) return "—";
         String plain = amount.setScale(2, RoundingMode.HALF_UP).toPlainString();
         String whole = plain.substring(0, plain.length() - 3);
