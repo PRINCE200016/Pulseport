@@ -66,6 +66,8 @@ public final class TenantTables {
             new TenantTable("member_pt_packages", "id"),
             new TenantTable("pt_packages", "id"),
             new TenantTable("trainers", "id"),
+            // Expenses (D83): reference branches and users
+            new TenantTable("expenses", "id"),
             new TenantTable("membership_freezes", "id"),
             new TenantTable("member_memberships", "id"),
             new TenantTable("membership_plans", "id"),

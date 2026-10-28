@@ -15,6 +15,9 @@ import com.pulseport.membership.MemberMembershipRepository;
 import com.pulseport.membership.MembershipPlan;
 import com.pulseport.membership.MembershipPlanRepository;
 import com.pulseport.money.dto.MoneyDtos.BranchTotal;
+import com.pulseport.money.dto.MoneyDtos.CategoryTotal;
+import com.pulseport.money.dto.MoneyDtos.MonthMoney;
+import com.pulseport.staffattendance.StaffAttendanceService;
 import com.pulseport.money.dto.MoneyDtos.Dashboard;
 import com.pulseport.money.dto.MoneyDtos.Day;
 import com.pulseport.money.dto.MoneyDtos.DuePlan;
@@ -73,10 +76,16 @@ public class MoneyService {
     private final BranchService branchService;
     private final GymRepository gymRepository;
     private final PlanFeatureGuard planFeatureGuard;
+    private final ExpenseRepository expenseRepository;
+    private final StaffAttendanceService staffAttendanceService;
     private final Clock clock;
 
     /** A validated dashboard download: written by {@link MoneyWorkbook}. */
-    public record MoneyExport(Long gymId, String gymName, String branchName, String fileName, Dashboard dashboard) {}
+    public record MoneyExport(Long gymId, String gymName, String branchName, String fileName, Dashboard dashboard,
+                              List<ExpenseLine> expenses) {}
+
+    /** An expense row of the Expenses sheet (D83); branchName null for gym-wide. */
+    public record ExpenseLine(LocalDate date, String branchName, ExpenseCategory category, BigDecimal amount, String note) {}
 
     /** One recorded amount: the gym-zone day, the amount, the selling branch and the plan (null for PT). */
     private record Sale(LocalDate day, BigDecimal amount, Long branchId, Long planId, boolean pt) {}
@@ -98,6 +107,9 @@ public class MoneyService {
         Map<YearMonth, List<Sale>> byMonth = sales.stream().collect(Collectors.groupingBy(s -> YearMonth.from(s.day())));
         List<Sale> now = byMonth.getOrDefault(m, List.of());
         List<Sale> previous = byMonth.getOrDefault(m.minusMonths(1), List.of());
+        Map<YearMonth, List<Expense>> spentByMonth = expenseRepository.findBetween(first.atDay(1), m.atEndOfMonth(), branchId).stream()
+                .collect(Collectors.groupingBy(e -> YearMonth.from(e.getExpenseDate())));
+        List<Expense> spent = spentByMonth.getOrDefault(m, List.of());
 
         List<Day> days = new ArrayList<>();
         Map<LocalDate, List<Sale>> byDay = now.stream().collect(Collectors.groupingBy(Sale::day));
@@ -108,7 +120,8 @@ public class MoneyService {
         List<Month> trend = new ArrayList<>();
         for (YearMonth y = first; !y.isAfter(m); y = y.plusMonths(1)) {
             List<Sale> list = byMonth.getOrDefault(y, List.of());
-            trend.add(new Month(y.toString(), sum(list, false), sum(list, true), sum(list, null)));
+            BigDecimal expenses = spent(spentByMonth.getOrDefault(y, List.of()));
+            trend.add(new Month(y.toString(), sum(list, false), sum(list, true), sum(list, null), expenses, sum(list, null).subtract(expenses)));
         }
 
         BigDecimal total = sum(now, null);
@@ -124,10 +137,33 @@ public class MoneyService {
         Map<Long, MembershipPlan> plans = new HashMap<>();
         List<DuePlan> duePlans = duePlans(today, branchId, plans);
         List<PlanSales> planSales = planSales(now, plans);
+        BigDecimal expenses = spent(spent);
+        List<CategoryTotal> categories = spent.stream().collect(Collectors.groupingBy(Expense::getCategory)).entrySet().stream()
+                .map(e -> new CategoryTotal(e.getKey(), spent(e.getValue())))
+                .sorted(Comparator.comparing(CategoryTotal::amount).reversed()).toList();
+        BigDecimal payrollDue = planFeatureGuard.has(gym.getId(), PlanFeature.STAFF_ATTENDANCE)
+                ? staffAttendanceService.payroll(m, branchId).totalDue() : null;
         return new Dashboard(m.toString(), asOf, total, sum(now, false), sum(now, true), now.size(), previousTotal, previousToDate, change,
-                active, average, days, trend, branches(now, branchId), planSales,
+                active, average, days, trend, branches(now, spent, branchId), planSales,
                 duePlans.stream().mapToLong(DuePlan::members).sum(),
-                duePlans.stream().map(DuePlan::amount).reduce(BigDecimal.ZERO, BigDecimal::add), duePlans);
+                duePlans.stream().map(DuePlan::amount).reduce(BigDecimal.ZERO, BigDecimal::add), duePlans,
+                expenses, total.subtract(expenses), branchId != null ? null : spent(spent.stream().filter(e -> e.getBranchId() == null).toList()),
+                categories, spent(spent.stream().filter(e -> e.getCategory() == ExpenseCategory.SALARY).toList()), payrollDue);
+    }
+
+    /**
+     * The whole gym's money for one month (the monthly report, D84): no feature gate, runs in the
+     * caller's tenant context.
+     */
+    @Transactional(readOnly = true)
+    public MonthMoney monthMoney(YearMonth month) {
+        ZoneId zone = ZoneId.of(gym().getTimezone());
+        List<Sale> now = sales(month.atDay(1), month.atEndOfMonth(), zone, null);
+        List<Expense> spent = expenseRepository.findBetween(month.atDay(1), month.atEndOfMonth(), null);
+        BigDecimal total = sum(now, null);
+        BigDecimal expenses = spent(spent);
+        return new MonthMoney(sum(now, false), sum(now, true), total, now.size(), expenses, total.subtract(expenses),
+                branches(now, spent, null));
     }
 
     /** Validates and audits a dashboard download before a byte is written. */
@@ -140,7 +176,13 @@ public class MoneyService {
         Branch branch = branchId == null ? null : branchService.scopedBranch(branchId);
         String scope = branch != null ? branch.getBranchCode() : gym.getGymCode() != null ? gym.getGymCode() : "gym-" + gym.getId();
         String fileName = ("syno-" + scope + "-money-" + dashboard.month() + ".xlsx").toLowerCase(Locale.ROOT);
-        return new MoneyExport(gym.getId(), gym.getName(), branch == null ? null : branch.getName(), fileName, dashboard);
+        YearMonth m = YearMonth.parse(dashboard.month());
+        Map<Long, String> names = branchRepository.findAll().stream().collect(Collectors.toMap(Branch::getId, Branch::getName));
+        List<ExpenseLine> expenses = expenseRepository.findBetween(m.atDay(1), m.atEndOfMonth(), branchId).stream()
+                .map(e -> new ExpenseLine(e.getExpenseDate(), e.getBranchId() == null ? null : names.get(e.getBranchId()), e.getCategory(),
+                        e.getAmount(), e.getNote()))
+                .toList();
+        return new MoneyExport(gym.getId(), gym.getName(), branch == null ? null : branch.getName(), fileName, dashboard, expenses);
     }
 
     // ── helpers ────────────────────────────────────────────────────────────────────
@@ -158,12 +200,16 @@ public class MoneyService {
         return sales;
     }
 
-    private List<BranchTotal> branches(List<Sale> sales, Long branchId) {
+    private List<BranchTotal> branches(List<Sale> sales, List<Expense> spent, Long branchId) {
         List<Branch> branches = branchId != null ? branchRepository.findAllById(List.of(branchId)) : branchRepository.findAll(Sort.by("id"));
         Map<Long, List<Sale>> byBranch = sales.stream().collect(Collectors.groupingBy(Sale::branchId));
+        Map<Long, List<Expense>> spentByBranch = spent.stream().filter(e -> e.getBranchId() != null)
+                .collect(Collectors.groupingBy(Expense::getBranchId));
         return branches.stream().map(b -> {
             List<Sale> list = byBranch.getOrDefault(b.getId(), List.of());
-            return new BranchTotal(b.getId(), b.getName(), list.size(), sum(list, false), sum(list, true), sum(list, null));
+            BigDecimal expenses = spent(spentByBranch.getOrDefault(b.getId(), List.of()));
+            return new BranchTotal(b.getId(), b.getName(), list.size(), sum(list, false), sum(list, true), sum(list, null),
+                    expenses, sum(list, null).subtract(expenses));
         }).sorted(Comparator.comparing(BranchTotal::total).reversed().thenComparing(BranchTotal::branchName)).toList();
     }
 
@@ -204,6 +250,10 @@ public class MoneyService {
     /** pt null: all sales; true: PT only; false: memberships only. */
     private static BigDecimal sum(List<Sale> sales, Boolean pt) {
         return sales.stream().filter(s -> pt == null || s.pt() == pt).map(Sale::amount).reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
+    private static BigDecimal spent(List<Expense> expenses) {
+        return expenses.stream().map(Expense::getAmount).reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
     private static BigDecimal amount(BigDecimal value) {

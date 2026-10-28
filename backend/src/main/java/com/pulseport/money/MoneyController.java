@@ -37,7 +37,9 @@ public class MoneyController {
             description = "month as YYYY-MM (default and at most this month); branchId narrows to one branch (another gym's is 404). "
                     + "Collected per day (up to today) and over the last 6 months, per branch, best-selling plans, average per active "
                     + "member, change against last month (to the same day while the month runs) and renewals due in the next 30 days "
-                    + "at plan prices. Amounts are as recorded on memberships and PT packages, by the day recorded (D54)." + GATE)
+                    + "at plan prices. Amounts are as recorded on memberships and PT packages, by the day recorded (D54). D83: expenses and "
+                    + "profit (collected - expenses) per month, per branch and by category; payrollSalaryDue is information only, "
+                    + "never subtracted." + GATE)
     public ApiResponse<Dashboard> dashboard(@RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM") YearMonth month,
                                             @RequestParam(required = false) Long branchId) {
         return ApiResponse.success(moneyService.dashboard(month, branchId));
@@ -46,7 +48,7 @@ public class MoneyController {
     @GetMapping("/export")
     @PreAuthorize("hasRole('GYM_OWNER')")
     @Operation(summary = "Download the money dashboard (XLSX)",
-            description = "Summary, daily, months, branches, plans and renewals-due sheets. Audited (MONEY_DASHBOARD_EXPORTED)." + GATE)
+            description = "Summary, daily, months, branches (with expenses and profit), plans, renewals-due and expenses (D83) sheets. Audited (MONEY_DASHBOARD_EXPORTED)." + GATE)
     @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "The dashboard file",
             content = @Content(mediaType = XLSX, schema = @Schema(type = "string", format = "binary")))
     public void export(@RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM") YearMonth month,
