@@ -27,5 +27,7 @@ public enum NotificationType {
     /** A trial pass ended: staff are asked to convert the guest (D76). */
     TRIAL_ENDED,
     /** An enquiry came in from the public gym page (D79). */
-    ENQUIRY_ONLINE
+    ENQUIRY_ONLINE,
+    /** A workout or diet plan was assigned to the member (D85). */
+    PLAN_ASSIGNED
 }

@@ -5,6 +5,9 @@ import com.pulseport.auth.UserRepository;
 import com.pulseport.common.BusinessException;
 import com.pulseport.common.ErrorCode;
 import com.pulseport.common.PageResponse;
+import com.pulseport.push.PushLinks;
+import com.pulseport.push.PushMessage;
+import com.pulseport.push.PushService;
 import com.pulseport.notification.dto.NotificationDto;
 import com.pulseport.security.Role;
 import com.pulseport.security.TenantContext;
@@ -37,6 +40,7 @@ public class NotificationService {
     private final NotificationRepository notificationRepository;
     private final UserRepository userRepository;
     private final EmailService emailService;
+    private final PushService pushService;
     private final Clock clock;
 
     /**
@@ -53,6 +57,11 @@ public class NotificationService {
         if (inserted == 1 && withEmail && recipient.getEmail() != null) {
             String email = recipient.getEmail();
             afterCommit(() -> emailService.sendNotification(email, title, message));
+        }
+        if (inserted == 1 && PushLinks.PUSHED.contains(type) && pushService.enabled()) {
+            Long userId = recipient.getId();
+            PushMessage push = new PushMessage(title, message, type.name(), PushLinks.link(type, recipient.getRole()));
+            afterCommit(() -> pushService.send(userId, push));
         }
         return inserted == 1;
     }

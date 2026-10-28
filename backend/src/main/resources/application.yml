@@ -169,6 +169,17 @@ pulseport:
     api-secret: ${CLOUDINARY_API_SECRET:}
     folder: ${CLOUDINARY_FOLDER:pulseport}
 
+  # Push notifications (D85). Web Push is on when both VAPID keys are set; Android (FCM HTTP v1) when the
+  # service account is set (base64 of the JSON file). Unset: the app starts normally and nothing is pushed.
+  # Keys and tokens are never logged.
+  push:
+    vapid-public-key: ${VAPID_PUBLIC_KEY:}
+    vapid-private-key: ${VAPID_PRIVATE_KEY:}
+    vapid-subject: ${VAPID_SUBJECT:}
+    fcm-service-account: ${FCM_SERVICE_ACCOUNT_JSON:}
+    fcm-project-id: ${FCM_PROJECT_ID:}
+    timeout: 10s
+
   # PulsePort's own ads and support contacts in welcome kits, emails and gym pages (W3, D44)
   marketing:
     website: ${PULSEPORT_WEBSITE_URL:${app.public-base-url}}

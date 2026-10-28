@@ -73,6 +73,10 @@ class FitPlanIntegrationTest extends IntegrationTestSupport {
                 .andExpect(status().isUnprocessableEntity());
         long w = id(create(owner, WORKOUT.formatted("Tick")));
         assign(owner, a, w, today.minusDays(9)).andExpect(status().isCreated());
+        // D85: the member is told (in-app, and pushed when push is configured)
+        mockMvc.perform(get("/api/v1/notifications").header("Authorization", member))
+                .andExpect(jsonPath("$.data.items[0].type").value("PLAN_ASSIGNED"))
+                .andExpect(jsonPath("$.data.items[0].title").value("New workout plan"));
 
         mockMvc.perform(put("/api/v1/me/plans/workout/done").header("Authorization", member))
                 .andExpect(status().isOk())

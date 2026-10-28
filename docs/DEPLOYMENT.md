@@ -197,6 +197,11 @@ The address in `MAIL_FROM` must be a sender Brevo has verified, otherwise Brevo 
    | `CLOUDINARY_CLOUD_NAME`           | Optional (M6.3, D40). Cloudinary cloud name for gym logos. Without the three Cloudinary values the app starts and logo uploads answer `STORAGE_UNAVAILABLE` |
    | `CLOUDINARY_API_KEY`              | Optional. Cloudinary API key (Console, Settings > API Keys) |
    | `CLOUDINARY_API_SECRET`           | Optional. Cloudinary API secret; only signs upload and delete requests, never sent or logged |
+   | `VAPID_PUBLIC_KEY`                | Optional (D85). Web Push public key (base64url, from `npx web-push generate-vapid-keys`). Web Push is off unless both VAPID keys are set |
+   | `VAPID_PRIVATE_KEY`               | Optional. Web Push private key (base64url); signs the VAPID token, never sent or logged |
+   | `VAPID_SUBJECT`                   | Optional. `mailto:` or `https:` contact for push services (default `mailto:support@syno.app`) |
+   | `FCM_SERVICE_ACCOUNT_JSON`        | Optional (D85). Base64 of the Firebase service-account JSON (Project settings > Service accounts > Generate new private key). Android push is off while unset; never logged |
+   | `FCM_PROJECT_ID`                  | Optional. Firebase project id (`syno-4d1c4`); defaults to the service account project_id |
    | `PULSEPORT_WEBSITE_URL`           | Optional (W3, D44). Where PulsePort's own ads in gym pages, emails and welcome kits point (with `?ref=GYMCODE`). Default `PUBLIC_BASE_URL` |
    | `PULSEPORT_SUPPORT_EMAIL`         | Optional. Support email printed in the gym owner's onboarding kit |
    | `PULSEPORT_SUPPORT_PHONE`         | Optional. Support phone / WhatsApp printed in the onboarding kit, e.g. `+91 98765 00000` |

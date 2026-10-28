@@ -13,6 +13,8 @@ import com.pulseport.fitplan.PlanDtos.MemberPlanDto;
 import com.pulseport.fitplan.PlanDtos.TemplateDto;
 import com.pulseport.fitplan.PlanDtos.TemplateRequest;
 import com.pulseport.gym.PlanFeatureGuard;
+import com.pulseport.notification.NotificationService;
+import com.pulseport.notification.NotificationType;
 import com.pulseport.member.CurrentMember;
 import com.pulseport.member.ScopedMembers;
 import com.pulseport.membership.MembershipService;
@@ -47,6 +49,7 @@ public class FitPlanService {
     private final PlanFeatureGuard planFeatureGuard;
     private final TenantGuard tenantGuard;
     private final WorkoutCompletionRepository completionRepository;
+    private final NotificationService notificationService;
     private final Clock clock;
 
     @Transactional(readOnly = true)
@@ -92,6 +95,10 @@ public class FitPlanService {
                 .memberId(memberId).templateId(t.getId()).kind(t.getKind()).name(t.getName()).description(t.getDescription())
                 .workout(t.getWorkout()).diet(t.getDiet()).startDate(request.startDate() == null ? today : request.startDate())
                 .assignedBy(TenantContext.getUserId()).createdAt(Instant.now(clock)).build());
+        boolean workout = t.getKind() == PlanTemplate.Kind.WORKOUT;
+        notificationService.notify(member, NotificationType.PLAN_ASSIGNED, workout ? "New workout plan" : "New diet plan",
+                "Your " + (workout ? "workout" : "diet") + " plan \"" + t.getName() + "\" is ready. Open it to see what to do.",
+                "PLAN:" + saved.getId(), false);
         return toDto(saved, today);
     }
 
