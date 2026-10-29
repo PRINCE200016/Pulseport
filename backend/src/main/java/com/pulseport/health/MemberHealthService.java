@@ -93,6 +93,7 @@ public class MemberHealthService {
         log.setSleepSource(log.getSleepMinutes() == null ? null
                 : sleepSourceBefore == LogSource.MOBILE_APP && Objects.equals(sleepBefore, log.getSleepMinutes()) ? LogSource.MOBILE_APP : LogSource.MANUAL);
         log.setWaterGlasses(request.waterGlasses() == null ? null : request.waterGlasses().shortValue());
+        log.setMood(request.mood() == null ? null : request.mood().shortValue());
         log.setSource(LogSource.MANUAL);
         log.setUpdatedAt(Instant.now(clock));
         dailyRepository.save(log);
@@ -228,7 +229,7 @@ public class MemberHealthService {
                 workouts.stream().map(w -> workoutDto(w, types.get(w.getWorkoutTypeId()))).toList(), editable, null,
                 log != null && log.getStepsSource() == LogSource.MOBILE_APP, log != null && log.getSleepSource() == LogSource.MOBILE_APP,
                 log == null || log.getRestingHeartRate() == null ? null : log.getRestingHeartRate().intValue(),
-                log == null ? null : log.getActiveCalories());
+                log == null ? null : log.getActiveCalories(), log == null || log.getMood() == null ? null : log.getMood().intValue());
     }
 
     /** Sleep from start and end (minutes calculated), or minutes alone; both null clears it. */

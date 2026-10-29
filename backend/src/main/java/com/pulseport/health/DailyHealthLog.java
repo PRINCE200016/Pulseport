@@ -68,6 +68,10 @@ public class DailyHealthLog {
     @Column(name = "water_glasses")
     private Short waterGlasses;
 
+    /** Mood of the day, 1 (low) to 5 (great); null when not logged (D88). */
+    @Column(name = "mood")
+    private Short mood;
+
     @Column(name = "total_calories_burned", nullable = false)
     @Builder.Default
     private Integer totalCaloriesBurned = 0;
