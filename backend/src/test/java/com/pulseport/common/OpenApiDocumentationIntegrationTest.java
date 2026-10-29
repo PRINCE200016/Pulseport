@@ -174,6 +174,9 @@ class OpenApiDocumentationIntegrationTest extends IntegrationTestSupport {
             "PUT /api/v1/me/plans/workout/done",
             "DELETE /api/v1/me/plans/workout/done",
             "GET /api/v1/manage/members/{memberId}/plans/workout/completion",
+            // Member app v3 (D87, D89)
+            "GET /api/v1/me/game",
+            "GET /api/v1/me/plans/workout/completion",
             "POST /api/v1/public/join/{branchQrToken}/enquiry",
             "GET /api/v1/manage/members/import/errors/{id}",
             // Round 3 (D83-D85)

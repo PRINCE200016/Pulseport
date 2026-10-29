@@ -23,6 +23,10 @@ public interface AttendanceRepository extends JpaRepository<Attendance, Long> {
 
     Page<Attendance> findByMemberId(Long memberId, Pageable pageable);
 
+    /** Check-in times of all the member's visits before {@code before} (XP and consistency, D87); at most one a day (D62). */
+    @Query("SELECT a.checkInAt FROM Attendance a WHERE a.memberId = :memberId AND a.checkInAt < :before")
+    List<Instant> findCheckInTimes(@Param("memberId") Long memberId, @Param("before") Instant before);
+
     // ---- M7.13 open visits (AttendanceRules: no check-out, checked in after `since`) ----
 
     /** The member's open visit at any branch of the gym, newest first. */

@@ -94,6 +94,29 @@ class FitPlanIntegrationTest extends IntegrationTestSupport {
                 .andExpect(jsonPath("$.data.doneDates[0]").value(today.toString()));
         mockMvc.perform(get("/api/v1/manage/members/{id}/plans/workout/completion", a.getId())
                 .header("Authorization", bearer(accessTokenFor(fx.gymA().branch2().admin())))).andExpect(status().isNotFound());
+        // D89: the member sees the same numbers for their own plan
+        mockMvc.perform(get("/api/v1/me/plans/workout/completion").header("Authorization", member))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.hasPlan").value(true))
+                .andExpect(jsonPath("$.data.done7").value(1))
+                .andExpect(jsonPath("$.data.planned7").value(7))
+                .andExpect(jsonPath("$.data.done30").value(1))
+                .andExpect(jsonPath("$.data.planned30").value(10))
+                .andExpect(jsonPath("$.data.doneDates", hasSize(1)))
+                .andExpect(jsonPath("$.data.doneDates[0]").value(today.toString()));
+        // D87: the tick is worth 40 XP today; strength = 1 ticked of 10 planned days
+        mockMvc.perform(get("/api/v1/me/game").header("Authorization", member))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.todayXp").value(40))
+                .andExpect(jsonPath("$.data.stats.strength").value(10));
+        // Another member has no plan; staff cannot use the member endpoint
+        mockMvc.perform(get("/api/v1/me/plans/workout/completion")
+                        .header("Authorization", bearer(accessTokenFor(fx.gymA().branch1().members().get(1)))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.hasPlan").value(false))
+                .andExpect(jsonPath("$.data.done30").value(0))
+                .andExpect(jsonPath("$.data.doneDates", hasSize(0)));
+        mockMvc.perform(get("/api/v1/me/plans/workout/completion").header("Authorization", owner)).andExpect(status().isForbidden());
 
         mockMvc.perform(delete("/api/v1/me/plans/workout/done").header("Authorization", member)).andExpect(status().isOk());
         mockMvc.perform(get("/api/v1/me/plans").header("Authorization", member))
@@ -162,6 +185,11 @@ class FitPlanIntegrationTest extends IntegrationTestSupport {
         subscribeGym(fx.gymA().gym(), PlanFeature.CLASSES);
         mockMvc.perform(get("/api/v1/me/plans").header("Authorization", bearer(accessTokenFor(a))))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.data", hasSize(0)));
+        // D89: without the feature the member's completion is empty, not an error
+        mockMvc.perform(get("/api/v1/me/plans/workout/completion").header("Authorization", bearer(accessTokenFor(a))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.hasPlan").value(false))
+                .andExpect(jsonPath("$.data.planned30").value(0));
         mockMvc.perform(get("/api/v1/manage/plan-templates").header("Authorization", owner))
                 .andExpect(status().isForbidden()).andExpect(jsonPath("$.errorCode").value("FEATURE_NOT_IN_PLAN"));
     }

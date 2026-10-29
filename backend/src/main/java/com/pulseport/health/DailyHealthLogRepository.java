@@ -23,6 +23,11 @@ public interface DailyHealthLogRepository extends JpaRepository<DailyHealthLog, 
             + "WHERE l.memberId = :memberId ORDER BY l.logDate")
     List<LoggedDay> findLoggedDays(@Param("memberId") Long memberId);
 
+    /** Every logged day of the member up to {@code to}, with what XP and the game stats need (D87). */
+    @Query("SELECT new com.pulseport.health.GameDay(l.logDate, l.steps, l.sleepMinutes, l.waterGlasses, l.mood) "
+            + "FROM DailyHealthLog l WHERE l.memberId = :memberId AND l.logDate <= :to")
+    List<GameDay> findGameDays(@Param("memberId") Long memberId, @Param("to") LocalDate to);
+
     /** The member's latest logged day, or null. */
     @Query("SELECT MAX(l.logDate) FROM DailyHealthLog l WHERE l.memberId = :memberId")
     LocalDate findLastLogDate(@Param("memberId") Long memberId);
