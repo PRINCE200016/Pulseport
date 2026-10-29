@@ -527,7 +527,7 @@ export interface paths {
         get?: never;
         /**
          * Save my day
-         * @description Upsert of steps, sleep and water; null clears a value. Only the last 7 days (D18); needs health-data consent (422 CONSENT_REQUIRED). Recalculates the day's calories.
+         * @description Upsert of steps, sleep, water and mood (1-5, D88); null or omitted clears a value. Only the last 7 days (D18); needs health-data consent (422 CONSENT_REQUIRED). Recalculates the day's calories.
          */
         put: operations["saveDay"];
         post?: never;
@@ -3178,6 +3178,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/plans/workout/completion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My workout plan completion
+         * @description D89: the same numbers staff see (D78): ticked days out of plan days in the last 7 and 30 days, and the ticked dates, newest first. Without WORKOUT_PLANS: hasPlan false and zeros.
+         */
+        get: operations["myCompletion"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/memberships/{id}/receipt": {
         parameters: {
             query?: never;
@@ -3227,7 +3247,7 @@ export interface paths {
         };
         /**
          * My day
-         * @description Steps, sleep, water, workouts and estimated calories of a date (today by default).
+         * @description Steps, sleep, water, mood (D88), workouts and estimated calories of a date (today by default).
          */
         get: operations["day"];
         put?: never;
@@ -3250,6 +3270,26 @@ export interface paths {
          * @description Today's activity, goals, consent flag, membership alert, unread notifications and the current streak in days (today not logged yet keeps it; a missed day resets it to 0). buddyMessage is Pulsy's template message: a morning greeting (or a comeback nudge after more than 7 idle days) before today's first log, afterwards a streak, goal or log reaction.
          */
         get: operations["home"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/game": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My level and stats
+         * @description D87: XP from existing data, per day: visit +50, plan workout ticked +40, steps goal +30, water goal +20, sleep logged +10, weight logged +10, mood logged +5. Level n starts at 50·n·(n−1) XP. weekXp (Monday start) and todayXp in the gym timezone; streakDays = consecutive days with XP ending today or yesterday. stats 0-100 over the last 30 days: strength = plan workouts ticked / planned, stamina / recovery / hydration = average steps / sleep / water of logged days against the goal, consistency = visit days × 5.
+         */
+        get: operations["game"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4877,6 +4917,8 @@ export interface components {
             sleepMinutes?: number;
             /** Format: int32 */
             waterGlasses?: number;
+            /** Format: int32 */
+            mood?: number;
         };
         ApiResponseDayLogDto: {
             success?: boolean;
@@ -4915,6 +4957,8 @@ export interface components {
             restingHeartRate?: number;
             /** Format: int32 */
             activeCalories?: number;
+            /** Format: int32 */
+            mood?: number;
         };
         ApiResponseGoalsDto: {
             success?: boolean;
@@ -7506,6 +7550,26 @@ export interface components {
             fieldErrors?: components["schemas"]["FieldErrorItem"][];
             requestId?: string;
         };
+        ApiResponseWorkoutCompletionDto: {
+            success?: boolean;
+            data?: components["schemas"]["WorkoutCompletionDto"];
+            message?: string;
+            errorCode?: string;
+            fieldErrors?: components["schemas"]["FieldErrorItem"][];
+            requestId?: string;
+        };
+        WorkoutCompletionDto: {
+            hasPlan?: boolean;
+            /** Format: int32 */
+            done7?: number;
+            /** Format: int32 */
+            planned7?: number;
+            /** Format: int32 */
+            done30?: number;
+            /** Format: int32 */
+            planned30?: number;
+            doneDates?: string[];
+        };
         ApiResponseMyMembershipDto: {
             success?: boolean;
             data?: components["schemas"]["MyMembershipDto"];
@@ -7595,6 +7659,43 @@ export interface components {
             errorCode?: string;
             fieldErrors?: components["schemas"]["FieldErrorItem"][];
             requestId?: string;
+        };
+        ApiResponseMemberGameDto: {
+            success?: boolean;
+            data?: components["schemas"]["MemberGameDto"];
+            message?: string;
+            errorCode?: string;
+            fieldErrors?: components["schemas"]["FieldErrorItem"][];
+            requestId?: string;
+        };
+        MemberGameDto: {
+            /** Format: int32 */
+            level?: number;
+            /** Format: int32 */
+            xp?: number;
+            /** Format: int32 */
+            levelStartXp?: number;
+            /** Format: int32 */
+            nextLevelXp?: number;
+            /** Format: int32 */
+            weekXp?: number;
+            /** Format: int32 */
+            todayXp?: number;
+            /** Format: int32 */
+            streakDays?: number;
+            stats?: components["schemas"]["MemberGameStats"];
+        };
+        MemberGameStats: {
+            /** Format: int32 */
+            strength?: number;
+            /** Format: int32 */
+            stamina?: number;
+            /** Format: int32 */
+            consistency?: number;
+            /** Format: int32 */
+            recovery?: number;
+            /** Format: int32 */
+            hydration?: number;
         };
         ApiResponseListClassOccurrenceDto: {
             success?: boolean;
@@ -8026,26 +8127,6 @@ export interface components {
             totalItems?: number;
             /** Format: int32 */
             totalPages?: number;
-        };
-        ApiResponseWorkoutCompletionDto: {
-            success?: boolean;
-            data?: components["schemas"]["WorkoutCompletionDto"];
-            message?: string;
-            errorCode?: string;
-            fieldErrors?: components["schemas"]["FieldErrorItem"][];
-            requestId?: string;
-        };
-        WorkoutCompletionDto: {
-            hasPlan?: boolean;
-            /** Format: int32 */
-            done7?: number;
-            /** Format: int32 */
-            planned7?: number;
-            /** Format: int32 */
-            done30?: number;
-            /** Format: int32 */
-            planned30?: number;
-            doneDates?: string[];
         };
         ApiResponseListFreezeDto: {
             success?: boolean;
@@ -18244,6 +18325,53 @@ export interface operations {
             };
         };
     };
+    myCompletion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseWorkoutCompletionDto"];
+                };
+            };
+            /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     memberPdf: {
         parameters: {
             query?: {
@@ -18407,6 +18535,53 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseHomeDto"];
+                };
+            };
+            /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    game: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMemberGameDto"];
                 };
             };
             /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
