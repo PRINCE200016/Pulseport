@@ -95,6 +95,14 @@ public class FitPlanController {
         return ApiResponse.success(null, "Workout tick removed");
     }
 
+    @GetMapping("/me/plans/workout/completion")
+    @PreAuthorize("hasRole('MEMBER')")
+    @Operation(summary = "My workout plan completion", description = "D89: the same numbers staff see (D78): ticked days out of "
+            + "plan days in the last 7 and 30 days, and the ticked dates, newest first. Without WORKOUT_PLANS: hasPlan false and zeros.")
+    public ApiResponse<PlanDtos.CompletionDto> myCompletion() {
+        return ApiResponse.success(service.myCompletion());
+    }
+
     @GetMapping("/manage/members/{memberId}/plans/workout/completion")
     @PreAuthorize("hasAnyRole('GYM_OWNER', 'BRANCH_ADMIN')")
     @Operation(summary = "Workout plan completion", description = "D78: ticked days out of plan days in the last 7 and 30 days, and the ticked dates.")
