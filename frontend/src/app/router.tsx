@@ -11,11 +11,16 @@ import { platformRoutes } from '../features/platform/routes';
 import { ownerRoutes } from '../features/owner/routes';
 import { staffRoutes } from '../features/staff/routes';
 import { joinRoutes, memberRoutes } from '../features/member/routes';
+import { memberAppRoutes } from '../features/memberApp/routes';
+import { isAppUi } from '../features/memberApp/game';
 import { accountRoutes } from '../features/account/routes';
 
 // Each area is its own chunk: a member's phone never downloads the admin shells (Design.md 10)
 const AdminLayout = lazy(() => import('../layouts/AdminLayout').then((m) => ({ default: m.AdminLayout })));
 const MemberLayout = lazy(() => import('../layouts/MemberLayout').then((m) => ({ default: m.MemberLayout })));
+const MemberAppLayout = lazy(() => import('../features/memberApp/MemberAppLayout').then((m) => ({ default: m.MemberAppLayout })));
+// The member app UI (v3) is for the Android app only; the website keeps the classic member screens
+const appUi = isAppUi();
 const Area = ({ children }: { children: ReactNode }) => <Suspense fallback={<SplashScreen />}>{children}</Suspense>;
 
 /** Route tree of the navigation map (Design.md 8.0). Feature folders own their routes. */
@@ -75,13 +80,13 @@ export const routes: RouteObject[] = [
     element: (
       <RoleGuard roles={['MEMBER']}>
         <Area>
-          <MemberLayout />
+          {appUi ? <MemberAppLayout /> : <MemberLayout />}
         </Area>
       </RoleGuard>
     ),
     // Members change their password at /app/me/password; only notifications are shared
     children: [
-      ...memberRoutes,
+      ...(appUi ? memberAppRoutes : memberRoutes),
       ...accountRoutes().filter((route) => route.path === 'notifications'),
       { path: '*', element: <ErrorResult code={404} home="/app" /> },
     ],
