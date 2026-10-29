@@ -60,11 +60,15 @@ const Items = ({ items, more }: NavItemsProps) => (
 export const BottomNav = (props: NavItemsProps) => {
   const { t } = useTranslation();
   return (
-    <nav className="pp-bottomnav" aria-label={t('nav.main')}>
-      <LayoutGroup id="bottomnav">
-        <Items {...props} />
-      </LayoutGroup>
-    </nav>
+    <>
+      <nav className="pp-bottomnav" aria-label={t('nav.main')}>
+        <LayoutGroup id="bottomnav">
+          <Items {...props} />
+        </LayoutGroup>
+      </nav>
+      {/* Blurs and blocks the strip under the floating bar */}
+      <div className="pp-nav-shield" aria-hidden="true" />
+    </>
   );
 };
 

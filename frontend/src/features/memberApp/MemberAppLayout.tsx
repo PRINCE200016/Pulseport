@@ -98,6 +98,8 @@ export const MemberAppLayout = () => {
           </Link>
         ))}
       </nav>
+      {/* Blurs and blocks the strip under the floating bar */}
+      <div className="pp-nav-shield" aria-hidden="true" />
     </div>
   );
 };

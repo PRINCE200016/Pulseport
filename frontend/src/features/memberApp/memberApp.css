@@ -1,5 +1,7 @@
 /* Member app v3 (Android app only): premium fitness-app look on top of the SYNO tokens. */
 .pp-app {
+  /* The app tab bar is 70 px tall; sticky actions sit above it */
+  --pp-tabbar-h: 70px;
   --a-card: var(--pp-surface);
   --a-card-2: var(--pp-muted-soft);
   --a-line: var(--pp-border);
@@ -90,7 +92,8 @@
 .pp-app-g-rest { background: linear-gradient(135deg, #10B981, #0F766E); }
 
 /* Floating tab bar */
-.pp-app-tabs { position: fixed; z-index: var(--pp-z-nav); left: 12px; right: 12px; bottom: calc(14px + var(--pp-safe-bottom)); height: 70px; max-width: 536px; margin: 0 auto; border-radius: 26px; background: color-mix(in srgb, var(--a-card) 90%, transparent); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: 0 10px 30px rgba(11,43,58,.18); display: flex; align-items: center; padding: 0 6px; border: 1px solid var(--a-line); }
+/* Glass look and the blurred strip under it come from shell.css (.pp-app-tabs, .pp-nav-shield) */
+.pp-app-tabs { position: fixed; z-index: var(--pp-z-nav); left: calc(12px + var(--pp-safe-left)); right: calc(12px + var(--pp-safe-right)); bottom: calc(var(--pp-nav-gap) + var(--pp-safe-bottom)); height: 70px; max-width: 536px; margin: 0 auto; border-radius: 26px; display: flex; align-items: center; padding: 0 6px; }
 .pp-app-tab { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; font: 600 11px var(--pp-font-body); color: var(--a-ink-3); text-decoration: none; min-height: 56px; justify-content: center; }
 .pp-app-tab:hover { color: var(--a-teal); }
 .pp-app-tab[aria-current='page'] { color: var(--a-teal); }

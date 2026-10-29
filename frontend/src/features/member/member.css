@@ -429,7 +429,7 @@ button.pp-hub-row { width: 100%; border: 0; background: none; font: inherit; tex
 
 .pp-chat-composer {
   position: sticky;
-  bottom: calc(var(--pp-tabbar-h) + var(--pp-safe-bottom));
+  bottom: var(--pp-nav-space);
   z-index: var(--pp-z-sticky);
   display: flex;
   flex-direction: column;

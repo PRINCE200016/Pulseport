@@ -5,7 +5,7 @@
 .pp-shell__main {
   flex: 1;
   width: 100%;
-  padding: 16px calc(16px + var(--pp-safe-right)) calc(var(--pp-tabbar-h) + var(--pp-safe-bottom) + 16px) calc(16px + var(--pp-safe-left));
+  padding: 16px calc(16px + var(--pp-safe-right)) calc(var(--pp-nav-space) + 16px) calc(16px + var(--pp-safe-left));
 }
 .pp-shell__main:focus { outline: none; }
 
@@ -63,16 +63,52 @@
   font-weight: 700;
 }
 
-/* Bottom navigation (phone): 64 px + safe area, labels always visible */
+/* Bottom navigation (phone): a floating glass bar, narrower than the screen, labels always visible */
 .pp-bottomnav {
+  position: fixed;
+  left: calc(12px + var(--pp-safe-left));
+  right: calc(12px + var(--pp-safe-right));
+  bottom: calc(var(--pp-nav-gap) + var(--pp-safe-bottom));
+  z-index: var(--pp-z-nav);
+  display: flex;
+  height: var(--pp-tabbar-h);
+  padding: 0 4px;
+  border-radius: 24px;
+}
+/* Glass: the page shows through, blurred (Android WebView and every current browser support it) */
+.pp-bottomnav,
+.pp-app-tabs {
+  background: color-mix(in srgb, var(--pp-surface) 74%, transparent);
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  backdrop-filter: blur(22px) saturate(170%);
+  border: 1px solid color-mix(in srgb, #FFFFFF 55%, transparent);
+  box-shadow: 0 10px 30px rgba(11, 43, 58, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+:root[data-theme='dark'] .pp-bottomnav,
+:root[data-theme='dark'] .pp-app-tabs {
+  background: color-mix(in srgb, var(--pp-surface) 58%, transparent);
+  border-color: rgba(255, 255, 255, 0.09);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .pp-bottomnav,
+  :root:not([data-theme='light']) .pp-app-tabs {
+    background: color-mix(in srgb, var(--pp-surface) 58%, transparent);
+    border-color: rgba(255, 255, 255, 0.09);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  }
+}
+/* The strip under the floating bar (gap + gesture area) is blurred and takes the taps, so nothing behind it can be pressed */
+.pp-nav-shield {
   position: fixed;
   inset: auto 0 0 0;
   z-index: var(--pp-z-nav);
-  display: flex;
-  height: calc(var(--pp-tabbar-h) + var(--pp-safe-bottom));
-  padding: 0 var(--pp-safe-right) var(--pp-safe-bottom) var(--pp-safe-left);
-  background: var(--pp-surface);
-  border-top: 1px solid var(--pp-border);
+  height: calc(var(--pp-nav-gap) + var(--pp-safe-bottom));
+  background: color-mix(in srgb, var(--pp-bg) 55%, transparent);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 45%);
+  mask-image: linear-gradient(to bottom, transparent, #000 45%);
 }
 .pp-bottomnav__item {
   position: relative;
@@ -103,6 +139,8 @@
   transition: background-color var(--pp-dur-base) var(--pp-ease-in-out);
 }
 .pp-bottomnav__label { max-width: 100%; padding: 0 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* The floating bar is narrower than the screen: slightly smaller labels so 'Attendance' still fits at 360 px */
+.pp-bottomnav .pp-bottomnav__label { font-size: 11px; padding: 0; }
 .pp-bottomnav__item[aria-current='page'] { color: var(--pp-primary); font-weight: 600; }
 .pp-bottomnav__pill {
   position: absolute;
@@ -207,18 +245,17 @@
 /* Member layout: content column max 520 px from md (6.3) */
 .pp-member .pp-shell__main { max-width: 520px; margin: 0 auto; }
 .pp-member .pp-topbar { background: var(--pp-bg); border-bottom: 0; }
-.pp-member .pp-bottomnav { box-shadow: 0 -1px 0 var(--pp-border), 0 8px 24px rgba(23, 22, 43, 0.10); border-top: 0; }
-:root[data-theme='dark'] .pp-member .pp-bottomnav { box-shadow: none; border-top: 1px solid var(--pp-border); }
 
 @media (min-width: 576px) {
   .pp-shell__main { padding-inline: 24px; }
 }
 
 @media (min-width: 768px) {
-  .pp-shell--admin .pp-bottomnav { display: none; }
+  .pp-shell--admin .pp-bottomnav,
+  .pp-shell--admin .pp-nav-shield { display: none; }
   .pp-shell--admin .pp-rail { display: flex; }
   .pp-shell--admin .pp-shell__main { padding-bottom: 32px; }
-  .pp-member .pp-bottomnav { left: 50%; right: auto; width: 520px; transform: translateX(-50%); }
+  .pp-member .pp-bottomnav { left: 50%; right: auto; width: 496px; transform: translateX(-50%); }
 }
 
 @media (min-width: 992px) {
@@ -269,8 +306,6 @@
 /* Visual refresh (D46) */
 .pp-topbar__title { font-family: var(--pp-font-display); letter-spacing: -0.01em; }
 .pp-shell--admin .pp-topbar { box-shadow: 0 1px 0 var(--pp-border); border-bottom: 0; }
-.pp-bottomnav { box-shadow: 0 -1px 0 var(--pp-border), 0 -8px 24px rgba(23, 22, 43, 0.06); border-top: 0; }
-:root[data-theme='dark'] .pp-bottomnav { box-shadow: 0 -1px 0 var(--pp-border); }
 .pp-bottomnav__item { transition: color var(--pp-dur-fast) var(--pp-ease-out); }
 .pp-bottomnav__icon { transition: transform var(--pp-dur-fast) var(--pp-ease-out); }
 .pp-bottomnav__item:active .pp-bottomnav__icon { transform: scale(0.9); }

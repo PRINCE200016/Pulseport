@@ -24,7 +24,9 @@
   --pp-radius-sm:8px; --pp-radius-md:12px; --pp-radius-lg:20px; --pp-radius-pill:999px;
   --pp-font-display:'Poppins','Mukta',system-ui,sans-serif;
   --pp-font-body:'Inter','Mukta','Noto Sans Devanagari',system-ui,-apple-system,'Segoe UI',sans-serif;
-  --pp-tabbar-h:64px; --pp-topbar-h:56px; --pp-rail-w:72px; --pp-sider-w:240px; --pp-actionbar-h:72px;
+  --pp-tabbar-h:64px; --pp-topbar-h:56px;
+  /* The phone tab bar floats this far above the safe area; --pp-nav-space is everything it covers */
+  --pp-nav-gap:10px; --pp-nav-space:calc(var(--pp-tabbar-h) + var(--pp-nav-gap) + var(--pp-safe-bottom)); --pp-rail-w:72px; --pp-sider-w:240px; --pp-actionbar-h:72px;
   --pp-touch:44px;
   /* Safe areas: the browser value, or the one the Android app injects (Capacitor SystemBars, edge-to-edge) */
   --pp-safe-top:max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px));

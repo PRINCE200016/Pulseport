@@ -152,7 +152,7 @@
 /* Sticky primary action: above the bottom nav on phone, inline from md */
 .pp-sticky-actions {
   position: sticky;
-  bottom: calc(var(--pp-tabbar-h) + var(--pp-safe-bottom));
+  bottom: var(--pp-nav-space);
   z-index: var(--pp-z-sticky);
   display: flex;
   gap: 8px;
