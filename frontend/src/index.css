@@ -12,7 +12,7 @@ body {
   margin: 0;
   min-width: 320px;
   font-family: var(--pp-font-body);
-  font-size: 15px;
+  font-size: 14px;
   line-height: 1.47;
   background: var(--pp-bg);
   color: var(--pp-text);
@@ -135,7 +135,7 @@ h1, h2, h3 { letter-spacing: -0.01em; }
 /* Tables: rounded, with the soft card shadow */
 .pp-data-table .ant-table { border-radius: var(--pp-radius-md); box-shadow: var(--pp-shadow-sm); }
 .pp-data-table .ant-table-container { border-radius: var(--pp-radius-md); overflow: hidden; }
-.ant-table-wrapper .ant-table-thead > tr > th { font-weight: 600; font-size: 13px; }
+.ant-table-wrapper .ant-table-thead > tr > th { font-weight: 600; font-size: 12px; }
 /* Any table still shown on a phone scrolls sideways inside itself, never the page */
 .ant-table-wrapper { max-width: 100%; }
 .ant-table-content { overflow-x: auto; -webkit-overflow-scrolling: touch; }

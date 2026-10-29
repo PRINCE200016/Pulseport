@@ -1,12 +1,12 @@
 .pp-account { display: flex; gap: 12px; align-items: center; padding: 8px 0 16px; }
-.pp-account__avatar { width: 48px; height: 48px; font-size: 16px; flex: none; }
+.pp-account__avatar { width: 48px; height: 48px; font-size: 14px; flex: none; }
 .pp-account__who { display: flex; flex-direction: column; min-width: 0; }
-.pp-account__name { font-size: 17px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pp-account__meta { color: var(--pp-text-secondary); font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pp-account__name { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pp-account__meta { color: var(--pp-text-secondary); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pp-account__prefs { display: flex; flex-direction: column; gap: 12px; padding: 8px 0; }
 .pp-account__pref { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 
 /* Notifications on this device for staff (#16) */
 .pp-account__push { display: grid; gap: 4px; }
-.pp-account__push-note { margin: 0; color: var(--pp-text-secondary); font-size: 13px; line-height: 18px; }
+.pp-account__push-note { margin: 0; color: var(--pp-text-secondary); font-size: 12px; line-height: 16px; }
 .pp-account__push-label { display: inline-flex; align-items: center; gap: 8px; }

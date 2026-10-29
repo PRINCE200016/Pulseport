@@ -6,8 +6,8 @@
   padding: 2px 8px;
   border: 1px solid transparent;
   border-radius: var(--pp-radius-sm);
-  font-size: 13px;
-  line-height: 20px;
+  font-size: 12px;
+  line-height: 18px;
   font-weight: 600;
   white-space: nowrap;
 }

@@ -8,13 +8,13 @@
   border-radius: var(--pp-radius-pill);
   background: var(--pp-pulse-soft);
   color: var(--pp-pulse);
-  font-size: 18px;
+  font-size: 16px;
 }
 
 /* Brief card on the dashboards */
 .pp-pulsy-brief { display: flex; flex-direction: column; gap: 12px; padding: 16px; border: 1px solid var(--pp-border); border-radius: var(--pp-radius-lg); background: var(--pp-surface); }
 .pp-pulsy-brief__head { display: flex; align-items: center; gap: 12px; min-width: 0; }
-.pp-pulsy-brief__title { margin: 0; font-size: 17px; line-height: 24px; font-weight: 600; }
+.pp-pulsy-brief__title { margin: 0; font-size: 15px; line-height: 20px; font-weight: 600; }
 .pp-pulsy-brief__text { margin: 0; overflow-wrap: anywhere; }
 .pp-pulsy-brief__ask { align-self: flex-start; min-height: 44px; display: inline-flex; align-items: center; font-weight: 600; }
 
@@ -35,16 +35,16 @@
 
 /* Draft inside a Pulsy bubble */
 .pp-pulsy-draft { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid var(--pp-border); }
-.pp-pulsy-draft__label { margin: 0; font-size: 13px; line-height: 18px; color: var(--pp-text-secondary); font-weight: 600; }
+.pp-pulsy-draft__label { margin: 0; font-size: 12px; line-height: 16px; color: var(--pp-text-secondary); font-weight: 600; }
 .pp-pulsy-draft__title { margin: 0; font-weight: 600; }
 .pp-pulsy-draft__text { margin: 0; white-space: pre-wrap; }
 
 /* Composer */
 .pp-pulsy-composer { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid var(--pp-border); }
 .pp-pulsy-composer__form { display: flex; align-items: flex-end; gap: 8px; }
-.pp-pulsy-composer__form > :first-child { flex: 1; min-width: 0; font-size: 16px; }
+.pp-pulsy-composer__form > :first-child { flex: 1; min-width: 0; font-size: 14px; }
 .pp-pulsy-composer__form > .ant-btn { flex: none; min-height: 44px; }
-.pp-pulsy-meter { margin: 0; font-size: 13px; line-height: 18px; color: var(--pp-text-secondary); }
+.pp-pulsy-meter { margin: 0; font-size: 12px; line-height: 16px; color: var(--pp-text-secondary); }
 .pp-pulsy-note { margin: 0; color: var(--pp-text-secondary); }
 .pp-pulsy-consent { display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: var(--pp-radius-lg); background: var(--pp-primary-soft); }
 .pp-pulsy-consent p { margin: 0; }

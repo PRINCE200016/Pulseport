@@ -54,13 +54,14 @@ const coarsePointer = () => typeof window !== 'undefined' && !!window.matchMedia
 
 const shared = (): ThemeConfig['token'] => ({
   fontFamily: "'Inter', 'Mukta', 'Noto Sans Devanagari', system-ui, -apple-system, 'Segoe UI', sans-serif",
-  fontSize: 15,
+  // Compact type (D91): 14 px body, headings derive from it
+  fontSize: 14,
   borderRadius: 12,
   borderRadiusSM: 8,
   borderRadiusLG: 16,
-  // 44 px controls on touch devices, 40 px with a fine pointer (3.3)
-  controlHeight: coarsePointer() ? 44 : 40,
-  controlHeightLG: 48,
+  // 44 px controls on touch devices (touch target), 36 px with a fine pointer (3.3, D91)
+  controlHeight: coarsePointer() ? 44 : 36,
+  controlHeightLG: 44,
   wireframe: false,
   motionDurationMid: '0.18s',
   // Soft card shadows (visual refresh, D46)
@@ -90,9 +91,9 @@ export const lightTheme = (): ThemeConfig => ({
   },
   components: {
     Layout: { siderBg: '#FFFFFF', headerBg: '#FFFFFF', bodyBg: '#F3F7F7' },
-    Menu: { itemSelectedBg: '#E6FAF6', itemSelectedColor: '#0F766E', itemBorderRadius: 10, itemHeight: 44, itemMarginInline: 8 },
-    Table: { headerBg: '#F3F7F7', headerColor: '#3F5862', rowHoverBg: '#EEF6F5', cellPaddingBlock: 12 },
-    Card: { paddingLG: 20 },
+    Menu: { itemSelectedBg: '#E6FAF6', itemSelectedColor: '#0F766E', itemBorderRadius: 10, itemHeight: 40, itemMarginInline: 8 },
+    Table: { headerBg: '#F3F7F7', headerColor: '#3F5862', rowHoverBg: '#EEF6F5', cellPaddingBlock: 10 },
+    Card: { paddingLG: 16 },
     Button: { primaryShadow: '0 4px 12px rgba(15, 118, 110, 0.22)', fontWeight: 600 },
     Modal: { borderRadiusLG: 20 },
     Tag: { defaultBg: '#F3F7F7' },
@@ -127,8 +128,8 @@ export const darkTheme = (): ThemeConfig => ({
   },
   components: {
     Layout: { siderBg: '#0C2A36', headerBg: '#0C2A36', bodyBg: '#071E28' },
-    Menu: { itemSelectedBg: '#0F3B3B', itemSelectedColor: '#5EEAD4', itemBorderRadius: 10, itemHeight: 44, itemMarginInline: 8 },
-    Table: { headerBg: '#0F303D', headerColor: '#A9C3C6', rowHoverBg: '#123745', cellPaddingBlock: 12 },
+    Menu: { itemSelectedBg: '#0F3B3B', itemSelectedColor: '#5EEAD4', itemBorderRadius: 10, itemHeight: 40, itemMarginInline: 8 },
+    Table: { headerBg: '#0F303D', headerColor: '#A9C3C6', rowHoverBg: '#123745', cellPaddingBlock: 10 },
     // colorError is a seed for the dark algorithm, which renders danger buttons in #CF635D (4.1:1)
     Button: { primaryShadow: 'none', fontWeight: 600, primaryColor: '#04211F', colorError: '#F0716A', colorErrorHover: '#F48A84', colorErrorActive: '#F0716A' },
   },

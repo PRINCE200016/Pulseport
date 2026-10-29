@@ -20,7 +20,7 @@
 .pp-more__head:active { cursor: grabbing; }
 .pp-more__handle { display: block; width: 40px; height: 5px; margin: 0 auto 4px; border-radius: var(--pp-radius-pill); background: var(--pp-border-strong); }
 .pp-more__titlebar { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: var(--pp-touch); }
-.pp-more__title { margin: 0; font-size: 18px; line-height: 24px; font-weight: 600; }
+.pp-more__title { margin: 0; font-size: 16px; line-height: 20px; font-weight: 600; }
 .pp-more__close {
   width: var(--pp-touch);
   height: var(--pp-touch);
@@ -31,7 +31,7 @@
   border-radius: var(--pp-radius-pill);
   background: var(--pp-muted-soft);
   color: var(--pp-text);
-  font-size: 16px;
+  font-size: 14px;
   cursor: pointer;
 }
 .pp-more__search {
@@ -59,7 +59,7 @@
   background: transparent;
   color: var(--pp-text);
   font: inherit;
-  font-size: 16px; /* 16 px keeps iOS Safari from zooming on focus */
+  font-size: 14px; /* 16 px keeps iOS Safari from zooming on focus */
 }
 .pp-more__body {
   flex: 1 1 auto;
@@ -71,7 +71,7 @@
   padding: 4px 16px calc(16px + var(--pp-safe-bottom));
 }
 .pp-more__group + .pp-more__group { margin-top: 16px; }
-.pp-more__group-title { margin: 0 0 8px; font-family: var(--pp-font-body); font-size: 13px; line-height: 18px; font-weight: 600; color: var(--pp-text-secondary); }
+.pp-more__group-title { margin: 0 0 8px; font-family: var(--pp-font-body); font-size: 12px; line-height: 16px; font-weight: 600; color: var(--pp-text-secondary); }
 .pp-more__grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 @media (max-width: 374px) {
   .pp-more__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -98,7 +98,7 @@
   border-radius: 14px;
   background: var(--pp-primary-soft);
   color: var(--pp-primary);
-  font-size: 20px;
+  font-size: 17px;
   transition: background-color var(--pp-dur-fast) var(--pp-ease-out), color var(--pp-dur-fast) var(--pp-ease-out);
 }
 .pp-more__icon .pp-badge { top: -6px; right: -8px; }
@@ -108,8 +108,8 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
   max-width: 100%;
-  font-size: 12px;
-  line-height: 16px;
+  font-size: 11px;
+  line-height: 14px;
   font-weight: 500;
   overflow-wrap: anywhere;
 }
@@ -144,5 +144,5 @@
 }
 .pp-more__grid--rows .pp-more__icon { flex: none; }
 .pp-more__grid--rows .pp-more__text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.pp-more__grid--rows .pp-more__label { font-size: 15px; line-height: 20px; font-weight: 600; -webkit-line-clamp: 1; }
-.pp-more__desc { font-size: 13px; line-height: 18px; color: var(--pp-text-secondary); overflow-wrap: anywhere; }
+.pp-more__grid--rows .pp-more__label { font-size: 14px; line-height: 18px; font-weight: 600; -webkit-line-clamp: 1; }
+.pp-more__desc { font-size: 12px; line-height: 16px; color: var(--pp-text-secondary); overflow-wrap: anywhere; }

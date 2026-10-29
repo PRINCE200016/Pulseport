@@ -1,6 +1,6 @@
 .pp-guide__slide { display: grid; justify-items: center; gap: 8px; text-align: center; padding: 8px 0; }
-.pp-guide__icon { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--pp-primary-soft, var(--pp-muted-soft)); color: var(--pp-primary); font-size: 26px; }
-.pp-guide__title { margin: 0; font-size: 18px; font-weight: 600; }
+.pp-guide__icon { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--pp-primary-soft, var(--pp-muted-soft)); color: var(--pp-primary); font-size: 22px; }
+.pp-guide__title { margin: 0; font-size: 16px; font-weight: 600; }
 .pp-guide__body { margin: 0; color: var(--pp-text-secondary); line-height: 1.5; }
 .pp-guide__footer { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .pp-guide__dots { display: flex; gap: 6px; margin-right: auto; }

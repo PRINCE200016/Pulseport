@@ -29,7 +29,7 @@
 .pp-hero-banner .pp-page-header__subtitle,
 .pp-hero-banner .pp-home__date,
 .pp-hero-banner .pp-hero-banner__sub { color: rgba(255, 255, 255, 0.86); }
-.pp-hero-banner .pp-hero-banner__sub { margin: 0; font-size: 14px; line-height: 20px; }
+.pp-hero-banner .pp-hero-banner__sub { margin: 0; font-size: 13px; line-height: 18px; }
 .pp-hero-banner .pp-staff-greeting { margin: 0; }
 @media (min-width: 992px) {
   .pp-hero-banner { min-height: 152px; padding: 28px 32px; }
@@ -37,7 +37,7 @@
 
 /* Sign-in pages: a photo band on phone; from md the whole page sits on the photo (PublicLayout) */
 .pp-auth-hero { min-height: 112px; margin: -16px -16px 16px; border-radius: 0 0 var(--pp-radius-lg) var(--pp-radius-lg); box-shadow: none; }
-.pp-auth-hero__tagline { margin: 0; font-family: var(--pp-font-display); font-size: 17px; line-height: 24px; font-weight: 600; max-width: 28ch; }
+.pp-auth-hero__tagline { margin: 0; font-family: var(--pp-font-display); font-size: 15px; line-height: 20px; font-weight: 600; max-width: 28ch; }
 @media (min-width: 768px) {
   .pp-auth-hero { display: none; }
 }

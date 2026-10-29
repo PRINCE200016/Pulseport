@@ -21,14 +21,14 @@
 @media (hover: hover) and (pointer: fine) {
   .pp-notification:hover { border-color: var(--pp-border-strong); }
 }
-.pp-notification__icon { flex: none; font-size: 20px; line-height: 24px; color: var(--pp-primary); }
+.pp-notification__icon { flex: none; font-size: 17px; line-height: 20px; color: var(--pp-primary); }
 .pp-notification__body { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1; }
 .pp-notification__title { font-weight: 500; overflow-wrap: anywhere; }
 .pp-notification--unread .pp-notification__title { font-weight: 700; }
 .pp-notification__message {
   color: var(--pp-text-secondary);
-  font-size: 14px;
-  line-height: 20px;
+  font-size: 13px;
+  line-height: 18px;
   overflow-wrap: anywhere;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -36,6 +36,6 @@
   overflow: hidden;
 }
 .pp-notification__message--open { -webkit-line-clamp: unset; display: block; }
-.pp-notification__time { color: var(--pp-text-tertiary); font-size: 12px; line-height: 16px; }
+.pp-notification__time { color: var(--pp-text-tertiary); font-size: 11px; line-height: 14px; }
 
 .pp-account-password { max-width: 480px; }

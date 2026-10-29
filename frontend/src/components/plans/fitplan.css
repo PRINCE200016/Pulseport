@@ -18,15 +18,15 @@ section.pp-fitplan__day .pp-fitplan__summary { cursor: default; }
   border-radius: var(--pp-radius-pill);
   background: var(--pp-primary-soft);
   color: var(--pp-primary);
-  font-size: 12px;
+  font-size: 11px;
 }
 .pp-fitplan__list { margin: 8px 0 0; padding-inline-start: 20px; display: flex; flex-direction: column; gap: 8px; }
 .pp-fitplan__list--plain { list-style: disc; }
 .pp-fitplan__item { min-width: 0; }
 .pp-fitplan__item > span { display: block; }
 .pp-fitplan__name { overflow-wrap: anywhere; }
-.pp-fitplan__meta { color: var(--pp-text-secondary); font-size: 13px; }
-.pp-fitplan__note { margin: 4px 0 0; color: var(--pp-text-secondary); font-size: 13px; font-style: italic; overflow-wrap: anywhere; }
+.pp-fitplan__meta { color: var(--pp-text-secondary); font-size: 12px; }
+.pp-fitplan__note { margin: 4px 0 0; color: var(--pp-text-secondary); font-size: 12px; font-style: italic; overflow-wrap: anywhere; }
 
 /* Editor */
 .pp-fitplan-editor__block { display: flex; flex-direction: column; gap: 12px; padding: 12px; min-width: 0; }

@@ -6,10 +6,10 @@ fieldset.pp-benefits-field { margin: 0; padding: 0; border: 0; min-width: 0; }
 .pp-benefits-field__row { display: flex; align-items: center; gap: 8px; min-width: 0; animation: pp-rise var(--pp-dur-enter) var(--pp-ease-out) both; }
 .pp-benefits-field__row > .ant-input { flex: 1 1 auto; min-width: 0; }
 .pp-benefits-field__row > .ant-btn { flex: none; width: var(--pp-touch); }
-.pp-benefits-field__tick { flex: none; color: var(--pp-success); font-size: 16px; }
+.pp-benefits-field__tick { flex: none; color: var(--pp-success); font-size: 14px; }
 .pp-benefits-field__add { align-self: flex-start; }
 .pp-benefits-field__suggest { display: flex; flex-direction: column; gap: 8px; }
-.pp-benefits-field__suggest-label { font-size: 13px; color: var(--pp-text-secondary); }
+.pp-benefits-field__suggest-label { font-size: 12px; color: var(--pp-text-secondary); }
 .pp-benefits-field__chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .pp-chip-button {
   display: inline-flex;
@@ -23,12 +23,12 @@ fieldset.pp-benefits-field { margin: 0; padding: 0; border: 0; min-width: 0; }
   background: var(--pp-surface);
   color: var(--pp-text);
   font: inherit;
-  font-size: 14px;
+  font-size: 13px;
   text-align: start;
   cursor: pointer;
   transition: border-color var(--pp-dur-fast) var(--pp-ease-out), background-color var(--pp-dur-fast) var(--pp-ease-out);
 }
-.pp-chip-button > .anticon { color: var(--pp-primary); font-size: 12px; }
+.pp-chip-button > .anticon { color: var(--pp-primary); font-size: 11px; }
 @media (pointer: coarse) {
   .pp-chip-button { min-height: var(--pp-touch); }
 }
@@ -37,9 +37,9 @@ fieldset.pp-benefits-field { margin: 0; padding: 0; border: 0; min-width: 0; }
 }
 
 .pp-benefits { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.pp-benefits > li { display: flex; align-items: flex-start; gap: 8px; min-width: 0; font-size: 14px; line-height: 20px; overflow-wrap: anywhere; }
+.pp-benefits > li { display: flex; align-items: flex-start; gap: 8px; min-width: 0; font-size: 13px; line-height: 18px; overflow-wrap: anywhere; }
 .pp-benefits > li > .anticon { flex: none; margin-top: 3px; color: var(--pp-success); }
-.pp-plan-description { margin: 0; color: var(--pp-text-secondary); font-size: 14px; line-height: 20px; overflow-wrap: anywhere; }
+.pp-plan-description { margin: 0; color: var(--pp-text-secondary); font-size: 13px; line-height: 18px; overflow-wrap: anywhere; }
 
 /* Plan features (D48) */
 .pp-feature-list__missing { color: var(--pp-text-tertiary); }
@@ -47,11 +47,11 @@ fieldset.pp-benefits-field { margin: 0; padding: 0; border: 0; min-width: 0; }
 .pp-feature-picker { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
 @media (min-width: 576px) { .pp-feature-picker { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .pp-feature-picker .ant-checkbox-wrapper { min-height: var(--pp-touch); align-items: center; margin: 0; }
-.pp-feature-picker__desc { display: block; font-size: 12px; line-height: 16px; color: var(--pp-text-secondary); }
+.pp-feature-picker__desc { display: block; font-size: 11px; line-height: 14px; color: var(--pp-text-secondary); }
 
 /* Upgrade card shown instead of a screen the plan does not include */
 .pp-upgrade { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 40px 20px; text-align: center; border: 1px dashed var(--pp-border-strong); border-radius: var(--pp-radius-lg); background: var(--pp-surface); animation: pp-rise var(--pp-dur-enter) var(--pp-ease-out) both; }
-.pp-upgrade__icon { width: 64px; height: 64px; display: grid; place-items: center; border-radius: 50%; background: var(--pp-gradient-brand); color: #FFFFFF; font-size: 26px; box-shadow: 0 8px 20px rgba(67, 56, 202, 0.28); }
-.pp-upgrade__title { margin: 8px 0 0; font-size: 20px; line-height: 26px; }
+.pp-upgrade__icon { width: 64px; height: 64px; display: grid; place-items: center; border-radius: 50%; background: var(--pp-gradient-brand); color: #FFFFFF; font-size: 22px; box-shadow: 0 8px 20px rgba(67, 56, 202, 0.28); }
+.pp-upgrade__title { margin: 8px 0 0; font-size: 17px; line-height: 22px; }
 .pp-upgrade__body { margin: 0; max-width: 44ch; color: var(--pp-text-secondary); }
-.pp-upgrade__note { margin: 4px 0 0; max-width: 44ch; font-size: 14px; font-weight: 600; color: var(--pp-primary); }
+.pp-upgrade__note { margin: 4px 0 0; max-width: 44ch; font-size: 13px; font-weight: 600; color: var(--pp-primary); }
