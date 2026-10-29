@@ -40,7 +40,7 @@ public class MeHealthController {
 
     @GetMapping("/logs/daily")
     @PreAuthorize("hasRole('MEMBER')")
-    @Operation(summary = "My day", description = "Steps, sleep, water, workouts and estimated calories of a date (today by default).")
+    @Operation(summary = "My day", description = "Steps, sleep, water, mood (D88), workouts and estimated calories of a date (today by default).")
     public ApiResponse<DayLogDto> day(@RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
         return ApiResponse.success(memberHealthService.day(date != null ? date : memberToday()));
     }
@@ -48,7 +48,7 @@ public class MeHealthController {
     @PutMapping("/logs/daily/{date}")
     @PreAuthorize("hasRole('MEMBER')")
     @Operation(summary = "Save my day",
-            description = "Upsert of steps, sleep and water; null clears a value. Only the last 7 days (D18); needs health-data "
+            description = "Upsert of steps, sleep, water and mood (1-5, D88); null or omitted clears a value. Only the last 7 days (D18); needs health-data "
                     + "consent (422 CONSENT_REQUIRED). Recalculates the day's calories.")
     public ApiResponse<DayLogDto> saveDay(@PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
                                           @Valid @RequestBody DailyLogRequest request) {

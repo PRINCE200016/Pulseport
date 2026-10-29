@@ -54,8 +54,12 @@ public class CurrentMember {
     }
 
     public LocalDate today(User member) {
-        String zone = gymRepository.findById(member.getGymId()).map(Gym::getTimezone).orElse("Asia/Kolkata");
-        return LocalDate.now(clock.withZone(ZoneId.of(zone)));
+        return LocalDate.now(clock.withZone(zone(member)));
+    }
+
+    /** The member's gym timezone (Asia/Kolkata when the gym has none). */
+    public ZoneId zone(User member) {
+        return ZoneId.of(gymRepository.findById(member.getGymId()).map(Gym::getTimezone).orElse("Asia/Kolkata"));
     }
 
     /** D17: logging health data needs the member's consent. */

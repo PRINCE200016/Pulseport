@@ -201,6 +201,10 @@
       "description": "Authentication and session management endpoints"
     },
     {
+      "name": "Member - game",
+      "description": "The member's level, XP, streak and stats (member app v3)"
+    },
+    {
       "name": "Owner - reports",
       "description": "Excel and PDF report downloads for the Gym Owner (spec 9.6)"
     },
@@ -2738,7 +2742,7 @@
           "Member - health"
         ],
         "summary": "Save my day",
-        "description": "Upsert of steps, sleep and water; null clears a value. Only the last 7 days (D18); needs health-data consent (422 CONSENT_REQUIRED). Recalculates the day's calories.",
+        "description": "Upsert of steps, sleep, water and mood (1-5, D88); null or omitted clears a value. Only the last 7 days (D18); needs health-data consent (422 CONSENT_REQUIRED). Recalculates the day's calories.",
         "operationId": "saveDay",
         "parameters": [
           {
@@ -13923,6 +13927,63 @@
         ]
       }
     },
+    "/api/v1/me/plans/workout/completion": {
+      "get": {
+        "tags": [
+          "Workout and diet plans"
+        ],
+        "summary": "My workout plan completion",
+        "description": "D89: the same numbers staff see (D78): ticked days out of plan days in the last 7 and 30 days, and the ticked dates, newest first. Without WORKOUT_PLANS: hasPlan false and zeros.",
+        "operationId": "myCompletion",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseWorkoutCompletionDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/api/v1/me/memberships/{id}/receipt": {
       "get": {
         "tags": [
@@ -14065,7 +14126,7 @@
           "Member - health"
         ],
         "summary": "My day",
-        "description": "Steps, sleep, water, workouts and estimated calories of a date (today by default).",
+        "description": "Steps, sleep, water, mood (D88), workouts and estimated calories of a date (today by default).",
         "operationId": "day",
         "parameters": [
           {
@@ -14142,6 +14203,63 @@
               "*/*": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiResponseHomeDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/me/game": {
+      "get": {
+        "tags": [
+          "Member - game"
+        ],
+        "summary": "My level and stats",
+        "description": "D87: XP from existing data, per day: visit +50, plan workout ticked +40, steps goal +30, water goal +20, sleep logged +10, weight logged +10, mood logged +5. Level n starts at 50·n·(n−1) XP. weekXp (Monday start) and todayXp in the gym timezone; streakDays = consecutive days with XP ending today or yesterday. stats 0-100 over the last 30 days: strength = plan workouts ticked / planned, stamina / recovery / hydration = average steps / sleep / water of logged days against the goal, consistency = visit days × 5.",
+        "operationId": "game",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseMemberGameDto"
                 }
               }
             }
@@ -17709,7 +17827,7 @@
           },
           "metValue": {
             "type": "number",
-            "maximum": 25,
+            "maximum": 25.0,
             "minimum": 0.1
           },
           "active": {
@@ -17782,7 +17900,7 @@
           },
           "price": {
             "type": "number",
-            "minimum": 0
+            "minimum": 0.0
           },
           "maxBranches": {
             "type": "integer",
@@ -18186,7 +18304,7 @@
           },
           "monthlySalary": {
             "type": "number",
-            "minimum": 0
+            "minimum": 0.0
           },
           "weeklyOff": {
             "type": "integer",
@@ -18371,7 +18489,7 @@
           },
           "price": {
             "type": "number",
-            "minimum": 0
+            "minimum": 0.0
           },
           "active": {
             "type": "boolean"
@@ -18500,7 +18618,7 @@
           },
           "price": {
             "type": "number",
-            "minimum": 0
+            "minimum": 0.0
           },
           "description": {
             "type": "string",
@@ -19628,8 +19746,8 @@
           },
           "heightCm": {
             "type": "number",
-            "maximum": 260,
-            "minimum": 50
+            "maximum": 260.0,
+            "minimum": 50.0
           },
           "fitnessGoal": {
             "type": "string",
@@ -19716,6 +19834,12 @@
             "format": "int32",
             "maximum": 30,
             "minimum": 0
+          },
+          "mood": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 5,
+            "minimum": 1
           }
         }
       },
@@ -19810,6 +19934,10 @@
             "format": "int32"
           },
           "activeCalories": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "mood": {
             "type": "integer",
             "format": "int32"
           }
@@ -21838,7 +21966,7 @@
           },
           "amountPaid": {
             "type": "number",
-            "minimum": 0
+            "minimum": 0.0
           },
           "paymentNote": {
             "type": "string",
@@ -21925,7 +22053,7 @@
           },
           "price": {
             "type": "number",
-            "minimum": 0
+            "minimum": 0.0
           },
           "description": {
             "type": "string",
@@ -22127,8 +22255,8 @@
           },
           "weightKg": {
             "type": "number",
-            "maximum": 300,
-            "minimum": 20
+            "maximum": 300.0,
+            "minimum": 20.0
           }
         },
         "required": [
@@ -22256,8 +22384,8 @@
           },
           "weightKg": {
             "type": "number",
-            "maximum": 300,
-            "minimum": 20
+            "maximum": 300.0,
+            "minimum": 20.0
           },
           "exercises": {
             "type": "array",
@@ -22967,7 +23095,7 @@
           },
           "amount": {
             "type": "number",
-            "minimum": 0
+            "minimum": 0.0
           },
           "notes": {
             "type": "string",
@@ -23081,7 +23209,7 @@
           },
           "amount": {
             "type": "number",
-            "minimum": 0
+            "minimum": 0.0
           }
         },
         "required": [
@@ -23325,7 +23453,7 @@
         "properties": {
           "amount": {
             "type": "number",
-            "minimum": 0
+            "minimum": 0.0
           },
           "notes": {
             "type": "string",
@@ -24485,7 +24613,7 @@
           },
           "amountPaid": {
             "type": "number",
-            "minimum": 0
+            "minimum": 0.0
           },
           "paymentNote": {
             "type": "string",
@@ -24925,7 +25053,7 @@
           },
           "amount": {
             "type": "number",
-            "minimum": 0
+            "minimum": 0.0
           },
           "notes": {
             "type": "string",
@@ -27565,6 +27693,63 @@
           }
         }
       },
+      "ApiResponseWorkoutCompletionDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "#/components/schemas/WorkoutCompletionDto"
+          },
+          "message": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "fieldErrors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldErrorItem"
+            }
+          },
+          "requestId": {
+            "type": "string"
+          }
+        }
+      },
+      "WorkoutCompletionDto": {
+        "type": "object",
+        "properties": {
+          "hasPlan": {
+            "type": "boolean"
+          },
+          "done7": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "planned7": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "done30": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "planned30": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "doneDates": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        }
+      },
       "ApiResponseMyMembershipDto": {
         "type": "object",
         "properties": {
@@ -27813,6 +27998,93 @@
           },
           "requestId": {
             "type": "string"
+          }
+        }
+      },
+      "ApiResponseMemberGameDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "#/components/schemas/MemberGameDto"
+          },
+          "message": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "fieldErrors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldErrorItem"
+            }
+          },
+          "requestId": {
+            "type": "string"
+          }
+        }
+      },
+      "MemberGameDto": {
+        "type": "object",
+        "properties": {
+          "level": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "xp": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "levelStartXp": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "nextLevelXp": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "weekXp": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "todayXp": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "streakDays": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "stats": {
+            "$ref": "#/components/schemas/MemberGameStats"
+          }
+        }
+      },
+      "MemberGameStats": {
+        "type": "object",
+        "properties": {
+          "strength": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "stamina": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "consistency": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "recovery": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "hydration": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -29056,63 +29328,6 @@
           "totalPages": {
             "type": "integer",
             "format": "int32"
-          }
-        }
-      },
-      "ApiResponseWorkoutCompletionDto": {
-        "type": "object",
-        "properties": {
-          "success": {
-            "type": "boolean"
-          },
-          "data": {
-            "$ref": "#/components/schemas/WorkoutCompletionDto"
-          },
-          "message": {
-            "type": "string"
-          },
-          "errorCode": {
-            "type": "string"
-          },
-          "fieldErrors": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/FieldErrorItem"
-            }
-          },
-          "requestId": {
-            "type": "string"
-          }
-        }
-      },
-      "WorkoutCompletionDto": {
-        "type": "object",
-        "properties": {
-          "hasPlan": {
-            "type": "boolean"
-          },
-          "done7": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "planned7": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "done30": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "planned30": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "doneDates": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "format": "date"
-            }
           }
         }
       },

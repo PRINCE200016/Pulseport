@@ -161,6 +161,32 @@ class MemberSelfServiceIntegrationTest extends IntegrationTestSupport {
     }
 
     @Test
+    @DisplayName("D88: mood 1-5 is saved and returned; out of range is refused; omitting it clears it like the other values")
+    void mood() throws Exception {
+        consent(token);
+        saveDay(token, TODAY, "{\"steps\": 4000, \"mood\": 4}")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.mood").value(4))
+                .andExpect(jsonPath("$.data.steps").value(4000));
+        mockMvc.perform(get("/api/v1/me/logs/daily").header("Authorization", bearer(token)))
+                .andExpect(jsonPath("$.data.mood").value(4));
+        saveDay(token, TODAY, "{\"mood\": 6}")
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.fieldErrors[0].field").value("mood"));
+        saveDay(token, TODAY, "{\"mood\": 0}")
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.fieldErrors[0].field").value("mood"));
+        mockMvc.perform(get("/api/v1/me/logs/daily").header("Authorization", bearer(token)))
+                .andExpect(jsonPath("$.data.mood").value(4));
+        // A client without mood (older app) keeps working; the day is replaced, so mood is cleared like steps would be
+        saveDay(token, TODAY, "{\"steps\": 5000}")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.steps").value(5000))
+                .andExpect(jsonPath("$.data.mood").doesNotExist());
+        // Another member does not see it
+        mockMvc.perform(get("/api/v1/me/logs/daily").header("Authorization", bearer(accessTokenFor(fx.gymA().branch1().members().get(1)))))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.mood").doesNotExist());
+    }
+
+    @Test
     @DisplayName("workouts: update and delete recalculate; another member's workout is 404; inactive types are refused")
     void workouts() throws Exception {
         consent(token);

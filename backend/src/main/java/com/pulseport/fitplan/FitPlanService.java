@@ -158,7 +158,29 @@ public class FitPlanService {
     public CompletionDto completion(Long memberId) {
         User member = scopedMembers.require(memberId);
         requireFeature(member.getGymId());
-        LocalDate today = membershipService.today();
+        return completionOf(memberId, membershipService.today());
+    }
+
+    /**
+     * The member's own workout plan completion (D89), the same numbers staff see. Without WORKOUT_PLANS
+     * on the gym's plan it is empty (hasPlan false, zeros), like GET /me/plans.
+     */
+    @Transactional(readOnly = true)
+    public CompletionDto myCompletion() {
+        User member = currentMember.user();
+        return myCompletion(member, currentMember.today(member));
+    }
+
+    /** {@link #myCompletion()} for a member already loaded, with today in the gym timezone. */
+    @Transactional(readOnly = true)
+    public CompletionDto myCompletion(User member, LocalDate today) {
+        if (!planFeatureGuard.has(member.getGymId(), PlanFeature.WORKOUT_PLANS)) {
+            return new CompletionDto(false, 0, 0, 0, 0, List.of());
+        }
+        return completionOf(member.getId(), today);
+    }
+
+    private CompletionDto completionOf(Long memberId, LocalDate today) {
         MemberPlan plan = memberPlanRepository.findByMemberIdAndKindAndActiveTrue(memberId, PlanTemplate.Kind.WORKOUT).orElse(null);
         List<LocalDate> done = completionRepository.findByMemberIdAndDoneDateBetweenOrderByDoneDateDesc(memberId, today.minusDays(29), today)
                 .stream().map(WorkoutCompletion::getDoneDate).toList();
