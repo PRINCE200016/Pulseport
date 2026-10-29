@@ -158,7 +158,7 @@ describe('Buddy log proposal', () => {
   it('blocks saving out-of-range values, then saves through the normal log endpoints', async () => {
     const user = userEvent.setup();
     const date = '2026-10-12';
-    const day = { date, steps: 3000, sleepStart: null, sleepEnd: null, sleepMinutes: 420, waterGlasses: 4, workouts: [], editable: true };
+    const day = { date, steps: 3000, sleepStart: null, sleepEnd: null, sleepMinutes: 420, waterGlasses: 4, mood: 4, workouts: [], editable: true };
     const adapter = useServer((config) => {
       if (config.url === '/me/buddy/usage') return ok(usage);
       if (config.url === '/me/buddy/messages') return page([]);
@@ -197,7 +197,7 @@ describe('Buddy log proposal', () => {
 
     expect(await screen.findByText('Saved to your log')).toBeInTheDocument();
     // Merged with the day: the PUT replaces steps, sleep and water, so sleep and water are kept
-    expect(JSON.parse(calls(adapter, 'put', `/me/logs/daily/${date}`)[0]!.data as string)).toEqual({ steps: 7000, sleepMinutes: 420, waterGlasses: 4 });
+    expect(JSON.parse(calls(adapter, 'put', `/me/logs/daily/${date}`)[0]!.data as string)).toEqual({ steps: 7000, sleepMinutes: 420, waterGlasses: 4, mood: 4 });
     expect(JSON.parse(calls(adapter, 'post', '/me/workouts')[0]!.data as string)).toEqual({ date, workoutTypeId: 3, durationMinutes: 45 });
   });
 

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { isAppUi } from '../../memberApp/game';
 import { Link, useNavigate } from 'react-router-dom';
 import { Button } from 'antd';
 import {
@@ -95,6 +96,8 @@ export const MeHubPage = () => {
         />
         <Row to="/app/me/settings" icon={<SettingOutlined />} label={t('member.me.settings')} />
         <Row to="/app/setup" icon={<ControlOutlined />} label={t('member.setup.hubRow')} />
+        {/* The first-use guide belongs to the classic Home; the Android app (v3) has its own Today */}
+        {!isAppUi() && (
         <li>
           <button type="button" className="pp-hub-row pp-pressable" onClick={() => {
               navigate('/app');
@@ -108,6 +111,7 @@ export const MeHubPage = () => {
             </span>
           </button>
         </li>
+        )}
         <Row to="/app/me/password" icon={<KeyOutlined />} label={t('account.changePassword')} />
         <Row
           to="/app/me/data"

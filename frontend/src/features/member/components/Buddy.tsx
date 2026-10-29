@@ -176,6 +176,8 @@ export const ProposalCard = ({ proposal }: { proposal: BuddyLogProposal }) => {
           steps: v.steps ?? day.steps ?? null,
           ...(v.sleepHours !== null ? { sleepMinutes: Math.round(v.sleepHours * 60) } : keepSleep),
           waterGlasses: v.water ?? day.waterGlasses ?? null,
+          // The PUT replaces the whole day: keep the mood logged in the app (D88)
+          mood: day.mood ?? null,
         });
         done.current.day = true;
         reaction = saved.buddyReaction;

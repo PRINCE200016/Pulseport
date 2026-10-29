@@ -157,7 +157,7 @@ describe('Log', () => {
     await waitFor(() => expect(adapter.mock.calls.some(([c]) => c.method === 'put')).toBe(true));
     const put = adapter.mock.calls.find(([c]) => c.method === 'put')![0];
     expect(put.url).toBe(`/me/logs/daily/${date}`);
-    expect(JSON.parse(put.data as string)).toEqual({ steps: 8000, sleepStart: null, sleepEnd: null, waterGlasses: 3 });
+    expect(JSON.parse(put.data as string)).toEqual({ steps: 8000, sleepStart: null, sleepEnd: null, waterGlasses: 3, mood: null });
   });
 
   it('marks phone values and shows heart rate and active calories; the mark goes once the value is changed (M7.12)', async () => {

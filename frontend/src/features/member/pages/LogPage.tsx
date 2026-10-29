@@ -36,6 +36,8 @@ interface Draft {
   sleptAt: string;
   wokeAt: string;
   water: number;
+  /** Logged in the Android app (D88); kept as it is, since the PUT replaces the whole day. */
+  mood: number | null;
 }
 
 const draftFrom = (day?: DayLogDto): Draft => ({
@@ -43,15 +45,17 @@ const draftFrom = (day?: DayLogDto): Draft => ({
   sleptAt: toClock(day?.sleepStart),
   wokeAt: toClock(day?.sleepEnd),
   water: day?.waterGlasses ?? 0,
+  mood: day?.mood ?? null,
 });
 
 const same = (a: Draft, b: Draft) => a.steps === b.steps && a.sleptAt === b.sleptAt && a.wokeAt === b.wokeAt && a.water === b.water;
 
-/** PUT body: replaces steps, sleep and water; null clears a value (13.2.8). */
+/** PUT body: replaces steps, sleep, water and mood; null clears a value (13.2.8, D88). */
 export const toDailyLogBody = (date: string, draft: Draft) => ({
   steps: draft.steps,
   ...(draft.sleptAt && draft.wokeAt ? sleepRange(date, draft.sleptAt, draft.wokeAt) : { sleepStart: null, sleepEnd: null }),
   waterGlasses: draft.water,
+  mood: draft.mood,
 });
 
 const LogSection = ({ id, title, children }: { id: string; title: string; children: ReactNode }) => (
