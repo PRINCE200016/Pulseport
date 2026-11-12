@@ -2,10 +2,15 @@ package com.pulseport.health;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.BatchSize;
 import org.hibernate.annotations.Filter;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
 /** A workout of a member on a day; calories are calculated and stored at save time (spec 8.4). */
 @Entity
@@ -58,4 +63,25 @@ public class WorkoutLog {
 
     @Column(name = "updated_at")
     private Instant updatedAt;
+
+    /** How hard the session felt, 1 (easy) to 5 (all out), or null (D91). */
+    @Column(name = "effort")
+    private Short effort;
+
+    /** The body parts trained: the ones picked plus the parts of the exercises (D91). */
+    @ElementCollection
+    @CollectionTable(name = "workout_log_body_parts", joinColumns = @JoinColumn(name = "workout_log_id"))
+    @Enumerated(EnumType.STRING)
+    @Column(name = "body_part", nullable = false, length = 12)
+    @BatchSize(size = 50)
+    @Builder.Default
+    private Set<BodyPart> bodyParts = new HashSet<>();
+
+    /** The exercises done, in order (D91). */
+    @ElementCollection
+    @CollectionTable(name = "workout_log_exercises", joinColumns = @JoinColumn(name = "workout_log_id"))
+    @OrderColumn(name = "position")
+    @BatchSize(size = 50)
+    @Builder.Default
+    private List<LoggedExercise> exercises = new ArrayList<>();
 }

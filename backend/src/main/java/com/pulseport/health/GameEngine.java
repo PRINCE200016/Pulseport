@@ -14,8 +14,9 @@ import java.util.Set;
 
 /**
  * XP, level, streak and stats of the member game (D87), derived from existing data only. No database
- * access. Per day: a visit +50, the plan workout ticked done +40 (D78), steps goal hit +30, water goal
- * hit +20, sleep logged +10, weight logged +10, mood logged +5. Goals are the member's current goals.
+ * access. Per day: a visit +50, the plan workout ticked done or a workout logged +40 (once a day; D78,
+ * D91), steps goal hit +30, water goal hit +20, sleep logged +10, weight logged +10, mood logged +5.
+ * Goals are the member's current goals.
  */
 public final class GameEngine {
 
@@ -40,7 +41,7 @@ public final class GameEngine {
     /**
      * @param days          logged days (any order); days after today are ignored
      * @param visitDays     days with a visit, in the gym timezone
-     * @param workoutDays   days the plan workout was ticked done
+     * @param workoutDays   days the plan workout was ticked done or a workout was logged (repeats count once)
      * @param weightDays    days a weight was logged
      * @param strength      the strength stat (from the plan completion), already 0-100
      */

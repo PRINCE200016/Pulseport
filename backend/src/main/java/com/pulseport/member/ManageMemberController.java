@@ -8,7 +8,9 @@ import com.pulseport.member.dto.MemberListItemDto;
 import com.pulseport.member.dto.MemberStatusRequest;
 import com.pulseport.member.dto.UpdateMemberRequest;
 import com.pulseport.health.StaffHealthService;
+import com.pulseport.health.WorkoutInsightService;
 import com.pulseport.health.dto.MemberHealthDto;
+import com.pulseport.health.dto.WorkoutInsightDtos.BalanceDto;
 import com.pulseport.membership.MembershipRenewalService;
 import com.pulseport.membership.MembershipService;
 import com.pulseport.membership.MembershipState;
@@ -50,6 +52,7 @@ public class ManageMemberController {
     private final MembershipService membershipService;
     private final MembershipRenewalService membershipRenewalService;
     private final StaffHealthService staffHealthService;
+    private final WorkoutInsightService workoutInsightService;
 
     @GetMapping
     @PreAuthorize("hasAnyRole('GYM_OWNER', 'BRANCH_ADMIN')")
@@ -114,6 +117,15 @@ public class ManageMemberController {
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
         return ApiResponse.success(staffHealthService.health(id, from, to));
+    }
+
+    @GetMapping("/{id}/workouts/balance")
+    @PreAuthorize("hasAnyRole('GYM_OWNER', 'BRANCH_ADMIN')")
+    @Operation(summary = "Member's body-part balance",
+            description = "The member's balance over the last 7 or 30 days (default 30), as the member sees it (D92). Scope is the "
+                    + "member's current branch (D5); out of scope is 404.")
+    public ApiResponse<BalanceDto> workoutBalance(@PathVariable Long id, @RequestParam(required = false) Integer days) {
+        return ApiResponse.success(workoutInsightService.memberBalance(id, days));
     }
 
     @GetMapping("/{id}/memberships")

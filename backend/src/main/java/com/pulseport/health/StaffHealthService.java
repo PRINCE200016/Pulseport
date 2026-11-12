@@ -41,6 +41,7 @@ public class StaffHealthService {
     private final WorkoutLogRepository workoutRepository;
     private final WeightLogRepository weightRepository;
     private final WorkoutTypeRepository workoutTypeRepository;
+    private final ExerciseCatalog exerciseCatalog;
 
     @Transactional(readOnly = true)
     public MemberHealthDto health(Long memberId, LocalDate from, LocalDate to) {
@@ -66,7 +67,7 @@ public class StaffHealthService {
                 points.stream().map(p -> new MemberHealthDto.DayPoint(p.date(), p.logged(), p.steps(), p.waterGlasses(),
                         p.caloriesBurned(), p.workoutMinutes())).toList(),
                 averages,
-                recent.stream().map(w -> MemberHealthService.workoutDto(w, types.get(w.getWorkoutTypeId()))).toList(),
+                recent.stream().map(w -> MemberHealthService.workoutDto(w, types.get(w.getWorkoutTypeId()), exerciseCatalog.all())).toList(),
                 weightRepository.findByMemberIdAndLogDateBetweenOrderByLogDateAsc(memberId, start, end).stream()
                         .map(w -> new WeightDto(w.getLogDate(), w.getWeightKg())).toList());
     }

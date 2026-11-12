@@ -7,6 +7,9 @@ import com.pulseport.health.dto.ProgressDto;
 import com.pulseport.health.dto.WeightDto;
 import com.pulseport.health.dto.WeightRequest;
 import com.pulseport.health.dto.WorkoutDto;
+import com.pulseport.health.dto.WorkoutInsightDtos.BalanceDto;
+import com.pulseport.health.dto.WorkoutInsightDtos.ExerciseDto;
+import com.pulseport.health.dto.WorkoutInsightDtos.SuggestDto;
 import com.pulseport.health.dto.WorkoutRequest;
 import com.pulseport.health.dto.WorkoutUpdateRequest;
 import io.swagger.v3.oas.annotations.Operation;
@@ -37,6 +40,7 @@ import java.util.List;
 public class MeHealthController {
 
     private final MemberHealthService memberHealthService;
+    private final WorkoutInsightService workoutInsightService;
 
     @GetMapping("/logs/daily")
     @PreAuthorize("hasRole('MEMBER')")
@@ -58,14 +62,49 @@ public class MeHealthController {
     @PostMapping("/workouts")
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("hasRole('MEMBER')")
-    @Operation(summary = "Add a workout", description = "Calories are calculated from the MET value and the weight on that day.")
+    @Operation(summary = "Add a workout",
+            description = "Calories are calculated from the MET value and the weight on that day. D91 quick log: a date in the "
+                    + "last 7 days; workoutTypeId may be left out (cardio-only sessions count as cardio machines, flexibility-only "
+                    + "as yoga, others as general weight training); optional bodyParts, effort 1-5 and catalogue exercises with "
+                    + "optional sets, reps and weight (the stored parts add each exercise's main part); planDone=true also ticks "
+                    + "that day's plan workout when there is one. Several sessions a day are fine.")
     public ApiResponse<WorkoutDto> addWorkout(@Valid @RequestBody WorkoutRequest request) {
         return ApiResponse.success(memberHealthService.addWorkout(request), "Workout added");
     }
 
+    @GetMapping("/exercises")
+    @PreAuthorize("hasRole('MEMBER')")
+    @Operation(summary = "Exercises to choose from", description = "The active exercise catalogue (D91) with English and Hindi names, by "
+            + "name; bodyPart narrows to exercises training that part (main or second part).")
+    public ApiResponse<List<ExerciseDto>> exercises(@RequestParam(required = false) BodyPart bodyPart) {
+        return ApiResponse.success(workoutInsightService.exercises(bodyPart));
+    }
+
+    @GetMapping("/workouts/suggest")
+    @PreAuthorize("hasRole('MEMBER')")
+    @Operation(summary = "Prefill for the quick log",
+            description = "For date (default today, not in the future): the session already logged that day, the minutes of that "
+                    + "day's visit (punch-in to punch-out, rounded to 5), body parts from the plan day or else the same weekday a "
+                    + "week before, the plan day's exercises matched to the catalogue and their last logged sets, reps and weight "
+                    + "(D91).")
+    public ApiResponse<SuggestDto> suggest(@RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
+        return ApiResponse.success(workoutInsightService.suggest(date));
+    }
+
+    @GetMapping("/workouts/balance")
+    @PreAuthorize("hasRole('MEMBER')")
+    @Operation(summary = "Body-part balance",
+            description = "Sessions and minutes per body part over the last 7 or 30 days (default 30), the parts missed and one to "
+                    + "focus on (D92). Synced phone workouts have no parts and are left out. Below 3 sessions with parts, missed "
+                    + "and focus are null (minSessionsMet false).")
+    public ApiResponse<BalanceDto> balance(@RequestParam(required = false) Integer days) {
+        return ApiResponse.success(workoutInsightService.myBalance(days));
+    }
+
     @PutMapping("/workouts/{id}")
     @PreAuthorize("hasRole('MEMBER')")
-    @Operation(summary = "Change a workout", description = "Type and duration; the date stays. 404 for another member's workout.")
+    @Operation(summary = "Change a workout", description = "Duration, and optionally type, body parts, effort and exercises (D91: left "
+            + "out keeps them, an empty list clears them); the date stays. 404 for another member's workout.")
     public ApiResponse<WorkoutDto> updateWorkout(@PathVariable Long id, @Valid @RequestBody WorkoutUpdateRequest request) {
         return ApiResponse.success(memberHealthService.updateWorkout(id, request), "Workout updated");
     }

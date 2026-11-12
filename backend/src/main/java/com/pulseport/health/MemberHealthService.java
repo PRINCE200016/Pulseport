@@ -7,6 +7,8 @@ import com.pulseport.common.BusinessException;
 import com.pulseport.common.ErrorCode;
 import com.pulseport.health.dto.DailyLogRequest;
 import com.pulseport.health.dto.DayLogDto;
+import com.pulseport.health.dto.ExerciseLogRequest;
+import com.pulseport.fitplan.FitPlanService;
 import com.pulseport.health.dto.ProgressDto;
 import com.pulseport.health.dto.WeightDto;
 import com.pulseport.health.dto.WeightRequest;
@@ -25,9 +27,13 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.EnumSet;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -58,7 +64,14 @@ public class MemberHealthService {
     private final CalorieEngine calorieEngine;
     private final StreakEngine streakEngine;
     private final BuddyMessageService buddyMessages;
+    private final ExerciseCatalog exerciseCatalog;
+    private final FitPlanService fitPlanService;
     private final Clock clock;
+
+    /** Workout types used for calories when a session has no type (D91); names as seeded in V6. */
+    static final String STRENGTH_TYPE = "Weight training (general)";
+    static final String CARDIO_TYPE = "Cardio machines (elliptical)";
+    static final String FLEXIBILITY_TYPE = "Yoga";
 
     /** Today in the member's gym timezone. */
     @Transactional(readOnly = true)
@@ -106,17 +119,24 @@ public class MemberHealthService {
     public WorkoutDto addWorkout(WorkoutRequest request) {
         User member = currentMember.user();
         LocalDate today = requireWritable(member, request.date());
-        WorkoutType type = activeType(request.workoutTypeId());
+        List<LoggedExercise> exercises = exercises(request.exercises());
+        Set<BodyPart> parts = parts(request.bodyParts(), exercises);
+        WorkoutType type = request.workoutTypeId() != null ? activeType(request.workoutTypeId()) : defaultType(parts);
         BuddyMessageService.Before before = buddyMessages.before(member.getId(), request.date());
         WorkoutLog workout = workoutRepository.save(WorkoutLog.builder()
                 .gymId(member.getGymId()).branchId(member.getBranchId()).memberId(member.getId())
                 .logDate(request.date()).workoutTypeId(type.getId()).durationMinutes(request.durationMinutes().shortValue())
                 .caloriesBurned(CalorieEngine.workoutCalories(type.getMetValue(), calorieEngine.weightOn(member.getId(), request.date()),
                         request.durationMinutes()))
+                .effort(request.effort() == null ? null : request.effort().shortValue())
+                .bodyParts(parts).exercises(exercises)
                 .source(LogSource.MANUAL).createdAt(Instant.now(clock)).build());
+        if (Boolean.TRUE.equals(request.planDone())) {
+            fitPlanService.tickDone(member, request.date());
+        }
         recalculate(member, request.date());
         streakEngine.refresh(member, today);
-        return workoutDto(workout, type).withBuddyReaction(buddyMessages.afterLog(member, request.date(), before));
+        return workoutDto(workout, type, exerciseCatalog.all()).withBuddyReaction(buddyMessages.afterLog(member, request.date(), before));
     }
 
     @Transactional
@@ -124,7 +144,20 @@ public class MemberHealthService {
         User member = currentMember.user();
         WorkoutLog workout = ownWorkout(member, id);
         requireWritable(member, workout.getLogDate());
-        WorkoutType type = activeType(request.workoutTypeId());
+        if (request.exercises() != null) {
+            workout.getExercises().clear();
+            workout.getExercises().addAll(exercises(request.exercises()));
+        }
+        if (request.bodyParts() != null || request.exercises() != null) {
+            Set<BodyPart> parts = parts(request.bodyParts() != null ? request.bodyParts() : workout.getBodyParts(), workout.getExercises());
+            workout.getBodyParts().clear();
+            workout.getBodyParts().addAll(parts);
+        }
+        if (request.effort() != null) {
+            workout.setEffort(request.effort().shortValue());
+        }
+        WorkoutType type = request.workoutTypeId() != null ? activeType(request.workoutTypeId())
+                : workoutTypeRepository.findById(workout.getWorkoutTypeId()).orElseGet(() -> defaultType(workout.getBodyParts()));
         workout.setWorkoutTypeId(type.getId());
         workout.setDurationMinutes(request.durationMinutes().shortValue());
         workout.setCaloriesBurned(CalorieEngine.workoutCalories(type.getMetValue(),
@@ -132,7 +165,7 @@ public class MemberHealthService {
         workout.setUpdatedAt(Instant.now(clock));
         workoutRepository.save(workout);
         recalculate(member, workout.getLogDate());
-        return workoutDto(workout, type);
+        return workoutDto(workout, type, exerciseCatalog.all());
     }
 
     @Transactional
@@ -226,7 +259,7 @@ public class MemberHealthService {
                 log == null ? null : log.getSleepEnd(), log == null ? null : log.getSleepMinutes(),
                 log == null || log.getWaterGlasses() == null ? null : log.getWaterGlasses().intValue(),
                 stepCalories, workoutCalories, log == null ? workoutCalories : log.getTotalCaloriesBurned(), weight,
-                workouts.stream().map(w -> workoutDto(w, types.get(w.getWorkoutTypeId()))).toList(), editable, null,
+                workouts.stream().map(w -> workoutDto(w, types.get(w.getWorkoutTypeId()), exerciseCatalog.all())).toList(), editable, null,
                 log != null && log.getStepsSource() == LogSource.MOBILE_APP, log != null && log.getSleepSource() == LogSource.MOBILE_APP,
                 log == null || log.getRestingHeartRate() == null ? null : log.getRestingHeartRate().intValue(),
                 log == null ? null : log.getActiveCalories(), log == null || log.getMood() == null ? null : log.getMood().intValue());
@@ -287,9 +320,50 @@ public class MemberHealthService {
         return workoutTypeRepository.findAllById(ids).stream().collect(Collectors.toMap(WorkoutType::getId, Function.identity()));
     }
 
-    static WorkoutDto workoutDto(WorkoutLog w, WorkoutType type) {
+    /** Catalogue exercises for a session (D91): active ones only; an unknown id is a field error. */
+    private List<LoggedExercise> exercises(List<ExerciseLogRequest> requested) {
+        if (requested == null) return new ArrayList<>();
+        Map<Long, Exercise> catalog = exerciseCatalog.all();
+        List<LoggedExercise> out = new ArrayList<>();
+        for (ExerciseLogRequest r : requested) {
+            Exercise e = catalog.get(r.exerciseId());
+            if (e == null || !Boolean.TRUE.equals(e.getActive())) throw fieldError("exercises", "Choose exercises from the list");
+            out.add(new LoggedExercise(e.getId(), r.sets() == null ? null : r.sets().shortValue(),
+                    r.reps() == null ? null : r.reps().shortValue(), r.weightKg()));
+        }
+        return out;
+    }
+
+    /** The parts picked plus each exercise's main part (D91). */
+    private Set<BodyPart> parts(Set<BodyPart> picked, List<LoggedExercise> exercises) {
+        Set<BodyPart> parts = picked == null || picked.isEmpty() ? EnumSet.noneOf(BodyPart.class) : EnumSet.copyOf(picked);
+        Map<Long, Exercise> catalog = exerciseCatalog.all();
+        exercises.forEach(e -> parts.add(catalog.get(e.getExerciseId()).getBodyPart()));
+        return new HashSet<>(parts);
+    }
+
+    /** A type for calories when none was chosen (D91): cardio, flexibility or general weight training. */
+    private WorkoutType defaultType(Set<BodyPart> parts) {
+        String name = !parts.isEmpty() && parts.stream().allMatch(p -> p == BodyPart.CARDIO) ? CARDIO_TYPE
+                : !parts.isEmpty() && parts.stream().allMatch(p -> p == BodyPart.FLEXIBILITY) ? FLEXIBILITY_TYPE : STRENGTH_TYPE;
+        List<WorkoutType> active = workoutTypeRepository.findAll().stream().filter(t -> Boolean.TRUE.equals(t.getActive()))
+                .sorted(Comparator.comparing(WorkoutType::getId)).toList();
+        return active.stream().filter(t -> name.equals(t.getName())).findFirst()
+                .or(() -> active.stream().findFirst())
+                .orElseThrow(() -> fieldError("workoutTypeId", "Choose an active workout type"));
+    }
+
+    static WorkoutDto workoutDto(WorkoutLog w, WorkoutType type, Map<Long, Exercise> catalog) {
+        List<BodyPart> parts = w.getBodyParts().stream().sorted().toList();
+        List<WorkoutDto.ExerciseEntry> exercises = w.getExercises().stream().map(e -> {
+            Exercise x = catalog.get(e.getExerciseId());
+            return new WorkoutDto.ExerciseEntry(e.getExerciseId(), x == null ? null : x.getName(), x == null ? null : x.getNameHi(),
+                    x == null ? null : x.getBodyPart(), e.getSets() == null ? null : e.getSets().intValue(),
+                    e.getReps() == null ? null : e.getReps().intValue(), e.getWeightKg());
+        }).toList();
         return new WorkoutDto(w.getId(), w.getLogDate(), w.getWorkoutTypeId(), type != null ? type.getName() : null,
-                w.getDurationMinutes(), w.getCaloriesBurned(), w.getSource(), w.getCreatedAt());
+                w.getDurationMinutes(), w.getCaloriesBurned(), w.getSource(), w.getCreatedAt(), null,
+                w.getEffort() == null ? null : w.getEffort().intValue(), parts, exercises);
     }
 
     private static BusinessException fieldError(String field, String message) {

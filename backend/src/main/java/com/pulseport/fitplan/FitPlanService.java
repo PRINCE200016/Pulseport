@@ -30,6 +30,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Workout and diet plans (M7.7, feature WORKOUT_PLANS). Templates are gym-wide and managed by both
@@ -143,6 +144,38 @@ public class FitPlanService {
                         .branchId(member.getBranchId()).memberId(member.getId()).memberPlanId(plan.getId()).doneDate(today)
                         .dayIndex(day.shortValue()).createdAt(Instant.now(clock)).build()));
         return new WorkoutDoneDto(done.getDoneDate(), done.getDayIndex());
+    }
+
+    /**
+     * Ticks the plan workout of a day as done from a logged session (D91), for a day the caller has
+     * already checked is editable. Quietly does nothing without WORKOUT_PLANS, a workout plan or before
+     * the plan starts. @return true when the day is ticked (now or before)
+     */
+    @Transactional
+    public boolean tickDone(User member, LocalDate date) {
+        if (!planFeatureGuard.has(member.getGymId(), PlanFeature.WORKOUT_PLANS)) return false;
+        MemberPlan plan = memberPlanRepository.findByMemberIdAndKindAndActiveTrue(member.getId(), PlanTemplate.Kind.WORKOUT).orElse(null);
+        Integer day = plan == null ? null : dayOn(plan, date);
+        if (day == null) return false;
+        if (completionRepository.findByMemberIdAndDoneDate(member.getId(), date).isEmpty()) {
+            completionRepository.save(WorkoutCompletion.builder().gymId(member.getGymId()).branchId(member.getBranchId())
+                    .memberId(member.getId()).memberPlanId(plan.getId()).doneDate(date).dayIndex(day.shortValue())
+                    .createdAt(Instant.now(clock)).build());
+        }
+        return true;
+    }
+
+    /** The member's plan workout day for a date (D91), or empty without WORKOUT_PLANS, a plan or before it starts. */
+    @Transactional(readOnly = true)
+    public Optional<PlanContent.Day> planDay(User member, LocalDate date) {
+        if (!planFeatureGuard.has(member.getGymId(), PlanFeature.WORKOUT_PLANS)) return Optional.empty();
+        return memberPlanRepository.findByMemberIdAndKindAndActiveTrue(member.getId(), PlanTemplate.Kind.WORKOUT)
+                .flatMap(p -> Optional.ofNullable(dayOn(p, date)).map(i -> p.getWorkout().days().get(i)));
+    }
+
+    private static Integer dayOn(MemberPlan p, LocalDate date) {
+        if (p.getWorkout() == null || p.getWorkout().days().isEmpty() || date.isBefore(p.getStartDate())) return null;
+        return (int) (ChronoUnit.DAYS.between(p.getStartDate(), date) % p.getWorkout().days().size());
     }
 
     /** Undoes today's tick (D78); only today, and nothing to undo is fine. */
