@@ -19,6 +19,7 @@ import { Pulsy, Rings, SlideToConfirm } from './parts';
 import { NextClass, RenewalNudge, WeeklyRecapCard } from './TodayExtras';
 import { LogWorkoutCard } from '../workoutLog/LogWorkoutCard';
 import { TodayTryChip } from '../workoutLog/BodyBalance';
+import { NewReportCard } from '../member/reports/NewReportCard';
 import { QuickLogSheet } from '../workoutLog/QuickLogSheet';
 
 const LOCATION_ERRORS = ['LOCATION_REQUIRED', 'LOCATION_TOO_FAR'];
@@ -147,6 +148,7 @@ export const TodayScreen = () => {
       <Punch branch={[data.gymName, data.branchName].filter(Boolean).join(' · ')} />
 
       <RenewalNudge home={data} />
+      <NewReportCard />
 
       <TodayTryChip />
       <LogWorkoutCard xp={XP.workout} guide={!!plan && plan.todayDay != null && !plan.doneToday} />

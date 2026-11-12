@@ -1,0 +1,28 @@
+/* Member reports (D97): a message from Pulsy with tiles and three actions */
+.pp-reports { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.pp-report-row { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px 14px; border-radius: 16px; background: var(--pp-surface); border: 1px solid var(--pp-border); color: var(--pp-text); text-decoration: none; }
+.pp-report-row__tag { flex: none; padding: 3px 8px; border-radius: 10px; background: var(--pp-primary-soft); color: var(--pp-primary); font-size: 10px; font-weight: 700; text-transform: uppercase; }
+.pp-report-row__text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.pp-report-row__text b { font-size: 13px; }
+.pp-report-row__text small { color: var(--pp-text-tertiary); font-size: 11px; }
+.pp-report-email { margin-top: 8px; }
+.pp-report__from { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 18px; background: var(--pp-primary-soft); }
+.pp-report__from p { margin: 0; font-size: 13px; font-weight: 600; }
+.pp-report__tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pp-report__tile { padding: 12px; border-radius: 16px; background: var(--pp-surface); border: 1px solid var(--pp-border); display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.pp-report__tile h2 { margin: 0; font: 600 11px var(--pp-font-body); color: var(--pp-text-tertiary); text-transform: uppercase; letter-spacing: .04em; }
+.pp-report__tile b { font: 700 15px var(--pp-font-display); }
+.pp-report__tile small { font-size: 11px; color: var(--pp-text-secondary); overflow-wrap: anywhere; }
+.pp-report__part { padding: 12px 14px; border-radius: 16px; background: var(--pp-surface); border: 1px solid var(--pp-border); }
+.pp-report__part h2 { margin: 0 0 4px; font: 700 14px var(--pp-font-display); }
+.pp-report__part p { margin: 0; font-size: 13px; color: var(--pp-text-secondary); }
+.pp-report__part--good { border-left: 4px solid var(--pp-success); }
+.pp-report__part--warn { border-left: 4px solid var(--pp-warning); }
+.pp-report__actions { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 6px; font-size: 13px; font-weight: 600; }
+.pp-report-new { display: flex; align-items: center; gap: 10px; padding: 10px 8px 10px 12px; border-radius: 18px; background: linear-gradient(135deg, var(--pp-primary-soft), var(--pp-surface)); border: 1px solid var(--pp-border); }
+.pp-report-new__text { flex: 1; min-width: 0; display: flex; flex-direction: column; color: var(--pp-text); text-decoration: none; min-height: 44px; justify-content: center; }
+.pp-report-new__text b { font-size: 13px; }
+.pp-report-new__text small { font-size: 11px; color: var(--pp-text-tertiary); }
+.pp-report-new__close { width: 44px; height: 44px; border: 0; background: none; color: var(--pp-text-tertiary); cursor: pointer; border-radius: 22px; }
+.pp-report-link { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-height: 48px; padding: 8px 14px; border-radius: 14px; background: var(--pp-primary-soft); color: var(--pp-primary); font-weight: 600; text-decoration: none; }
+.pp-report-link small { color: var(--pp-text-tertiary); font-weight: 500; }
