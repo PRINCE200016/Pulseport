@@ -4,8 +4,10 @@
 history, for the sales showcase website, screenshots and demos. Every name, phone number (`90000xxxxx`) and email
 (`@example.com`, `@fitzone.example`, `@showcase.example`) is made up.
 
-> **Never run this on Neon or any live database.** The script refuses to run on a database that already has gyms or
-> non-admin users, and when `FITZ01` exists already.
+> **Never run this on Neon or any live database.** The script refuses to run unless the database is named
+> `pulseport_showcase` **and** the same session first ran `SET pulseport.demo_seed = 'yes'`. It also refuses a
+> database that already has gyms or non-admin users, or `FITZ01`. That last check alone would pass on an empty
+> live database, so the first two are the real guard: never rename a live database, and never set that key there.
 
 ## What it creates
 
@@ -85,10 +87,12 @@ Use the `pulseport-db` Docker container (Postgres on `localhost:5432`).
 3. **Load the data.** Run this from the repository root:
 
    ```sh
-   docker exec -i pulseport-db psql -U postgres -d pulseport_showcase -v ON_ERROR_STOP=1 < scripts/demo/seed-showcase.sql
+   docker exec -i pulseport-db psql -U postgres -d pulseport_showcase -v ON_ERROR_STOP=1 \
+     -c "SET pulseport.demo_seed = 'yes'" -f - < scripts/demo/seed-showcase.sql
    ```
 
-   It ends with `Showcase data loaded: 40 members, ... visits, ... workouts.`
+   `-c` and `-f -` run in one session, in order, so the second key is set when the script starts. It ends with
+   `Showcase data loaded: 40 members, ... visits, ... workouts.`
 
 To load it again (for example on another day, so that "today" moves), stop the backend and repeat steps 1 to 3. The
 script will not load twice into the same database. Restart the backend after reloading: a backend that kept running

@@ -1,16 +1,32 @@
 -- SYNO showcase demo data: one fictional gym "FitZone Gym" (FITZ01) with 90 days of history.
 --
 -- LOCAL ONLY. Run it on a fresh local database that the backend has already migrated (Flyway V39).
--- Never run it on Neon or any live database: it refuses to run when the database holds more than
--- the platform admin, or when FITZ01 exists already. Dates are relative to today in Asia/Kolkata,
--- and the random numbers are seeded, so every run on a fresh database gives the same data.
+-- Never run it on Neon or any live database. It refuses to run unless all of these hold:
+--   1. the database is named pulseport_showcase;
+--   2. the session set the second key first: SET pulseport.demo_seed = 'yes';
+--   3. the database has no gym and no user other than platform admins, and FITZ01 does not exist.
+-- An empty live database passes check 3, so checks 1 and 2 are what keep it out of production.
+-- Dates are relative to today in Asia/Kolkata, and the random numbers are seeded, so every run on a
+-- fresh database gives the same data.
 --
 -- Everything is fictional: names, phones (90000xxxxx) and emails (@example.com / @fitzone.example).
--- Every login uses the password Showcase@2026 (see scripts/demo/README.md).
+-- Every login uses the documented demo password (see scripts/demo/README.md).
 --
--- Usage: see scripts/demo/README.md (psql -v ON_ERROR_STOP=1 -f seed-showcase.sql)
+-- Usage: see scripts/demo/README.md
 
 \set ON_ERROR_STOP on
+
+-- The hard guard, before anything is written
+DO $guard$
+BEGIN
+    IF current_database() <> 'pulseport_showcase' THEN
+        RAISE EXCEPTION 'Refusing to seed demo data into database "%": only pulseport_showcase (local) is allowed.', current_database();
+    END IF;
+    IF COALESCE(current_setting('pulseport.demo_seed', TRUE), '') <> 'yes' THEN
+        RAISE EXCEPTION 'Refusing to seed demo data: run SET pulseport.demo_seed = ''yes'' in this session first (see scripts/demo/README.md).';
+    END IF;
+END
+$guard$;
 
 BEGIN;
 
