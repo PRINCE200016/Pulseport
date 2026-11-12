@@ -25,8 +25,9 @@ import java.util.Locale;
 /**
  * The member's copy of their own data (spec 12.1, GET /me/data-export): account, profile and
  * consents, memberships, every log, badges, visits, transfers, Buddy chats, recaps and usage,
- * notifications and deletion requests, as JSON or one XLSX sheet per table. Sleep times are
- * included in full: this is the member's own data (D14 limits only what staff see).
+ * notifications and deletion requests, as JSON or one XLSX sheet per table, with the body parts and
+ * exercises of the workouts (D91). Sleep times are included in full: this is the member's own data
+ * (D14 limits only what staff see).
  *
  * <p>Rows are selected by the member's own id from the JWT only (D4). Password hashes are never
  * exported. {@link #prepare} audits the download before the file is written.</p>
@@ -53,6 +54,20 @@ public class MemberDataExportService {
             new MemberTable("ai_usage_daily", "id", "member_id"),
             new MemberTable("notifications", "id", "user_id"),
             new MemberTable("account_deletion_requests", "id", "member_id"));
+
+    /** Rows without a member column of their own, read through the member's rows of another table. */
+    record JoinedTable(String name, List<String> columns, String sql) {}
+
+    /** The body parts and exercises of the member's workouts (D91); effort is a column of workout_logs. */
+    static final List<JoinedTable> JOINED = List.of(
+            new JoinedTable("workout_log_body_parts", List.of("workout_log_id", "body_part"),
+                    "SELECT b.workout_log_id, b.body_part FROM workout_log_body_parts b JOIN workout_logs w ON w.id = b.workout_log_id "
+                            + "WHERE w.member_id = ? ORDER BY b.workout_log_id, b.body_part"),
+            new JoinedTable("workout_log_exercises",
+                    List.of("workout_log_id", "position", "exercise_id", "exercise_name", "sets", "reps", "weight_kg"),
+                    "SELECT e.workout_log_id, e.position, e.exercise_id, x.name, e.sets, e.reps, e.weight_kg FROM workout_log_exercises e "
+                            + "JOIN workout_logs w ON w.id = e.workout_log_id JOIN exercises x ON x.id = e.exercise_id "
+                            + "WHERE w.member_id = ? ORDER BY e.workout_log_id, e.position"));
 
     public record MemberExport(Long memberId, Long gymId, String memberCode, String gymName, ExportFormat format,
                                Instant exportedAt, String fileName) {}
@@ -86,6 +101,11 @@ public class MemberDataExportService {
                 tableReader.forEachRow(table.name(), table.key(), table.memberColumn(), export.memberId(), sheet::row);
                 sheet.finish();
             }
+            for (JoinedTable table : JOINED) {
+                TableWorkbook.Sheet sheet = workbook.sheet(table.name(), table.columns());
+                tableReader.forEachQueryRow(table.sql(), table.columns().size(), sheet::row, export.memberId());
+                sheet.finish();
+            }
             workbook.finish();
             return;
         }
@@ -100,18 +120,27 @@ public class MemberDataExportService {
             for (MemberTable table : TABLES) {
                 List<String> columns = tableReader.columns(table.name());
                 json.writeArrayFieldStart(table.name());
-                tableReader.forEachRow(table.name(), table.key(), table.memberColumn(), export.memberId(), values -> {
-                    json.writeStartObject();
-                    for (int i = 0; i < columns.size(); i++) {
-                        json.writeFieldName(columns.get(i));
-                        json.writePOJO(values.get(i));
-                    }
-                    json.writeEndObject();
-                });
+                tableReader.forEachRow(table.name(), table.key(), table.memberColumn(), export.memberId(),
+                        values -> object(json, columns, values));
+                json.writeEndArray();
+            }
+            for (JoinedTable table : JOINED) {
+                json.writeArrayFieldStart(table.name());
+                tableReader.forEachQueryRow(table.sql(), table.columns().size(), values -> object(json, table.columns(), values),
+                        export.memberId());
                 json.writeEndArray();
             }
             json.writeEndObject();
             json.writeEndObject();
         }
+    }
+
+    private static void object(JsonGenerator json, List<String> columns, List<Object> values) throws IOException {
+        json.writeStartObject();
+        for (int i = 0; i < columns.size(); i++) {
+            json.writeFieldName(columns.get(i));
+            json.writePOJO(values.get(i));
+        }
+        json.writeEndObject();
     }
 }

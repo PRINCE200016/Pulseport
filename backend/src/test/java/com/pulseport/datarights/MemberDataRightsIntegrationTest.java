@@ -76,6 +76,15 @@ class MemberDataRightsIntegrationTest extends IntegrationTestSupport {
     @Test
     @DisplayName("JSON export holds the member's own rows of every table, sleep times included, no password hash, nobody else's data")
     void jsonExport() throws Exception {
+        // D91: the parts and exercises of the member's workout (effort is a workout_logs column), and a neighbour's
+        Long squat = jdbc.queryForObject("SELECT id FROM exercises WHERE name = 'Squat'", Long.class);
+        for (User u : List.of(member, neighbour)) {
+            Long workout = jdbc.queryForObject("SELECT MIN(id) FROM workout_logs WHERE member_id = ?", Long.class, u.getId());
+            jdbc.update("UPDATE workout_logs SET effort = 4 WHERE id = ?", workout);
+            jdbc.update("INSERT INTO workout_log_body_parts (workout_log_id, body_part) VALUES (?, 'LEGS')", workout);
+            jdbc.update("INSERT INTO workout_log_exercises (workout_log_id, position, exercise_id, sets, reps, weight_kg) "
+                    + "VALUES (?, 0, ?, 5, 5, 80.5)", workout, squat);
+        }
         MockHttpServletResponse response = mockMvc.perform(get("/api/v1/me/data-export").header("Authorization", memberToken))
                 .andExpect(status().isOk())
                 .andExpect(header().string("Content-Disposition", org.hamcrest.Matchers.containsString("my-data")))
@@ -93,6 +102,15 @@ class MemberDataRightsIntegrationTest extends IntegrationTestSupport {
         assertThat(tables.get("daily_health_logs")).hasSize(1);
         assertThat(tables.at("/daily_health_logs/0/sleep_start").asText()).isNotBlank();
         assertThat(tables.get("workout_logs")).hasSize(1);
+        assertThat(tables.at("/workout_logs/0/effort").asInt()).isEqualTo(4);
+        assertThat(tables.get("workout_log_body_parts")).hasSize(1);
+        assertThat(tables.at("/workout_log_body_parts/0/body_part").asText()).isEqualTo("LEGS");
+        assertThat(tables.get("workout_log_exercises")).hasSize(1);
+        assertThat(tables.at("/workout_log_exercises/0/exercise_name").asText()).isEqualTo("Squat");
+        assertThat(tables.at("/workout_log_exercises/0/sets").asInt()).isEqualTo(5);
+        assertThat(tables.at("/workout_log_exercises/0/weight_kg").decimalValue()).isEqualByComparingTo("80.5");
+        assertThat(tables.at("/workout_log_exercises/0/workout_log_id").asLong())
+                .isEqualTo(tables.at("/workout_logs/0/id").asLong());
         assertThat(tables.get("weight_logs")).hasSize(1);
         assertThat(tables.get("ai_messages")).hasSize(1);
         assertThat(tables.get("member_branch_transfers")).hasSize(1);
@@ -110,7 +128,10 @@ class MemberDataRightsIntegrationTest extends IntegrationTestSupport {
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsByteArray();
         try (ReadableWorkbook wb = new ReadableWorkbook(new ByteArrayInputStream(xlsx))) {
             List<String> sheets = wb.getSheets().map(Sheet::getName).toList();
-            assertThat(sheets).containsExactlyElementsOf(MemberDataExportService.TABLES.stream().map(MemberDataExportService.MemberTable::name).toList());
+            List<String> expected = new java.util.ArrayList<>(MemberDataExportService.TABLES.stream().map(MemberDataExportService.MemberTable::name).toList());
+            MemberDataExportService.JOINED.forEach(t -> expected.add(t.name()));
+            assertThat(sheets).containsExactlyElementsOf(expected);
+            assertThat(sheets).contains("workout_log_body_parts", "workout_log_exercises");
             List<org.dhatim.fastexcel.reader.Row> users = wb.getSheets().filter(s -> s.getName().equals("users")).findFirst()
                     .orElseThrow().read();
             assertThat(users).hasSize(2);

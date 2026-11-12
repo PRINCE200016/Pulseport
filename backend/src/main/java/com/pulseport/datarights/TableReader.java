@@ -4,6 +4,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.sql.Date;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -83,6 +84,30 @@ public class TableReader {
             }
             after = keys.getLast();
         }
+    }
+
+    /**
+     * Calls {@code handler} for every row of a fixed query (a constant of the export services, never
+     * request input), streamed row by row; values normalised like table rows. For tables without a
+     * member column of their own, such as the parts and exercises of a member's workouts (D91).
+     *
+     * @return the number of rows read
+     */
+    public long forEachQueryRow(String sql, int columnCount, RowHandler handler, Object... args) throws IOException {
+        long[] count = {0};
+        try {
+            jdbc.query(sql, rs -> {
+                try {
+                    handler.row(Arrays.asList(values(rs, columnCount)));
+                    count[0]++;
+                } catch (IOException e) {
+                    throw new UncheckedIOException(e);
+                }
+            }, args);
+        } catch (UncheckedIOException e) {
+            throw e.getCause();
+        }
+        return count[0];
     }
 
     private static Object[] values(ResultSet rs, int columnCount) throws SQLException {
