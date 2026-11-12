@@ -34,7 +34,9 @@ DO $seed$
 #variable_conflict use_column
 DECLARE
     pw CONSTANT TEXT := '$2a$10$HtRFb6lKEkePwgmS5wP5pO6fkRu1N2idnbP7O0aCpq33LliVPtvbe'; -- Showcase@2026
-    today DATE := (now() AT TIME ZONE 'Asia/Kolkata')::date;
+    -- "now" for the data: pulseport.demo_now when the session sets it (screenshots at a chosen time), else the real time
+    v_now TIMESTAMPTZ := COALESCE(NULLIF(current_setting('pulseport.demo_now', TRUE), '')::timestamptz, now());
+    today DATE := (v_now AT TIME ZONE 'Asia/Kolkata')::date;
     ist CONSTANT TEXT := 'Asia/Kolkata';
     v_plan BIGINT; v_gym BIGINT; b1 BIGINT; b2 BIGINT; v_owner BIGINT; a1 BIGINT; a2 BIGINT; v_admin BIGINT;
     t1 BIGINT; t2 BIGINT; s_id BIGINT;
@@ -78,7 +80,7 @@ BEGIN
     RETURNING id INTO v_plan;
 
     INSERT INTO users (role, full_name, email, phone, password_hash, status, must_change_password, ui_language, created_at)
-    VALUES ('PLATFORM_ADMIN', 'Showcase Admin', 'admin@showcase.example', '9000000000', pw, 'ACTIVE', FALSE, 'en', now() - INTERVAL '200 days')
+    VALUES ('PLATFORM_ADMIN', 'Showcase Admin', 'admin@showcase.example', '9000000000', pw, 'ACTIVE', FALSE, 'en', v_now - INTERVAL '200 days')
     RETURNING id INTO v_admin;
 
     -- ── Gym, branches, owner, branch admins ─────────────────────────────────────────────────
@@ -86,57 +88,57 @@ BEGIN
                       approved_at, last_branch_no, last_member_no, referral_reward_days, next_receipt_no,
                       monthly_report_enabled, monthly_report_sent_for)
     VALUES ('FITZ01', 'FitZone Gym', 'Rohit Malhotra', 'owner@fitzone.example', '9000000001',
-            '12 Scheme No. 54, Vijay Nagar', 'Indore', 'Madhya Pradesh', ist, 'ACTIVE', now() - INTERVAL '130 days',
-            now() - INTERVAL '128 days', 2, 40, 7, 1, TRUE, to_char(today - INTERVAL '1 month', 'YYYY-MM'))
+            '12 Scheme No. 54, Vijay Nagar', 'Indore', 'Madhya Pradesh', ist, 'ACTIVE', v_now - INTERVAL '130 days',
+            v_now - INTERVAL '128 days', 2, 40, 7, 1, TRUE, to_char(today - INTERVAL '1 month', 'YYYY-MM'))
     RETURNING id INTO v_gym;
 
     INSERT INTO gym_subscriptions (gym_id, plan_id, start_date, end_date, grace_end_date, status, amount_paid, payment_note,
                                    created_by, created_at)
     VALUES (v_gym, v_plan, today - 128, today + 237, today + 244, 'ACTIVE', 29999, 'Showcase: paid by UPI', v_admin,
-            now() - INTERVAL '128 days');
+            v_now - INTERVAL '128 days');
 
     INSERT INTO branches (gym_id, branch_code, name, address, city, phone, status, member_qr_token, checkin_token,
                           attendance_enabled, created_at, latitude, longitude, geofence_enabled, geofence_radius_m)
     VALUES (v_gym, 'FITZ01-B01', 'Vijay Nagar', '12 Scheme No. 54, Vijay Nagar', 'Indore', '9000000002', 'ACTIVE',
-            md5('fitz-b01-join'), md5('fitz-b01-checkin'), TRUE, now() - INTERVAL '128 days', 22.7533, 75.8937, FALSE, 200)
+            md5('fitz-b01-join'), md5('fitz-b01-checkin'), TRUE, v_now - INTERVAL '128 days', 22.7533, 75.8937, FALSE, 200)
     RETURNING id INTO b1;
     INSERT INTO branches (gym_id, branch_code, name, address, city, phone, status, member_qr_token, checkin_token,
                           attendance_enabled, created_at, latitude, longitude, geofence_enabled, geofence_radius_m)
     VALUES (v_gym, 'FITZ01-B02', 'Palasia', '7 New Palasia Main Road', 'Indore', '9000000003', 'ACTIVE',
-            md5('fitz-b02-join'), md5('fitz-b02-checkin'), TRUE, now() - INTERVAL '100 days', 22.7244, 75.8839, FALSE, 200)
+            md5('fitz-b02-join'), md5('fitz-b02-checkin'), TRUE, v_now - INTERVAL '100 days', 22.7244, 75.8839, FALSE, 200)
     RETURNING id INTO b2;
 
     INSERT INTO users (gym_id, role, full_name, email, phone, password_hash, status, must_change_password, ui_language,
                        approved_at, created_at, last_login_at)
     VALUES (v_gym, 'GYM_OWNER', 'Rohit Malhotra', 'owner@fitzone.example', '9000000001', pw, 'ACTIVE', FALSE, 'en',
-            now() - INTERVAL '128 days', now() - INTERVAL '130 days', now() - INTERVAL '2 hours')
+            v_now - INTERVAL '128 days', v_now - INTERVAL '130 days', v_now - INTERVAL '2 hours')
     RETURNING id INTO v_owner;
     INSERT INTO users (gym_id, branch_id, role, full_name, email, phone, password_hash, status, must_change_password,
                        ui_language, staff_code, approved_at, created_at, last_login_at)
     VALUES (v_gym, b1, 'BRANCH_ADMIN', 'Neha Kulkarni', 'vijaynagar@fitzone.example', '9000000004', pw, 'ACTIVE', FALSE,
-            'en', 'FITZ01-B01-M1', now() - INTERVAL '127 days', now() - INTERVAL '127 days', now() - INTERVAL '1 hour')
+            'en', 'FITZ01-B01-M1', v_now - INTERVAL '127 days', v_now - INTERVAL '127 days', v_now - INTERVAL '1 hour')
     RETURNING id INTO a1;
     INSERT INTO users (gym_id, branch_id, role, full_name, email, phone, password_hash, status, must_change_password,
                        ui_language, staff_code, approved_at, created_at, last_login_at)
     VALUES (v_gym, b2, 'BRANCH_ADMIN', 'Sameer Khan', 'palasia@fitzone.example', '9000000005', pw, 'ACTIVE', FALSE,
-            'hi', 'FITZ01-B02-M1', now() - INTERVAL '99 days', now() - INTERVAL '99 days', now() - INTERVAL '5 hours')
+            'hi', 'FITZ01-B02-M1', v_now - INTERVAL '99 days', v_now - INTERVAL '99 days', v_now - INTERVAL '5 hours')
     RETURNING id INTO a2;
 
     -- ── Trainers and staff with attendance ──────────────────────────────────────────────────
     INSERT INTO trainers (gym_id, branch_id, name, phone, speciality, commission_percent, active, created_at)
-    VALUES (v_gym, b1, 'Vikas Rathore', '9000000006', 'Strength and conditioning', 40, TRUE, now() - INTERVAL '120 days')
+    VALUES (v_gym, b1, 'Vikas Rathore', '9000000006', 'Strength and conditioning', 40, TRUE, v_now - INTERVAL '120 days')
     RETURNING id INTO t1;
     INSERT INTO trainers (gym_id, branch_id, name, phone, speciality, commission_percent, active, created_at)
-    VALUES (v_gym, b2, 'Pooja Nair', '9000000007', 'Yoga and mobility', 35, TRUE, now() - INTERVAL '95 days')
+    VALUES (v_gym, b2, 'Pooja Nair', '9000000007', 'Yoga and mobility', 35, TRUE, v_now - INTERVAL '95 days')
     RETURNING id INTO t2;
 
     INSERT INTO staff_members (gym_id, branch_id, staff_type, user_id, trainer_id, name, phone, monthly_salary, weekly_off, active, created_at)
-    VALUES (v_gym, b1, 'BRANCH_ADMIN', a1, NULL, 'Neha Kulkarni', '9000000004', 15000, 7, TRUE, now() - INTERVAL '120 days'),
-           (v_gym, b2, 'BRANCH_ADMIN', a2, NULL, 'Sameer Khan', '9000000005', 14000, 1, TRUE, now() - INTERVAL '95 days'),
-           (v_gym, b1, 'TRAINER', NULL, t1, 'Vikas Rathore', '9000000006', 16000, 7, TRUE, now() - INTERVAL '120 days'),
-           (v_gym, b2, 'TRAINER', NULL, t2, 'Pooja Nair', '9000000007', 15000, 2, TRUE, now() - INTERVAL '95 days'),
-           (v_gym, b1, 'RECEPTION', NULL, NULL, 'Lata Bhatt', '9000000008', 9000, 7, TRUE, now() - INTERVAL '110 days'),
-           (v_gym, b2, 'CLEANING', NULL, NULL, 'Ramesh Soni', '9000000009', 7000, 7, TRUE, now() - INTERVAL '90 days');
+    VALUES (v_gym, b1, 'BRANCH_ADMIN', a1, NULL, 'Neha Kulkarni', '9000000004', 15000, 7, TRUE, v_now - INTERVAL '120 days'),
+           (v_gym, b2, 'BRANCH_ADMIN', a2, NULL, 'Sameer Khan', '9000000005', 14000, 1, TRUE, v_now - INTERVAL '95 days'),
+           (v_gym, b1, 'TRAINER', NULL, t1, 'Vikas Rathore', '9000000006', 16000, 7, TRUE, v_now - INTERVAL '120 days'),
+           (v_gym, b2, 'TRAINER', NULL, t2, 'Pooja Nair', '9000000007', 15000, 2, TRUE, v_now - INTERVAL '95 days'),
+           (v_gym, b1, 'RECEPTION', NULL, NULL, 'Lata Bhatt', '9000000008', 9000, 7, TRUE, v_now - INTERVAL '110 days'),
+           (v_gym, b2, 'CLEANING', NULL, NULL, 'Ramesh Soni', '9000000009', 7000, 7, TRUE, v_now - INTERVAL '90 days');
     FOR s_id IN SELECT id FROM staff_members WHERE gym_id = v_gym LOOP
         FOR i IN 0..59 LOOP
             d := today - i;
@@ -148,29 +150,29 @@ BEGIN
                    CASE WHEN prob < 0.94 THEN (d + TIME '06:00' + (random() * INTERVAL '40 minutes')) AT TIME ZONE ist END,
                    CASE WHEN prob < 0.88 AND i > 0 THEN (d + TIME '14:00' + (random() * INTERVAL '60 minutes')) AT TIME ZONE ist
                         WHEN prob < 0.94 AND i > 0 THEN (d + TIME '10:30') AT TIME ZONE ist END,
-                   CASE WHEN sm.branch_id = b1 THEN a1 ELSE a2 END, now()
+                   CASE WHEN sm.branch_id = b1 THEN a1 ELSE a2 END, v_now
             FROM staff_members sm WHERE sm.id = s_id;
         END LOOP;
     END LOOP;
 
     -- ── Membership plans and PT packages ────────────────────────────────────────────────────
     INSERT INTO membership_plans (gym_id, access_type, name, duration_days, price, is_active, created_at, description, benefits)
-    VALUES (v_gym, 'ALL_BRANCHES', 'Monthly', 30, 1500, TRUE, now() - INTERVAL '128 days', 'Gym floor, both branches',
+    VALUES (v_gym, 'ALL_BRANCHES', 'Monthly', 30, 1500, TRUE, v_now - INTERVAL '128 days', 'Gym floor, both branches',
             '["Gym floor", "Both branches", "Locker"]') RETURNING id INTO p_month;
     INSERT INTO membership_plans (gym_id, access_type, name, duration_days, price, is_active, created_at, description, benefits)
-    VALUES (v_gym, 'ALL_BRANCHES', 'Quarterly', 90, 4000, TRUE, now() - INTERVAL '128 days', 'Three months, best for beginners',
+    VALUES (v_gym, 'ALL_BRANCHES', 'Quarterly', 90, 4000, TRUE, v_now - INTERVAL '128 days', 'Three months, best for beginners',
             '["Gym floor", "Both branches", "1 diet consult", "Group classes"]') RETURNING id INTO p_quarter;
     INSERT INTO membership_plans (gym_id, access_type, name, duration_days, price, is_active, created_at, description, benefits)
-    VALUES (v_gym, 'ALL_BRANCHES', 'Half-yearly', 180, 7500, TRUE, now() - INTERVAL '128 days', 'Six months with classes',
+    VALUES (v_gym, 'ALL_BRANCHES', 'Half-yearly', 180, 7500, TRUE, v_now - INTERVAL '128 days', 'Six months with classes',
             '["Gym floor", "Both branches", "Group classes", "2 diet consults"]') RETURNING id INTO p_half;
     INSERT INTO membership_plans (gym_id, access_type, name, duration_days, price, is_active, created_at, description, benefits)
-    VALUES (v_gym, 'ALL_BRANCHES', 'Yearly', 365, 13000, TRUE, now() - INTERVAL '128 days', 'Best value',
+    VALUES (v_gym, 'ALL_BRANCHES', 'Yearly', 365, 13000, TRUE, v_now - INTERVAL '128 days', 'Best value',
             '["Gym floor", "Both branches", "Group classes", "Monthly body check", "Guest pass"]') RETURNING id INTO p_year;
 
     INSERT INTO pt_packages (gym_id, name, sessions, validity_days, price, active, created_at)
-    VALUES (v_gym, 'PT 12 sessions', 12, 45, 6000, TRUE, now() - INTERVAL '120 days') RETURNING id INTO pt12;
+    VALUES (v_gym, 'PT 12 sessions', 12, 45, 6000, TRUE, v_now - INTERVAL '120 days') RETURNING id INTO pt12;
     INSERT INTO pt_packages (gym_id, name, sessions, validity_days, price, active, created_at)
-    VALUES (v_gym, 'PT 24 sessions', 24, 90, 11000, TRUE, now() - INTERVAL '120 days') RETURNING id INTO pt24;
+    VALUES (v_gym, 'PT 24 sessions', 24, 90, 11000, TRUE, v_now - INTERVAL '120 days') RETURNING id INTO pt24;
 
     SELECT id INTO wt_weights FROM workout_types WHERE name = 'Weight training (general)';
     SELECT id INTO wt_run FROM workout_types WHERE name = 'Treadmill jogging';
@@ -189,10 +191,10 @@ BEGIN
                 '90000' || lpad((100 + n)::text, 5, '0'), pw,
                 CASE kind WHEN 'P' THEN 'PENDING' WHEN 'I' THEN 'INACTIVE' ELSE 'ACTIVE' END, FALSE,
                 CASE WHEN kind <> 'P' THEN CASE WHEN branch = b1 THEN a1 ELSE a2 END END,
-                CASE WHEN kind <> 'P' THEN now() - ((CASE WHEN n >= 37 THEN (n - 34) * 3 ELSE 60 + n * 2 END) || ' days')::interval END,
+                CASE WHEN kind <> 'P' THEN v_now - ((CASE WHEN n >= 37 THEN (n - 34) * 3 ELSE 60 + n * 2 END) || ' days')::interval END,
                 CASE WHEN n IN (7, 16, 25) THEN 'hi' ELSE 'en' END,
-                now() - ((CASE WHEN n >= 37 THEN (n - 34) * 3 + 1 ELSE 62 + n * 2 END) || ' days')::interval,
-                CASE WHEN kind IN ('A', 'X', 'F') THEN now() - ((n % 5) || ' hours')::interval END,
+                v_now - ((CASE WHEN n >= 37 THEN (n - 34) * 3 + 1 ELSE 62 + n * 2 END) || ' days')::interval,
+                CASE WHEN kind IN ('A', 'X', 'F') THEN v_now - ((n % 5) || ' hours')::interval END,
                 CASE WHEN n = 1 THEN 'ANANYA26' END)
         RETURNING id INTO m;
         members := members || m;
@@ -203,9 +205,9 @@ BEGIN
                                      consent_at, ai_buddy_enabled, ai_consent_at, buddy_name, buddy_language, created_at, report_email_enabled)
         VALUES (m, v_gym, branch, CASE WHEN n % 2 = 1 THEN 'FEMALE' ELSE 'MALE' END, DATE '1990-01-01' + (n * 97 % 4000),
                 150 + (n * 7 % 35), (ARRAY['WEIGHT_LOSS','MUSCLE_GAIN','FITNESS'])[1 + n % 3], 8000, 450, 8, 0, 0,
-                kind <> 'I', now() - ((60 + n * 2) || ' days')::interval, n = 1 OR n % 4 = 0,
-                CASE WHEN n = 1 OR n % 4 = 0 THEN now() - ((55 + n) || ' days')::interval END, 'Pulsy',
-                CASE WHEN n IN (7, 16, 25) THEN 'HINDI' ELSE 'ENGLISH' END, now() - ((60 + n * 2) || ' days')::interval, TRUE);
+                kind <> 'I', v_now - ((60 + n * 2) || ' days')::interval, n = 1 OR n % 4 = 0,
+                CASE WHEN n = 1 OR n % 4 = 0 THEN v_now - ((55 + n) || ' days')::interval END, 'Pulsy',
+                CASE WHEN n IN (7, 16, 25) THEN 'HINDI' ELSE 'ENGLISH' END, v_now - ((60 + n * 2) || ' days')::interval, TRUE);
 
         -- Memberships: the current one, then the renewals before it back to the join date (the money
         -- trend and the receipts list); receipt numbers are given in date order after the loop
@@ -242,7 +244,7 @@ BEGIN
             INSERT INTO membership_freezes (gym_id, branch_id, member_id, membership_id, start_date, end_date, days,
                                             days_returned, reason, created_by, created_at)
             VALUES (v_gym, branch, m, mm, today - 3, today + 11, 15, 0, 'Travelling for work', CASE WHEN branch = b1 THEN a1 ELSE a2 END,
-                    now() - INTERVAL '4 days');
+                    v_now - INTERVAL '4 days');
             UPDATE member_memberships SET end_date = end_date + 15 WHERE id = mm;
         END IF;
     END LOOP;
@@ -269,8 +271,8 @@ BEGIN
             IF random() < prob OR (i = 0 AND n % 4 = 1) THEN
                 check_in := (d + (CASE WHEN n % 2 = 0 THEN TIME '06:15' ELSE TIME '18:30' END) + (random() * INTERVAL '90 minutes')) AT TIME ZONE ist;
                 -- today: some members (the demo member among them) are inside right now, punched in a little while ago
-                IF i = 0 AND n % 4 = 1 THEN check_in := now() - ((20 + n) || ' minutes')::interval; END IF;
-                IF i = 0 AND check_in > now() THEN CONTINUE; END IF;
+                IF i = 0 AND n % 4 = 1 THEN check_in := v_now - ((30 + n * 2) || ' minutes')::interval; END IF;
+                IF i = 0 AND check_in > v_now THEN CONTINUE; END IF;
                 dur := 50 + (random() * 40)::int;
                 INSERT INTO attendance (gym_id, branch_id, member_id, check_in_at, check_out_at, recorded_by, method)
                 VALUES (v_gym, CASE WHEN n % 9 = 0 AND i % 5 = 0 THEN CASE WHEN branch = b1 THEN b2 ELSE b1 END ELSE branch END, m,
@@ -289,7 +291,7 @@ BEGIN
                                               calories_burned, source, created_at, effort)
                     VALUES (v_gym, branch, m, d, CASE kind WHEN 'CARDIO' THEN wt_run ELSE wt_weights END, dur,
                             (dur * CASE kind WHEN 'CARDIO' THEN 7.0 ELSE 5.0 END * 68 / 60)::int, 'MANUAL',
-                            check_in + (dur || ' minutes')::interval, 2 + (random() * 3)::int)
+                            LEAST(check_in + (dur || ' minutes')::interval, v_now - INTERVAL '5 minutes'), 2 + (random() * 3)::int)
                     RETURNING id INTO wl;
                     INSERT INTO workout_log_body_parts (workout_log_id, body_part)
                     SELECT wl, unnest(CASE kind WHEN 'PUSH' THEN ARRAY['CHEST', 'SHOULDERS', 'ARMS'] WHEN 'PULL' THEN ARRAY['BACK', 'ARMS']
@@ -311,7 +313,7 @@ BEGIN
                 INSERT INTO daily_health_logs (gym_id, branch_id, member_id, log_date, steps, sleep_minutes, water_glasses,
                                                total_calories_burned, source, created_at, steps_source, sleep_source, mood)
                 VALUES (v_gym, branch, m, d, st, 360 + (random() * 120)::int, (5 + random() * 5)::int,
-                        (st * 0.04)::int, 'MANUAL', (d + TIME '21:00') AT TIME ZONE ist,
+                        (st * 0.04)::int, 'MANUAL', LEAST((d + TIME '21:00') AT TIME ZONE ist, v_now - INTERVAL '15 minutes'),
                         CASE WHEN n = 1 AND i % 2 = 0 THEN 'MOBILE_APP' ELSE 'MANUAL' END, 'MANUAL', 2 + (random() * 3)::int);
             END IF;
 
@@ -341,7 +343,7 @@ BEGIN
                        {"name": "Legs", "exercises": [{"name": "Squat", "sets": 4, "reps": "8", "restSeconds": 120},
                                                        {"name": "Leg press", "sets": 3, "reps": "12", "restSeconds": 90},
                                                        {"name": "Plank", "sets": 3, "reps": "45 s", "restSeconds": 45}]}]}',
-            TRUE, v_owner, now() - INTERVAL '80 days', now() - INTERVAL '80 days')
+            TRUE, v_owner, v_now - INTERVAL '80 days', v_now - INTERVAL '80 days')
     RETURNING id INTO tpl_w;
     INSERT INTO plan_templates (gym_id, kind, name, description, diet, active, created_by, created_at, updated_at)
     VALUES (v_gym, 'DIET', 'Lean veg diet', 'High protein vegetarian plan',
@@ -349,7 +351,7 @@ BEGIN
                         {"name": "Lunch", "time": "13:30", "items": ["2 rotis", "Dal", "Sabzi", "Curd"]},
                         {"name": "Snack", "time": "17:00", "items": ["Sprouts chaat", "Green tea"]},
                         {"name": "Dinner", "time": "20:30", "items": ["Grilled paneer", "Salad", "1 roti"]}]}',
-            TRUE, v_owner, now() - INTERVAL '80 days', now() - INTERVAL '80 days')
+            TRUE, v_owner, v_now - INTERVAL '80 days', v_now - INTERVAL '80 days')
     RETURNING id INTO tpl_d;
 
     FOR n IN 1..40 LOOP
@@ -358,27 +360,27 @@ BEGIN
         SELECT branch_id INTO branch FROM users WHERE id = m;
         INSERT INTO member_plans (gym_id, branch_id, member_id, template_id, kind, name, description, workout, start_date, active, assigned_by, created_at)
         SELECT v_gym, branch, m, tpl_w, 'WORKOUT', name, description, workout, today - 45, TRUE, CASE WHEN branch = b1 THEN a1 ELSE a2 END,
-               now() - INTERVAL '45 days' FROM plan_templates WHERE id = tpl_w
+               v_now - INTERVAL '45 days' FROM plan_templates WHERE id = tpl_w
         RETURNING id INTO mp;
         INSERT INTO member_plans (gym_id, branch_id, member_id, template_id, kind, name, description, diet, start_date, active, assigned_by, created_at)
         SELECT v_gym, branch, m, tpl_d, 'DIET', name, description, diet, today - 45, TRUE, CASE WHEN branch = b1 THEN a1 ELSE a2 END,
-               now() - INTERVAL '45 days' FROM plan_templates WHERE id = tpl_d;
+               v_now - INTERVAL '45 days' FROM plan_templates WHERE id = tpl_d;
         INSERT INTO workout_completions (gym_id, branch_id, member_id, member_plan_id, done_date, day_index, created_at)
         SELECT v_gym, branch, m, mp, x.d, ((x.d - (today - 45)) % 3)::smallint, (x.d + TIME '20:00') AT TIME ZONE ist
         FROM (SELECT DISTINCT w.log_date AS d FROM workout_logs w WHERE w.member_id = m AND w.log_date >= today - 45) x;
         INSERT INTO notifications (gym_id, branch_id, user_id, type, title, message, ref_key, is_read, read_at, sent_via, created_at)
         VALUES (v_gym, branch, m, 'PLAN_ASSIGNED', 'New workout plan', 'Your workout plan "Push Pull Legs" is ready. Open it to see what to do.',
-                'PLAN:' || mp, TRUE, now() - INTERVAL '44 days', 'IN_APP', now() - INTERVAL '45 days');
+                'PLAN:' || mp, TRUE, v_now - INTERVAL '44 days', 'IN_APP', v_now - INTERVAL '45 days');
     END LOOP;
 
     -- ── Badges and streaks ──────────────────────────────────────────────────────────────────
     INSERT INTO member_badges (gym_id, member_id, badge_code, earned_at)
-    VALUES (v_gym, demo, 'FIRST_LOG', now() - INTERVAL '88 days'), (v_gym, demo, 'STREAK_3', now() - INTERVAL '85 days'),
-           (v_gym, demo, 'STREAK_7', now() - INTERVAL '80 days'), (v_gym, demo, 'STEPS_10K', now() - INTERVAL '70 days'),
-           (v_gym, demo, 'SLEEP_CHAMP_7', now() - INTERVAL '50 days'), (v_gym, demo, 'WORKOUT_20', now() - INTERVAL '40 days'),
-           (v_gym, demo, 'STREAK_30', now() - INTERVAL '20 days');
+    VALUES (v_gym, demo, 'FIRST_LOG', v_now - INTERVAL '88 days'), (v_gym, demo, 'STREAK_3', v_now - INTERVAL '85 days'),
+           (v_gym, demo, 'STREAK_7', v_now - INTERVAL '80 days'), (v_gym, demo, 'STEPS_10K', v_now - INTERVAL '70 days'),
+           (v_gym, demo, 'SLEEP_CHAMP_7', v_now - INTERVAL '50 days'), (v_gym, demo, 'WORKOUT_20', v_now - INTERVAL '40 days'),
+           (v_gym, demo, 'STREAK_30', v_now - INTERVAL '20 days');
     INSERT INTO member_badges (gym_id, member_id, badge_code, earned_at)
-    SELECT v_gym, u.id, b.code, now() - ((10 + u.id % 60) || ' days')::interval
+    SELECT v_gym, u.id, b.code, v_now - ((10 + u.id % 60) || ' days')::interval
     FROM users u CROSS JOIN (VALUES ('FIRST_LOG'), ('STREAK_3'), ('STEPS_10K')) b(code)
     WHERE u.gym_id = v_gym AND u.role = 'MEMBER' AND u.id <> demo AND u.status = 'ACTIVE' AND (u.id % 2 = 0 OR b.code = 'FIRST_LOG');
     UPDATE member_profiles SET current_streak = 12, longest_streak = 34 WHERE user_id = demo;
@@ -409,19 +411,19 @@ BEGIN
     -- ── Referrals: the demo member brought two friends ──────────────────────────────────────
     INSERT INTO member_referrals (gym_id, branch_id, referrer_id, referred_id, status, reward_days, membership_id, rewarded_at, created_at)
     VALUES (v_gym, b1, demo, members[10], 'REWARDED', 7,
-            (SELECT id FROM member_memberships WHERE member_id = members[10] ORDER BY id DESC LIMIT 1), now() - INTERVAL '30 days', now() - INTERVAL '40 days'),
-           (v_gym, b1, demo, members[11], 'PENDING', NULL, NULL, NULL, now() - INTERVAL '2 days');
+            (SELECT id FROM member_memberships WHERE member_id = members[10] ORDER BY id DESC LIMIT 1), v_now - INTERVAL '30 days', v_now - INTERVAL '40 days'),
+           (v_gym, b1, demo, members[11], 'PENDING', NULL, NULL, NULL, v_now - INTERVAL '2 days');
     INSERT INTO notifications (gym_id, branch_id, user_id, type, title, message, ref_key, is_read, read_at, sent_via, created_at)
     VALUES (v_gym, b1, demo, 'REFERRAL_REWARD', 'You earned 7 bonus days', 'Your friend ' || firsts[10] || ' joined FitZone Gym. 7 days were added to your membership.',
-            'REFERRAL:' || members[10], TRUE, now() - INTERVAL '29 days', 'IN_APP', now() - INTERVAL '30 days');
+            'REFERRAL:' || members[10], TRUE, v_now - INTERVAL '29 days', 'IN_APP', v_now - INTERVAL '30 days');
 
     -- ── Classes with bookings and a waitlist ────────────────────────────────────────────────
     INSERT INTO gym_classes (gym_id, branch_id, name, trainer_id, day_of_week, start_time, duration_minutes, capacity, active, created_at)
-    VALUES (v_gym, b1, 'Morning Yoga', t1, 1, TIME '07:00', 60, 12, TRUE, now() - INTERVAL '100 days'),
-           (v_gym, b1, 'Morning Yoga', t1, 3, TIME '07:00', 60, 12, TRUE, now() - INTERVAL '100 days'),
-           (v_gym, b1, 'Zumba', t1, 5, TIME '18:30', 45, 6, TRUE, now() - INTERVAL '100 days'),
-           (v_gym, b2, 'HIIT Blast', t2, 6, TIME '08:00', 45, 8, TRUE, now() - INTERVAL '90 days'),
-           (v_gym, b2, 'Power Yoga', t2, 2, TIME '19:00', 60, 10, TRUE, now() - INTERVAL '90 days');
+    VALUES (v_gym, b1, 'Morning Yoga', t1, 1, TIME '07:00', 60, 12, TRUE, v_now - INTERVAL '100 days'),
+           (v_gym, b1, 'Morning Yoga', t1, 3, TIME '07:00', 60, 12, TRUE, v_now - INTERVAL '100 days'),
+           (v_gym, b1, 'Zumba', t1, 5, TIME '18:30', 45, 6, TRUE, v_now - INTERVAL '100 days'),
+           (v_gym, b2, 'HIIT Blast', t2, 6, TIME '08:00', 45, 8, TRUE, v_now - INTERVAL '90 days'),
+           (v_gym, b2, 'Power Yoga', t2, 2, TIME '19:00', 60, 10, TRUE, v_now - INTERVAL '90 days');
     FOR c IN SELECT id FROM gym_classes WHERE gym_id = v_gym LOOP
         -- the last 3 weeks (attended or no-show) and the next occurrence (booked, the Zumba class full with a waitlist)
         FOR k IN -3..0 LOOP
@@ -446,31 +448,31 @@ BEGIN
     -- ── Announcements ───────────────────────────────────────────────────────────────────────
     INSERT INTO announcements (gym_id, branch_id, title, message, created_by, created_at, expires_at)
     VALUES (v_gym, NULL, 'Diwali offer: 15% off yearly plans', 'Renew or join on a yearly plan before the 30th and save 15%. Ask at the desk.',
-            v_owner, now() - INTERVAL '3 days', now() + INTERVAL '18 days'),
+            v_owner, v_now - INTERVAL '3 days', v_now + INTERVAL '18 days'),
            (v_gym, b1, 'New spin bikes have arrived', 'Six new spin bikes are on the first floor at Vijay Nagar. Book the Zumba and yoga classes in the app.',
-            a1, now() - INTERVAL '1 day', now() + INTERVAL '10 days'),
+            a1, v_now - INTERVAL '1 day', v_now + INTERVAL '10 days'),
            (v_gym, b2, 'Palasia closed on Sunday morning', 'Maintenance work: the Palasia branch opens at 2 pm this Sunday.',
-            a2, now() - INTERVAL '6 hours', now() + INTERVAL '5 days');
+            a2, v_now - INTERVAL '6 hours', v_now + INTERVAL '5 days');
 
     -- ── Enquiries and trials ────────────────────────────────────────────────────────────────
     INSERT INTO enquiries (gym_id, branch_id, name, phone, email, source, interest, status, next_follow_up, lost_reason,
                            trial_code, trial_start, trial_end, created_by, created_at, updated_at)
     VALUES (v_gym, b1, 'Kritika Saxena', '9000020001', 'kritika.s@example.com', 'INSTAGRAM', 'Weight loss, evening batch', 'TRIAL', today + 1, NULL,
-            'TRFZ0001', today - 2, today + 4, a1, now() - INTERVAL '4 days', now() - INTERVAL '2 days'),
+            'TRFZ0001', today - 2, today + 4, a1, v_now - INTERVAL '4 days', v_now - INTERVAL '2 days'),
            (v_gym, b1, 'Sahil Arora', '9000020002', NULL, 'WALK_IN', 'Muscle gain', 'TRIAL', today, NULL,
-            'TRFZ0002', today - 5, today + 1, a1, now() - INTERVAL '6 days', now() - INTERVAL '5 days'),
+            'TRFZ0002', today - 5, today + 1, a1, v_now - INTERVAL '6 days', v_now - INTERVAL '5 days'),
            (v_gym, b2, 'Megha Pandey', '9000020003', 'megha.p@example.com', 'WEBSITE', 'Yoga classes', 'TRIAL', today + 2, NULL,
-            'TRFZ0003', today - 1, today + 5, a2, now() - INTERVAL '2 days', now() - INTERVAL '1 day'),
+            'TRFZ0003', today - 1, today + 5, a2, v_now - INTERVAL '2 days', v_now - INTERVAL '1 day'),
            (v_gym, b1, 'Arnav Jain', '9000020004', NULL, 'PHONE', 'Personal training', 'FOLLOW_UP', today, NULL,
-            NULL, NULL, NULL, a1, now() - INTERVAL '3 days', now() - INTERVAL '1 day'),
+            NULL, NULL, NULL, a1, v_now - INTERVAL '3 days', v_now - INTERVAL '1 day'),
            (v_gym, b2, 'Deepika Reddy', '9000020005', 'deepika.r@example.com', 'WHATSAPP', 'Zumba', 'NEW', today, NULL,
-            NULL, NULL, NULL, a2, now() - INTERVAL '5 hours', now() - INTERVAL '5 hours'),
+            NULL, NULL, NULL, a2, v_now - INTERVAL '5 hours', v_now - INTERVAL '5 hours'),
            (v_gym, b1, 'Rajat Sinha', '9000020006', NULL, 'REFERRAL', 'General fitness', 'NEW', today + 1, NULL,
-            NULL, NULL, NULL, a1, now() - INTERVAL '1 day', now() - INTERVAL '1 day'),
+            NULL, NULL, NULL, a1, v_now - INTERVAL '1 day', v_now - INTERVAL '1 day'),
            (v_gym, b1, 'Tanya Goyal', '9000020007', NULL, 'WALK_IN', 'Weight loss', 'LOST', NULL, 'Joined a gym closer to home',
-            NULL, NULL, NULL, a1, now() - INTERVAL '20 days', now() - INTERVAL '12 days'),
+            NULL, NULL, NULL, a1, v_now - INTERVAL '20 days', v_now - INTERVAL '12 days'),
            (v_gym, b2, 'Ankit Dubey', '9000020008', NULL, 'INSTAGRAM', 'Muscle gain', 'JOINED', NULL, NULL,
-            NULL, NULL, NULL, a2, now() - INTERVAL '35 days', now() - INTERVAL '30 days');
+            NULL, NULL, NULL, a2, v_now - INTERVAL '35 days', v_now - INTERVAL '30 days');
     INSERT INTO trial_visits (gym_id, branch_id, enquiry_id, visit_date, check_in_at)
     SELECT v_gym, q.branch_id, q.id, q.trial_start + g, ((q.trial_start + g) + TIME '18:45') AT TIME ZONE ist
     FROM enquiries q CROSS JOIN generate_series(0, 2) g
@@ -487,7 +489,7 @@ BEGIN
     FOR k IN 0..2 LOOP
         d := date_trunc('month', today)::date - (k || ' months')::interval;
         INSERT INTO expenses (gym_id, branch_id, expense_date, category, amount, note, created_by, created_at, updated_at)
-        SELECT v_gym, x.branch, d + x.day, x.cat, x.amount, x.note, v_owner, now(), now()
+        SELECT v_gym, x.branch, d + x.day, x.cat, x.amount, x.note, v_owner, v_now, v_now
         FROM (VALUES (b1, 1, 'RENT', 14000, 'Vijay Nagar rent'), (b2, 1, 'RENT', 11000, 'Palasia rent'),
                      (b1, 4, 'ELECTRICITY', 3200 + k * 150, 'MPEB bill'), (b2, 4, 'ELECTRICITY', 2600 + k * 120, 'MPEB bill'),
                      (b1, 12, 'MAINTENANCE', 1500, 'Treadmill service'),
@@ -496,7 +498,7 @@ BEGIN
         WHERE d + x.day <= today;
     END LOOP;
     INSERT INTO expenses (gym_id, branch_id, expense_date, category, amount, note, created_by, created_at, updated_at)
-    VALUES (v_gym, b1, today - 35, 'EQUIPMENT', 18000, 'Two spin bikes', v_owner, now(), now());
+    VALUES (v_gym, b1, today - 35, 'EQUIPMENT', 18000, 'Two spin bikes', v_owner, v_now, v_now);
 
     -- ── Notifications for staff and the demo member ─────────────────────────────────────────
     INSERT INTO notifications (gym_id, branch_id, user_id, type, title, message, ref_key, is_read, sent_via, created_at)
@@ -506,31 +508,31 @@ BEGIN
     WHERE u.gym_id = v_gym AND u.status = 'PENDING';
     INSERT INTO notifications (gym_id, branch_id, user_id, type, title, message, ref_key, is_read, sent_via, created_at)
     VALUES (v_gym, b1, v_owner, 'ENQUIRY_ONLINE', 'New online enquiry', 'Megha Pandey asked about yoga classes from your gym page.',
-            'ENQ:megha', FALSE, 'IN_APP', now() - INTERVAL '2 days'),
+            'ENQ:megha', FALSE, 'IN_APP', v_now - INTERVAL '2 days'),
            (v_gym, b1, a1, 'TRIAL_ENDED', 'Trial ended: Tanya Goyal', 'Tanya Goyal''s trial pass ended. Convert to member or follow up.',
-            'TRIAL_ENDED:tanya', TRUE, 'IN_APP', now() - INTERVAL '12 days'),
+            'TRIAL_ENDED:tanya', TRUE, 'IN_APP', v_now - INTERVAL '12 days'),
            (v_gym, b1, demo, 'MEMBERSHIP_EXPIRY', 'Your membership ends in 50 days', 'Renew in one tap from Me › Membership.',
-            'EXPIRY:50', TRUE, 'IN_APP', now() - INTERVAL '1 day'),
+            'EXPIRY:50', TRUE, 'IN_APP', v_now - INTERVAL '1 day'),
            (v_gym, b1, demo, 'BADGE_EARNED', 'New badge: 30-day streak', 'You logged 30 days in a row. Brilliant!',
-            'BADGE:STREAK_30', TRUE, 'IN_APP', now() - INTERVAL '20 days'),
+            'BADGE:STREAK_30', TRUE, 'IN_APP', v_now - INTERVAL '20 days'),
            (v_gym, b1, demo, 'ANNOUNCEMENT', 'Diwali offer: 15% off yearly plans', 'Renew or join on a yearly plan before the 30th and save 15%.',
-            'ANN:diwali', FALSE, 'IN_APP', now() - INTERVAL '3 days'),
+            'ANN:diwali', FALSE, 'IN_APP', v_now - INTERVAL '3 days'),
            (v_gym, b1, demo, 'CLASS_SPOT_CONFIRMED', 'You got a spot in Zumba', 'A spot opened up, so you are booked. See you there!',
-            'CLASS:zumba', FALSE, 'IN_APP', now() - INTERVAL '5 hours');
+            'CLASS:zumba', FALSE, 'IN_APP', v_now - INTERVAL '5 hours');
     INSERT INTO notifications (gym_id, branch_id, user_id, type, title, message, ref_key, is_read, sent_via, created_at)
     SELECT v_gym, u.branch_id, u.id, 'MEMBERSHIP_EXPIRY', 'Your membership ends soon', 'Your membership ends on ' || to_char(mm2.end_date, 'DD Mon') || '. Renew to keep going.',
-           'EXPIRY:' || mm2.id, FALSE, 'BOTH', now() - INTERVAL '1 day'
+           'EXPIRY:' || mm2.id, FALSE, 'BOTH', v_now - INTERVAL '1 day'
     FROM users u JOIN member_memberships mm2 ON mm2.member_id = u.id AND mm2.status = 'ACTIVE' AND mm2.end_date BETWEEN today AND today + 7
     WHERE u.gym_id = v_gym;
 
     -- ── Pulsy chat for the demo member ──────────────────────────────────────────────────────
     INSERT INTO ai_messages (gym_id, branch_id, member_id, sender, content, created_at)
-    VALUES (v_gym, b1, demo, 'MEMBER', 'Hi Pulsy! How was my week?', now() - INTERVAL '2 days 3 hours'),
-           (v_gym, b1, demo, 'BUDDY', 'Great week, Ananya! You came in 5 times and logged 4 workouts. Your upper body is getting lots of love, but legs got only one session. Try a leg day on Thursday?', now() - INTERVAL '2 days 3 hours' + INTERVAL '4 seconds'),
-           (v_gym, b1, demo, 'MEMBER', 'What should I eat after an evening workout?', now() - INTERVAL '1 day 2 hours'),
-           (v_gym, b1, demo, 'BUDDY', 'Go for protein with some carbs within an hour: paneer or egg bhurji with a roti, or curd with fruit. Keep it simple and drink 2 glasses of water.', now() - INTERVAL '1 day 2 hours' + INTERVAL '5 seconds'),
-           (v_gym, b1, demo, 'MEMBER', 'I slept only 6 hours yesterday', now() - INTERVAL '3 hours'),
-           (v_gym, b1, demo, 'BUDDY', 'That happens! Keep today''s workout light and aim for bed by 10:30 tonight. Your sleep average this week is still 7 hours, nice.', now() - INTERVAL '3 hours' + INTERVAL '4 seconds');
+    VALUES (v_gym, b1, demo, 'MEMBER', 'Hi Pulsy! How was my week?', v_now - INTERVAL '2 days 3 hours'),
+           (v_gym, b1, demo, 'BUDDY', 'Great week, Ananya! You came in 5 times and logged 4 workouts. Your upper body is getting lots of love, but legs got only one session. Try a leg day on Thursday?', v_now - INTERVAL '2 days 3 hours' + INTERVAL '4 seconds'),
+           (v_gym, b1, demo, 'MEMBER', 'What should I eat after an evening workout?', v_now - INTERVAL '1 day 2 hours'),
+           (v_gym, b1, demo, 'BUDDY', 'Go for protein with some carbs within an hour: paneer or egg bhurji with a roti, or curd with fruit. Keep it simple and drink 2 glasses of water.', v_now - INTERVAL '1 day 2 hours' + INTERVAL '5 seconds'),
+           (v_gym, b1, demo, 'MEMBER', 'I slept only 6 hours yesterday', v_now - INTERVAL '3 hours'),
+           (v_gym, b1, demo, 'BUDDY', 'That happens! Keep today''s workout light and aim for bed by 10:30 tonight. Your sleep average this week is still 7 hours, nice.', v_now - INTERVAL '3 hours' + INTERVAL '4 seconds');
     INSERT INTO ai_usage_daily (gym_id, member_id, usage_date, request_count, tokens_used)
     VALUES (v_gym, demo, today - 2, 1, 410), (v_gym, demo, today - 1, 1, 380), (v_gym, demo, today, 1, 350);
 END
@@ -541,7 +543,9 @@ $seed$;
 DO $reports$
 #variable_conflict use_column
 DECLARE
-    today DATE := (now() AT TIME ZONE 'Asia/Kolkata')::date;
+    -- "now" for the data: pulseport.demo_now when the session sets it (screenshots at a chosen time), else the real time
+    v_now TIMESTAMPTZ := COALESCE(NULLIF(current_setting('pulseport.demo_now', TRUE), '')::timestamptz, now());
+    today DATE := (v_now AT TIME ZONE 'Asia/Kolkata')::date;
     ist CONSTANT TEXT := 'Asia/Kolkata';
     v_gym BIGINT; demo BIGINT; b1 BIGINT;
     p TEXT; s DATE; e DATE; ps DATE; days INT;

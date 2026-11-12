@@ -97,6 +97,13 @@ Use the `pulseport-db` Docker container (Postgres on `localhost:5432`).
    `-c` and `-f -` run in one session, in order, so the second key is set when the script starts. It ends with
    `Showcase data loaded: 40 members, ... visits, ... workouts.`
 
+   **Screenshots at a chosen time of day:** the data is built around "now". To build it around another moment (for
+   example a believable morning while you seed at night), add `-c "SET pulseport.demo_now = '2026-11-13 10:30+05:30'"`
+   before `-f -`. Today's visits then start in the morning, and the members inside started 30 to 105 minutes before
+   that time. Nothing of today lands after it. Use today's real date: the backend has no fixed clock and uses its real
+   date for "today". It counts a visit as inside for 180 minutes after its check-in by its real clock, so capture before
+   the open visits are 3 hours old in real time.
+
 To load it again (for example on another day, so that "today" moves), stop the backend and repeat steps 1 to 3. The
 script will not load twice into the same database. Restart the backend after reloading: a backend that kept running
 has cached the old accounts, and for example signs the branch admin out with "Your branch has changed".
