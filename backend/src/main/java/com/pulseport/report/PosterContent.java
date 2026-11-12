@@ -12,4 +12,13 @@ import java.util.List;
  * @param instructions  numbered steps printed under the QR
  */
 public record PosterContent(String headline, String headlineHindi, String subtitle, String url,
-                            List<String> instructions) {}
+                            List<String> instructions) {
+
+    /** The branch join poster (M2.x): the same text for owners, Branch Admins and the Platform Admin (D96). */
+    public static PosterContent join(String gymAndBranch, String url) {
+        return new PosterContent("Scan to join", "जुड़ने के लिए स्कैन करें", gymAndBranch, url,
+                List.of("Open your phone camera / अपने फ़ोन का कैमरा खोलें",
+                        "Scan the QR code / QR कोड स्कैन करें",
+                        "Fill the form and wait for approval / फ़ॉर्म भरें और मंज़ूरी का इंतज़ार करें"));
+    }
+}

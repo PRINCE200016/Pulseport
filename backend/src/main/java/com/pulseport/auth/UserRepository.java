@@ -35,6 +35,25 @@ public interface UserRepository extends JpaRepository<User, Long>, JpaSpecificat
 
     java.util.List<User> findByGymIdAndBranchIdAndRoleAndStatus(Long gymId, Long branchId, Role role, String status);
 
+    /** Users of a role in a gym, oldest first (Platform Admin gym detail, D96). */
+    java.util.List<User> findByGymIdAndRoleOrderByIdAsc(Long gymId, Role role);
+
+    /**
+     * [gymId, active, total] member counts per gym; total counts PENDING, ACTIVE and INACTIVE members
+     * (Platform Admin gym list, D96: counts only). Unfiltered: the Platform Admin has no tenant filter.
+     */
+    @Query("SELECT u.gymId, SUM(CASE WHEN u.status = 'ACTIVE' THEN 1 ELSE 0 END), COUNT(u) FROM User u "
+            + "WHERE u.role = com.pulseport.security.Role.MEMBER AND u.status IN ('PENDING', 'ACTIVE', 'INACTIVE') "
+            + "AND u.gymId IN :gymIds GROUP BY u.gymId")
+    java.util.List<Object[]> countMembersByGym(@Param("gymIds") java.util.Collection<Long> gymIds);
+
+    /** [branchId, active, pending, total] member counts per branch of a gym (D96). */
+    @Query("SELECT u.branchId, SUM(CASE WHEN u.status = 'ACTIVE' THEN 1 ELSE 0 END), "
+            + "SUM(CASE WHEN u.status = 'PENDING' THEN 1 ELSE 0 END), COUNT(u) FROM User u "
+            + "WHERE u.role = com.pulseport.security.Role.MEMBER AND u.status IN ('PENDING', 'ACTIVE', 'INACTIVE') "
+            + "AND u.gymId = :gymId GROUP BY u.branchId")
+    java.util.List<Object[]> countMembersByBranch(@Param("gymId") Long gymId);
+
     java.util.List<User> findAllByPhone(String phone);
 
     long countByGymIdAndRoleAndStatus(Long gymId, Role role, String status);

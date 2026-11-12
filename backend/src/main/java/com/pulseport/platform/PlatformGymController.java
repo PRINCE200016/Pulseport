@@ -1,6 +1,9 @@
 package com.pulseport.platform;
 
 import com.pulseport.common.ApiResponse;
+import com.pulseport.common.PublicUrls;
+import com.pulseport.report.PosterContent;
+import com.pulseport.report.QrCodeService;
 import com.pulseport.datarights.GymDataExportService;
 import com.pulseport.platform.dto.DeleteGymRequest;
 import com.pulseport.platform.dto.GymDeletedDto;
@@ -46,12 +49,15 @@ public class PlatformGymController {
     private final GymRegistrationService gymRegistrationService;
     private final GymDataExportService gymDataExportService;
     private final GymDeletionService gymDeletionService;
+    private final QrCodeService qrCodeService;
+    private final PublicUrls publicUrls;
 
     @GetMapping
     @PreAuthorize("hasRole('PLATFORM_ADMIN')")
     @Operation(summary = "List gyms",
-            description = "Filters: status, city (exact, case-insensitive), search (name, owner, email, phone or gym "
-                    + "code). Paginated, newest first by default; size up to 100.")
+            description = "Filters: status, city (exact, case-insensitive), search (name, owner, email, phone, gym "
+                    + "code or city). Paginated, newest first by default; size up to 100. D96: branch and member counts (no member "
+                    + "details) and subscriptionStatus.")
     public ApiResponse<PageResponse<GymListItemDto>> list(
             @RequestParam(required = false) GymStatus status,
             @RequestParam(required = false) String city,
@@ -73,9 +79,49 @@ public class PlatformGymController {
     @GetMapping("/{gymId}")
     @PreAuthorize("hasRole('PLATFORM_ADMIN')")
     @Operation(summary = "Gym detail",
-            description = "Profile, owner, branches, usage against plan limits, current and upcoming subscription.")
+            description = "Profile, owner, branches, usage against plan limits, current and upcoming subscription. D96: each "
+                    + "branch has its address, geofence on/off, member counts (no member details), its admins and joinUrl, the "
+                    + "member self-registration link of the branch (registrations stay PENDING for the gym's staff).")
     public ApiResponse<GymDetailDto> detail(@PathVariable Long gymId) {
         return ApiResponse.success(platformGymQueryService.detail(gymId));
+    }
+
+    @GetMapping("/{gymId}/branches/{branchId}/join-qr")
+    @PreAuthorize("hasRole('PLATFORM_ADMIN')")
+    @Operation(summary = "Branch join QR code (PNG)",
+            description = "The branch's member self-registration QR, the same one the owner prints (D96). 404 when the branch is "
+                    + "not the gym's.")
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "PNG image",
+            content = @Content(mediaType = "image/png", schema = @Schema(type = "string", format = "binary")))
+    public org.springframework.http.ResponseEntity<byte[]> joinQr(@PathVariable Long gymId, @PathVariable Long branchId) {
+        com.pulseport.gym.Branch branch = platformGymQueryService.branchOf(gymId, branchId);
+        return file(qrCodeService.png(publicUrls.branchJoin(branch.getMemberQrToken()), QrCodeService.DEFAULT_PNG_SIZE),
+                org.springframework.http.MediaType.IMAGE_PNG, "syno-" + fileCode(branch) + "-qr.png");
+    }
+
+    @GetMapping("/{gymId}/branches/{branchId}/join-qr-poster")
+    @PreAuthorize("hasRole('PLATFORM_ADMIN')")
+    @Operation(summary = "Printable branch join poster (PDF)",
+            description = "The A4 join poster owners print, for the branch (D96). 404 when the branch is not the gym's.")
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "PDF poster",
+            content = @Content(mediaType = "application/pdf", schema = @Schema(type = "string", format = "binary")))
+    public org.springframework.http.ResponseEntity<byte[]> joinPoster(@PathVariable Long gymId, @PathVariable Long branchId) {
+        com.pulseport.gym.Branch branch = platformGymQueryService.branchOf(gymId, branchId);
+        String gymName = platformGymQueryService.detail(gymId).name();
+        byte[] pdf = qrCodeService.poster(PosterContent.join(gymName + " · " + branch.getName(),
+                publicUrls.branchJoin(branch.getMemberQrToken())));
+        return file(pdf, org.springframework.http.MediaType.APPLICATION_PDF, "syno-" + fileCode(branch) + "-poster.pdf");
+    }
+
+    private static String fileCode(com.pulseport.gym.Branch branch) {
+        return branch.getBranchCode() != null ? branch.getBranchCode().toLowerCase(java.util.Locale.ROOT) : "branch-" + branch.getId();
+    }
+
+    private static org.springframework.http.ResponseEntity<byte[]> file(byte[] body, org.springframework.http.MediaType type,
+                                                                        String filename) {
+        return org.springframework.http.ResponseEntity.ok().contentType(type)
+                .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment().filename(filename).build().toString())
+                .body(body);
     }
 
     @PatchMapping("/{gymId}/approve")

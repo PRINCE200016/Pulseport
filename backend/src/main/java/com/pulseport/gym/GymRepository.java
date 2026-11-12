@@ -108,6 +108,7 @@ public interface GymRepository extends JpaRepository<Gym, Long>, JpaSpecificatio
                     cb.like(cb.lower(root.get("ownerName")), pattern, '\\'),
                     cb.like(cb.lower(root.get("email")), pattern, '\\'),
                     cb.like(cb.lower(cb.coalesce(root.get("gymCode"), "")), pattern, '\\'),
+                    cb.like(cb.lower(cb.coalesce(root.get("city"), "")), pattern, '\\'),
                     cb.like(root.get("phone"), pattern, '\\')));
         }
         return spec;

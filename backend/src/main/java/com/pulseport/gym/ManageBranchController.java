@@ -53,14 +53,8 @@ public class ManageBranchController {
     public ResponseEntity<byte[]> poster(@PathVariable Long id) {
         Branch branch = branchService.scopedBranch(id);
         String gymName = gymRepository.findById(branch.getGymId()).map(Gym::getName).orElse("");
-        byte[] pdf = qrCodeService.poster(new PosterContent(
-                "Scan to join",
-                "जुड़ने के लिए स्कैन करें",
-                gymName + " · " + branch.getName(),
-                publicUrls.branchJoin(branch.getMemberQrToken()),
-                List.of("Open your phone camera / अपने फ़ोन का कैमरा खोलें",
-                        "Scan the QR code / QR कोड स्कैन करें",
-                        "Fill the form and wait for approval / फ़ॉर्म भरें और मंज़ूरी का इंतज़ार करें")));
+        byte[] pdf = qrCodeService.poster(PosterContent.join(gymName + " · " + branch.getName(),
+                publicUrls.branchJoin(branch.getMemberQrToken())));
         return file(pdf, MediaType.APPLICATION_PDF, "syno-" + fileCode(branch) + "-poster.pdf");
     }
 
