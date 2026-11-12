@@ -1,0 +1,59 @@
+<!doctype html>
+<!-- Social card template, rendered at 1200x630 by scripts/og.mjs into public/og-image.png. -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap" rel="stylesheet" />
+    <style>
+      * { box-sizing: border-box; }
+      html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
+      body {
+        font-family: 'Inter', system-ui, sans-serif;
+        background: #ffffff;
+        color: #0b1215;
+        display: grid;
+        grid-template-columns: 500px 1fr;
+        -webkit-font-smoothing: antialiased;
+      }
+      .copy { padding: 64px 0 64px 72px; display: flex; flex-direction: column; }
+      .logo { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 26px; letter-spacing: 0.06em; }
+      h1 { margin: auto 0 0; font-size: 50px; line-height: 1.08; letter-spacing: -0.035em; font-weight: 700; }
+      p { margin: 24px 0 0; font-size: 22px; line-height: 1.45; color: #4a5560; }
+      .tag { margin-top: 32px; color: #0f766e; font-weight: 600; font-size: 18px; }
+      .stage { position: relative; background: #f7f8f9; border-left: 1px solid #e6e9ec; }
+      .laptop {
+        position: absolute; left: 56px; top: 92px; width: 720px;
+        padding: 10px 10px 0; border-radius: 14px 14px 0 0; background: #0e1418;
+        box-shadow: 0 12px 32px -8px rgba(11,18,21,.18), 0 32px 64px -24px rgba(11,18,21,.24);
+      }
+      .laptop::after { content: ''; display: block; height: 14px; margin: 0 -40px; background: linear-gradient(#c9cfd4, #9aa3aa); border-radius: 0 0 14px 14px; }
+      .phone {
+        position: absolute; left: 470px; top: 190px; width: 196px;
+        padding: 7px; border-radius: 30px; background: #0e1418;
+        box-shadow: 0 16px 40px -8px rgba(11,18,21,.35);
+      }
+      .screen { display: block; width: 100%; background: #e6e9ec; }
+      .laptop .screen { aspect-ratio: 1440 / 900; border-radius: 4px 4px 0 0; object-fit: cover; object-position: top; }
+      .phone .screen { aspect-ratio: 780 / 1688; border-radius: 24px; object-fit: cover; object-position: top; }
+    </style>
+  </head>
+  <body>
+    <div class="copy">
+      <div class="logo">
+        <svg width="36" height="36" viewBox="0 0 32 32" aria-hidden="true">
+          <circle cx="16" cy="16" r="12" fill="none" stroke="#0b1215" stroke-width="4" opacity=".2" />
+          <path d="M16 4a12 12 0 0 1 12 12" fill="none" stroke="#0f766e" stroke-width="4" stroke-linecap="round" />
+          <circle cx="16" cy="16" r="4" fill="#0f766e" />
+        </svg>
+        SYNO
+      </div>
+      <h1>Run every branch from one place.</h1>
+      <p>Memberships, renewals, attendance and profit, and a member app in Hindi and English.</p>
+      <div class="tag">Gym management for Indian gyms</div>
+    </div>
+    <div class="stage">
+      <div class="laptop"><img class="screen" src="../public/shots/owner-dashboard-desktop.webp" alt="" /></div>
+      <div class="phone"><img class="screen" src="../public/shots/member-today-mobile.webp" alt="" /></div>
+    </div>
+  </body>
+</html>
