@@ -2297,7 +2297,7 @@
           "Member - health"
         ],
         "summary": "Change a workout",
-        "description": "Type and duration; the date stays. 404 for another member's workout.",
+        "description": "Duration, and optionally type, body parts, effort and exercises (D91: left out keeps them, an empty list clears them); the date stays. 404 for another member's workout.",
         "operationId": "updateWorkout",
         "parameters": [
           {
@@ -5902,7 +5902,7 @@
           "Member - health"
         ],
         "summary": "Add a workout",
-        "description": "Calories are calculated from the MET value and the weight on that day.",
+        "description": "Calories are calculated from the MET value and the weight on that day. D91 quick log: a date in the last 7 days; workoutTypeId may be left out (cardio-only sessions count as cardio machines, flexibility-only as yoga, others as general weight training); optional bodyParts, effort 1-5 and catalogue exercises with optional sets, reps and weight (the stored parts add each exercise's main part); planDone=true also ticks that day's plan workout when there is one. Several sessions a day are fine.",
         "operationId": "addWorkout",
         "requestBody": {
           "content": {
@@ -13506,6 +13506,142 @@
         ]
       }
     },
+    "/api/v1/me/workouts/suggest": {
+      "get": {
+        "tags": [
+          "Member - health"
+        ],
+        "summary": "Prefill for the quick log",
+        "description": "For date (default today, not in the future): the session already logged that day, the minutes of that day's visit (punch-in to punch-out, rounded to 5), body parts from the plan day or else the same weekday a week before, the plan day's exercises matched to the catalogue and their last logged sets, reps and weight (D91).",
+        "operationId": "suggest",
+        "parameters": [
+          {
+            "name": "date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseWorkoutSuggestDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/me/workouts/balance": {
+      "get": {
+        "tags": [
+          "Member - health"
+        ],
+        "summary": "Body-part balance",
+        "description": "Sessions and minutes per body part over the last 7 or 30 days (default 30), the parts missed and one to focus on (D92). Synced phone workouts have no parts and are left out. Below 3 sessions with parts, missed and focus are null (minSessionsMet false).",
+        "operationId": "balance",
+        "parameters": [
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseWorkoutBalanceDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/api/v1/me/workout-types": {
       "get": {
         "tags": [
@@ -14260,6 +14396,83 @@
               "*/*": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiResponseMemberGameDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/me/exercises": {
+      "get": {
+        "tags": [
+          "Member - health"
+        ],
+        "summary": "Exercises to choose from",
+        "description": "The active exercise catalogue (D91) with English and Hindi names, by name; bodyPart narrows to exercises training that part (main or second part).",
+        "operationId": "exercises",
+        "parameters": [
+          {
+            "name": "bodyPart",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "CHEST",
+                "BACK",
+                "SHOULDERS",
+                "ARMS",
+                "LEGS",
+                "CORE",
+                "CARDIO",
+                "FLEXIBILITY"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListExerciseDto"
                 }
               }
             }
@@ -15844,6 +16057,83 @@
               "*/*": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiResponseListFreezeDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/manage/members/{id}/workouts/balance": {
+      "get": {
+        "tags": [
+          "Manage - members"
+        ],
+        "summary": "Member's body-part balance",
+        "description": "The member's balance over the last 7 or 30 days (default 30), as the member sees it (D92). Scope is the member's current branch (D5); out of scope is 404.",
+        "operationId": "workoutBalance",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseWorkoutBalanceDto"
                 }
               }
             }
@@ -17827,7 +18117,7 @@
           },
           "metValue": {
             "type": "number",
-            "maximum": 25.0,
+            "maximum": 25,
             "minimum": 0.1
           },
           "active": {
@@ -17900,7 +18190,7 @@
           },
           "price": {
             "type": "number",
-            "minimum": 0.0
+            "minimum": 0
           },
           "maxBranches": {
             "type": "integer",
@@ -18304,7 +18594,7 @@
           },
           "monthlySalary": {
             "type": "number",
-            "minimum": 0.0
+            "minimum": 0
           },
           "weeklyOff": {
             "type": "integer",
@@ -18489,7 +18779,7 @@
           },
           "price": {
             "type": "number",
-            "minimum": 0.0
+            "minimum": 0
           },
           "active": {
             "type": "boolean"
@@ -18618,7 +18908,7 @@
           },
           "price": {
             "type": "number",
-            "minimum": 0.0
+            "minimum": 0
           },
           "description": {
             "type": "string",
@@ -19428,6 +19718,35 @@
           }
         }
       },
+      "ExerciseLogRequest": {
+        "type": "object",
+        "properties": {
+          "exerciseId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "sets": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 20,
+            "minimum": 1
+          },
+          "reps": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 100,
+            "minimum": 1
+          },
+          "weightKg": {
+            "type": "number",
+            "maximum": 500,
+            "minimum": 0
+          }
+        },
+        "required": [
+          "exerciseId"
+        ]
+      },
       "WorkoutUpdateRequest": {
         "type": "object",
         "properties": {
@@ -19440,11 +19759,41 @@
             "format": "int32",
             "maximum": 600,
             "minimum": 1
+          },
+          "bodyParts": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "CHEST",
+                "BACK",
+                "SHOULDERS",
+                "ARMS",
+                "LEGS",
+                "CORE",
+                "CARDIO",
+                "FLEXIBILITY"
+              ]
+            },
+            "uniqueItems": true
+          },
+          "effort": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 5,
+            "minimum": 1
+          },
+          "exercises": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExerciseLogRequest"
+            },
+            "maxItems": 20,
+            "minItems": 0
           }
         },
         "required": [
-          "durationMinutes",
-          "workoutTypeId"
+          "durationMinutes"
         ]
       },
       "ApiResponseWorkoutDto": {
@@ -19470,6 +19819,45 @@
           },
           "requestId": {
             "type": "string"
+          }
+        }
+      },
+      "ExerciseEntry": {
+        "type": "object",
+        "properties": {
+          "exerciseId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "name": {
+            "type": "string"
+          },
+          "nameHi": {
+            "type": "string"
+          },
+          "bodyPart": {
+            "type": "string",
+            "enum": [
+              "CHEST",
+              "BACK",
+              "SHOULDERS",
+              "ARMS",
+              "LEGS",
+              "CORE",
+              "CARDIO",
+              "FLEXIBILITY"
+            ]
+          },
+          "sets": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "reps": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "weightKg": {
+            "type": "number"
           }
         }
       },
@@ -19514,6 +19902,32 @@
           },
           "buddyReaction": {
             "type": "string"
+          },
+          "effort": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "bodyParts": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "CHEST",
+                "BACK",
+                "SHOULDERS",
+                "ARMS",
+                "LEGS",
+                "CORE",
+                "CARDIO",
+                "FLEXIBILITY"
+              ]
+            }
+          },
+          "exercises": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExerciseEntry"
+            }
           }
         }
       },
@@ -19746,8 +20160,8 @@
           },
           "heightCm": {
             "type": "number",
-            "maximum": 260.0,
-            "minimum": 50.0
+            "maximum": 260,
+            "minimum": 50
           },
           "fitnessGoal": {
             "type": "string",
@@ -21966,7 +22380,7 @@
           },
           "amountPaid": {
             "type": "number",
-            "minimum": 0.0
+            "minimum": 0
           },
           "paymentNote": {
             "type": "string",
@@ -22053,7 +22467,7 @@
           },
           "price": {
             "type": "number",
-            "minimum": 0.0
+            "minimum": 0
           },
           "description": {
             "type": "string",
@@ -22238,12 +22652,45 @@
             "format": "int32",
             "maximum": 600,
             "minimum": 1
+          },
+          "bodyParts": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "CHEST",
+                "BACK",
+                "SHOULDERS",
+                "ARMS",
+                "LEGS",
+                "CORE",
+                "CARDIO",
+                "FLEXIBILITY"
+              ]
+            },
+            "uniqueItems": true
+          },
+          "effort": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 5,
+            "minimum": 1
+          },
+          "exercises": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExerciseLogRequest"
+            },
+            "maxItems": 20,
+            "minItems": 0
+          },
+          "planDone": {
+            "type": "boolean"
           }
         },
         "required": [
           "date",
-          "durationMinutes",
-          "workoutTypeId"
+          "durationMinutes"
         ]
       },
       "WeightRequest": {
@@ -22255,8 +22702,8 @@
           },
           "weightKg": {
             "type": "number",
-            "maximum": 300.0,
-            "minimum": 20.0
+            "maximum": 300,
+            "minimum": 20
           }
         },
         "required": [
@@ -22384,8 +22831,8 @@
           },
           "weightKg": {
             "type": "number",
-            "maximum": 300.0,
-            "minimum": 20.0
+            "maximum": 300,
+            "minimum": 20
           },
           "exercises": {
             "type": "array",
@@ -23095,7 +23542,7 @@
           },
           "amount": {
             "type": "number",
-            "minimum": 0.0
+            "minimum": 0
           },
           "notes": {
             "type": "string",
@@ -23209,7 +23656,7 @@
           },
           "amount": {
             "type": "number",
-            "minimum": 0.0
+            "minimum": 0
           }
         },
         "required": [
@@ -23453,7 +23900,7 @@
         "properties": {
           "amount": {
             "type": "number",
-            "minimum": 0.0
+            "minimum": 0
           },
           "notes": {
             "type": "string",
@@ -24613,7 +25060,7 @@
           },
           "amountPaid": {
             "type": "number",
-            "minimum": 0.0
+            "minimum": 0
           },
           "paymentNote": {
             "type": "string",
@@ -25053,7 +25500,7 @@
           },
           "amount": {
             "type": "number",
-            "minimum": 0.0
+            "minimum": 0
           },
           "notes": {
             "type": "string",
@@ -27267,6 +27714,268 @@
           }
         }
       },
+      "ApiResponseWorkoutSuggestDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "#/components/schemas/WorkoutSuggestDto"
+          },
+          "message": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "fieldErrors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldErrorItem"
+            }
+          },
+          "requestId": {
+            "type": "string"
+          }
+        }
+      },
+      "WorkoutSuggestDto": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "alreadyLogged": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "durationMinutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "suggestedParts": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "CHEST",
+                "BACK",
+                "SHOULDERS",
+                "ARMS",
+                "LEGS",
+                "CORE",
+                "CARDIO",
+                "FLEXIBILITY"
+              ]
+            }
+          },
+          "suggestedFrom": {
+            "type": "string"
+          },
+          "planExercises": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkoutSuggestPlanExercise"
+            }
+          },
+          "lastByExercise": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkoutSuggestLastExercise"
+            }
+          }
+        }
+      },
+      "WorkoutSuggestLastExercise": {
+        "type": "object",
+        "properties": {
+          "exerciseId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "sets": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "reps": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "weightKg": {
+            "type": "number"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      },
+      "WorkoutSuggestPlanExercise": {
+        "type": "object",
+        "properties": {
+          "exerciseId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "name": {
+            "type": "string"
+          },
+          "sets": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "reps": {
+            "type": "string"
+          }
+        }
+      },
+      "ApiResponseWorkoutBalanceDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "#/components/schemas/WorkoutBalanceDto"
+          },
+          "message": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "fieldErrors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldErrorItem"
+            }
+          },
+          "requestId": {
+            "type": "string"
+          }
+        }
+      },
+      "WorkoutBalanceDto": {
+        "type": "object",
+        "properties": {
+          "days": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          },
+          "sessions": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "minutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "minSessionsMet": {
+            "type": "boolean"
+          },
+          "lastLoggedDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "parts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkoutBalancePart"
+            }
+          },
+          "missed": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "CHEST",
+                "BACK",
+                "SHOULDERS",
+                "ARMS",
+                "LEGS",
+                "CORE",
+                "CARDIO",
+                "FLEXIBILITY"
+              ]
+            }
+          },
+          "focus": {
+            "$ref": "#/components/schemas/WorkoutBalanceFocus"
+          },
+          "suggestionKey": {
+            "type": "string"
+          }
+        }
+      },
+      "WorkoutBalanceFocus": {
+        "type": "object",
+        "properties": {
+          "bodyPart": {
+            "type": "string",
+            "enum": [
+              "CHEST",
+              "BACK",
+              "SHOULDERS",
+              "ARMS",
+              "LEGS",
+              "CORE",
+              "CARDIO",
+              "FLEXIBILITY"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
+      "WorkoutBalancePart": {
+        "type": "object",
+        "properties": {
+          "bodyPart": {
+            "type": "string",
+            "enum": [
+              "CHEST",
+              "BACK",
+              "SHOULDERS",
+              "ARMS",
+              "LEGS",
+              "CORE",
+              "CARDIO",
+              "FLEXIBILITY"
+            ]
+          },
+          "sessions": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "minutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "lastDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "daysSince": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "sharePercent": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "ApiResponseListWeightDto": {
         "type": "object",
         "properties": {
@@ -28085,6 +28794,76 @@
           "hydration": {
             "type": "integer",
             "format": "int32"
+          }
+        }
+      },
+      "ApiResponseListExerciseDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExerciseDto"
+            }
+          },
+          "message": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "fieldErrors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldErrorItem"
+            }
+          },
+          "requestId": {
+            "type": "string"
+          }
+        }
+      },
+      "ExerciseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "name": {
+            "type": "string"
+          },
+          "nameHi": {
+            "type": "string"
+          },
+          "bodyPart": {
+            "type": "string",
+            "enum": [
+              "CHEST",
+              "BACK",
+              "SHOULDERS",
+              "ARMS",
+              "LEGS",
+              "CORE",
+              "CARDIO",
+              "FLEXIBILITY"
+            ]
+          },
+          "secondaryPart": {
+            "type": "string",
+            "enum": [
+              "CHEST",
+              "BACK",
+              "SHOULDERS",
+              "ARMS",
+              "LEGS",
+              "CORE",
+              "CARDIO",
+              "FLEXIBILITY"
+            ]
           }
         }
       },
