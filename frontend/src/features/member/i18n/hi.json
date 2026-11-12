@@ -196,7 +196,23 @@
       "unread_one": "{{count}} अनपढ़ी",
       "unread_other": "{{count}} अनपढ़ी",
       "settings": "सेटिंग्स",
-      "preferences": "पसंद"
+      "preferences": "पसंद",
+      "groups": {
+        "gym": "मेरा जिम",
+        "plan": "मेरा प्लान",
+        "progress": "प्रगति",
+        "more": "और",
+        "account": "खाता"
+      },
+      "rows": {
+        "membership": "मेंबरशिप और रसीदें",
+        "membershipHint": "प्लान, पेमेंट, PT और फ़्रीज़",
+        "diet": "डाइट प्लान",
+        "charts": "प्रगति चार्ट",
+        "recap": "हफ़्ते का सार",
+        "buddy": "Pulsy से बात करें",
+        "visits": "जिम विज़िट"
+      }
     },
     "gender": {
       "label": "लिंग",

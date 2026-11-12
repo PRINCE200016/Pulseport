@@ -1,3 +1,4 @@
+import { useSearchParams } from 'react-router-dom';
 import { App, Button, Segmented } from 'antd';
 import { CheckCircleFilled, CheckOutlined } from '@ant-design/icons';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -17,7 +18,9 @@ type MemberPlan = Schemas['MemberPlanDto'];
 const PlanPage = () => {
   const { t } = useTranslation();
   const query = useQuery({ queryKey: ['me', 'plans'], queryFn: () => http.get<MemberPlan[]>('/me/plans') });
-  const [picked, setPicked] = useState<'WORKOUT' | 'DIET'>();
+  // ?kind=DIET opens the diet plan (Me › My plan › Diet plan, D93)
+  const [params] = useSearchParams();
+  const [picked, setPicked] = useState<'WORKOUT' | 'DIET' | undefined>(params.get('kind') === 'DIET' ? 'DIET' : undefined);
 
   if (query.isLoading) return <PageSkeleton variant="detail" />;
   if (query.error) return <QueryError error={query.error} onRetry={() => void query.refetch()} />;

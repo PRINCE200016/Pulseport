@@ -1,15 +1,25 @@
 import type { ReactNode } from 'react';
-import { isAppUi } from '../../memberApp/game';
 import { Link, useNavigate } from 'react-router-dom';
 import { Button } from 'antd';
 import {
+  AimOutlined,
+  BarChartOutlined,
   BellOutlined,
+  CalendarOutlined,
+  CommentOutlined,
   ControlOutlined,
   CopyOutlined,
+  FileTextOutlined,
+  GiftOutlined,
+  IdcardOutlined,
   KeyOutlined,
   LogoutOutlined,
   MobileOutlined,
+  NotificationOutlined,
+  ProfileOutlined,
   QuestionCircleOutlined,
+  ReadOutlined,
+  ScheduleOutlined,
   RightOutlined,
   SafetyOutlined,
   SettingOutlined,
@@ -22,7 +32,10 @@ import { ThemeSwitch } from '../../../components/PreferenceSwitches';
 import { initials } from '../../../components/AccountSheet';
 import { toast } from '../../../app/navigation';
 import { logout } from '../../../api/session';
-import { useMyDeleteRequest, useHome, useProfile } from '../api';
+import { usePlanFeatures } from '../../../components/plans/features';
+import { formatDay } from '../../../utils/format';
+import { isAppUi } from '../../memberApp/game';
+import { showsAttendance, useMyAttendance, useMyDeleteRequest, useHome, useProfile } from '../api';
 import { MemberLanguageSwitch } from '../components/MemberLanguageSwitch';
 import { InstallApp } from '../components/InstallApp';
 import { resetGuide } from '../../../components/guide/FirstUseGuide';
@@ -43,7 +56,77 @@ const Row = ({ to, icon, label, detail }: { to: string; icon: ReactNode; label: 
   </li>
 );
 
-/** Me (Design.md 8.5, D63): who you are and the account; gym features are tiles on Home. */
+/**
+ * The gym features grouped as rows (D93), for the Android app UI (v3), whose Today has no feature
+ * tiles. Rows for features the gym's plan does not include are left out, as on the classic Home.
+ */
+const AppHubGroups = () => {
+  const { t } = useTranslation();
+  const features = usePlanFeatures();
+  const home = useHome().data;
+  const attendance = useMyAttendance();
+  if (features.loading) return null;
+  const paidUntil = home?.membership?.paidUntil;
+  const groups: { key: string; rows: (false | { to: string; icon: ReactNode; label: string; detail?: string })[] }[] = [
+    {
+      key: 'gym',
+      rows: [
+        {
+          to: '/app/me/membership',
+          icon: <IdcardOutlined />,
+          label: t('member.me.rows.membership'),
+          detail: paidUntil ? t('member.tiles.membershipUntil', { date: formatDay(paidUntil) }) : t('member.me.rows.membershipHint'),
+        },
+        features.has('CLASSES') && { to: '/app/classes', icon: <ScheduleOutlined />, label: t('member.tiles.classes'), detail: t('member.tiles.classesHint') },
+        showsAttendance(attendance.data) && { to: '/app/me/attendance', icon: <CalendarOutlined />, label: t('member.me.rows.visits') },
+        { to: '/app/me/announcements', icon: <NotificationOutlined />, label: t('member.tiles.announcements') },
+      ],
+    },
+    {
+      key: 'plan',
+      rows: [
+        features.has('WORKOUT_PLANS') && { to: '/app/plan?kind=DIET', icon: <ProfileOutlined />, label: t('member.me.rows.diet') },
+        { to: '/app/me/goals', icon: <AimOutlined />, label: t('member.tiles.goals'), detail: t('member.tiles.goalsHint') },
+      ],
+    },
+    {
+      key: 'progress',
+      rows: [
+        { to: '/app/progress', icon: <BarChartOutlined />, label: t('member.me.rows.charts') },
+        { to: '/app/progress#weekly', icon: <ReadOutlined />, label: t('member.me.rows.recap') },
+      ],
+    },
+    {
+      key: 'more',
+      rows: [
+        features.has('REFERRALS') && { to: '/app/me/invite', icon: <GiftOutlined />, label: t('member.tiles.invite'), detail: t('member.tiles.inviteHint') },
+        { to: '/app/buddy', icon: <CommentOutlined />, label: t('member.me.rows.buddy') },
+      ],
+    },
+  ];
+  return (
+    <>
+      {groups.map((group) => {
+        const rows = group.rows.filter((r): r is { to: string; icon: ReactNode; label: string; detail?: string } => !!r);
+        if (!rows.length) return null;
+        return (
+          <section key={group.key} className="pp-hub-group" aria-labelledby={`pp-hub-${group.key}`}>
+            <h2 id={`pp-hub-${group.key}`} className="pp-hub-group__title">
+              {t(`member.me.groups.${group.key}`)}
+            </h2>
+            <ul className="pp-hub-list">
+              {rows.map((r) => (
+                <Row key={r.to} {...r} />
+              ))}
+            </ul>
+          </section>
+        );
+      })}
+    </>
+  );
+};
+
+/** Me (Design.md 8.5, D63): who you are and the account; gym features are tiles on Home (rows in the app UI, D93). */
 export const MeHubPage = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -85,7 +168,14 @@ export const MeHubPage = () => {
         </div>
       </section>
 
-      {/* Account only (D63): every gym feature is a tile on Home */}
+      {isAppUi() && <AppHubGroups />}
+
+      {/* Account (D63); on the website every gym feature is a tile on Home */}
+      {isAppUi() && (
+        <h2 className="pp-hub-group__title">
+          <FileTextOutlined aria-hidden="true" /> {t('member.me.groups.account')}
+        </h2>
+      )}
       <ul className="pp-hub-list">
         <Row to="/app/me/edit" icon={<UserOutlined />} label={t('member.me.details')} />
         <Row

@@ -16,6 +16,7 @@ import { currentLocation, punchKeys } from '../member/components/PunchCard';
 import { SetupBanner } from '../member/setup/SetupBanner';
 import { gameKeys, levelProgress, useGame, usePlans, workoutPlan, XP } from './game';
 import { Pulsy, Rings, SlideToConfirm } from './parts';
+import { NextClass, RenewalNudge, WeeklyRecapCard } from './TodayExtras';
 
 const LOCATION_ERRORS = ['LOCATION_REQUIRED', 'LOCATION_TOO_FAR'];
 
@@ -132,14 +133,17 @@ export const TodayScreen = () => {
           </dl>
         </div>
         {data.buddyMessage && (
-          <div className="pp-app-bubble">
+          // Tapping Pulsy's line opens the chat (D93)
+          <Link to="/app/buddy" className="pp-app-bubble" aria-label={t('app.today.chatWithPulsy', { message: data.buddyMessage })}>
             <Pulsy size={40} />
             <p>{data.buddyMessage}</p>
-          </div>
+          </Link>
         )}
       </section>
 
       <Punch branch={[data.gymName, data.branchName].filter(Boolean).join(' · ')} />
+
+      <RenewalNudge home={data} />
 
       {data.membership?.state === 'EXPIRED' && (
         <Link to="/app/me/membership" className="pp-app-state">
@@ -195,6 +199,9 @@ export const TodayScreen = () => {
           </div>
         </Link>
       </div>
+
+      <NextClass />
+      <WeeklyRecapCard />
     </>
   );
 };

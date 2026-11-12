@@ -1,4 +1,5 @@
-import { Link } from 'react-router-dom';
+import { useCallback } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { Segmented, Skeleton } from 'antd';
 import { RightOutlined, TrophyOutlined } from '@ant-design/icons';
 import { useQuery } from '@tanstack/react-query';
@@ -32,6 +33,11 @@ const BuddyRecap = () => {
 
 /** Weekly recap on Progress (13.2.13): Monday to Sunday, this week or last, in ?week=. */
 export const WeeklySummary = () => {
+  const { hash } = useLocation();
+  // Opened from Me › Progress › Weekly recap (/app/progress#weekly): bring the recap into view
+  const scrollHere = useCallback((el: HTMLElement | null) => {
+    if (el && hash === '#weekly') el.scrollIntoView({ block: 'start' });
+  }, [hash]);
   const { t } = useTranslation();
   const { values, set } = useUrlState(['week'] as const);
   const week = values.week === 'last' ? 'last' : 'current';
@@ -44,7 +50,8 @@ export const WeeklySummary = () => {
   const logged = d?.loggedDays ?? 0;
 
   return (
-    <section className="pp-member-card pp-weekly" aria-labelledby="pp-weekly-title">
+    // id=weekly: Me › Progress › Weekly recap links straight here (D93)
+    <section id="weekly" ref={scrollHere} className="pp-member-card pp-weekly" aria-labelledby="pp-weekly-title">
       <div className="pp-weekly__head">
         <h2 id="pp-weekly-title" className="pp-weekly__title">
           {t('member.weekly.title')}

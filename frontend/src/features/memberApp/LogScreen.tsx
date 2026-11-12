@@ -51,7 +51,12 @@ export const LogScreen = () => {
   const { t, i18n } = useTranslation();
   const today = isoToday();
   const [date, setDate] = useState(today);
-  const days = [3, 2, 1, 0].map((n) => addDays(today, -n));
+  // Today and the six days before it: the D18 edit window (D93)
+  const days = [6, 5, 4, 3, 2, 1, 0].map((n) => addDays(today, -n));
+  // Start scrolled to today (the newest pill is last)
+  const pills = (el: HTMLDivElement | null) => {
+    if (el) el.scrollLeft = el.scrollWidth;
+  };
   const day = useQuery({
     queryKey: meKeys.day(date),
     queryFn: () => http.get<Day>('/me/logs/daily', { date }),
@@ -68,7 +73,7 @@ export const LogScreen = () => {
           <h1>{t('app.log.title')}</h1>
         </div>
       </div>
-      <div className="pp-app-days" role="group" aria-label={t('app.log.pickDay')}>
+      <div ref={pills} className="pp-app-days pp-app-days--scroll" role="group" aria-label={t('app.log.pickDay')}>
         {days.map((d) => (
           <button key={d} type="button" className="pp-app-day" aria-pressed={d === date} onClick={() => setDate(d)}>
             {weekday(d)}
