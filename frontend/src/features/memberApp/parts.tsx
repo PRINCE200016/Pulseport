@@ -1,7 +1,7 @@
 import { useId, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { ArrowRightOutlined } from '@ant-design/icons';
 
-/** Activity rings, outermost first: [colour, 0..1+]. Decorative; the numbers are shown as text next to them. */
+/** Activity rings, outermost first: [colour, 0..1+]. Decorative; the numbers are shown as text next to them. An empty ring draws no dot. */
 export const Rings = ({ size, rings, children }: { size: number; rings: [string, number][]; children?: ReactNode }) => {
   const sw = size * 0.1;
   const c = size / 2;
@@ -13,7 +13,8 @@ export const Rings = ({ size, rings, children }: { size: number; rings: [string,
         return (
           <g key={color}>
             <circle cx={c} cy={c} r={r} fill="none" stroke={color} strokeOpacity={0.22} strokeWidth={sw} />
-            <circle
+            {pct > 0 && (
+              <circle
               cx={c}
               cy={c}
               r={r}
@@ -24,6 +25,7 @@ export const Rings = ({ size, rings, children }: { size: number; rings: [string,
               strokeDasharray={`${(len * Math.min(Math.max(pct, 0), 1)).toFixed(1)} ${len.toFixed(1)}`}
               transform={`rotate(-90 ${c} ${c})`}
             />
+            )}
           </g>
         );
       })}
