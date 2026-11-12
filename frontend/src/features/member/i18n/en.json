@@ -109,7 +109,8 @@
       "removeTitle": "Remove this workout?",
       "remove": "Remove workout",
       "removed": "Workout removed",
-      "gone": "That workout no longer exists. The day has been refreshed."
+      "gone": "That workout no longer exists. The day has been refreshed.",
+      "addByType": "Add by activity type"
     },
     "buddy": {
       "title": "Pulse Buddy",
@@ -196,7 +197,23 @@
       "unread_one": "{{count}} unread",
       "unread_other": "{{count}} unread",
       "settings": "Settings",
-      "preferences": "Preferences"
+      "preferences": "Preferences",
+      "groups": {
+        "gym": "My gym",
+        "plan": "My plan",
+        "progress": "Progress",
+        "more": "More",
+        "account": "Account"
+      },
+      "rows": {
+        "membership": "Membership & receipts",
+        "membershipHint": "Plan, payments, PT and freeze",
+        "diet": "Diet plan",
+        "charts": "Progress charts",
+        "recap": "Weekly recap",
+        "buddy": "Chat with Pulsy",
+        "visits": "Gym visits"
+      }
     },
     "gender": {
       "label": "Gender",

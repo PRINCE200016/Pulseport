@@ -435,7 +435,7 @@ export interface paths {
         get?: never;
         /**
          * Change a workout
-         * @description Type and duration; the date stays. 404 for another member's workout.
+         * @description Duration, and optionally type, body parts, effort and exercises (D91: left out keeps them, an empty list clears them); the date stays. 404 for another member's workout.
          */
         put: operations["updateWorkout"];
         post?: never;
@@ -1165,7 +1165,7 @@ export interface paths {
         put?: never;
         /**
          * Add a workout
-         * @description Calories are calculated from the MET value and the weight on that day.
+         * @description Calories are calculated from the MET value and the weight on that day. D91 quick log: a date in the last 7 days; workoutTypeId may be left out (cardio-only sessions count as cardio machines, flexibility-only as yoga, others as general weight training); optional bodyParts, effort 1-5 and catalogue exercises with optional sets, reps and weight (the stored parts add each exercise's main part); planDone=true also ticks that day's plan workout when there is one. Several sessions a day are fine.
          */
         post: operations["addWorkout"];
         delete?: never;
@@ -3038,6 +3038,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/workouts/suggest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Prefill for the quick log
+         * @description For date (default today, not in the future): the session already logged that day, the minutes of that day's visit (punch-in to punch-out, rounded to 5), body parts from the plan day or else the same weekday a week before, the plan day's exercises matched to the catalogue and their last logged sets, reps and weight (D91).
+         */
+        get: operations["suggest"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/workouts/balance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Body-part balance
+         * @description Sessions and minutes per body part over the last 7 or 30 days (default 30), the parts missed and one to focus on (D92). Synced phone workouts have no parts and are left out. Below 3 sessions with parts, missed and focus are null (minSessionsMet false).
+         */
+        get: operations["balance"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/workout-types": {
         parameters: {
             query?: never;
@@ -3290,6 +3330,26 @@ export interface paths {
          * @description D87: XP from existing data, per day: visit +50, plan workout ticked +40, steps goal +30, water goal +20, sleep logged +10, weight logged +10, mood logged +5. Level n starts at 50·n·(n−1) XP. weekXp (Monday start) and todayXp in the gym timezone; streakDays = consecutive days with XP ending today or yesterday. stats 0-100 over the last 30 days: strength = plan workouts ticked / planned, stamina / recovery / hydration = average steps / sleep / water of logged days against the goal, consistency = visit days × 5.
          */
         get: operations["game"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/exercises": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Exercises to choose from
+         * @description The active exercise catalogue (D91) with English and Hindi names, by name; bodyPart narrows to exercises training that part (main or second part).
+         */
+        get: operations["exercises"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3734,6 +3794,26 @@ export interface paths {
          * @description Newest first. Needs FREEZE on the gym's plan (else 403 FEATURE_NOT_IN_PLAN). 404 outside the caller's scope.
          */
         get: operations["history_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/manage/members/{id}/workouts/balance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Member's body-part balance
+         * @description The member's balance over the last 7 or 30 days (default 30), as the member sees it (D92). Scope is the member's current branch (D5); out of scope is 404.
+         */
+        get: operations["workoutBalance"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4780,11 +4860,24 @@ export interface components {
             staffCode?: string;
             temporaryPassword?: string;
         };
+        ExerciseLogRequest: {
+            /** Format: int64 */
+            exerciseId: number;
+            /** Format: int32 */
+            sets?: number;
+            /** Format: int32 */
+            reps?: number;
+            weightKg?: number;
+        };
         WorkoutUpdateRequest: {
             /** Format: int64 */
-            workoutTypeId: number;
+            workoutTypeId?: number;
             /** Format: int32 */
             durationMinutes: number;
+            bodyParts?: ("CHEST" | "BACK" | "SHOULDERS" | "ARMS" | "LEGS" | "CORE" | "CARDIO" | "FLEXIBILITY")[];
+            /** Format: int32 */
+            effort?: number;
+            exercises?: components["schemas"]["ExerciseLogRequest"][];
         };
         ApiResponseWorkoutDto: {
             success?: boolean;
@@ -4793,6 +4886,19 @@ export interface components {
             errorCode?: string;
             fieldErrors?: components["schemas"]["FieldErrorItem"][];
             requestId?: string;
+        };
+        ExerciseEntry: {
+            /** Format: int64 */
+            exerciseId?: number;
+            name?: string;
+            nameHi?: string;
+            /** @enum {string} */
+            bodyPart?: "CHEST" | "BACK" | "SHOULDERS" | "ARMS" | "LEGS" | "CORE" | "CARDIO" | "FLEXIBILITY";
+            /** Format: int32 */
+            sets?: number;
+            /** Format: int32 */
+            reps?: number;
+            weightKg?: number;
         };
         WorkoutDto: {
             /** Format: int64 */
@@ -4811,6 +4917,10 @@ export interface components {
             /** Format: date-time */
             createdAt?: string;
             buddyReaction?: string;
+            /** Format: int32 */
+            effort?: number;
+            bodyParts?: ("CHEST" | "BACK" | "SHOULDERS" | "ARMS" | "LEGS" | "CORE" | "CARDIO" | "FLEXIBILITY")[];
+            exercises?: components["schemas"]["ExerciseEntry"][];
         };
         MySettingsRequest: {
             uiLanguage?: string;
@@ -5697,9 +5807,14 @@ export interface components {
             /** Format: date */
             date: string;
             /** Format: int64 */
-            workoutTypeId: number;
+            workoutTypeId?: number;
             /** Format: int32 */
             durationMinutes: number;
+            bodyParts?: ("CHEST" | "BACK" | "SHOULDERS" | "ARMS" | "LEGS" | "CORE" | "CARDIO" | "FLEXIBILITY")[];
+            /** Format: int32 */
+            effort?: number;
+            exercises?: components["schemas"]["ExerciseLogRequest"][];
+            planDone?: boolean;
         };
         WeightRequest: {
             /** Format: date */
@@ -7395,6 +7510,91 @@ export interface components {
             fieldErrors?: components["schemas"]["FieldErrorItem"][];
             requestId?: string;
         };
+        ApiResponseWorkoutSuggestDto: {
+            success?: boolean;
+            data?: components["schemas"]["WorkoutSuggestDto"];
+            message?: string;
+            errorCode?: string;
+            fieldErrors?: components["schemas"]["FieldErrorItem"][];
+            requestId?: string;
+        };
+        WorkoutSuggestDto: {
+            /** Format: date */
+            date?: string;
+            /** Format: int64 */
+            alreadyLogged?: number;
+            /** Format: int32 */
+            durationMinutes?: number;
+            suggestedParts?: ("CHEST" | "BACK" | "SHOULDERS" | "ARMS" | "LEGS" | "CORE" | "CARDIO" | "FLEXIBILITY")[];
+            suggestedFrom?: string;
+            planExercises?: components["schemas"]["WorkoutSuggestPlanExercise"][];
+            lastByExercise?: components["schemas"]["WorkoutSuggestLastExercise"][];
+        };
+        WorkoutSuggestLastExercise: {
+            /** Format: int64 */
+            exerciseId?: number;
+            /** Format: int32 */
+            sets?: number;
+            /** Format: int32 */
+            reps?: number;
+            weightKg?: number;
+            /** Format: date */
+            date?: string;
+        };
+        WorkoutSuggestPlanExercise: {
+            /** Format: int64 */
+            exerciseId?: number;
+            name?: string;
+            /** Format: int32 */
+            sets?: number;
+            reps?: string;
+        };
+        ApiResponseWorkoutBalanceDto: {
+            success?: boolean;
+            data?: components["schemas"]["WorkoutBalanceDto"];
+            message?: string;
+            errorCode?: string;
+            fieldErrors?: components["schemas"]["FieldErrorItem"][];
+            requestId?: string;
+        };
+        WorkoutBalanceDto: {
+            /** Format: int32 */
+            days?: number;
+            /** Format: date */
+            from?: string;
+            /** Format: date */
+            to?: string;
+            /** Format: int32 */
+            sessions?: number;
+            /** Format: int32 */
+            minutes?: number;
+            minSessionsMet?: boolean;
+            /** Format: date */
+            lastLoggedDate?: string;
+            parts?: components["schemas"]["WorkoutBalancePart"][];
+            missed?: ("CHEST" | "BACK" | "SHOULDERS" | "ARMS" | "LEGS" | "CORE" | "CARDIO" | "FLEXIBILITY")[];
+            focus?: components["schemas"]["WorkoutBalanceFocus"];
+            suggestionKey?: string;
+        };
+        WorkoutBalanceFocus: {
+            /** @enum {string} */
+            bodyPart?: "CHEST" | "BACK" | "SHOULDERS" | "ARMS" | "LEGS" | "CORE" | "CARDIO" | "FLEXIBILITY";
+            reason?: string;
+        };
+        WorkoutBalancePart: {
+            /** @enum {string} */
+            bodyPart?: "CHEST" | "BACK" | "SHOULDERS" | "ARMS" | "LEGS" | "CORE" | "CARDIO" | "FLEXIBILITY";
+            /** Format: int32 */
+            sessions?: number;
+            /** Format: int32 */
+            minutes?: number;
+            /** Format: date */
+            lastDate?: string;
+            /** Format: int32 */
+            daysSince?: number;
+            /** Format: int32 */
+            sharePercent?: number;
+        };
         ApiResponseListWeightDto: {
             success?: boolean;
             data?: components["schemas"]["WeightDto"][];
@@ -7696,6 +7896,24 @@ export interface components {
             recovery?: number;
             /** Format: int32 */
             hydration?: number;
+        };
+        ApiResponseListExerciseDto: {
+            success?: boolean;
+            data?: components["schemas"]["ExerciseDto"][];
+            message?: string;
+            errorCode?: string;
+            fieldErrors?: components["schemas"]["FieldErrorItem"][];
+            requestId?: string;
+        };
+        ExerciseDto: {
+            /** Format: int64 */
+            id?: number;
+            name?: string;
+            nameHi?: string;
+            /** @enum {string} */
+            bodyPart?: "CHEST" | "BACK" | "SHOULDERS" | "ARMS" | "LEGS" | "CORE" | "CARDIO" | "FLEXIBILITY";
+            /** @enum {string} */
+            secondaryPart?: "CHEST" | "BACK" | "SHOULDERS" | "ARMS" | "LEGS" | "CORE" | "CARDIO" | "FLEXIBILITY";
         };
         ApiResponseListClassOccurrenceDto: {
             success?: boolean;
@@ -17992,6 +18210,104 @@ export interface operations {
             };
         };
     };
+    suggest: {
+        parameters: {
+            query?: {
+                date?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseWorkoutSuggestDto"];
+                };
+            };
+            /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    balance: {
+        parameters: {
+            query?: {
+                days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseWorkoutBalanceDto"];
+                };
+            };
+            /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     workoutTypes: {
         parameters: {
             query?: never;
@@ -18582,6 +18898,55 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseMemberGameDto"];
+                };
+            };
+            /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    exercises: {
+        parameters: {
+            query?: {
+                bodyPart?: "CHEST" | "BACK" | "SHOULDERS" | "ARMS" | "LEGS" | "CORE" | "CARDIO" | "FLEXIBILITY";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListExerciseDto"];
                 };
             };
             /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
@@ -19709,6 +20074,57 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseListFreezeDto"];
+                };
+            };
+            /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    workoutBalance: {
+        parameters: {
+            query?: {
+                days?: number;
+            };
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseWorkoutBalanceDto"];
                 };
             };
             /** @description TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token. */

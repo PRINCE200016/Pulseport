@@ -8,6 +8,7 @@ import { toApiError } from '../../../api/errors';
 import { minutesSince, type CurrentAttendance, type PunchVisit } from '../../../api/attendance';
 import i18n from '../../../i18n/i18n';
 import { formatMinutes, toDate } from '../../../utils/format';
+import { QuickLogSheet } from '../../workoutLog/QuickLogSheet';
 import '../member.css';
 
 export const punchKeys = { current: ['me', 'attendance', 'current'] as const };
@@ -57,6 +58,8 @@ export const PunchCard = () => {
   // A punch-in refused for the location (D69): its message, with the QR as the other way in
   const [locationProblem, setLocationProblem] = useState<string | null>(null);
   const [locating, setLocating] = useState(false);
+  // After a punch-out: "Done for today? Log your workout" (D94)
+  const [logAfter, setLogAfter] = useState(false);
   const current = useQuery({
     queryKey: punchKeys.current,
     queryFn: () => http.get<CurrentAttendance>('/me/attendance/current'),
@@ -104,6 +107,7 @@ export const PunchCard = () => {
       setVisit(undefined);
       void message.success(t('member.punch.outDone'), 2.5);
       refresh();
+      setLogAfter(true);
     },
     onError: (error) => {
       // 422: the visit was already counted out (auto-out after 3 hours, or by the desk)
@@ -172,6 +176,7 @@ export const PunchCard = () => {
           )}
         </>
       ) : null}
+      <QuickLogSheet open={logAfter} title={t('workoutLog.doneForToday')} onClose={() => setLogAfter(false)} />
     </section>
   );
 };

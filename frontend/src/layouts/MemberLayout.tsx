@@ -14,6 +14,7 @@ import { TopbarBack } from '../components/nav/TopbarBack';
 import { useChromeBack } from '../app/chrome';
 import './shell.css';
 import '../i18n/strings/member';
+import { WorkoutDraftSync } from '../features/workoutLog/QuickLogSheet';
 
 const TABS = [
   { to: '/app', labelKey: 'nav.home', icon: <HomeOutlined /> },
@@ -73,6 +74,7 @@ export const MemberLayout = () => {
           <Outlet />
         </main>
       </div>
+      <WorkoutDraftSync />
       <BottomNav
         items={TABS.map((tab) => ({
           to: tab.to,

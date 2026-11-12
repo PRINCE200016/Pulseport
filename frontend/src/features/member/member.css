@@ -297,6 +297,9 @@
 .pp-hub-list li + li { border-top: 1px solid var(--pp-border); }
 .pp-hub-row { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 16px; color: var(--pp-text); text-decoration: none; }
 button.pp-hub-row { width: 100%; border: 0; background: none; font: inherit; text-align: start; cursor: pointer; }
+/* Grouped rows in the Android app UI (D93) */
+.pp-hub-group { display: grid; gap: 8px; }
+.pp-hub-group__title { display: flex; align-items: center; gap: 6px; margin: 8px 4px 0; font: 600 12px var(--pp-font-body); letter-spacing: .04em; text-transform: uppercase; color: var(--pp-text-tertiary); }
 .pp-hub-row__icon { color: var(--pp-text-secondary); font-size: 16px; }
 .pp-hub-row__text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .pp-hub-row__label { font-weight: 500; }
@@ -636,3 +639,5 @@ button.pp-hub-row { width: 100%; border: 0; background: none; font: inherit; tex
 /* Want to join? (#18): the enquiry form and its off-screen honeypot */
 .pp-join-enquiry__done { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--pp-success); font-weight: 600; }
 .pp-honeypot { position: absolute; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }
+
+.pp-workouts__add { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }

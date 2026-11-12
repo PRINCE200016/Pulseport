@@ -34,7 +34,17 @@
       "noPlanHint": "अपने कोच से माँगें",
       "logTag": "जल्दी",
       "logCard": "पानी, नींद और मूड लॉग करें",
-      "logCardHint": "+{{xp}} XP तक · बस टैप करें"
+      "logCardHint": "+{{xp}} XP तक · बस टैप करें",
+      "chatWithPulsy": "Pulsy से बात करें: {{message}}",
+      "nextClass": "अगली क्लास",
+      "allClasses": "सभी क्लास",
+      "seats": "{{capacity}} में से {{booked}} बुक",
+      "booked": "बुक हो गई",
+      "waitlisted": "वेटलिस्ट में",
+      "book": "बुक करें",
+      "joinWaitlist": "वेटलिस्ट में जुड़ें",
+      "recap": "Pulsy के साथ आपका हफ़्ता",
+      "read": "पढ़ें"
     },
     "punch": {
       "slide": "स्लाइड करके पंच इन",
@@ -78,7 +88,9 @@
       "weightLast": "पिछली बार {{value}} kg",
       "kg": "kg",
       "saveWeight": "वज़न सेव करें",
-      "weightSaved": "वज़न सेव हुआ · +{{xp}} XP"
+      "weightSaved": "वज़न सेव हुआ · +{{xp}} XP",
+      "workout": "वर्कआउट",
+      "addSession": "एक और सेशन जोड़ें"
     },
     "journey": {
       "kicker": "{{name}}",
@@ -100,7 +112,13 @@
       },
       "goal": "राउंड पूरा",
       "goalHint_one": "सभी {{count}} दिन",
-      "goalHint_other": "सभी {{count}} दिन"
+      "goalHint_other": "सभी {{count}} दिन",
+      "view": "कौन सा प्लान दिखाएँ",
+      "workout": "वर्कआउट",
+      "diet": "डाइट",
+      "startsOn": "आपका प्लान {{date}} से शुरू होगा",
+      "startsHint_one": "{{count}} वर्कआउट दिन आपका इंतज़ार कर रहा है।",
+      "startsHint_other": "{{count}} वर्कआउट दिन आपका इंतज़ार कर रहे हैं।"
     },
     "player": {
       "backHome": "आज पर लौटें",

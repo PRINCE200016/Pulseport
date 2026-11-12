@@ -34,7 +34,17 @@
       "noPlanHint": "Ask your coach for one",
       "logTag": "Quick",
       "logCard": "Log water, sleep and mood",
-      "logCardHint": "Up to +{{xp}} XP · just tap"
+      "logCardHint": "Up to +{{xp}} XP · just tap",
+      "chatWithPulsy": "Chat with Pulsy: {{message}}",
+      "nextClass": "Next class",
+      "allClasses": "All classes",
+      "seats": "{{booked}} of {{capacity}} booked",
+      "booked": "Booked",
+      "waitlisted": "Waitlisted",
+      "book": "Book",
+      "joinWaitlist": "Join waitlist",
+      "recap": "Your week with Pulsy",
+      "read": "Read"
     },
     "punch": {
       "slide": "Slide to punch in",
@@ -78,7 +88,9 @@
       "weightLast": "Last {{value}} kg",
       "kg": "kg",
       "saveWeight": "Save weight",
-      "weightSaved": "Weight saved · +{{xp}} XP"
+      "weightSaved": "Weight saved · +{{xp}} XP",
+      "workout": "Workout",
+      "addSession": "Add another session"
     },
     "journey": {
       "kicker": "{{name}}",
@@ -100,7 +112,13 @@
       },
       "goal": "Round complete",
       "goalHint_one": "All {{count}} day",
-      "goalHint_other": "All {{count}} days"
+      "goalHint_other": "All {{count}} days",
+      "view": "Plan to show",
+      "workout": "Workout",
+      "diet": "Diet",
+      "startsOn": "Your plan starts on {{date}}",
+      "startsHint_one": "{{count}} workout day is waiting for you.",
+      "startsHint_other": "{{count}} workout days are waiting for you."
     },
     "player": {
       "backHome": "Back to Today",

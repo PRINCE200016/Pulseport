@@ -1,17 +1,16 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { App } from 'antd';
 import { CheckOutlined, CloseOutlined, PauseOutlined, CaretRightOutlined } from '@ant-design/icons';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { http } from '../../api/http';
-import { toApiError } from '../../api/errors';
 import { PageSkeleton } from '../../components/ui/Page';
 import { QueryError } from '../../components/ui/state';
 import { formatNumber, isoToday } from '../../utils/format';
 import { readFlag, writeFlag } from '../member/storage';
 import { gameKeys, usePlans, workoutPlan, XP, type MemberPlan } from './game';
 import { Rings } from './parts';
+import { useSuggest } from '../workoutLog/api';
+import { QuickLogSheet, type PrefillExercise } from '../workoutLog/QuickLogSheet';
 
 /** Sets ticked and weights chosen during today's workout stay on this phone only (not sent). */
 type Progress = { exercise: number; sets: number[]; kg: number[] };
@@ -65,7 +64,6 @@ const NoWorkout = () => {
 
 const Player = ({ plan }: { plan: MemberPlan }) => {
   const { t } = useTranslation();
-  const { message } = App.useApp();
   const navigate = useNavigate();
   const client = useQueryClient();
   const date = isoToday();
@@ -81,17 +79,19 @@ const Player = ({ plan }: { plan: MemberPlan }) => {
     return () => window.clearTimeout(timer);
   }, [rest, paused]);
 
-  const finish = useMutation({
-    mutationFn: () => http.put('/me/plans/workout/done'),
-    onSuccess: () => {
-      writeFlag('session', storageKey(date), '');
-      void client.invalidateQueries({ queryKey: gameKeys.plans });
-      void client.invalidateQueries({ queryKey: gameKeys.game });
-      void message.success(t('app.player.finished', { xp: XP.workout }), 3);
-      navigate('/app', { replace: true });
-    },
-    onError: (error) => void message.error(toApiError(error).message ?? t('errors.generic'), 4),
-  });
+  // Finish opens the quick log with what was done here (D94): sets, reps and kg are saved, not lost
+  const [logging, setLogging] = useState(false);
+  const suggest = useSuggest(date);
+  const idByName = new Map((suggest.data?.planExercises ?? []).filter((e) => e.exerciseId != null).map((e) => [e.name, e.exerciseId!]));
+  const prefill: PrefillExercise[] = exercises
+    .map((e, i) => ({ exerciseId: idByName.get(e.name) ?? null, name: e.name, sets: p.sets[i] ?? 0, reps: parseInt(e.reps, 10) || null, weightKg: p.kg[i] ?? null }))
+    .filter((e) => (e.sets ?? 0) > 0);
+  const finished = () => {
+    writeFlag('session', storageKey(date), '');
+    void client.invalidateQueries({ queryKey: gameKeys.plans });
+    void client.invalidateQueries({ queryKey: gameKeys.game });
+    navigate('/app', { replace: true });
+  };
 
   const index = Math.min(p.exercise, exercises.length - 1);
   const ex = exercises[index]!;
@@ -189,7 +189,7 @@ const Player = ({ plan }: { plan: MemberPlan }) => {
           </button>
         </div>
         {allDone ? (
-          <button type="button" className="pp-app-big pp-app-big--green" disabled={finish.isPending} onClick={() => finish.mutate()}>
+          <button type="button" className="pp-app-big pp-app-big--green" onClick={() => setLogging(true)}>
             <CheckOutlined /> {t('app.player.finish', { xp: XP.workout })}
           </button>
         ) : (
@@ -212,6 +212,7 @@ const Player = ({ plan }: { plan: MemberPlan }) => {
           </div>
         )}
       </div>
+      <QuickLogSheet open={logging} date={date} prefill={prefill} planDone xp={XP.workout} onClose={() => setLogging(false)} onSaved={finished} />
     </div>
   );
 };

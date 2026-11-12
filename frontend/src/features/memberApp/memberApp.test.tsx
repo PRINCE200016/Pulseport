@@ -204,8 +204,14 @@ describe('member app v3 (APK)', () => {
     expect(screen.getByRole('img', { name: 'Day 4 · Cardio: later' })).toBeInTheDocument();
   });
 
-  it('Workout player ticks sets, rests, moves on and finishes the workout', async () => {
-    const calls = serve((c) => (c.url === '/me/plans' ? [plan] : undefined));
+  it('Workout player ticks sets, rests, moves on and finishes into the quick log (D94)', async () => {
+    const calls = serve((c) =>
+      c.url === '/me/plans' ? [plan]
+      : c.url === '/me/workouts/suggest' ? { date: today, suggestedParts: ['CHEST', 'SHOULDERS'], suggestedFrom: 'PLAN', planExercises: [{ exerciseId: 11, name: 'Bench press', sets: 2, reps: '8' }, { exerciseId: 12, name: 'Shoulder press', sets: 1, reps: '10' }], lastByExercise: [] }
+      : c.url === '/me/workouts/balance' ? { days: 30, sessions: 0, minutes: 0, minSessionsMet: false, parts: [] }
+      : c.url === '/me/workouts' ? { id: 5 }
+      : undefined,
+    );
     renderAt(
       '/app/workout',
       <>
@@ -225,8 +231,22 @@ describe('member app v3 (APK)', () => {
       }),
     );
     fireEvent.click(screen.getByRole('button', { name: /Finish workout/ }));
+    const sheet = await screen.findByRole('dialog');
+    // Prefilled from the player: both exercises with the sets done here, and the plan tick on
+    expect(await within(sheet).findByText('Bench press')).toBeInTheDocument();
+    fireEvent.click(within(sheet).getByRole('button', { name: /Save workout/ }));
     expect(await screen.findByText('Today screen')).toBeInTheDocument();
-    expect(calls.some((c) => c.method === 'put' && c.url === '/me/plans/workout/done')).toBe(true);
+    const post = calls.find((c) => c.method === 'post' && c.url === '/me/workouts')!;
+    expect(post.body).toMatchObject({
+      date: today,
+      bodyParts: ['CHEST', 'SHOULDERS'],
+      planDone: true,
+      exercises: [
+        { exerciseId: 11, sets: 2, reps: 8, weightKg: 10 },
+        { exerciseId: 12, sets: 1, reps: 10, weightKg: 10 },
+      ],
+    });
+    expect(calls.some((c) => c.url === '/me/plans/workout/done')).toBe(false);
   });
 
   it('Stats shows the rank, the five stats and a tip for the weakest one', async () => {

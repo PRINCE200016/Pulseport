@@ -25,6 +25,7 @@ import { GlassIcon } from '../components/inputs';
 import { InstallApp } from '../components/InstallApp';
 import { useHomeInstallHint } from '../install';
 import { readFlag, writeFlag } from '../storage';
+import { LogWorkoutCard } from '../../workoutLog/LogWorkoutCard';
 import '../member.css';
 import { HeroBanner } from '../../../components/brand/HeroBanner';
 
@@ -104,6 +105,8 @@ export const HomePage = () => {
       <FirstUseGuide role="MEMBER" ready={guideReady} />
 
       <PunchCard />
+
+      <LogWorkoutCard />
 
       {/* No running membership: one clear card first; otherwise the "ends soon" note (D63) */}
       {!data.membership?.state || data.membership.state === 'EXPIRED' ? (

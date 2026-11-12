@@ -1,9 +1,10 @@
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { CheckOutlined, LockOutlined, ThunderboltFilled, TrophyFilled } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
 import { PageSkeleton } from '../../components/ui/Page';
 import { QueryError } from '../../components/ui/state';
-import { formatNumber, isoToday } from '../../utils/format';
+import { DietView } from '../../components/plans/FitPlanView';
+import { formatDay, formatNumber, isoToday } from '../../utils/format';
 import { addDays, useCompletion, useGame, usePlans, workoutPlan, XP } from './game';
 import { Pulsy } from './parts';
 
@@ -12,7 +13,8 @@ const GAP = 132;
 
 /**
  * Journey (v3): this round of the coach's plan as a path, Duolingo style. Done days are green,
- * today glows and starts the workout, later days are locked; the round ends at the trophy.
+ * today glows and starts the workout, later days are locked; the round ends at the trophy. A
+ * Workout | Diet switch shows the diet plan when the coach gave one (D93).
  */
 export const JourneyScreen = () => {
   const { t } = useTranslation();
@@ -20,6 +22,7 @@ export const JourneyScreen = () => {
   const plan = workoutPlan(plans.data);
   const completion = useCompletion(!!plan);
   const streak = useGame().data?.streakDays;
+  const [params, setParams] = useSearchParams();
 
   if (plans.isLoading) return <PageSkeleton variant="detail" />;
   if (plans.error) return <QueryError error={plans.error} onRetry={() => void plans.refetch()} />;
@@ -37,10 +40,48 @@ export const JourneyScreen = () => {
       )}
     </div>
   );
+  const today = isoToday();
+  const diet = plans.data?.find((p) => p.kind === 'DIET' && (p.diet?.meals?.length ?? 0) > 0);
+  const view = diet && (params.get('view') === 'diet' || !plan) ? 'diet' : 'workout';
+  const switcher = diet && plan && (
+    <div className="pp-app-days" role="group" aria-label={t('app.journey.view')}>
+      {(['workout', 'diet'] as const).map((v) => (
+        <button key={v} type="button" className="pp-app-day pp-app-seg" aria-pressed={view === v} onClick={() => setParams(v === 'diet' ? { view: 'diet' } : {}, { replace: true })}>
+          <b>{t(`app.journey.${v}`)}</b>
+        </button>
+      ))}
+    </div>
+  );
+  if (view === 'diet' && diet)
+    return (
+      <>
+        {header}
+        {switcher}
+        <section className="pp-app-card" aria-label={t('app.journey.diet')}>
+          <DietView diet={diet.diet} />
+        </section>
+      </>
+    );
+  // Given but not started yet (the start date is ahead): say when instead of "no plan"
+  if (plan && plan.todayDay == null && plan.startDate && plan.startDate > today)
+    return (
+      <>
+        {header}
+        {switcher}
+        <div className="pp-app-card" style={{ alignItems: 'center', textAlign: 'center' }}>
+          <Pulsy size={72} />
+          <h2 style={{ margin: 0 }}>{t('app.journey.startsOn', { date: formatDay(plan.startDate) })}</h2>
+          <p className="pp-muted" style={{ margin: 0 }}>
+            {t('app.journey.startsHint', { count: plan.workout?.days?.length ?? 0 })}
+          </p>
+        </div>
+      </>
+    );
   if (!plan || plan.todayDay == null)
     return (
       <>
         {header}
+        {switcher}
         <div className="pp-app-card" style={{ alignItems: 'center', textAlign: 'center' }}>
           <Pulsy size={72} />
           <h2 style={{ margin: 0 }}>{t('app.journey.noPlan')}</h2>
@@ -51,7 +92,6 @@ export const JourneyScreen = () => {
       </>
     );
 
-  const today = isoToday();
   const done = new Set(completion.data?.doneDates ?? []);
   const days = plan.workout!.days;
   const nodes = days.map((d, i) => {
@@ -69,6 +109,7 @@ export const JourneyScreen = () => {
   return (
     <>
       {header}
+      {switcher}
       <ol className="pp-app-journey" style={{ height, listStyle: 'none', margin: 0, padding: 0 }} aria-label={t('app.journey.title')}>
         <svg className="pp-app-journey__path" width="100%" height={height} aria-hidden="true">
           <path d={path} fill="none" stroke="var(--pp-border)" strokeWidth={14} strokeLinecap="round" strokeLinejoin="round" strokeDasharray="2 22" />
