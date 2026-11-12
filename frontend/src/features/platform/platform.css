@@ -170,3 +170,24 @@
   white-space: pre-wrap;
 }
 .pp-buddy-danger { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Gym detail branches with counts, admins and the join QR (D96) */
+.pp-pbranch { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border-radius: 16px; }
+.pp-pbranch__top { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+.pp-pbranch__name { margin: 0; font: 600 15px var(--pp-font-display); }
+.pp-pbranch__meta { margin: 0; font-size: 12px; color: var(--pp-text-secondary); overflow-wrap: anywhere; }
+.pp-pbranch__stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.pp-pbranch__stats span { display: flex; flex-direction: column; align-items: center; padding: 8px 4px; border-radius: 12px; background: var(--pp-muted-soft); font-size: 11px; color: var(--pp-text-secondary); }
+.pp-pbranch__stats b { font: 700 17px var(--pp-font-display); color: var(--pp-text); }
+.pp-pbranch__tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
+.pp-pbranch__tag { padding: 3px 10px; border-radius: 12px; background: var(--pp-primary-soft); color: var(--pp-primary); font-size: 11px; font-weight: 600; }
+.pp-pbranch__sub { margin: 0 0 6px; font: 600 12px var(--pp-font-body); color: var(--pp-text-tertiary); text-transform: uppercase; letter-spacing: .04em; }
+.pp-pbranch__admins { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.pp-pbranch__admins li { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.pp-pbranch__admins li > span:first-child { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.pp-pbranch__admins small { color: var(--pp-text-tertiary); font-size: 11px; overflow-wrap: anywhere; }
+.pp-pqr { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
+.pp-pqr__img { width: min(320px, 100%) !important; height: auto !important; aspect-ratio: 1; border-radius: 16px; background: #fff; padding: 8px; }
+.pp-pqr__note { margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--pp-info-soft); color: var(--pp-text-secondary); font-size: 12px; }
+.pp-pqr__link { max-width: 100%; overflow-wrap: anywhere; font-size: 11px; color: var(--pp-text-tertiary); }
+.pp-pqr__actions { width: 100%; display: grid; gap: 8px; }

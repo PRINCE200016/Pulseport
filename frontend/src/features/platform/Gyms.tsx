@@ -16,6 +16,8 @@ import './platform.css';
 
 const STATUSES = ['ACTIVE', 'GRACE', 'ON_HOLD', 'BLOCKED', 'PENDING', 'REJECTED'];
 const SORTS = ['createdAt,desc', 'createdAt,asc', 'name,asc', 'gymCode,asc'];
+// Branch and member counts on the list (D96) are newer than the generated API types
+type GymRow = GymListItem & { branchCount?: number; activeMembers?: number; totalMembers?: number; subscriptionStatus?: string };
 
 /** Commits on blur or Enter so typing a city does not fire a request per key. */
 const CityInput = ({ value, onChange, label }: { value: string; onChange: (v: string) => void; label: string }) => {
@@ -120,9 +122,11 @@ const GymsPage = () => {
             title={<span title={row.name}>{row.name}</span>}
             status={<StatusTag status={row.status ?? 'PENDING'} />}
             meta={[row.gymCode, row.city].filter(Boolean).join(' · ')}
-            keyValue={
-              row.currentPlanName ? t('platform.gyms.paidUntil', { plan: row.currentPlanName, date: formatDate(row.paidUntil) }) : t('platform.gyms.noPlan')
-            }
+            keyValue={[
+              row.currentPlanName ? t('platform.gyms.paidUntil', { plan: row.currentPlanName, date: formatDate(row.paidUntil) }) : t('platform.gyms.noPlan'),
+              t('platform.gyms.branchCount', { count: (row as GymRow).branchCount ?? 0 }),
+              t('platform.gyms.membersOf', { active: (row as GymRow).activeMembers ?? 0, total: (row as GymRow).totalMembers ?? 0 }),
+            ].join(' · ')}
           />
         )}
         columns={[
@@ -138,6 +142,13 @@ const GymsPage = () => {
           },
           { title: t('platform.gyms.col.owner'), dataIndex: 'ownerName' },
           { title: t('platform.gyms.col.city'), dataIndex: 'city' },
+          { title: t('platform.gyms.col.branches'), dataIndex: 'branchCount', align: 'right', render: (v?: number) => v ?? 0 },
+          {
+            title: t('platform.gyms.col.members'),
+            key: 'members',
+            align: 'right',
+            render: (_: unknown, row: GymRow) => t('platform.gyms.membersOf', { active: row.activeMembers ?? 0, total: row.totalMembers ?? 0 }),
+          },
           { title: t('platform.gyms.col.plan'), dataIndex: 'currentPlanName', render: (v?: string) => v ?? t('platform.gyms.noPlan') },
           { title: t('platform.gyms.col.paidUntil'), dataIndex: 'paidUntil', render: (v?: string) => formatDate(v) },
           { title: t('platform.gyms.col.status'), dataIndex: 'status', render: (v: string) => <StatusTag status={v} /> },

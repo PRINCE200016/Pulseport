@@ -65,7 +65,7 @@
     },
     "gyms": {
       "title": "Gyms",
-      "search": "Search by gym, owner, email or code…",
+      "search": "Search by gym, owner, city, email or code…",
       "searchLabel": "Search gyms",
       "status": "Status",
       "city": "City",
@@ -89,8 +89,13 @@
         "city": "City",
         "plan": "Plan",
         "paidUntil": "Paid until",
-        "status": "Status"
-      }
+        "status": "Status",
+        "branches": "Branches",
+        "members": "Members"
+      },
+      "membersOf": "{{active}} active / {{total}}",
+      "branchCount_one": "{{count}} branch",
+      "branchCount_other": "{{count}} branches"
     },
     "gym": {
       "notFound": "This gym doesn't exist.",
@@ -460,6 +465,28 @@
       "dueBanner": "This gym's data will be deleted on {{date}}.",
       "scheduledBanner": "This gym's data is scheduled for deletion.",
       "deletedBanner": "Data deleted on {{date}}. Only this record and the audit log remain."
+    },
+    "branch": {
+      "active": "active",
+      "pending": "waiting",
+      "total": "members",
+      "attendanceOn": "Attendance on",
+      "attendanceOff": "Attendance off",
+      "geofenceOn": "Punch-in area set",
+      "geofenceOff": "No punch-in area",
+      "admins": "Branch admins",
+      "noAdmins": "No branch admin yet.",
+      "showQr": "Join QR"
+    },
+    "qr": {
+      "title": "Join QR · {{branch}}",
+      "alt": "Member join QR code of {{branch}}",
+      "note": "Members who join through this QR wait for the gym owner or branch admin to approve.",
+      "download": "Download PNG",
+      "print": "Print poster",
+      "copy": "Copy link",
+      "copied": "Link copied",
+      "notCopied": "Could not copy the link"
     }
   }
 }
