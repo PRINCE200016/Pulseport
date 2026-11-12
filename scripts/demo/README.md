@@ -79,8 +79,11 @@ Use the `pulseport-db` Docker container (Postgres on `localhost:5432`).
    ```sh
    export DATABASE_URL=jdbc:postgresql://localhost:5432/pulseport_showcase DATABASE_USERNAME=postgres DATABASE_PASSWORD=postgres
    # plus the usual local env (JWT_SECRET, OTP_SECRET, CRON_SECRET, PLATFORM_ADMIN_EMAIL, ...; see backend/.env.example)
-   cd backend && ./mvnw -q -DskipTests package && java -jar target/pulseport-backend-0.0.1-SNAPSHOT.jar --server.port=8091
+   cd backend && ./mvnw -q -DskipTests package && java -Duser.timezone=UTC -jar target/pulseport-backend-0.0.1-SNAPSHOT.jar --server.port=8091
    ```
+
+   Keep `-Duser.timezone=UTC`, as on Render (its JRE image runs in UTC). Hibernate stores times in UTC, so a JVM
+   in India time shows class times 5:30 hours late (Morning Yoga at 12:30 instead of 07:00).
 
    Wait for `Started PulsePortApplication`. You can keep it running for the screenshots.
 
