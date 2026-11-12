@@ -205,6 +205,10 @@
       "description": "The member's level, XP, streak and stats (member app v3)"
     },
     {
+      "name": "Member - reports",
+      "description": "Pulsy's weekly and monthly reports of the member (D97)"
+    },
+    {
       "name": "Owner - reports",
       "description": "Excel and PDF report downloads for the Gym Owner (spec 9.6)"
     },
@@ -2502,6 +2506,128 @@
         ]
       }
     },
+    "/api/v1/me/reports/settings": {
+      "get": {
+        "tags": [
+          "Member - reports"
+        ],
+        "summary": "My report email setting",
+        "description": "emailEnabled: reports are also emailed with the PDF (default on).",
+        "operationId": "settings_1",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseMemberReportSettingsDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "Member - reports"
+        ],
+        "summary": "Turn report emails on or off",
+        "description": "Reports are still made and shown in the app.",
+        "operationId": "updateSettings_1",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MemberReportSettingsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseMemberReportSettingsDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/api/v1/me/profile": {
       "get": {
         "tags": [
@@ -4402,7 +4528,7 @@
           "Platform - gyms"
         ],
         "summary": "List gyms",
-        "description": "Filters: status, city (exact, case-insensitive), search (name, owner, email, phone or gym code). Paginated, newest first by default; size up to 100.",
+        "description": "Filters: status, city (exact, case-insensitive), search (name, owner, email, phone, gym code or city). Paginated, newest first by default; size up to 100. D96: branch and member counts (no member details) and subscriptionStatus.",
         "operationId": "list_2",
         "parameters": [
           {
@@ -6063,6 +6189,74 @@
               "*/*": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiResponseWeightDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/me/reports/{id}/pdf-link": {
+      "post": {
+        "tags": [
+          "Member - reports"
+        ],
+        "summary": "Signed link to my report PDF",
+        "description": "data {url, expiresAt}: the url opens the PDF without a bearer token for 5 minutes (the receipt link pattern, D70), for the Android app. Another member's report is 404.",
+        "operationId": "link",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseMemberReportLinkDto"
                 }
               }
             }
@@ -10601,7 +10795,7 @@
         ],
         "summary": "Branch settings",
         "description": "Switch attendance on or off for the branch.",
-        "operationId": "updateSettings_1",
+        "operationId": "updateSettings_2",
         "parameters": [
           {
             "name": "id",
@@ -12162,6 +12356,50 @@
         "security": []
       }
     },
+    "/api/v1/public/reports/{token}": {
+      "get": {
+        "tags": [
+          "Member - reports"
+        ],
+        "summary": "Report PDF by signed link",
+        "description": "No sign-in. 404 for an expired, altered or unknown link. Not cached.",
+        "operationId": "byLink",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The report",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
     "/api/v1/public/receipts/{token}": {
       "get": {
         "tags": [
@@ -12169,7 +12407,7 @@
         ],
         "summary": "Receipt PDF by signed link",
         "description": "D70. No sign-in. 404 for an expired, altered or unknown link. Not cached.",
-        "operationId": "byLink",
+        "operationId": "byLink_1",
         "parameters": [
           {
             "name": "token",
@@ -12358,7 +12596,7 @@
           "Platform - gyms"
         ],
         "summary": "Gym detail",
-        "description": "Profile, owner, branches, usage against plan limits, current and upcoming subscription.",
+        "description": "Profile, owner, branches, usage against plan limits, current and upcoming subscription. D96: each branch has its address, geofence on/off, member counts (no member details), its admins and joinUrl, the member self-registration link of the branch (registrations stay PENDING for the gym's staff).",
         "operationId": "detail_1",
         "parameters": [
           {
@@ -12520,6 +12758,162 @@
             "description": "The ZIP file",
             "content": {
               "application/zip": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/platform/gyms/{gymId}/branches/{branchId}/join-qr": {
+      "get": {
+        "tags": [
+          "Platform - gyms"
+        ],
+        "summary": "Branch join QR code (PNG)",
+        "description": "The branch's member self-registration QR, the same one the owner prints (D96). 404 when the branch is not the gym's.",
+        "operationId": "joinQr",
+        "parameters": [
+          {
+            "name": "gymId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "PNG image",
+            "content": {
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/platform/gyms/{gymId}/branches/{branchId}/join-qr-poster": {
+      "get": {
+        "tags": [
+          "Platform - gyms"
+        ],
+        "summary": "Printable branch join poster (PDF)",
+        "description": "The A4 join poster owners print, for the branch (D96). 404 when the branch is not the gym's.",
+        "operationId": "joinPoster",
+        "parameters": [
+          {
+            "name": "gymId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "PDF poster",
+            "content": {
+              "application/pdf": {
                 "schema": {
                   "type": "string",
                   "format": "binary"
@@ -13782,6 +14176,222 @@
               "*/*": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiResponseWeeklyRecapDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/me/reports": {
+      "get": {
+        "tags": [
+          "Member - reports"
+        ],
+        "summary": "My reports",
+        "description": "Newest first; period narrows to WEEK (Monday to Sunday) or MONTH. Made by the daily job on Monday and on the 1st in the gym's time zone. source AI when Pulsy's AI wrote the text, RULES for the fallback.",
+        "operationId": "list_12",
+        "parameters": [
+          {
+            "name": "period",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "WEEK",
+                "MONTH"
+              ]
+            }
+          },
+          {
+            "name": "pageable",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Pageable"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponsePageResponseMemberReportSummaryDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/me/reports/{id}": {
+      "get": {
+        "tags": [
+          "Member - reports"
+        ],
+        "summary": "My report",
+        "description": "The numbers and Pulsy's text in the report's language. Another member's is 404.",
+        "operationId": "detail_2",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseMemberReportDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "TOKEN_INVALID or TOKEN_EXPIRED: missing, invalid or expired access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (wrong role), PASSWORD_CHANGE_REQUIRED, or a gym status code (GYM_BLOCKED, GYM_ON_HOLD, GYM_PENDING_DELETION).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error (e.g. VALIDATION_ERROR 400, NOT_FOUND 404, INVALID_STATUS_TRANSITION 422, RATE_LIMITED 429, INTERNAL_ERROR 500); see errorCode.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/me/reports/{id}/pdf": {
+      "get": {
+        "tags": [
+          "Member - reports"
+        ],
+        "summary": "My report as PDF",
+        "description": "In the report's language (D20 fonts).",
+        "operationId": "pdf",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The report",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
                 }
               }
             }
@@ -15207,7 +15817,7 @@
         ],
         "summary": "One reminder list",
         "description": "Rows with the message already written from the gym's template, in the member's app language unless language is given (enquiries: English). days (1-90): renewal window, expired look-back or days inactive. sentAt and sentByName show who already opened WhatsApp for this occasion. FOLLOW_UP also needs ENQUIRIES. Needs the WHATSAPP_TOOLS feature on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).",
-        "operationId": "list_12",
+        "operationId": "list_13",
         "parameters": [
           {
             "name": "kind",
@@ -15396,7 +16006,7 @@
         ],
         "summary": "List staff with today's record",
         "description": "Active first. Gym Owner: all, or one branch; Branch Admin: own branch, without salaries. Needs STAFF_ATTENDANCE on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).",
-        "operationId": "list_13",
+        "operationId": "list_14",
         "parameters": [
           {
             "name": "branchId",
@@ -15626,7 +16236,7 @@
         ],
         "summary": "Referrals, newest first",
         "description": "Branch Admins see friends who joined their branch. Needs REFERRALS on the gym's plan (else 403 FEATURE_NOT_IN_PLAN).",
-        "operationId": "list_14",
+        "operationId": "list_15",
         "parameters": [
           {
             "name": "pageable",
@@ -15886,7 +16496,7 @@
         ],
         "summary": "Membership plans (read-only)",
         "description": "Gym Owner: every plan of the gym (optionally only those valid at branchId). Branch Admin: the plans of their own branch and the all-branch plans, whatever branchId is passed. Optional active filter.",
-        "operationId": "list_15",
+        "operationId": "list_16",
         "parameters": [
           {
             "name": "branchId",
@@ -16463,7 +17073,7 @@
         ],
         "summary": "Inactive members",
         "description": "ACTIVE members with no daily log and no attendance check-in for the last `days` full days and today (1 to 90, default 7), who joined before that. lastActiveDate falls back to the approval date. Gym Owner: optional branchId; Branch Admin: own branch. Sort: fullName, userCode, approvedAt, id.",
-        "operationId": "list_16",
+        "operationId": "list_17",
         "parameters": [
           {
             "name": "days",
@@ -16685,7 +17295,7 @@
         ],
         "summary": "Account deletion requests",
         "description": "Newest first; status PENDING, DONE or REJECTED (default all). Scope follows the member's current branch (D5). Gym Owner: every branch, optionally one branchId. Branch Admin: own branch, whatever branchId is passed. Processed requests show the anonymised account (name 'Deleted member').",
-        "operationId": "list_17",
+        "operationId": "list_18",
         "parameters": [
           {
             "name": "status",
@@ -20133,6 +20743,51 @@
           }
         }
       },
+      "MemberReportSettingsRequest": {
+        "type": "object",
+        "properties": {
+          "emailEnabled": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "emailEnabled"
+        ]
+      },
+      "ApiResponseMemberReportSettingsDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "#/components/schemas/MemberReportSettingsDto"
+          },
+          "message": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "fieldErrors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldErrorItem"
+            }
+          },
+          "requestId": {
+            "type": "string"
+          }
+        }
+      },
+      "MemberReportSettingsDto": {
+        "type": "object",
+        "properties": {
+          "emailEnabled": {
+            "type": "boolean"
+          }
+        }
+      },
       "UpdateMyProfileRequest": {
         "type": "object",
         "properties": {
@@ -22134,6 +22789,33 @@
           "createdAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "address": {
+            "type": "string"
+          },
+          "geofenceEnabled": {
+            "type": "boolean"
+          },
+          "activeMembers": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "pendingMembers": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "totalMembers": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "joinUrl": {
+            "type": "string"
+          },
+          "admins": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlatformBranchAdmin"
+            }
           }
         }
       },
@@ -22343,6 +23025,30 @@
           "lastLoginAt": {
             "type": "string",
             "format": "date-time"
+          }
+        }
+      },
+      "PlatformBranchAdmin": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "staffCode": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
           }
         }
       },
@@ -22749,6 +23455,44 @@
           },
           "buddyReaction": {
             "type": "string"
+          }
+        }
+      },
+      "ApiResponseMemberReportLinkDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "#/components/schemas/MemberReportLinkDto"
+          },
+          "message": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "fieldErrors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldErrorItem"
+            }
+          },
+          "requestId": {
+            "type": "string"
+          }
+        }
+      },
+      "MemberReportLinkDto": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       },
@@ -25192,7 +25936,8 @@
               "CLASS_BOOKING_CANCELLED",
               "TRIAL_ENDED",
               "ENQUIRY_ONLINE",
-              "PLAN_ASSIGNED"
+              "PLAN_ASSIGNED",
+              "REPORT_READY"
             ]
           },
           "title": {
@@ -25211,6 +25956,9 @@
           "readAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "refKey": {
+            "type": "string"
           }
         }
       },
@@ -26278,6 +27026,21 @@
           "approvedAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "branchCount": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "activeMembers": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "totalMembers": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "subscriptionStatus": {
+            "type": "string"
           }
         }
       },
@@ -28173,6 +28936,402 @@
           "generatedAt": {
             "type": "string",
             "format": "date-time"
+          }
+        }
+      },
+      "ApiResponsePageResponseMemberReportSummaryDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "#/components/schemas/PageResponseMemberReportSummaryDto"
+          },
+          "message": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "fieldErrors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldErrorItem"
+            }
+          },
+          "requestId": {
+            "type": "string"
+          }
+        }
+      },
+      "MemberReportSummaryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "period": {
+            "type": "string",
+            "enum": [
+              "WEEK",
+              "MONTH"
+            ]
+          },
+          "periodStart": {
+            "type": "string",
+            "format": "date"
+          },
+          "periodEnd": {
+            "type": "string",
+            "format": "date"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "AI",
+              "RULES"
+            ]
+          },
+          "language": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "visitDays": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "workoutSessions": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "xpEarned": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "PageResponseMemberReportSummaryDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MemberReportSummaryDto"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "size": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalItems": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "ApiResponseMemberReportDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "#/components/schemas/MemberReportDto"
+          },
+          "message": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "fieldErrors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldErrorItem"
+            }
+          },
+          "requestId": {
+            "type": "string"
+          }
+        }
+      },
+      "MemberReportContent": {
+        "type": "object",
+        "properties": {
+          "wentWell": {
+            "type": "string"
+          },
+          "mistakes": {
+            "type": "string"
+          },
+          "fixNext": {
+            "type": "string"
+          },
+          "actions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "MemberReportDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "period": {
+            "type": "string",
+            "enum": [
+              "WEEK",
+              "MONTH"
+            ]
+          },
+          "periodStart": {
+            "type": "string",
+            "format": "date"
+          },
+          "periodEnd": {
+            "type": "string",
+            "format": "date"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "AI",
+              "RULES"
+            ]
+          },
+          "language": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "stats": {
+            "$ref": "#/components/schemas/MemberReportStats"
+          },
+          "content": {
+            "$ref": "#/components/schemas/MemberReportContent"
+          }
+        }
+      },
+      "MemberReportMood": {
+        "type": "object",
+        "properties": {
+          "avg": {
+            "type": "number"
+          },
+          "loggedDays": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "MemberReportPartCount": {
+        "type": "object",
+        "properties": {
+          "bodyPart": {
+            "type": "string",
+            "enum": [
+              "CHEST",
+              "BACK",
+              "SHOULDERS",
+              "ARMS",
+              "LEGS",
+              "CORE",
+              "CARDIO",
+              "FLEXIBILITY"
+            ]
+          },
+          "sessions": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "MemberReportSleep": {
+        "type": "object",
+        "properties": {
+          "avgMinutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "goalMinutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "loggedDays": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "MemberReportStats": {
+        "type": "object",
+        "properties": {
+          "daysInPeriod": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "visitDays": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "previousVisitDays": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "longestVisitStreak": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "restDays": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "steps": {
+            "$ref": "#/components/schemas/MemberReportSteps"
+          },
+          "sleep": {
+            "$ref": "#/components/schemas/MemberReportSleep"
+          },
+          "water": {
+            "$ref": "#/components/schemas/MemberReportWater"
+          },
+          "weight": {
+            "$ref": "#/components/schemas/MemberReportWeight"
+          },
+          "mood": {
+            "$ref": "#/components/schemas/MemberReportMood"
+          },
+          "workouts": {
+            "$ref": "#/components/schemas/MemberReportWorkouts"
+          },
+          "xp": {
+            "$ref": "#/components/schemas/MemberReportXp"
+          }
+        }
+      },
+      "MemberReportSteps": {
+        "type": "object",
+        "properties": {
+          "avg": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "goal": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "goalDays": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "loggedDays": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "MemberReportWater": {
+        "type": "object",
+        "properties": {
+          "avgGlasses": {
+            "type": "number"
+          },
+          "goal": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "loggedDays": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "MemberReportWeight": {
+        "type": "object",
+        "properties": {
+          "start": {
+            "type": "number"
+          },
+          "end": {
+            "type": "number"
+          },
+          "change": {
+            "type": "number"
+          }
+        }
+      },
+      "MemberReportWorkouts": {
+        "type": "object",
+        "properties": {
+          "sessions": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "minutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "avgEffort": {
+            "type": "number"
+          },
+          "parts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MemberReportPartCount"
+            }
+          },
+          "missed": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "CHEST",
+                "BACK",
+                "SHOULDERS",
+                "ARMS",
+                "LEGS",
+                "CORE",
+                "CARDIO",
+                "FLEXIBILITY"
+              ]
+            }
+          }
+        }
+      },
+      "MemberReportXp": {
+        "type": "object",
+        "properties": {
+          "earned": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "levelStart": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "levelEnd": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
