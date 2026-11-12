@@ -24,8 +24,7 @@ import { QueryError, usePagedQuery } from '../../components/ui/state';
 import { Stagger } from '../../components/motion/motion';
 import './account-screens.css';
 
-// REPORT_READY and refKey (D97) are newer than the generated API types
-type Notification = Omit<Schemas['NotificationDto'], 'type'> & { refKey?: string | null; type?: Schemas['NotificationDto']['type'] | 'REPORT_READY' };
+type Notification = Schemas['NotificationDto'];
 type NotificationType = NonNullable<Notification['type']>;
 
 const ICONS: Partial<Record<NotificationType, ReactNode>> = {

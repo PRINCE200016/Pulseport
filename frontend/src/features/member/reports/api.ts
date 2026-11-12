@@ -1,37 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
-import { http, type Page } from '../../../api/http';
-import type { BodyPart } from '../../workoutLog/api';
+import { http, type Page, type Schemas } from '../../../api/http';
 
-// Member weekly and monthly reports (D97) are newer than the generated API types
-export type ReportPeriod = 'WEEK' | 'MONTH';
-export type ReportSummary = {
-  id: number;
-  period: ReportPeriod;
-  periodStart: string;
-  periodEnd: string;
-  source?: 'AI' | 'RULES';
-  language?: string;
-  createdAt?: string;
-  visitDays?: number;
-  workoutSessions?: number;
-  xpEarned?: number;
-};
-export type ReportStats = {
-  visitDays?: number;
-  previousVisitDays?: number;
-  longestVisitStreak?: number;
-  restDays?: number;
-  daysInPeriod?: number;
-  steps?: { avg?: number | null; goal?: number; goalDays?: number; loggedDays?: number };
-  sleep?: { avgMinutes?: number | null; goalMinutes?: number; loggedDays?: number };
-  water?: { avgGlasses?: number | null; goal?: number; loggedDays?: number };
-  weight?: { start?: number | null; end?: number | null; change?: number | null };
-  mood?: { avg?: number | null; loggedDays?: number };
-  workouts?: { sessions?: number; minutes?: number; avgEffort?: number | null; parts?: { bodyPart: BodyPart; sessions: number }[]; missed?: BodyPart[] };
-  xp?: { earned?: number; levelStart?: number; levelEnd?: number };
-};
-export type Report = ReportSummary & { stats?: ReportStats; content?: { wentWell?: string; mistakes?: string; fixNext?: string; actions?: string[] } };
-export type ReportSettings = { emailEnabled?: boolean };
+/** Member weekly and monthly reports (D97). */
+export type ReportSummary = Schemas['MemberReportSummaryDto'];
+export type ReportPeriod = NonNullable<ReportSummary['period']>;
+export type Report = Schemas['MemberReportDto'];
+export type ReportSettings = Schemas['MemberReportSettingsDto'];
 
 export const reportKeys = {
   list: (period: string) => ['me', 'reports', 'list', period] as const,

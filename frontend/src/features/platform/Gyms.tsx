@@ -16,8 +16,7 @@ import './platform.css';
 
 const STATUSES = ['ACTIVE', 'GRACE', 'ON_HOLD', 'BLOCKED', 'PENDING', 'REJECTED'];
 const SORTS = ['createdAt,desc', 'createdAt,asc', 'name,asc', 'gymCode,asc'];
-// Branch and member counts on the list (D96) are newer than the generated API types
-type GymRow = GymListItem & { branchCount?: number; activeMembers?: number; totalMembers?: number; subscriptionStatus?: string };
+type GymRow = GymListItem;
 
 /** Commits on blur or Enter so typing a city does not fire a request per key. */
 const CityInput = ({ value, onChange, label }: { value: string; onChange: (v: string) => void; label: string }) => {

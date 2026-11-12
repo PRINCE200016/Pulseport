@@ -88,17 +88,7 @@ const Overview = ({ gym }: { gym: GymDetail }) => {
   );
 };
 
-// The branch details for the platform admin (D96) are newer than the generated API types
-type BranchAdminRow = { id?: number; fullName?: string; staffCode?: string | null; email?: string | null; phone?: string | null; status?: string };
-type BranchRow = NonNullable<GymDetail['branches']>[number] & {
-  address?: string | null;
-  geofenceEnabled?: boolean;
-  activeMembers?: number;
-  pendingMembers?: number;
-  totalMembers?: number;
-  joinUrl?: string | null;
-  admins?: BranchAdminRow[];
-};
+type BranchRow = NonNullable<GymDetail['branches']>[number];
 
 /** Each branch with address, phone, counts, its branch admins and the member join QR (D96). No member names. */
 const Branches = ({ gym }: { gym: GymDetail }) => {

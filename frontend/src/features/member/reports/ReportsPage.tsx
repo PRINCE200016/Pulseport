@@ -148,7 +148,7 @@ export const ReportPage = () => {
           <b>{t('member.reports.sessions', { count: w.sessions ?? 0 })}</b>
           <small>
             {w.minutes ? formatMinutes(w.minutes) : ''}
-            {(w.parts ?? []).length ? ` · ${(w.parts ?? []).map((p) => `${PART_ICON[p.bodyPart]} ${p.sessions}`).join('  ')}` : ''}
+            {(w.parts ?? []).length ? ` · ${(w.parts ?? []).filter((p) => p.bodyPart).map((p) => `${PART_ICON[p.bodyPart!]} ${p.sessions ?? 0}`).join('  ')}` : ''}
           </small>
         </section>
         <section className="pp-report__tile" aria-labelledby="pp-rt-rest">
@@ -181,7 +181,7 @@ export const ReportPage = () => {
           </ol>
         </section>
       )}
-      <PdfButton id={r.id} name={label(r)} />
+      {r.id != null && <PdfButton id={r.id} name={label(r)} />}
     </div>
   );
 };
