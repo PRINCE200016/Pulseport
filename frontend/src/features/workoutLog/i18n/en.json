@@ -62,5 +62,27 @@
     "addAnother": "Add",
     "guide": "Guide me through today's plan",
     "doneForToday": "Done for today? Log your workout"
+  },
+  "workoutBalance": {
+    "title": "Body balance",
+    "window": "Period",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days",
+    "summary_one": "{{count}} session · {{minutes}} min",
+    "summary_other": "{{count}} sessions · {{minutes}} min",
+    "never": "Not yet",
+    "today": "Today",
+    "ago_one": "{{count}} day ago",
+    "ago_other": "{{count}} days ago",
+    "logMore_one": "Log {{count}} more workout to see your balance (it needs {{min}}).",
+    "logMore_other": "Log {{count}} more workouts to see your balance (it needs {{min}}).",
+    "missing": "Missing:",
+    "focusNext": "Focus next: {{part}}.",
+    "focus": {
+      "missed": "You have not trained it in the last {{days}} days.",
+      "legsBehind": "Your upper body is ahead; legs keep you balanced.",
+      "leastTrained": "It is your least trained part lately."
+    },
+    "todayTry": "Today try: {{part}}"
   }
 }

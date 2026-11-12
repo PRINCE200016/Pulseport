@@ -45,3 +45,19 @@
 .pp-qlog-card h2 { margin: 0; font: 700 15px var(--pp-font-display); }
 .pp-qlog-card p { margin: 2px 0 0; font-size: 12px; color: var(--pp-text-secondary); }
 .pp-qlog-card__guide { display: inline-block; margin-top: 4px; font: 600 12px var(--pp-font-body); color: var(--pp-primary); min-height: 24px; }
+
+/* Body balance (D95) */
+.pp-balance { display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 20px; background: var(--pp-surface); border: 1px solid var(--pp-border); }
+.pp-balance__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.pp-balance__head h2 { margin: 0; font: 700 15px var(--pp-font-display); }
+.pp-balance__sum { margin: 0; font-size: 12px; color: var(--pp-text-tertiary); }
+.pp-balance__bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.pp-balance__bars li { display: grid; grid-template-columns: 104px 1fr 70px; align-items: center; gap: 8px; font-size: 12px; }
+.pp-balance__name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+.pp-balance__track { height: 10px; border-radius: 5px; background: var(--pp-muted-soft); overflow: hidden; }
+.pp-balance__track span { display: block; height: 100%; border-radius: 5px; background: linear-gradient(90deg, #14B8A6, #0F766E); }
+.pp-balance__bars small { text-align: end; color: var(--pp-text-tertiary); font-size: 11px; }
+.pp-balance__missed { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; }
+.pp-balance__chip { padding: 4px 10px; border-radius: 12px; background: var(--pp-warning-soft); color: var(--pp-warning); font-size: 12px; }
+.pp-balance__focus { margin: 0; padding: 10px 12px; border-radius: 14px; background: var(--pp-primary-soft); font-size: 13px; }
+.pp-balance__try { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px; border-radius: 18px; background: var(--pp-primary-soft); color: var(--pp-primary); font: 600 13px var(--pp-font-body); text-decoration: none; }

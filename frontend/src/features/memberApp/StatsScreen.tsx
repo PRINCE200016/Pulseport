@@ -6,6 +6,7 @@ import { formatNumber } from '../../utils/format';
 import { useBadges, type BadgeCode } from '../member/api';
 import { levelProgress, rankKey, useGame, XP } from './game';
 import { Radar } from './parts';
+import { BodyBalanceCard } from '../workoutLog/BodyBalance';
 
 const BADGE_EMOJI: Record<BadgeCode, string> = {
   FIRST_LOG: '📝',
@@ -99,6 +100,8 @@ export const StatsScreen = () => {
         </ul>
         <p>{t(`app.stats.tip.${weakest.key}`)}</p>
       </section>
+
+      <BodyBalanceCard />
 
       <div className="pp-app-sh">
         <h2>{t('app.stats.badges')}</h2>

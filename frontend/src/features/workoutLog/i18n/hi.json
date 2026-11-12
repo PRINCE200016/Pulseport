@@ -62,5 +62,27 @@
     "addAnother": "जोड़ें",
     "guide": "आज के प्लान में मेरी मदद करें",
     "doneForToday": "आज का हो गया? अपना वर्कआउट लॉग करें"
+  },
+  "workoutBalance": {
+    "title": "बॉडी बैलेंस",
+    "window": "अवधि",
+    "days_one": "{{count}} दिन",
+    "days_other": "{{count}} दिन",
+    "summary_one": "{{count}} सेशन · {{minutes}} मिनट",
+    "summary_other": "{{count}} सेशन · {{minutes}} मिनट",
+    "never": "अभी नहीं",
+    "today": "आज",
+    "ago_one": "{{count}} दिन पहले",
+    "ago_other": "{{count}} दिन पहले",
+    "logMore_one": "बैलेंस देखने के लिए {{count}} और वर्कआउट लॉग करें ({{min}} चाहिए)।",
+    "logMore_other": "बैलेंस देखने के लिए {{count}} और वर्कआउट लॉग करें ({{min}} चाहिए)।",
+    "missing": "छूटे हुए:",
+    "focusNext": "अगला ध्यान: {{part}}।",
+    "focus": {
+      "missed": "पिछले {{days}} दिनों में आपने इसे ट्रेन नहीं किया।",
+      "legsBehind": "ऊपरी शरीर आगे है; पैरों से बैलेंस बनता है।",
+      "leastTrained": "हाल में यह सबसे कम ट्रेन हुआ है।"
+    },
+    "todayTry": "आज करें: {{part}}"
   }
 }

@@ -19,6 +19,7 @@ import { MemberHealthPanel } from './MemberHealthPanel';
 import { FreezeBanner, FreezeHistory } from './FreezeSheet';
 import { MemberTraining } from './MemberTraining';
 import { MemberPlans } from './FitPlansPage';
+import { BodyBalanceCard } from '../workoutLog/BodyBalance';
 import { usePlanFeatures } from '../../components/plans/features';
 import { ReceiptButton, usePaymentText } from '../../components/receipt/ReceiptButton';
 import './staff.css';
@@ -79,7 +80,13 @@ export const MemberDetailPage = () => {
       </div>
       {tab === 'overview' && <Overview member={m} />}
       {tab === 'membership' && <MembershipTab member={m} />}
-      {tab === 'activity' && <MemberHealthPanel memberId={id} member={m} />}
+      {tab === 'activity' && (
+        <>
+          <MemberHealthPanel memberId={id} member={m} />
+          {/* The member's body balance, read-only (D95) */}
+          <BodyBalanceCard memberId={id} />
+        </>
+      )}
       {m.status === 'ACTIVE' && (
         <StickyActionBar>
           <Button type="primary" size="large" onClick={() => navigate('renew')}>
