@@ -8,12 +8,20 @@ import java.util.List;
  *
  * @param sensitive true if the body contains a secret such as a one-time code; such bodies are
  *                  never written to logs outside local development
+ * @param fromName  the sender's display name for this email (e.g. "Pulsy at Iron Gym", D97); null for the
+ *                  configured name. The sender address never changes.
  */
 public record EmailMessage(String to, String subject, String textBody, boolean sensitive, String htmlBody,
-                           List<EmailAttachment> attachments) {
+                           List<EmailAttachment> attachments, String fromName) {
 
     public EmailMessage {
         attachments = attachments == null ? List.of() : List.copyOf(attachments);
+    }
+
+    /** An email from the configured sender name. */
+    public EmailMessage(String to, String subject, String textBody, boolean sensitive, String htmlBody,
+                        List<EmailAttachment> attachments) {
+        this(to, subject, textBody, sensitive, htmlBody, attachments, null);
     }
 
     /** A plain-text email without attachments. */

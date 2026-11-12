@@ -169,6 +169,13 @@ pulseport:
     api-secret: ${CLOUDINARY_API_SECRET:}
     folder: ${CLOUDINARY_FOLDER:pulseport}
 
+  # Pulsy's member reports (D97): AI-written reports per daily job run (also within ai.global-daily-cap; the
+  # rest wait a run or get the rules text) and report emails per run (within the mail provider's free quota).
+  member-reports:
+    ai-per-run: ${MEMBER_REPORTS_AI_PER_RUN:30}
+    emails-per-run: ${MEMBER_REPORTS_EMAILS_PER_RUN:100}
+    ai-max-output-tokens: ${MEMBER_REPORTS_AI_MAX_TOKENS:700}
+
   # Push notifications (D85). Web Push is on when both VAPID keys are set; Android (FCM HTTP v1) when the
   # service account is set (base64 of the JSON file). Unset: the app starts normally and nothing is pushed.
   # Keys and tokens are never logged.

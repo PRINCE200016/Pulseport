@@ -93,7 +93,7 @@ public class GeminiAiClient implements AiClient {
         }
         addContent(contents, "user", request.userMessage());
         ObjectNode config = root.putObject("generationConfig");
-        config.put("maxOutputTokens", properties.maxOutputTokens());
+        config.put("maxOutputTokens", request.maxOutputTokens() != null ? request.maxOutputTokens() : properties.maxOutputTokens());
         config.put("temperature", 0.7);
         if (request.json()) {
             config.put("responseMimeType", "application/json");

@@ -9,11 +9,11 @@ import java.util.Set;
 /** Which notification types are pushed, and the in-app path each opens (D85, the frontend routes). */
 public final class PushLinks {
 
-    /** Renewal reminders, class bookings, plan assigned and approvals. */
+    /** Renewal reminders, class bookings, plan assigned, approvals and member reports (D97). */
     public static final Set<NotificationType> PUSHED = EnumSet.of(
             NotificationType.MEMBERSHIP_EXPIRY, NotificationType.MEMBERSHIP_EXPIRED,
             NotificationType.CLASS_SPOT_CONFIRMED, NotificationType.CLASS_BOOKING_CANCELLED,
-            NotificationType.PLAN_ASSIGNED,
+            NotificationType.PLAN_ASSIGNED, NotificationType.REPORT_READY,
             NotificationType.MEMBER_APPROVED, NotificationType.NEW_REGISTRATION, NotificationType.GYM_APPROVED);
 
     private PushLinks() {}
@@ -23,6 +23,7 @@ public final class PushLinks {
             case MEMBERSHIP_EXPIRY, MEMBERSHIP_EXPIRED -> "/app/me/membership";
             case CLASS_SPOT_CONFIRMED, CLASS_BOOKING_CANCELLED -> "/app/classes";
             case PLAN_ASSIGNED -> "/app/plan";
+            case REPORT_READY -> "/app/me/reports";
             case MEMBER_APPROVED -> "/app";
             case NEW_REGISTRATION -> role == Role.BRANCH_ADMIN ? "/branch/approvals" : "/owner/approvals";
             case GYM_APPROVED -> "/owner";

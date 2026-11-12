@@ -35,6 +35,14 @@ public interface UserRepository extends JpaRepository<User, Long>, JpaSpecificat
 
     java.util.List<User> findByGymIdAndBranchIdAndRoleAndStatus(Long gymId, Long branchId, Role role, String status);
 
+    /**
+     * ACTIVE members of the caller's gym approved before {@code approvedBefore}, by id (the member reports job, D97;
+     * tenant-filtered, the job runs under the gym's owner).
+     */
+    @Query("SELECT u FROM User u WHERE u.role = com.pulseport.security.Role.MEMBER AND u.status = 'ACTIVE' "
+            + "AND u.approvedAt IS NOT NULL AND u.approvedAt < :approvedBefore ORDER BY u.id")
+    java.util.List<User> findReportMembers(@Param("approvedBefore") java.time.Instant approvedBefore);
+
     /** Users of a role in a gym, oldest first (Platform Admin gym detail, D96). */
     java.util.List<User> findByGymIdAndRoleOrderByIdAsc(Long gymId, Role role);
 

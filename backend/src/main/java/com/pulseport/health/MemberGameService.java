@@ -38,8 +38,13 @@ public class MemberGameService {
     @Transactional(readOnly = true)
     public GameDto mine() {
         User member = currentMember.user();
+        return compute(member, currentMember.today(member));
+    }
+
+    /** The game as it stood at the end of {@code today} for any member (the member reports, D97: XP and level change). */
+    @Transactional(readOnly = true)
+    public GameDto compute(User member, LocalDate today) {
         ZoneId zone = currentMember.zone(member);
-        LocalDate today = currentMember.today(member);
         MemberProfile profile = currentMember.profileOrDefault(member);
         Long id = member.getId();
 

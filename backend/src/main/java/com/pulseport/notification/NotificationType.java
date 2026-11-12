@@ -29,5 +29,7 @@ public enum NotificationType {
     /** An enquiry came in from the public gym page (D79). */
     ENQUIRY_ONLINE,
     /** A workout or diet plan was assigned to the member (D85). */
-    PLAN_ASSIGNED
+    PLAN_ASSIGNED,
+    /** Pulsy's weekly or monthly report of the member is ready (D97). */
+    REPORT_READY
 }

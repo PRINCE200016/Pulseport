@@ -46,6 +46,11 @@ public class PublicUrls {
         return apiBase + "/api/v1/public/receipts/" + token;
     }
 
+    /** A member report PDF by signed link (D97), on the API host like receipts. */
+    public String report(String token) {
+        return apiBase + "/api/v1/public/reports/" + token;
+    }
+
     /** Page that sets a password from a single-use link (imported members, staff). */
     public String setPassword(String token) {
         return base + "/set-password?token=" + token;

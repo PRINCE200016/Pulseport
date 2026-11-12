@@ -51,6 +51,7 @@ public class MemberDataExportService {
             new MemberTable("member_branch_transfers", "id", "member_id"),
             new MemberTable("ai_messages", "id", "member_id"),
             new MemberTable("ai_weekly_recaps", "id", "member_id"),
+            new MemberTable("member_reports", "id", "member_id"),
             new MemberTable("ai_usage_daily", "id", "member_id"),
             new MemberTable("notifications", "id", "user_id"),
             new MemberTable("account_deletion_requests", "id", "member_id"));

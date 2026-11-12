@@ -17,8 +17,16 @@ public interface AiClient {
     /** One earlier chat message; fromMember false means the buddy wrote it. */
     record Turn(boolean fromMember, String text) {}
 
-    /** @param json ask the model for a JSON object only */
-    record AiRequest(String systemPrompt, List<Turn> history, String userMessage, boolean json) {}
+    /**
+     * @param json            ask the model for a JSON object only
+     * @param maxOutputTokens this request's output limit, or null for the configured one (D97)
+     */
+    record AiRequest(String systemPrompt, List<Turn> history, String userMessage, boolean json, Integer maxOutputTokens) {
+
+        public AiRequest(String systemPrompt, List<Turn> history, String userMessage, boolean json) {
+            this(systemPrompt, history, userMessage, json, null);
+        }
+    }
 
     /** @param tokensUsed total tokens reported by the provider, 0 when unknown */
     record AiReply(String text, int tokensUsed) {}

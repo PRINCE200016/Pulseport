@@ -103,7 +103,7 @@ public class BrevoApiEmailSender implements EmailSender {
     private String payload(EmailMessage message) {
         try {
             Map<String, Object> body = new java.util.LinkedHashMap<>();
-            body.put("sender", Map.of("name", fromName, "email", from));
+            body.put("sender", Map.of("name", message.fromName() != null ? message.fromName() : fromName, "email", from));
             body.put("to", List.of(Map.of("email", message.to())));
             body.put("subject", message.subject());
             body.put("textContent", message.textBody());

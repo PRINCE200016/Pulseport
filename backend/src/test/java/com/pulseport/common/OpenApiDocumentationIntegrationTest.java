@@ -182,6 +182,16 @@ class OpenApiDocumentationIntegrationTest extends IntegrationTestSupport {
             "GET /api/v1/me/workouts/suggest",
             "GET /api/v1/me/workouts/balance",
             "GET /api/v1/manage/members/{id}/workouts/balance",
+            // Platform gym directory (D96) and member reports (D97)
+            "GET /api/v1/platform/gyms/{gymId}/branches/{branchId}/join-qr",
+            "GET /api/v1/platform/gyms/{gymId}/branches/{branchId}/join-qr-poster",
+            "GET /api/v1/me/reports",
+            "GET /api/v1/me/reports/{id}",
+            "GET /api/v1/me/reports/{id}/pdf",
+            "POST /api/v1/me/reports/{id}/pdf-link",
+            "GET /api/v1/public/reports/{token}",
+            "GET /api/v1/me/reports/settings",
+            "PUT /api/v1/me/reports/settings",
             "POST /api/v1/public/join/{branchQrToken}/enquiry",
             "GET /api/v1/manage/members/import/errors/{id}",
             // Round 3 (D83-D85)

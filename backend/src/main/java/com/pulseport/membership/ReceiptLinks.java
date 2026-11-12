@@ -28,6 +28,9 @@ public class ReceiptLinks {
 
     public static final Duration LIFETIME = Duration.ofMinutes(5);
     private static final String LABEL = "syno-receipt-link-v1";
+    private static final String RECEIPT = "receipt";
+    /** The purpose of member report links (D97). */
+    public static final String REPORT = "report";
     private static final Pattern TOKEN = Pattern.compile("^(\\d{1,18})\\.(\\d{1,12})\\.(en|hi)\\.([A-Za-z0-9_-]{43})$");
 
     private final byte[] key;
@@ -40,9 +43,17 @@ public class ReceiptLinks {
 
     /** A token for this receipt, valid for {@link #LIFETIME}. */
     public Issued issue(Long membershipId, Long gymId, String lang) {
+        return issue(RECEIPT, membershipId, gymId, lang);
+    }
+
+    /**
+     * A token for another document of the same kind of link (D97: "report" for a member report). The purpose
+     * is signed, so a token of one purpose never opens another.
+     */
+    public Issued issue(String purpose, Long id, Long gymId, String lang) {
         Instant expiresAt = Instant.now(clock).plus(LIFETIME);
         long exp = expiresAt.getEpochSecond();
-        return new Issued(membershipId + "." + exp + "." + lang + "." + signature(membershipId, gymId, exp, lang), expiresAt);
+        return new Issued(id + "." + exp + "." + lang + "." + signature(purpose, id, gymId, exp, lang), expiresAt);
     }
 
     public record Issued(String token, Instant expiresAt) {}
@@ -60,12 +71,17 @@ public class ReceiptLinks {
 
     /** True when the claim was signed for this membership of this gym (constant-time comparison). */
     public boolean verify(Claim claim, Long gymId) {
-        byte[] expected = signature(claim.membershipId(), gymId, claim.exp(), claim.lang()).getBytes(StandardCharsets.US_ASCII);
+        return verify(RECEIPT, claim, gymId);
+    }
+
+    /** True when the claim was signed for this purpose and this id of this gym (constant-time comparison). */
+    public boolean verify(String purpose, Claim claim, Long gymId) {
+        byte[] expected = signature(purpose, claim.membershipId(), gymId, claim.exp(), claim.lang()).getBytes(StandardCharsets.US_ASCII);
         return MessageDigest.isEqual(expected, claim.signature().getBytes(StandardCharsets.US_ASCII));
     }
 
-    private String signature(Long membershipId, Long gymId, long exp, String lang) {
-        byte[] mac = hmac(key, "receipt|" + membershipId + "|" + gymId + "|" + exp + "|" + lang);
+    private String signature(String purpose, Long id, Long gymId, long exp, String lang) {
+        byte[] mac = hmac(key, purpose + "|" + id + "|" + gymId + "|" + exp + "|" + lang);
         return Base64.getUrlEncoder().withoutPadding().encodeToString(mac);
     }
 

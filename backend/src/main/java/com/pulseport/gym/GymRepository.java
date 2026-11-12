@@ -44,6 +44,9 @@ public interface GymRepository extends JpaRepository<Gym, Long>, JpaSpecificatio
             + "AND (g.monthlyReportSentFor IS NULL OR g.monthlyReportSentFor <> :month) ORDER BY g.id")
     List<Gym> findMonthlyReportCandidates(@Param("month") String month);
 
+    /** Gyms in a status, oldest first (the member reports job, D97). */
+    List<Gym> findByStatusOrderByIdAsc(GymStatus status);
+
     /**
      * Gyms in {@code status} that have subscriptions but no ACTIVE one ending on or after
      * {@code today}: their paid coverage is over (daily job, ACTIVE to GRACE).

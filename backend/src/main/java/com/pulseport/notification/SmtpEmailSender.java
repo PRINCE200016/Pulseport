@@ -21,10 +21,17 @@ public class SmtpEmailSender implements EmailSender {
 
     private final JavaMailSender mailSender;
     private final String from;
+    private final String address;
 
     public SmtpEmailSender(JavaMailSender mailSender, String from, String fromName) {
         this.mailSender = mailSender;
+        this.address = from;
         this.from = fromName + " <" + from + ">";
+    }
+
+    /** The configured sender, or the message's own display name with the same address (D97). */
+    private String from(EmailMessage message) {
+        return message.fromName() == null ? from : message.fromName().replaceAll("[<>\"\r\n]", "") + " <" + address + ">";
     }
 
     @Override
@@ -32,7 +39,7 @@ public class SmtpEmailSender implements EmailSender {
         try {
             if (message.htmlBody() == null && message.attachments().isEmpty()) {
                 SimpleMailMessage mail = new SimpleMailMessage();
-                mail.setFrom(from);
+                mail.setFrom(from(message));
                 mail.setTo(message.to());
                 mail.setSubject(message.subject());
                 mail.setText(message.textBody());
@@ -40,7 +47,7 @@ public class SmtpEmailSender implements EmailSender {
             } else {
                 MimeMessage mime = mailSender.createMimeMessage();
                 MimeMessageHelper helper = new MimeMessageHelper(mime, true, StandardCharsets.UTF_8.name());
-                helper.setFrom(from);
+                helper.setFrom(from(message));
                 helper.setTo(message.to());
                 helper.setSubject(message.subject());
                 if (message.htmlBody() != null) {

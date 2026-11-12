@@ -282,6 +282,42 @@ public class EmailService {
                 """.formatted(title, message), false));
     }
 
+    /**
+     * A member's report from Pulsy (D97) with its PDF, from "Pulsy at &lt;gym&gt;". Sent now, not on the mail
+     * executor: the report job sends a capped number per run one by one, so its queue is never flooded.
+     *
+     * @return true when the provider accepted it
+     */
+    public boolean sendMemberReportNow(String toEmail, String firstName, String gymName, boolean monthly, String lang,
+                                       String fileName, byte[] pdf) {
+        boolean hi = "hi".equals(lang);
+        String subject = hi ? (monthly ? "आपकी मासिक रिपोर्ट Pulsy से" : "आपकी साप्ताहिक रिपोर्ट Pulsy से")
+                : (monthly ? "Your monthly report from Pulsy" : "Your weekly report from Pulsy");
+        String text = hi ? """
+                नमस्ते %s,
+
+                आपकी %s रिपोर्ट संलग्न है: क्या अच्छा रहा, क्या छूटा और आगे के तीन काम।
+                यह ईमेल ऐप में बंद कर सकते हैं: Me › Reports।
+
+                - Pulsy, %s
+                """.formatted(firstName, monthly ? "मासिक" : "साप्ताहिक", gymName) : """
+                Hi %s,
+
+                Your %s report is attached: what went well, what slipped and three things to do next.
+                You can turn these emails off in the app: Me › Reports.
+
+                - Pulsy at %s
+                """.formatted(firstName, monthly ? "monthly" : "weekly", gymName);
+        try {
+            emailSender.send(new EmailMessage(toEmail, subject, text, false, null,
+                    List.of(new EmailMessage.EmailAttachment(fileName, "application/pdf", pdf)), "Pulsy at " + gymName));
+            return true;
+        } catch (RuntimeException e) {
+            log.error("Email '{}' was not delivered: {}", subject, e.getMessage());
+            return false;
+        }
+    }
+
     /** The owner's monthly report (D84) with its PDF; English or Hindi per the owner's language. */
     @Async("mailTaskExecutor")
     public void sendMonthlyReport(String toEmail, String ownerName, String gymName, String monthLabel, String lang, String fileName,

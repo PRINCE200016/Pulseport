@@ -26,6 +26,8 @@ public final class TenantTables {
             new TenantTable("ai_messages", "id"),
             new TenantTable("ai_usage_daily", "id"),
             new TenantTable("ai_weekly_recaps", "id"),
+            // Pulsy's member reports (D97): reference users and branches
+            new TenantTable("member_reports", "id"),
             // Staff Pulsy (M6.5): the gym staff's chats and usage; staff_ai_consents has no gym_id and goes with users
             new TenantTable("staff_ai_messages", "id"),
             new TenantTable("staff_ai_usage_daily", "id"),

@@ -86,6 +86,11 @@ public class MemberProfile {
     @Column(name = "ai_consent_at")
     private Instant aiConsentAt;
 
+    /** The member gets Pulsy's weekly and monthly reports by email (D97); on by default. */
+    @Column(name = "report_email_enabled", nullable = false)
+    @Builder.Default
+    private Boolean reportEmailEnabled = true;
+
     @Column(name = "buddy_name", nullable = false, length = 30)
     @Builder.Default
     private String buddyName = "Pulsy";
