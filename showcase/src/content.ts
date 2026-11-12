@@ -17,6 +17,7 @@ export const nav: Record<string, L> = {
   trust: { en: 'Data safety', hi: 'डेटा सुरक्षा' },
   faq: { en: 'FAQ', hi: 'सवाल' },
   demo: { en: 'Book a free demo', hi: 'फ़्री डेमो बुक करें' },
+  app: { en: 'Open the app', hi: 'ऐप खोलें' },
 };
 
 export const hero = {
@@ -29,6 +30,11 @@ export const hero = {
   cta: { en: 'Book a free demo', hi: 'फ़्री डेमो बुक करें' },
   secondary: { en: 'See it in action', hi: 'काम करते देखें' },
   whatsappText: { en: 'Hi! I own a gym and would like a free demo of SYNO.', hi: 'नमस्ते! मेरा जिम है और मुझे SYNO का फ़्री डेमो चाहिए।' },
+  mailSubject: { en: 'SYNO demo request', hi: 'SYNO डेमो अनुरोध' },
+  mailBody: {
+    en: 'Hi,\n\nI would like a free demo of SYNO.\n\nGym name:\nCity:\nNumber of branches:\nNumber of members (about):\nA good day and time for the demo:\nPhone (optional):\n\nThanks',
+    hi: 'नमस्ते,\n\nमुझे SYNO का फ़्री डेमो चाहिए।\n\nजिम का नाम:\nशहर:\nब्रांच की संख्या:\nमेंबर की संख्या (लगभग):\nडेमो के लिए अच्छा दिन और समय:\nफ़ोन (वैकल्पिक):\n\nधन्यवाद',
+  },
   facts: [
     { en: 'Android app and web', hi: 'Android ऐप और वेब' },
     { en: 'Hindi and English', hi: 'हिंदी और इंग्लिश' },

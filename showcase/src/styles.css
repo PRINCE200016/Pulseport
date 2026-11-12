@@ -14,7 +14,7 @@
   --frame: #0e1418;
   --shadow: 0 1px 2px rgba(11, 18, 21, 0.06), 0 12px 32px -8px rgba(11, 18, 21, 0.14), 0 32px 64px -24px rgba(11, 18, 21, 0.18);
   --radius: 16px;
-  --font: 'Inter', 'Noto Sans Devanagari', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font: 'Inter Variable', 'Noto Sans Devanagari Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   color-scheme: light;
 }
 :root[data-theme='dark'] {
@@ -34,7 +34,7 @@
   color-scheme: dark;
 }
 :lang(hi) {
-  --font: 'Noto Sans Devanagari', 'Inter', system-ui, sans-serif;
+  --font: 'Noto Sans Devanagari Variable', 'Inter Variable', system-ui, sans-serif;
 }
 
 *,
@@ -210,7 +210,7 @@ ol {
   justify-content: center;
 }
 .chip:lang(hi) {
-  font-family: 'Noto Sans Devanagari', var(--font);
+  font-family: 'Noto Sans Devanagari Variable', var(--font);
 }
 .icon-btn {
   padding: 0;
@@ -249,7 +249,7 @@ ol {
   font-weight: 700;
   font-size: 1.125rem;
   letter-spacing: 0.06em;
-  font-family: 'Inter', system-ui, sans-serif;
+  font-family: 'Inter Variable', system-ui, sans-serif;
 }
 .header__nav {
   display: flex;
@@ -425,7 +425,7 @@ ol {
 }
 @media (max-width: 720px) {
   .section {
-    padding: 80px 0;
+    padding: 64px 0;
   }
   .section__head {
     margin-bottom: 40px;
@@ -522,6 +522,46 @@ ol {
   .tour__inline .device--mobile {
     width: 60%;
     max-width: 260px;
+  }
+}
+@media (max-width: 720px) {
+  .tour__steps {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    margin: 0 -16px;
+    padding: 0 16px 8px;
+    scrollbar-width: none;
+  }
+  .tour__steps::-webkit-scrollbar {
+    display: none;
+  }
+  .tour .tour__step {
+    justify-content: flex-start;
+    flex: 0 0 84%;
+    scroll-snap-align: center;
+    padding: 20px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    font-size: 0.9375rem;
+  }
+  .tour .tour__step h3 {
+    font-size: 1.125rem;
+    margin: 4px 0 8px;
+  }
+  .tour .tour__inline {
+    margin-top: 16px;
+    display: flex;
+    justify-content: center;
+  }
+  .tour .tour__inline .device--mobile {
+    width: 52%;
+  }
+  .tour .tour__step.is-active {
+    border-color: var(--line);
+    color: var(--text-2);
   }
 }
 
@@ -659,6 +699,87 @@ ol {
   }
 }
 
+/* Features on phones: an accordion, one screenshot each */
+.frows {
+  border-top: 1px solid var(--line);
+}
+.frow {
+  border-bottom: 1px solid var(--line);
+}
+.frow h3 {
+  font-size: inherit;
+  letter-spacing: 0;
+}
+.frow__head {
+  display: grid;
+  grid-template-columns: 1fr 24px;
+  align-items: center;
+  column-gap: 16px;
+  width: 100%;
+  padding: 20px 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.frow__head .eyebrow {
+  margin: 0 0 4px;
+  font-size: 0.8125rem;
+  grid-column: 1;
+}
+.frow__title {
+  grid-column: 1;
+  font-size: 1.0625rem;
+  font-weight: 650;
+  line-height: 1.3;
+}
+.frow__icon {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--bg-tint);
+  position: relative;
+}
+.frow__icon::before,
+.frow__icon::after {
+  content: '';
+  position: absolute;
+  left: 7px;
+  right: 7px;
+  top: 11px;
+  height: 2px;
+  background: var(--text-2);
+  transition: transform 0.2s;
+}
+.frow__icon::after {
+  transform: rotate(90deg);
+}
+.frow.is-open .frow__icon::after {
+  transform: rotate(0deg);
+}
+.frow__panel {
+  padding: 0 0 24px;
+}
+.frow__what {
+  color: var(--text-2);
+  font-size: 0.9375rem;
+}
+.frow__outcome {
+  margin: 12px 0 20px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--brand-soft);
+  font-weight: 600;
+  font-size: 0.9375rem;
+}
+.frow .feature__stage--mobile .device {
+  width: 58%;
+}
+
 /* Cards and lists */
 .grid3 {
   display: grid;
@@ -673,7 +794,16 @@ ol {
 @media (max-width: 640px) {
   .grid3 {
     grid-template-columns: 1fr;
-    gap: 16px;
+    gap: 12px;
+  }
+  .card {
+    padding: 16px 20px;
+  }
+  .card h3 {
+    font-size: 1rem;
+  }
+  .card p {
+    font-size: 0.875rem;
   }
 }
 .card {
@@ -926,12 +1056,13 @@ ol {
 }
 
 /* Motion: subtle, and off for people who ask for less */
-.reveal {
+/* Hidden only once script has armed it (below the fold); without JS everything is simply shown */
+.reveal.is-armed {
   opacity: 0;
   transform: translateY(16px);
   transition: opacity 0.6s ease, transform 0.6s ease;
 }
-.reveal.is-in {
+.reveal.is-armed.is-in {
   opacity: 1;
   transform: none;
 }
@@ -944,12 +1075,12 @@ ol {
   html {
     scroll-behavior: auto;
   }
-  .reveal,
+  .reveal.is-armed,
   .tour__frame {
     transform: none !important;
     transition: none !important;
   }
-  .reveal {
+  .reveal.is-armed {
     opacity: 1;
   }
   .lightbox {
@@ -957,7 +1088,7 @@ ol {
   }
 }
 @media print {
-  .reveal {
+  .reveal.is-armed {
     opacity: 1;
     transform: none;
   }

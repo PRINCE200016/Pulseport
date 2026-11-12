@@ -12,6 +12,8 @@
 //        SHOWCASE_PLATFORM=admin@... SHOWCASE_PLATFORM_PASSWORD=...
 //      Optional: SHOWCASE_BASE (default http://localhost:5173), SHOWCASE_GYM (default FitZone),
 //      SHOWCASE_ONLY=owner,member to run some roles only.
+//      SHOWCASE_NOW=2026-11-13T10:30:00+05:30 sets the browser clock, so greetings and
+//      "inside since" read like a gym morning (match it to when the demo data was seeded).
 //
 // Run:  npm run capture        Then: npm run og (the social card uses two of the shots).
 //
@@ -19,6 +21,7 @@
 // src/App.tsx so the page reserves the right space. Member screens use the Android app UI (v3).
 import { chromium } from '@playwright/test';
 import sharp from 'sharp';
+import { makeVariants } from './variants.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -33,6 +36,30 @@ const BASE = (process.env.SHOWCASE_BASE ?? 'http://localhost:5173').replace(/\/$
 const API = `${BASE}/api/v1`;
 const GYM = process.env.SHOWCASE_GYM ?? 'FitZone';
 const ONLY = process.env.SHOWCASE_ONLY?.split(',').map((s) => s.trim());
+const NOW = process.env.SHOWCASE_NOW ? new Date(process.env.SHOWCASE_NOW) : null;
+/**
+ * A new page whose Date starts at SHOWCASE_NOW and keeps ticking. Only Date is shifted:
+ * Playwright's page.clock also stops the animation clock, which leaves lists faded out.
+ */
+async function newPage(context) {
+  const page = await context.newPage();
+  if (NOW)
+    await page.addInitScript((target) => {
+      const Real = Date;
+      const offset = target - Real.now();
+      class Shifted extends Real {
+        constructor(...args) {
+          if (args.length === 0) super(Real.now() + offset);
+          else super(...args);
+        }
+        static now() {
+          return Real.now() + offset;
+        }
+      }
+      globalThis.Date = Shifted;
+    }, NOW.getTime());
+  return page;
+}
 const login = (role) => {
   const id = process.env[`SHOWCASE_${role}`];
   const password = process.env[`SHOWCASE_${role}_PASSWORD`];
@@ -60,7 +87,7 @@ async function session(browser, { role, device, lang = 'en', theme = 'light', ap
     },
     [lang, theme, app],
   );
-  const page = await context.newPage();
+  const page = await newPage(context);
   page.on('response', (r) => {
     if (r.url().includes('/api/') && r.status() >= 500) problems.push(`${role}/${device}: ${r.status()} ${new URL(r.url()).pathname}`);
   });
@@ -137,7 +164,7 @@ async function owner(browser) {
 async function admin(browser) {
   const ctx = await browser.newContext({ ...VIEW.mobile, colorScheme: 'light', locale: 'en-IN' });
   await ctx.addInitScript(() => localStorage.setItem('pp-lang', 'en'));
-  const p = await ctx.newPage();
+  const p = await newPage(ctx);
   await shot(p, 'admin-login', 'mobile', '/login', async (pg) => {
     await pg.locator('#root input:not([type=radio]):not([type=password])').first().fill(login('ADMIN').id);
   });
@@ -213,7 +240,7 @@ async function platform(browser) {
   }
   const ctx = await browser.newContext({ ...VIEW.mobile, colorScheme: 'light', locale: 'en-IN' });
   await ctx.addInitScript(() => localStorage.setItem('pp-lang', 'en'));
-  const p = await ctx.newPage();
+  const p = await newPage(ctx);
   await shot(p, 'public-gym-page', 'mobile', new URL(joinUrl, BASE).pathname);
   await ctx.close();
 }
@@ -233,7 +260,7 @@ try {
 } finally {
   await browser.close();
 }
-console.log(`${done.length} screenshots in public/shots`);
+console.log(`${done.length} screenshots in public/shots, ${await makeVariants(OUT)} smaller copies`);
 if (problems.length) {
   console.log(`\nPROBLEMS\n${problems.join('\n')}`);
   process.exitCode = 1;

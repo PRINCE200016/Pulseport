@@ -77,10 +77,15 @@ describe('showcase', () => {
     expect(text).not.toMatch(/\d+\s?%|★|rated|trusted by/i);
   });
 
-  it('points the demo buttons at WhatsApp with a prefilled message', () => {
+  it('sends demo requests by email with a prefilled subject and body, and hides empty contact options', () => {
     render(<App />);
     const demo = screen.getAllByRole('link', { name: 'Book a free demo' })[0];
-    expect(demo.getAttribute('href')).toMatch(/^https:\/\/wa\.me\/\d+\?text=/);
-    expect(demo.getAttribute('rel')).toContain('noopener');
+    const href = demo.getAttribute('href')!;
+    expect(href.startsWith(`mailto:${config.contact.email}?subject=`)).toBe(true);
+    expect(decodeURIComponent(href)).toContain('SYNO demo request');
+    expect(decodeURIComponent(href)).toContain('Gym name:');
+    expect(screen.queryByRole('link', { name: /^Call/ })).toBeNull();
+    expect(document.querySelector('a[href^="https://wa.me"]')).toBeNull();
+    expect(screen.getAllByRole('link', { name: 'Open the app' })[0].getAttribute('href')).toBe(config.APP_URL);
   });
 });

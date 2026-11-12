@@ -2,3 +2,4 @@ node_modules
 dist
 # Raw PNG captures before WebP conversion
 scripts/.raw
+dist-ssr

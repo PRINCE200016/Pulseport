@@ -4,15 +4,23 @@
  * add only real, permitted content there.
  */
 export const config = {
-  /** The deployed address (no trailing slash). Used for og:url and absolute social image links. */
-  SITE_URL: 'https://syno-showcase.example.com', // TODO: the Vercel link once deployed
+  /**
+   * This showcase's own address (no trailing slash), for the canonical link, og:url and the absolute
+   * social image. TODO: set it to the showcase's Vercel URL once that project exists. While empty, a
+   * Vercel build uses the project's production domain automatically; a local build leaves out
+   * canonical/og:url and uses a relative og:image. Never the app's domain: og-image.png is not there.
+   */
+  SITE_URL: '',
+  /** The live SYNO app, for "Open the app" links. */
+  APP_URL: 'https://pulseport-rho.vercel.app',
   brand: 'SYNO',
   contact: {
-    /** WhatsApp number with country code, digits only, e.g. 919876543210 */
-    whatsapp: '910000000000', // TODO
-    /** Shown and dialled as is */
-    phone: '+91 00000 00000', // TODO
-    email: 'hello@example.com', // TODO
+    /** WhatsApp number with country code, digits only, e.g. 919876543210; empty hides WhatsApp */
+    whatsapp: '',
+    /** Shown and dialled as is; empty hides the call button */
+    phone: '',
+    /** Demo requests go here (mailto) unless a WhatsApp number is set */
+    email: 'arjunrajawat69@gmail.com',
   },
   /** Footer links; empty hides the link */
   privacyUrl: '', // TODO
@@ -29,3 +37,12 @@ export const config = {
 
 /** wa.me link with the demo request text. */
 export const whatsappLink = (text: string) => `https://wa.me/${config.contact.whatsapp}?text=${encodeURIComponent(text)}`;
+
+export const mailLink = (subject: string, body: string) =>
+  `mailto:${config.contact.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+
+/** Where "Book a free demo" goes: WhatsApp when a number is set, otherwise a prefilled email. */
+export const demoLink = (m: { whatsapp: string; subject: string; body: string }) =>
+  config.contact.whatsapp
+    ? { href: whatsappLink(m.whatsapp), external: true }
+    : { href: mailLink(m.subject, m.body), external: false };

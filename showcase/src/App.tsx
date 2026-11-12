@@ -1,5 +1,5 @@
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
-import { config, whatsappLink } from './config';
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { config, demoLink, whatsappLink } from './config';
 import { faq, features, fit, hero, india, nav, steps, tour, trust, ui, type Device, type Feature, type L, type Shot } from './content';
 
 type Lang = 'en' | 'hi';
@@ -11,7 +11,10 @@ const useT = () => {
 
 /** Pixel size of the captured files (scripts/capture.mjs), so the browser reserves the space. */
 const SIZE: Record<Device, { w: number; h: number }> = { desktop: { w: 1440, h: 900 }, mobile: { w: 780, h: 1688 } };
-export const shotSrc = (key: string, device: Device) => `/shots/${key}-${device}.webp`;
+/** Smaller copies (scripts/variants.mjs) for phones and small frames. */
+const SMALL: Record<Device, number> = { desktop: 720, mobile: 390 };
+const SIZES: Record<Device, string> = { desktop: '(min-width: 960px) 720px, 100vw', mobile: '(min-width: 960px) 280px, 60vw' };
+export const shotSrc = (key: string, device: Device, width?: number) => `/shots/${key}-${device}${width ? `-${width}` : ''}.webp`;
 
 const read = (k: string) => {
   try {
@@ -29,18 +32,38 @@ const write = (k: string, v: string) => {
 };
 
 type Open = (shot: Shot, device: Device) => void;
+/** useLayoutEffect in the browser, nothing during the build-time prerender. */
+const useIsoLayoutEffect = typeof window === 'undefined' ? () => undefined : useLayoutEffect;
+
+/** True on phone-width screens; the prerendered HTML is the wide layout. */
+function useNarrow() {
+  const query = '(max-width: 720px)';
+  // Starts wide like the prerendered HTML (so hydration matches), then follows the screen
+  const [narrow, setNarrow] = useState(false);
+  useEffect(() => {
+    if (typeof matchMedia !== 'function') return;
+    const mq = matchMedia(query);
+    const on = () => setNarrow(mq.matches);
+    on();
+    mq.addEventListener?.('change', on);
+    return () => mq.removeEventListener?.('change', on);
+  }, []);
+  return narrow;
+}
 const LightboxContext = createContext<Open>(() => undefined);
 
 /** Fades a block in once when it scrolls into view. Reduced motion is handled in CSS. */
 function Reveal({ as = 'div', className = '', id, children }: { as?: 'div' | 'article' | 'li'; className?: string; id?: string; children: ReactNode }) {
   const ref = useRef<HTMLElement | null>(null);
-  useEffect(() => {
+  useIsoLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
-    if (typeof IntersectionObserver === 'undefined') {
-      el.classList.add('is-in');
+    // Already on screen (or no observer): show at once, before the first paint, so nothing is ever cut mid-fade
+    if (typeof IntersectionObserver === 'undefined' || el.getBoundingClientRect().top < window.innerHeight) {
+      el.classList.add('is-in', 'is-instant');
       return;
     }
+    el.classList.add('is-armed');
     const io = new IntersectionObserver(
       (entries) => {
         if (entries.some((e) => e.isIntersecting)) {
@@ -86,12 +109,13 @@ function ShotImage({ shot, device, eager = false }: { shot: Shot; device: Device
   return (
     <img
       src={shotSrc(shot.key, device)}
+      srcSet={`${shotSrc(shot.key, device, SMALL[device])} ${SMALL[device]}w, ${shotSrc(shot.key, device)} ${w}w`}
+      sizes={SIZES[device]}
       width={w}
       height={h}
       alt={t(shot.label)}
       loading={eager ? 'eager' : 'lazy'}
       decoding="async"
-      {...(eager ? { fetchpriority: 'high' } : {})}
       onError={() => setFailed(true)}
     />
   );
@@ -146,6 +170,17 @@ function Lightbox({ item, onClose }: { item: { shot: Shot; device: Device } | nu
   );
 }
 
+/** "Book a free demo": WhatsApp when configured, otherwise a prefilled email. */
+function DemoButton({ className, label }: { className: string; label?: L }) {
+  const t = useT();
+  const link = demoLink({ whatsapp: t(hero.whatsappText), subject: t(hero.mailSubject), body: t(hero.mailBody) });
+  return (
+    <a className={className} href={link.href} {...(link.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+      {t(label ?? nav.demo)}
+    </a>
+  );
+}
+
 const SunMoon = ({ dark }: { dark: boolean }) => (
   <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
     {dark ? (
@@ -172,6 +207,7 @@ function Header({ lang, setLang, dark, setDark }: { lang: Lang; setLang: (l: Lan
           <a href="#features">{t(nav.features)}</a>
           <a href="#trust">{t(nav.trust)}</a>
           <a href="#faq">{t(nav.faq)}</a>
+          <a href={config.APP_URL}>{t(nav.app)}</a>
         </nav>
         <div className="header__tools">
           <button type="button" className="chip" lang={lang === 'en' ? 'hi' : 'en'} aria-label={t(ui.languageLabel)} onClick={() => setLang(lang === 'en' ? 'hi' : 'en')}>
@@ -180,9 +216,7 @@ function Header({ lang, setLang, dark, setDark }: { lang: Lang; setLang: (l: Lan
           <button type="button" className="icon-btn" aria-label={t(ui.theme)} aria-pressed={dark} onClick={() => setDark(!dark)}>
             <SunMoon dark={dark} />
           </button>
-          <a className="btn btn--primary btn--sm header__cta" href={whatsappLink(t(hero.whatsappText))} target="_blank" rel="noopener noreferrer">
-            {t(nav.demo)}
-          </a>
+          <DemoButton className="btn btn--primary btn--sm header__cta" />
         </div>
       </div>
     </header>
@@ -199,9 +233,7 @@ function Hero() {
           <h1>{t(hero.title)}</h1>
           <p className="lead">{t(hero.sub)}</p>
           <div className="ctas">
-            <a className="btn btn--primary" href={whatsappLink(t(hero.whatsappText))} target="_blank" rel="noopener noreferrer">
-              {t(hero.cta)}
-            </a>
+            <DemoButton className="btn btn--primary" label={hero.cta} />
             <a className="btn btn--ghost" href="#tour">
               {t(hero.secondary)} <span aria-hidden="true">→</span>
             </a>
@@ -343,20 +375,83 @@ function FeatureBlock({ f, flip }: { f: Feature; flip: boolean }) {
   );
 }
 
+/** Phone layout: one row per feature; the open one shows its outcome, the copy and one screenshot. */
+function FeatureRow({ f, open, onToggle }: { f: Feature; open: boolean; onToggle: () => void }) {
+  const t = useT();
+  const shot = f.shots[0];
+  const device: Device = shot.devices.includes('mobile') ? 'mobile' : 'desktop';
+  const panel = `fp-${f.id}`;
+  return (
+    <article className={`frow${open ? ' is-open' : ''}`} id={`f-${f.id}`}>
+      <h3>
+        <button type="button" className="frow__head" aria-expanded={open} aria-controls={panel} onClick={onToggle}>
+          <span className="eyebrow">{t(f.eyebrow)}</span>
+          <span className="frow__title">{t(f.title)}</span>
+          <span className="frow__icon" aria-hidden="true" />
+        </button>
+      </h3>
+      <div id={panel} className="frow__panel" hidden={!open}>
+        <p className="frow__what">{t(f.what)}</p>
+        <p className="frow__outcome">{t(f.outcome)}</p>
+        <div className={`feature__stage feature__stage--${device}`}>
+          <Frame shot={shot} device={device} />
+        </div>
+      </div>
+    </article>
+  );
+}
+
+/**
+ * True after the reader's first scroll, touch or key press, or once the element is on screen (a link to
+ * #features). Lets below-the-fold work wait until someone is actually reading.
+ */
+function useEngaged(ref: { current: HTMLElement | null }) {
+  const [engaged, setEngaged] = useState(false);
+  useEffect(() => {
+    if (engaged) return;
+    const on = () => setEngaged(true);
+    const events = ['scroll', 'touchstart', 'keydown', 'pointerdown'] as const;
+    for (const e of events) window.addEventListener(e, on, { passive: true, once: true });
+    const el = ref.current;
+    const io = typeof IntersectionObserver === 'undefined' || !el ? null : new IntersectionObserver((en) => en.some((x) => x.isIntersecting) && on());
+    if (io && el) io.observe(el);
+    if (!io) on();
+    return () => {
+      for (const e of events) window.removeEventListener(e, on);
+      io?.disconnect();
+    };
+  }, [engaged, ref]);
+  return engaged;
+}
+
 function Features() {
   const t = useT();
+  const ref = useRef<HTMLElement | null>(null);
+  // The phone layout is swapped in once the reader starts scrolling: no extra work while the page loads
+  const isNarrow = useNarrow();
+  const engaged = useEngaged(ref);
+  const narrow = isNarrow && engaged;
+  const [open, setOpen] = useState<string | null>(features[0].id);
   return (
-    <section className="section" id="features" aria-labelledby="features-title">
+    <section ref={ref} className="section" id="features" aria-labelledby="features-title">
       <div className="wrap">
         <Reveal className="section__head">
           <h2 id="features-title">{t(ui.featuresTitle)}</h2>
           <p className="lead">{t(ui.featuresSub)}</p>
         </Reveal>
-        <div className="features">
-          {features.map((f, i) => (
-            <FeatureBlock key={f.id} f={f} flip={i % 2 === 1} />
-          ))}
-        </div>
+        {narrow ? (
+          <div className="frows">
+            {features.map((f) => (
+              <FeatureRow key={f.id} f={f} open={open === f.id} onToggle={() => setOpen(open === f.id ? null : f.id)} />
+            ))}
+          </div>
+        ) : (
+          <div className="features">
+            {features.map((f, i) => (
+              <FeatureBlock key={f.id} f={f} flip={i % 2 === 1} />
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );
@@ -527,14 +622,19 @@ function Contact() {
           <h2 id="contact-title">{t(ui.contactTitle)}</h2>
           <p className="lead">{t(ui.contactSub)}</p>
           <div className="ctas ctas--center">
-            <a className="btn btn--primary" href={whatsappLink(t(hero.whatsappText))} target="_blank" rel="noopener noreferrer">
-              {t(nav.demo)}
-            </a>
-            <a className="btn btn--ghost" href={`tel:${contact.phone.replace(/\s/g, '')}`}>
-              {t(ui.call)} {contact.phone}
-            </a>
+            <DemoButton className="btn btn--primary" />
+            {contact.phone && (
+              <a className="btn btn--ghost" href={`tel:${contact.phone.replace(/\s/g, '')}`}>
+                {t(ui.call)} {contact.phone}
+              </a>
+            )}
+            {contact.whatsapp && (
+              <a className="btn btn--ghost" href={whatsappLink(t(hero.whatsappText))} target="_blank" rel="noopener noreferrer">
+                {t(ui.whatsapp)}
+              </a>
+            )}
             <a className="btn btn--ghost" href={`mailto:${contact.email}`}>
-              {t(ui.email)}
+              {contact.email}
             </a>
           </div>
           {founderNote && (
@@ -562,9 +662,12 @@ function Footer() {
         </div>
         <nav className="footer__links" aria-label="Footer">
           <a href="#contact">{t(nav.demo)}</a>
-          <a href={whatsappLink(t(hero.whatsappText))} target="_blank" rel="noopener noreferrer">
-            {t(ui.whatsapp)}
-          </a>
+          {config.contact.whatsapp && (
+            <a href={whatsappLink(t(hero.whatsappText))} target="_blank" rel="noopener noreferrer">
+              {t(ui.whatsapp)}
+            </a>
+          )}
+          <a href={config.APP_URL}>{t(nav.app)}</a>
           <a href={`mailto:${config.contact.email}`}>{config.contact.email}</a>
           {config.privacyUrl && <a href={config.privacyUrl}>{t(ui.privacy)}</a>}
           {config.termsUrl && <a href={config.termsUrl}>{t(ui.terms)}</a>}
@@ -578,13 +681,18 @@ function Footer() {
 }
 
 export default function App() {
-  const [lang, setLangState] = useState<Lang>(() => (read('syno-lang') === 'hi' ? 'hi' : 'en'));
-  const [dark, setDarkState] = useState<boolean>(() => {
-    const saved = read('syno-theme');
-    if (saved) return saved === 'dark';
-    return typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches;
-  });
+  // The first render matches the prerendered HTML (English, light icon); the saved choices are applied
+  // right after hydration. The colours themselves are already set by the inline script in index.html.
+  const [lang, setLangState] = useState<Lang>('en');
+  const [dark, setDarkState] = useState(false);
+  const [ready, setReady] = useState(false);
   const [box, setBox] = useState<{ shot: Shot; device: Device } | null>(null);
+  useEffect(() => {
+    if (read('syno-lang') === 'hi') setLangState('hi');
+    const saved = read('syno-theme');
+    setDarkState(saved ? saved === 'dark' : typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches);
+    setReady(true);
+  }, []);
   const setLang = (l: Lang) => {
     setLangState(l);
     write('syno-lang', l);
@@ -594,11 +702,11 @@ export default function App() {
     write('syno-theme', d ? 'dark' : 'light');
   };
   useEffect(() => {
-    document.documentElement.lang = lang;
-  }, [lang]);
+    if (ready) document.documentElement.lang = lang;
+  }, [lang, ready]);
   useEffect(() => {
-    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-  }, [dark]);
+    if (ready) document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  }, [dark, ready]);
   const open = useCallback<Open>((shot, device) => setBox({ shot, device }), []);
   const close = useCallback(() => setBox(null), []);
   return (
