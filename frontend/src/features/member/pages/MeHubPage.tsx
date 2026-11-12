@@ -94,6 +94,7 @@ const AppHubGroups = () => {
       rows: [
         { to: '/app/progress', icon: <BarChartOutlined />, label: t('member.me.rows.charts') },
         { to: '/app/progress#weekly', icon: <ReadOutlined />, label: t('member.me.rows.recap') },
+        { to: '/app/me/reports', icon: <FileTextOutlined />, label: t('member.reports.title'), detail: t('member.reports.rowHint') },
       ],
     },
     {

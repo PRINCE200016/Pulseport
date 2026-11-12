@@ -1,3 +1,4 @@
+import { FileTextOutlined } from '@ant-design/icons';
 import { lazy, Suspense } from 'react';
 import { Link } from 'react-router-dom';
 import { Segmented, Skeleton } from 'antd';
@@ -12,6 +13,7 @@ import { formatDay, formatMinutes, formatNumber, toDate } from '../../../utils/f
 import { DEFAULT_GOALS, meKeys, useGoals, type ProgressDto } from '../api';
 import { WeeklySummary } from '../components/WeeklySummary';
 import '../member.css';
+import '../reports/reports.css';
 
 const ProgressCharts = lazy(() => import('../components/ProgressCharts'));
 
@@ -63,6 +65,11 @@ export const ProgressPage = () => {
   return (
     <div className="pp-member-page pp-progress">
       <PageHeader title={t('member.progress.title')} />
+      {/* Weekly and monthly reports from Pulsy (D97) */}
+      <Link to="/app/me/reports" className="pp-report-link pp-pressable">
+        <FileTextOutlined aria-hidden="true" /> {t('member.reports.title')}
+        <small>{t('member.reports.rowHint')}</small>
+      </Link>
       <WeeklySummary />
       <Segmented
         block

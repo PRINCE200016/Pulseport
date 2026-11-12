@@ -17,6 +17,8 @@ import { formatCurrency, formatDate } from '../../utils/format';
 import { api, DANGER_ACTIONS, handleActionError, invalidatePlatform, keys, RENEWABLE, type GymDetail, type GymStatus, type GymSubscription } from './api';
 import { GymLifecycleTimeline, Kv, NotFoundBlock, PlanLimitMeter, TelLink } from './shared';
 import { DeletionBanner, DeletionZone } from './DeletionZone';
+import { BranchJoinQr } from './BranchJoinQr';
+import { QrcodeOutlined } from '@ant-design/icons';
 import './platform.css';
 
 const TABS = ['overview', 'branches', 'subscriptions'] as const;
@@ -86,20 +88,80 @@ const Overview = ({ gym }: { gym: GymDetail }) => {
   );
 };
 
+type BranchRow = NonNullable<GymDetail['branches']>[number];
+
+/** Each branch with address, phone, counts, its branch admins and the member join QR (D96). No member names. */
 const Branches = ({ gym }: { gym: GymDetail }) => {
   const { t } = useTranslation();
-  if (!gym.branches?.length) return <p className="pp-muted">{t('platform.gym.noBranches')}</p>;
+  const [qrFor, setQrFor] = useState<BranchRow | null>(null);
+  const branches = (gym.branches ?? []) as BranchRow[];
+  if (!branches.length) return <p className="pp-muted">{t('platform.gym.noBranches')}</p>;
   return (
-    <div className="pp-card-list__items pp-grid-md-2">
-      {gym.branches.map((b) => (
-        <ListCard
-          key={b.id}
-          title={<span title={b.name}>{b.name}</span>}
-          status={<StatusTag status={b.status ?? 'ACTIVE'} />}
-          meta={[b.branchCode, b.city].filter(Boolean).join(' · ')}
-        />
-      ))}
-    </div>
+    <>
+      <div className="pp-card-list__items pp-grid-md-2">
+        {branches.map((b) => (
+          <section key={b.id} className="pp-surface pp-pbranch" aria-labelledby={`pp-pbranch-${b.id}`}>
+            <div className="pp-pbranch__top">
+              <div>
+                <h3 id={`pp-pbranch-${b.id}`} className="pp-pbranch__name">
+                  {b.name}
+                </h3>
+                <p className="pp-pbranch__meta">{[b.branchCode, b.city].filter(Boolean).join(' · ')}</p>
+              </div>
+              <StatusTag status={b.status ?? 'ACTIVE'} />
+            </div>
+            {(b.address || b.phone) && (
+              <p className="pp-pbranch__meta">
+                {b.address}
+                {b.address && b.phone ? ' · ' : ''}
+                {b.phone && <TelLink phone={b.phone} />}
+              </p>
+            )}
+            <div className="pp-pbranch__stats">
+              <span>
+                <b>{b.activeMembers ?? 0}</b>
+                {t('platform.branch.active')}
+              </span>
+              <span>
+                <b>{b.pendingMembers ?? 0}</b>
+                {t('platform.branch.pending')}
+              </span>
+              <span>
+                <b>{b.totalMembers ?? 0}</b>
+                {t('platform.branch.total')}
+              </span>
+            </div>
+            <p className="pp-pbranch__tags">
+              <span className="pp-pbranch__tag">{t(b.attendanceEnabled ? 'platform.branch.attendanceOn' : 'platform.branch.attendanceOff')}</span>
+              <span className="pp-pbranch__tag">{t(b.geofenceEnabled ? 'platform.branch.geofenceOn' : 'platform.branch.geofenceOff')}</span>
+            </p>
+            <div>
+              <h4 className="pp-pbranch__sub">{t('platform.branch.admins')}</h4>
+              {!b.admins?.length ? (
+                <p className="pp-muted pp-flush">{t('platform.branch.noAdmins')}</p>
+              ) : (
+                <ul className="pp-pbranch__admins">
+                  {b.admins.map((a) => (
+                    <li key={a.id}>
+                      <span>
+                        <b>{a.fullName}</b>
+                        <small>{[a.staffCode, a.email].filter(Boolean).join(' · ')}</small>
+                      </span>
+                      {a.phone && <TelLink phone={a.phone} />}
+                      <StatusTag status={a.status ?? 'ACTIVE'} />
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+            <Button icon={<QrcodeOutlined />} onClick={() => setQrFor(b)} disabled={!b.joinUrl}>
+              {t('platform.branch.showQr')}
+            </Button>
+          </section>
+        ))}
+      </div>
+      {qrFor && <BranchJoinQr gymId={String(gym.id)} branch={qrFor} open onClose={() => setQrFor(null)} />}
+    </>
   );
 };
 

@@ -655,6 +655,62 @@
           "phone": "फ़ोन की Settings › Apps › SYNO › Notifications खोलें, उन्हें चालू करें, फिर वापस आएँ।"
         }
       }
+    },
+    "reports": {
+      "title": "मेरी रिपोर्ट",
+      "subtitle": "Pulsy हर हफ़्ते और महीने का हिसाब आपके लिए देखता है।",
+      "rowHint": "हफ़्तेवार और महीनेवार, Pulsy से",
+      "period": "अवधि",
+      "periods": {
+        "ALL": "सभी",
+        "WEEK": "हफ़्तेवार",
+        "MONTH": "महीनेवार"
+      },
+      "kind": {
+        "WEEK": "हफ़्ते की रिपोर्ट",
+        "MONTH": "महीने की रिपोर्ट"
+      },
+      "week": "{{from}} – {{to}} का हफ़्ता",
+      "month": "{{month}}",
+      "rowFacts_one": "{{visits}} जिम दिन · {{workouts}} वर्कआउट",
+      "rowFacts_other": "{{visits}} जिम दिन · {{workouts}} वर्कआउट",
+      "empty": "अभी कोई रिपोर्ट नहीं",
+      "emptyHint": "आपकी पहली हफ़्ते की रिपोर्ट सोमवार को आएगी।",
+      "email": "हफ़्ते और महीने की रिपोर्ट मुझे ईमेल करें",
+      "emailHint": "PDF के साथ, आपके जिम के Pulsy से।",
+      "fromWeek": "यह रहा आपका हफ़्ता। छोटे कदम मिलकर बड़ा फ़र्क़ लाते हैं!",
+      "fromMonth": "यह रहा आपका महीना एक नज़र में। रफ़्तार बनाए रखें!",
+      "tiles": {
+        "attendance": "जिम दिन",
+        "health": "सेहत",
+        "workouts": "वर्कआउट",
+        "rest": "आराम"
+      },
+      "visits": "{{days}} में से {{count}} दिन",
+      "same": "पहले जितना",
+      "up_one": "पहले से {{count}} ज़्यादा",
+      "up_other": "पहले से {{count}} ज़्यादा",
+      "down_one": "पहले से {{count}} कम",
+      "down_other": "पहले से {{count}} कम",
+      "streak_one": "सबसे लंबी लय {{count}} दिन",
+      "streak_other": "सबसे लंबी लय {{count}} दिन",
+      "steps": "रोज़ {{value}} कदम",
+      "sleep": "{{value}} नींद",
+      "water": "{{value}} गिलास",
+      "weight": "{{value}} kg",
+      "sessions_one": "{{count}} सेशन",
+      "sessions_other": "{{count}} सेशन",
+      "restDays_one": "{{count}} आराम का दिन",
+      "restDays_other": "{{count}} आराम के दिन",
+      "xp": "+{{xp}} XP कमाए",
+      "wentWell": "क्या अच्छा रहा",
+      "mistakes": "क्या रुकावट बनी",
+      "fixWeek": "अगले हफ़्ते सुधारें",
+      "fixMonth": "अगले महीने सुधारें",
+      "pdf": "PDF डाउनलोड करें",
+      "newWeek": "आपकी हफ़्ते की रिपोर्ट तैयार है",
+      "newMonth": "आपकी महीने की रिपोर्ट तैयार है",
+      "close": "छिपाएँ"
     }
   }
 }

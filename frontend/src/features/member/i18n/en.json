@@ -655,6 +655,62 @@
           "phone": "Open your phone Settings › Apps › SYNO › Notifications, turn them on, then come back."
         }
       }
+    },
+    "reports": {
+      "title": "My reports",
+      "subtitle": "Pulsy looks back at each week and month for you.",
+      "rowHint": "Weekly and monthly, from Pulsy",
+      "period": "Period",
+      "periods": {
+        "ALL": "All",
+        "WEEK": "Weekly",
+        "MONTH": "Monthly"
+      },
+      "kind": {
+        "WEEK": "Weekly report",
+        "MONTH": "Monthly report"
+      },
+      "week": "Week of {{from}} – {{to}}",
+      "month": "{{month}}",
+      "rowFacts_one": "{{visits}} gym days · {{workouts}} workout",
+      "rowFacts_other": "{{visits}} gym days · {{workouts}} workouts",
+      "empty": "No reports yet",
+      "emptyHint": "Your first weekly report comes on Monday.",
+      "email": "Email me my weekly and monthly report",
+      "emailHint": "With the PDF attached, from Pulsy at your gym.",
+      "fromWeek": "Here's how your week went. Small steps add up!",
+      "fromMonth": "Here's your month at a glance. Let's keep the momentum!",
+      "tiles": {
+        "attendance": "Gym days",
+        "health": "Health",
+        "workouts": "Workouts",
+        "rest": "Rest"
+      },
+      "visits": "{{count}} of {{days}} days",
+      "same": "Same as before",
+      "up_one": "{{count}} more than before",
+      "up_other": "{{count}} more than before",
+      "down_one": "{{count}} fewer than before",
+      "down_other": "{{count}} fewer than before",
+      "streak_one": "best streak {{count}} day",
+      "streak_other": "best streak {{count}} days",
+      "steps": "{{value}} steps a day",
+      "sleep": "{{value}} sleep",
+      "water": "{{value}} glasses",
+      "weight": "{{value}} kg",
+      "sessions_one": "{{count}} session",
+      "sessions_other": "{{count}} sessions",
+      "restDays_one": "{{count}} rest day",
+      "restDays_other": "{{count}} rest days",
+      "xp": "+{{xp}} XP earned",
+      "wentWell": "What went well",
+      "mistakes": "What held you back",
+      "fixWeek": "Fix next week",
+      "fixMonth": "Fix next month",
+      "pdf": "Download PDF",
+      "newWeek": "Your weekly report is ready",
+      "newMonth": "Your monthly report is ready",
+      "close": "Hide"
     }
   }
 }

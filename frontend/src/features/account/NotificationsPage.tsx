@@ -9,8 +9,7 @@ import {
   CloseCircleOutlined,
   DeleteOutlined,
   InfoCircleOutlined,
-  UserAddOutlined,
-} from '@ant-design/icons';
+  UserAddOutlined, FileTextOutlined } from '@ant-design/icons';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { http, type Page, type Schemas } from '../../api/http';
@@ -44,13 +43,14 @@ const ICONS: Partial<Record<NotificationType, ReactNode>> = {
   CLASS_BOOKING_CANCELLED: <CloseCircleOutlined />,
   TRIAL_ENDED: <UserAddOutlined />,
   ENQUIRY_ONLINE: <UserAddOutlined />,
+  REPORT_READY: <FileTextOutlined />,
 };
 
 /** Types with their own title in the app's language; the rest show the server's title. */
-const TITLED: NotificationType[] = ['CLASS_BOOKING_CANCELLED', 'TRIAL_ENDED', 'ENQUIRY_ONLINE'];
+const TITLED: NotificationType[] = ['CLASS_BOOKING_CANCELLED', 'TRIAL_ENDED', 'ENQUIRY_ONLINE', 'REPORT_READY'];
 
 /** The screen a notification opens, per role (Design.md 8.6). Null: the row only expands. */
-export const destinationFor = (type: NotificationType | undefined, role: UserRole): string | null => {
+export const destinationFor = (type: NotificationType | undefined, role: UserRole, refKey?: string | null): string | null => {
   const staff = role === 'GYM_OWNER' || role === 'BRANCH_ADMIN';
   const home = homeFor(role);
   switch (type) {
@@ -71,6 +71,11 @@ export const destinationFor = (type: NotificationType | undefined, role: UserRol
       return staff ? `${home}/delete-requests` : null;
     case 'ACCOUNT_DELETION_REJECTED':
       return role === 'MEMBER' ? '/app/me/data' : null;
+    case 'REPORT_READY': {
+      // refKey "REPORT:<id>" opens that report; without it, the list (D97)
+      const id = /^REPORT:(\d+)$/.exec(refKey ?? '')?.[1];
+      return role === 'MEMBER' ? (id ? `/app/me/reports/${id}` : '/app/me/reports') : null;
+    }
     case 'CLASS_SPOT_CONFIRMED':
     case 'CLASS_BOOKING_CANCELLED':
       return role === 'MEMBER' ? '/app/classes' : null;
@@ -168,7 +173,7 @@ const NotificationRow = ({ notification: n, role, onRead }: { notification: Noti
   const navigate = useNavigate();
   const [expanded, setExpanded] = useState(false);
   const type = n.type;
-  const to = destinationFor(type, role);
+  const to = destinationFor(type, role, n.refKey);
   const markRead = useMutation({
     mutationFn: () => http.patch<Notification>(`/notifications/${n.id}/read`),
     onSuccess: onRead,
