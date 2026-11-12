@@ -202,6 +202,8 @@ The address in `MAIL_FROM` must be a sender Brevo has verified, otherwise Brevo 
    | `VAPID_SUBJECT`                   | Optional. `mailto:` or `https:` contact for push services (default `mailto:support@syno.app`) |
    | `FCM_SERVICE_ACCOUNT_JSON`        | Optional (D85). Base64 of the Firebase service-account JSON (Project settings > Service accounts > Generate new private key). Android push is off while unset; never logged |
    | `FCM_PROJECT_ID`                  | Optional. Firebase project id (`syno-4d1c4`); defaults to the service account project_id |
+   | `MEMBER_REPORTS_AI_PER_RUN`       | Optional (D97). AI-written member reports per daily job run, within `AI_GLOBAL_DAILY_CAP` (default 30); the rest get the rules text or wait a run |
+   | `MEMBER_REPORTS_EMAILS_PER_RUN`   | Optional (D97). Member report emails per daily job run (default 100), within the mail provider's free quota |
    | `PULSEPORT_WEBSITE_URL`           | Optional (W3, D44). Where PulsePort's own ads in gym pages, emails and welcome kits point (with `?ref=GYMCODE`). Default `PUBLIC_BASE_URL` |
    | `PULSEPORT_SUPPORT_EMAIL`         | Optional. Support email printed in the gym owner's onboarding kit |
    | `PULSEPORT_SUPPORT_PHONE`         | Optional. Support phone / WhatsApp printed in the onboarding kit, e.g. `+91 98765 00000` |
