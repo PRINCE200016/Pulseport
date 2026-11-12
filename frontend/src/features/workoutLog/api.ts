@@ -1,9 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
-import { http } from '../../api/http';
+import { http, type Schemas } from '../../api/http';
 
-// Post-workout quick log (D91, D92 backend; D94 screens) is newer than the generated API types
+/** Post-workout quick log (D91, D92 backend; D94-D95 screens). */
 export const BODY_PARTS = ['CHEST', 'BACK', 'SHOULDERS', 'ARMS', 'LEGS', 'CORE', 'CARDIO', 'FLEXIBILITY'] as const;
-export type BodyPart = (typeof BODY_PARTS)[number];
+export type BodyPart = NonNullable<Schemas['ExerciseDto']['bodyPart']>;
 export const PART_ICON: Record<BodyPart, string> = {
   CHEST: '🏋️',
   BACK: '🧗',
@@ -15,40 +15,11 @@ export const PART_ICON: Record<BodyPart, string> = {
   FLEXIBILITY: '🧘',
 };
 
-export type ExerciseDto = { id: number; name: string; nameHi?: string | null; bodyPart: BodyPart; secondaryPart?: BodyPart | null };
-export type ExerciseEntry = { exerciseId: number; sets?: number | null; reps?: number | null; weightKg?: number | null };
-export type WorkoutSuggest = {
-  date: string;
-  alreadyLogged?: number | null;
-  durationMinutes?: number | null;
-  suggestedParts?: BodyPart[];
-  suggestedFrom?: 'PLAN' | 'LAST_WEEK' | null;
-  planExercises?: { exerciseId?: number | null; name: string; sets?: number | null; reps?: string | null }[];
-  lastByExercise?: { exerciseId: number; sets?: number | null; reps?: number | null; weightKg?: number | null; date: string }[];
-};
-export type BalancePart = { bodyPart: BodyPart; sessions: number; minutes: number; lastDate?: string | null; daysSince?: number | null; sharePercent: number };
-export type WorkoutBalance = {
-  days: number;
-  from?: string;
-  to?: string;
-  sessions: number;
-  minutes: number;
-  minSessionsMet: boolean;
-  lastLoggedDate?: string | null;
-  parts: BalancePart[];
-  missed?: BodyPart[] | null;
-  focus?: { bodyPart: BodyPart; reason: 'MISSED' | 'LEGS_BEHIND' | 'LEAST_TRAINED' } | null;
-  suggestionKey?: string;
-};
+export type ExerciseDto = Schemas['ExerciseDto'];
+export type WorkoutSuggest = Schemas['WorkoutSuggestDto'];
+export type WorkoutBalance = Schemas['WorkoutBalanceDto'];
 /** POST /me/workouts (D91): only date and duration are required. */
-export type QuickLogRequest = {
-  date: string;
-  durationMinutes: number;
-  bodyParts?: BodyPart[];
-  effort?: number;
-  exercises?: ExerciseEntry[];
-  planDone?: boolean;
-};
+export type QuickLogRequest = Schemas['WorkoutRequest'];
 
 export const workoutKeys = {
   suggest: (date: string) => ['me', 'workouts', 'suggest', date] as const,

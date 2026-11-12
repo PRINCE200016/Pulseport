@@ -165,7 +165,7 @@ const QuickLogForm = ({
   const insight = () => {
     const part = parts[0] ?? details.find((d) => d.on)?.name;
     if (!part || !BODY_PARTS.includes(part as BodyPart)) return null;
-    const b = balance.data?.parts.find((x) => x.bodyPart === part);
+    const b = balance.data?.parts?.find((x) => x.bodyPart === part);
     const name = t(`workoutLog.part.${part}`);
     return b?.daysSince != null ? t('workoutLog.insightSince', { part: name, count: b.daysSince }) : t('workoutLog.insightFirst', { part: name });
   };
@@ -352,7 +352,7 @@ const QuickLogForm = ({
                     disabled={details.some((d) => d.exerciseId === e.id)}
                     onClick={() => {
                       const prev = last.get(e.id);
-                      setDetails((old) => [...old, { key: `${e.id}-${old.length}`, exerciseId: e.id, name: (hi && e.nameHi) || e.name, on: true, sets: prev?.sets ?? 3, reps: prev?.reps ?? 10, kg: prev?.weightKg ?? null }]);
+                      setDetails((old) => [...old, { key: `${e.id}-${old.length}`, exerciseId: e.id ?? null, name: (hi && e.nameHi) || e.name || '', on: true, sets: prev?.sets ?? 3, reps: prev?.reps ?? 10, kg: prev?.weightKg ?? null }]);
                     }}
                   >
                     <PlusOutlined /> {(hi && e.nameHi) || e.name}

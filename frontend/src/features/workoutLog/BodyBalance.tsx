@@ -26,7 +26,10 @@ export const BodyBalanceCard = ({ memberId }: { memberId?: number | string }) =>
   const query = memberId == null ? own : staff;
   const b = query.data;
   if (query.isLoading || query.error || !b) return null;
-  const max = Math.max(1, ...b.parts.map((p) => p.sessions));
+  const parts = (b.parts ?? []).flatMap((p) => (p.bodyPart ? [{ ...p, bodyPart: p.bodyPart, sessions: p.sessions ?? 0 }] : []));
+  const sessions = b.sessions ?? 0;
+  const focus = b.focus?.bodyPart ? { bodyPart: b.focus.bodyPart, reason: b.focus.reason } : null;
+  const max = Math.max(1, ...parts.map((p) => p.sessions));
   const part = (p: BodyPart) => t(`workoutLog.part.${p}`);
 
   return (
@@ -41,9 +44,9 @@ export const BodyBalanceCard = ({ memberId }: { memberId?: number | string }) =>
           ))}
         </div>
       </div>
-      <p className="pp-balance__sum">{t('workoutBalance.summary', { count: b.sessions, minutes: b.minutes })}</p>
+      <p className="pp-balance__sum">{t('workoutBalance.summary', { count: sessions, minutes: b.minutes ?? 0 })}</p>
       <ul className="pp-balance__bars">
-        {b.parts.map((p) => (
+        {parts.map((p) => (
           <li key={p.bodyPart}>
             <span className="pp-balance__name">
               <span aria-hidden="true">{PART_ICON[p.bodyPart]}</span> {part(p.bodyPart)}
@@ -56,7 +59,7 @@ export const BodyBalanceCard = ({ memberId }: { memberId?: number | string }) =>
         ))}
       </ul>
       {!b.minSessionsMet ? (
-        <p className="pp-qlog__note">{t('workoutBalance.logMore', { count: Math.max(0, MIN_SESSIONS - b.sessions), min: MIN_SESSIONS })}</p>
+        <p className="pp-qlog__note">{t('workoutBalance.logMore', { count: Math.max(0, MIN_SESSIONS - sessions), min: MIN_SESSIONS })}</p>
       ) : (
         <>
           {!!b.missed?.length && (
@@ -69,10 +72,10 @@ export const BodyBalanceCard = ({ memberId }: { memberId?: number | string }) =>
               ))}
             </div>
           )}
-          {b.focus && (
+          {focus && (
             <p className="pp-balance__focus">
-              <b>{t('workoutBalance.focusNext', { part: part(b.focus.bodyPart) })}</b>{' '}
-              {t(b.suggestionKey && b.suggestionKey !== 'workoutBalance.logMore' ? b.suggestionKey : FOCUS_KEY[b.focus.reason], { part: part(b.focus.bodyPart), days: b.days })}
+              <b>{t('workoutBalance.focusNext', { part: part(focus.bodyPart) })}</b>{' '}
+              {t(b.suggestionKey && b.suggestionKey !== 'workoutBalance.logMore' ? b.suggestionKey : FOCUS_KEY[(focus.reason ?? 'LEAST_TRAINED') as keyof typeof FOCUS_KEY], { part: part(focus.bodyPart), days: b.days })}
             </p>
           )}
         </>
@@ -85,10 +88,11 @@ export const BodyBalanceCard = ({ memberId }: { memberId?: number | string }) =>
 export const TodayTryChip = () => {
   const { t } = useTranslation();
   const b = useBalance(30).data;
-  if (!b?.minSessionsMet || !b.focus) return null;
+  const focus = b?.minSessionsMet ? b.focus?.bodyPart : undefined;
+  if (!focus) return null;
   return (
     <a href="#pp-qlog-card-title" className="pp-balance__try">
-      <span aria-hidden="true">{PART_ICON[b.focus.bodyPart]}</span> {t('workoutBalance.todayTry', { part: t(`workoutLog.part.${b.focus.bodyPart}`) })}
+      <span aria-hidden="true">{PART_ICON[focus]}</span> {t('workoutBalance.todayTry', { part: t(`workoutLog.part.${focus}`) })}
     </a>
   );
 };

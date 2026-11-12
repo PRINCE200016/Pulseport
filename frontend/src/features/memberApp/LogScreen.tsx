@@ -364,7 +364,6 @@ const Weight = ({ date, editable, onConsent }: { date: string; editable: boolean
   );
 };
 
-// bodyParts on a workout (D91) is newer than the generated API types
 /** The day's workouts and the quick log (D94): body parts, time and effort in three taps. */
 const WorkoutCard = ({ date, day, editable }: { date: string; day: Day; editable: boolean }) => {
   const { t } = useTranslation();
@@ -383,7 +382,7 @@ const WorkoutCard = ({ date, day, editable }: { date: string; day: Day; editable
         <ul className="pp-app-sessions">
           {sessions.map((w) => (
             <li key={w.id}>
-              <b>{((w as typeof w & { bodyParts?: string[] }).bodyParts ?? []).map((p) => t(`workoutLog.part.${p}`)).join(', ') || w.workoutTypeName}</b>
+              <b>{(w.bodyParts ?? []).map((p) => t(`workoutLog.part.${p}`)).join(', ') || w.workoutTypeName}</b>
               <small>{t('workoutLog.min', { count: w.durationMinutes ?? 0 })}</small>
             </li>
           ))}
