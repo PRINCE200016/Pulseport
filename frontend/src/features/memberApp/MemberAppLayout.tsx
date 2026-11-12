@@ -12,6 +12,7 @@ import '../../layouts/shell.css';
 import '../../i18n/strings/member';
 import './i18n';
 import './memberApp.css';
+import { WorkoutDraftSync } from '../workoutLog/QuickLogSheet';
 
 const TABS = [
   { to: '/app', labelKey: 'app.tab.today', icon: <HomeOutlined /> },
@@ -100,6 +101,7 @@ export const MemberAppLayout = () => {
       </nav>
       {/* Blurs and blocks the strip under the floating bar */}
       <div className="pp-nav-shield" aria-hidden="true" />
+      <WorkoutDraftSync />
     </div>
   );
 };

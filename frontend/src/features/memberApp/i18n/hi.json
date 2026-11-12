@@ -88,7 +88,9 @@
       "weightLast": "पिछली बार {{value}} kg",
       "kg": "kg",
       "saveWeight": "वज़न सेव करें",
-      "weightSaved": "वज़न सेव हुआ · +{{xp}} XP"
+      "weightSaved": "वज़न सेव हुआ · +{{xp}} XP",
+      "workout": "वर्कआउट",
+      "addSession": "एक और सेशन जोड़ें"
     },
     "journey": {
       "kicker": "{{name}}",

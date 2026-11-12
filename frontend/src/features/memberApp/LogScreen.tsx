@@ -14,6 +14,7 @@ import { sleepRange, toClock } from '../member/components/inputs';
 import { useOnline } from '../member/hooks';
 import { addDays, gameKeys, XP } from './game';
 import { clock, SleepDial, toMinutesOfDay } from './parts';
+import { QuickLogSheet } from '../workoutLog/QuickLogSheet';
 
 type Day = DayLogDto;
 type Draft = {
@@ -143,6 +144,8 @@ const LogCards = ({ date, day, goals }: { date: string; day: Day; goals: typeof 
         </div>
       )}
       {!editable && <p className="pp-field__hint">{t('app.log.locked')}</p>}
+
+      <WorkoutCard date={date} day={day} editable={editable && online} />
 
       <section className="pp-app-card" aria-labelledby="pp-app-water">
         <div className="pp-app-card__top">
@@ -357,6 +360,39 @@ const Weight = ({ date, editable, onConsent }: { date: string; editable: boolean
           {t('app.log.saveWeight')}
         </Button>
       )}
+    </section>
+  );
+};
+
+// bodyParts on a workout (D91) is newer than the generated API types
+/** The day's workouts and the quick log (D94): body parts, time and effort in three taps. */
+const WorkoutCard = ({ date, day, editable }: { date: string; day: Day; editable: boolean }) => {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const sessions = day.workouts ?? [];
+  return (
+    <section className="pp-app-card" aria-labelledby="pp-app-workout">
+      <div className="pp-app-card__top">
+        <span className="pp-app-ic pp-app-ic--weight" aria-hidden="true">
+          🏋️
+        </span>
+        <h2 id="pp-app-workout">{t('app.log.workout')}</h2>
+        <span className="pp-app-xp">+{XP.workout} XP</span>
+      </div>
+      {sessions.length > 0 && (
+        <ul className="pp-app-sessions">
+          {sessions.map((w) => (
+            <li key={w.id}>
+              <b>{((w as typeof w & { bodyParts?: string[] }).bodyParts ?? []).map((p) => t(`workoutLog.part.${p}`)).join(', ') || w.workoutTypeName}</b>
+              <small>{t('workoutLog.min', { count: w.durationMinutes ?? 0 })}</small>
+            </li>
+          ))}
+        </ul>
+      )}
+      <Button type="primary" size="large" block disabled={!editable} onClick={() => setOpen(true)}>
+        {sessions.length ? t('app.log.addSession') : t('workoutLog.cardToday')}
+      </Button>
+      <QuickLogSheet open={open} date={date} xp={XP.workout} onClose={() => setOpen(false)} />
     </section>
   );
 };

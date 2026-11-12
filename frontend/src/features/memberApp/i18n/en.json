@@ -88,7 +88,9 @@
       "weightLast": "Last {{value}} kg",
       "kg": "kg",
       "saveWeight": "Save weight",
-      "weightSaved": "Weight saved · +{{xp}} XP"
+      "weightSaved": "Weight saved · +{{xp}} XP",
+      "workout": "Workout",
+      "addSession": "Add another session"
     },
     "journey": {
       "kicker": "{{name}}",

@@ -17,6 +17,8 @@ import { SetupBanner } from '../member/setup/SetupBanner';
 import { gameKeys, levelProgress, useGame, usePlans, workoutPlan, XP } from './game';
 import { Pulsy, Rings, SlideToConfirm } from './parts';
 import { NextClass, RenewalNudge, WeeklyRecapCard } from './TodayExtras';
+import { LogWorkoutCard } from '../workoutLog/LogWorkoutCard';
+import { QuickLogSheet } from '../workoutLog/QuickLogSheet';
 
 const LOCATION_ERRORS = ['LOCATION_REQUIRED', 'LOCATION_TOO_FAR'];
 
@@ -145,6 +147,8 @@ export const TodayScreen = () => {
 
       <RenewalNudge home={data} />
 
+      <LogWorkoutCard xp={XP.workout} guide={!!plan && plan.todayDay != null && !plan.doneToday} />
+
       {data.membership?.state === 'EXPIRED' && (
         <Link to="/app/me/membership" className="pp-app-state">
           <span className="pp-app-state__dot" style={{ background: 'var(--a-rose)', boxShadow: 'none' }} />
@@ -213,6 +217,8 @@ const Punch = ({ branch }: { branch: string }) => {
   const navigate = useNavigate();
   const client = useQueryClient();
   const [problem, setProblem] = useState<string | null>(null);
+  // After a punch-out: "Done for today? Log your workout" (D94)
+  const [logAfter, setLogAfter] = useState(false);
   const current = useQuery({
     queryKey: punchKeys.current,
     queryFn: () => http.get<CurrentAttendance>('/me/attendance/current'),
@@ -249,6 +255,7 @@ const Punch = ({ branch }: { branch: string }) => {
     onSuccess: () => {
       void message.success(t('member.punch.outDone'), 2.5);
       refresh();
+      setLogAfter(true);
     },
     onError: (error) => {
       void message.info(
@@ -293,6 +300,7 @@ const Punch = ({ branch }: { branch: string }) => {
             </small>
           )}
         </p>
+        <QuickLogSheet open={logAfter} title={t('workoutLog.doneForToday')} xp={XP.workout} onClose={() => setLogAfter(false)} />
       </div>
     );
   if (!data.punchInAllowed)

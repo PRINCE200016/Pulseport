@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Button, InputNumber, Select } from 'antd';
+import { QuickLogSheet } from '../../workoutLog/QuickLogSheet';
 import { DeleteOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -29,6 +30,7 @@ type Draft = { id?: number; workoutTypeId?: number; durationMinutes: number | nu
 
 /** Today's workouts with add, edit and delete; each saves on its own at once (Design.md 8.5 Log). */
 export const Workouts = ({ date, day, editable, onConsentRequired }: WorkoutsProps) => {
+  const [quick, setQuick] = useState(false);
   const { t } = useTranslation();
   const client = useQueryClient();
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -125,10 +127,17 @@ export const Workouts = ({ date, day, editable, onConsentRequired }: WorkoutsPro
         </ul>
       )}
       {editable && (
-        <Button size="large" icon={<PlusOutlined />} onClick={() => setDraft({ durationMinutes: 30 })}>
-          {t('member.workouts.add')}
-        </Button>
+        <div className="pp-workouts__add">
+          {/* The quick log (D94) is the main way; a typed activity (running, yoga...) stays one tap away */}
+          <Button size="large" type="primary" icon={<PlusOutlined />} onClick={() => setQuick(true)}>
+            {t('workoutLog.log')}
+          </Button>
+          <Button size="large" type="text" onClick={() => setDraft({ durationMinutes: 30 })}>
+            {t('member.workouts.addByType')}
+          </Button>
+        </div>
       )}
+      <QuickLogSheet open={quick} date={date} onClose={() => setQuick(false)} />
 
       <Sheet
         open={draft !== null}
