@@ -78,5 +78,9 @@ describe('NotificationsPage', () => {
     expect(destinationFor('NEW_REGISTRATION', 'MEMBER')).toBeNull();
     expect(destinationFor('GYM_APPROVED', 'PLATFORM_ADMIN')).toBeNull();
     expect(destinationFor('CLASS_BOOKING_CANCELLED', 'MEMBER')).toBe('/app/classes');
+    // D97: a ready report opens itself from its refKey, else the list
+    expect(destinationFor('REPORT_READY', 'MEMBER', 'REPORT:12')).toBe('/app/me/reports/12');
+    expect(destinationFor('REPORT_READY', 'MEMBER')).toBe('/app/me/reports');
+    expect(destinationFor('REPORT_READY', 'GYM_OWNER', 'REPORT:12')).toBeNull();
   });
 });
